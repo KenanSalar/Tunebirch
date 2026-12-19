@@ -66,3 +66,7 @@ fn value_name() -> &'static str {
 fn approved(mark: Option<&[u8]>) -> bool {
     mark.and_then(<[u8]>::first).is_none_or(|&flags| flags & SWITCHED_OFF == 0)
 }
+
+#[cfg(test)]
+#[path = "tests/run_key_tests.rs"]
+mod tests;
