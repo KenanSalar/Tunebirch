@@ -80,3 +80,7 @@ fn main_group(entry: &str) -> impl Iterator<Item = (&str, &str)> {
         in_main_group.then(|| (key.trim(), value.trim()))
     })
 }
+
+#[cfg(test)]
+#[path = "tests/xdg_tests.rs"]
+mod tests;

@@ -2,7 +2,7 @@ use std::path::{Path, PathBuf};
 use std::sync::mpsc;
 use std::time::Duration;
 
-use interprocess::local_socket::{Stream, prelude::*};
+use interprocess::local_socket::{ListenerNonblockingMode, Stream, prelude::*};
 use tempfile::tempdir;
 
 use super::{
@@ -225,6 +225,35 @@ fn a_silent_peer_does_not_cost_the_launch_behind_it() {
             delivered,
             Some(vec![opened.to_string_lossy().into_owned()]),
             "a peer that said nothing parked the accept loop and the launch behind it was lost"
+        );
+    });
+}
+
+/// A login start that finds a copy already running. Nothing serves the listener, so a connection
+/// would wait in its backlog for the accept below.
+#[test]
+fn a_hidden_launch_with_nothing_to_open_never_connects() {
+    let Ok(data_dir) = tempdir() else { unreachable!("no writable temp directory") };
+
+    reading_env(|| {
+        let Claim::Primary(held) = claim(data_dir.path(), &shown_launch(Vec::new())) else {
+            unreachable!("an unused data directory must be claimable")
+        };
+        let Ok(()) = held.set_nonblocking(ListenerNonblockingMode::Accept) else {
+            unreachable!("a fresh listener takes a nonblocking accept")
+        };
+
+        let hidden = Launch { files: Vec::new(), start: StartMode::Hidden };
+        assert!(
+            matches!(claim(data_dir.path(), &hidden), Claim::Secondary),
+            "a launch with nothing to hand the running copy stands down rather than booting"
+        );
+
+        let pending = held.accept().err().map(|e| e.kind());
+        assert_eq!(
+            pending,
+            Some(std::io::ErrorKind::WouldBlock),
+            "the hidden launch connected, which raises the running copy's window"
         );
     });
 }

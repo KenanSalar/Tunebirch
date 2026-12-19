@@ -1,6 +1,6 @@
 use std::path::PathBuf;
 
-use super::{DESKTOP_ENTRY, for_launcher};
+use super::{DESKTOP_ENTRY, for_launcher, for_login};
 
 #[test]
 fn for_launcher_swaps_the_packaged_command_for_the_absolute_path() {
@@ -60,6 +60,38 @@ fn for_launcher_escapes_a_backslash_for_both_unescaping_layers() {
     assert!(
         rendered.contains(r#"Exec="/home/od\\\\d/Tunebirch" %F"#),
         "a literal backslash must survive both layers as four; got:\n{rendered}"
+    );
+}
+
+#[test]
+fn for_login_starts_the_binary_hidden_in_place_of_the_field_code() {
+    let exec = PathBuf::from("/home/user/.local/share/Tunebirch/Tunebirch");
+    let rendered = for_login(&exec);
+    assert!(
+        rendered.contains("\nExec=/home/user/.local/share/Tunebirch/Tunebirch --hidden\n"),
+        "a login start opens no files and draws no window; got:\n{rendered}"
+    );
+}
+
+/// `TryExec=` is a plain string, not a command line: quoted, it names a file that doesn't exist,
+/// and the session skips the entry.
+#[test]
+fn for_login_names_the_binary_in_try_exec_unquoted() {
+    let exec = PathBuf::from("/home/User Name/.local/share/Tunebirch/Tunebirch");
+    let rendered = for_login(&exec);
+    assert!(
+        rendered.contains("\nTryExec=/home/User Name/.local/share/Tunebirch/Tunebirch\n"),
+        "TryExec= must carry the bare path while Exec= quotes it; got:\n{rendered}"
+    );
+}
+
+#[test]
+fn for_login_escapes_a_backslash_in_try_exec_once() {
+    let exec = PathBuf::from(r"/home/od\d/Tunebirch");
+    let rendered = for_login(&exec);
+    assert!(
+        rendered.contains(concat!("\nTryExec=", r"/home/od\\d/Tunebirch", "\n")),
+        "a plain string unescapes once, so a literal backslash lands as two; got:\n{rendered}"
     );
 }
 

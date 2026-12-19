@@ -52,3 +52,7 @@ impl Launch {
         self.start == StartMode::Shown || !self.files.is_empty()
     }
 }
+
+#[cfg(test)]
+#[path = "tests/launch_tests.rs"]
+mod tests;
