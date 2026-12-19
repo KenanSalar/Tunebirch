@@ -22,8 +22,8 @@ use interprocess::local_socket::{GenericNamespaced, ListenerOptions, Name, Strea
 /// `interprocess` itself.
 pub use interprocess::local_socket::Listener;
 
+use super::launch::Launch;
 use tunebirch_core::error::describe;
-use tunebirch_core::utils::audio_ext::is_library_extension;
 
 /// Checked against the *declared* length before a buffer is sized for it, so a hostile peer gets
 /// no allocation out of asking for more. A thousand paths fit.
@@ -59,7 +59,7 @@ const RESPAWN_POLL: Duration = Duration::from_millis(50);
 pub enum Claim {
     /// Hand the listener to [`serve`] once there is a window to raise.
     Primary(Listener),
-    /// A live instance took the paths; return without booting.
+    /// A live instance took the launch, or this one had nothing to hand it; return without booting.
     Secondary,
     /// A live instance holds the name but took no launch: the forward failed, or a restart's wait
     /// ran out. `main()` boots anyway, as for [`Self::Unenforced`]; the directory is open there.
@@ -67,19 +67,6 @@ pub enum Claim {
     /// Not bindable, and not because a primary holds it. Boot anyway: refusing to start over a
     /// socket costs more than the duplicate window it prevents.
     Unenforced(io::Error),
-}
-
-/// Audio and cue sheet paths from the command line, made absolute against *this* process's working
-/// directory, which the primary doesn't share. The extension filter also drops every flag.
-pub fn library_files_from_argv() -> Vec<PathBuf> {
-    std::env::args_os()
-        .skip(1)
-        .map(PathBuf::from)
-        .filter(|path| {
-            path.extension().and_then(|ext| ext.to_str()).is_some_and(is_library_extension)
-        })
-        .filter_map(|path| std::path::absolute(path).ok())
-        .collect()
 }
 
 /// What an app's launches find each other by: its socket-name prefix and the variable a detached
@@ -91,14 +78,14 @@ pub struct Instance {
 
 const CURRENT: Instance = Instance { slug: tunebirch_core::brand::SLUG, respawn_env: RESPAWN_ENV };
 
-/// Claims `data_dir`, or hands `files` to the process that already holds it.
-pub fn claim(data_dir: &Path, files: &[PathBuf]) -> Claim {
-    CURRENT.claim(data_dir, files)
+/// Claims `data_dir`, or hands `launch` to the process that already holds it.
+pub fn claim(data_dir: &Path, launch: &Launch) -> Claim {
+    CURRENT.claim(data_dir, launch)
 }
 
 impl Instance {
-    /// Claims `data_dir` under this app's socket name, or hands `files` to the copy holding it.
-    pub fn claim(&self, data_dir: &Path, files: &[PathBuf]) -> Claim {
+    /// Claims `data_dir` under this app's socket name, or hands `launch` to the copy holding it.
+    pub fn claim(&self, data_dir: &Path, launch: &Launch) -> Claim {
         let name = match self.socket_name(data_dir) {
             Ok(name) => name,
             Err(e) => return Claim::Unenforced(e),
@@ -114,7 +101,10 @@ impl Instance {
             };
 
             if !restarting {
-                return match forward(name.borrow(), files) {
+                if !launch.forwards() {
+                    return Claim::Secondary;
+                }
+                return match forward(name.borrow(), &launch.files) {
                     Ok(()) => Claim::Secondary,
                     Err(e) => Claim::Held(e),
                 };
@@ -139,7 +129,8 @@ impl Instance {
 /// ways. Unix `bind` says `EADDRINUSE`; a Windows named pipe under `FILE_FLAG_FIRST_PIPE_INSTANCE`
 /// fails its second instance with `ERROR_ACCESS_DENIED`, `PermissionDenied` to std. Reading only
 /// the first leaves every Windows launch [`Claim::Unenforced`]. A real ACL denial takes the same
-/// arm and fails at the connect, landing on [`Claim::Held`]: a pipe that exists has a live holder.
+/// arm, a pipe that exists having a live holder: a forward fails at the connect, landing on
+/// [`Claim::Held`], and a launch with nothing to forward stands down.
 fn name_is_taken(e: &io::Error) -> bool {
     name_is_taken_on(e, cfg!(windows))
 }

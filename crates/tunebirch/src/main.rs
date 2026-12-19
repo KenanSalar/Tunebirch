@@ -6,7 +6,6 @@
 mod boot;
 mod shutdown;
 
-use slint::ComponentHandle;
 use tunebirch_app::services::settings::SettingsData;
 use tunebirch_app::state::AppState;
 use tunebirch_app::{library, services, tasks};
@@ -50,11 +49,11 @@ fn main() -> AppResult<()> {
 
     // Ahead of the logger, so a forwarding launch never opens the shared file, and of everything
     // expensive, so forwarding costs a socket write and a return.
-    let startup_files = platform::single_instance::library_files_from_argv();
+    let launch = platform::launch::Launch::from_argv();
 
     // Ahead of the folders' creation, whose new name the move renames onto.
     let Some(boot::legacy_move::Boot { paths, report: move_report }) =
-        boot::legacy_move::run(&startup_files)?
+        boot::legacy_move::run(&launch)?
     else {
         return Ok(());
     };
@@ -62,8 +61,7 @@ fn main() -> AppResult<()> {
     paths.create_dirs()?;
 
     let mut claim_warning = None;
-    let file_open_listener = match platform::single_instance::claim(&paths.data_dir, &startup_files)
-    {
+    let file_open_listener = match platform::single_instance::claim(&paths.data_dir, &launch) {
         platform::single_instance::Claim::Secondary => return Ok(()),
         platform::single_instance::Claim::Primary(listener) => Some(listener),
         platform::single_instance::Claim::Held(e) => {
@@ -109,15 +107,15 @@ fn main() -> AppResult<()> {
 
     // Files on the command line replace the restored queue and play, so resume
     // would only be visible for the moment it takes them to land.
-    if startup_files.is_empty() {
+    if launch.files.is_empty() {
         boot::tasks::maybe_resume_on_startup(&state, startup_settings.as_ref());
     } else {
-        boot::tasks::open_startup_files(&runtime, &state, &startup_files);
+        boot::tasks::open_startup_files(&runtime, &state, &launch.files);
     }
 
     boot::tasks::spawn_resume_watching(&spawner, &state);
 
-    let app = open_window(startup_settings.as_ref())?;
+    let app = open_window(startup_settings.as_ref(), launch.start)?;
     boot::ui_setup::install_ui(
         &app,
         &state,
@@ -128,7 +126,8 @@ fn main() -> AppResult<()> {
     )?;
 
     // Not `app.run()`, whose loop ends once the last window is hidden, which close-to-tray does.
-    app.show().map_err(|e| AppError::io("show window", e))?;
+    ui::shell::tray_bridge::start_window(&app, launch.start)
+        .map_err(|e| AppError::io("show window", e))?;
     slint::run_event_loop_until_quit().map_err(|e| AppError::io("event loop", e))?;
 
     log::info!("{} shutting down: flushing player state", brand::NAME);
@@ -247,14 +246,22 @@ fn build_runtime() -> AppResult<tokio::runtime::Runtime> {
 }
 
 /// The main window on the winit backend, at the persisted geometry and not yet shown.
-fn open_window(settings: Option<&SettingsData>) -> AppResult<AppWindow> {
+fn open_window(
+    settings: Option<&SettingsData>,
+    start: platform::launch::StartMode,
+) -> AppResult<AppWindow> {
     // Maximized rides the attributes hook, Slint having no API for it, so the window is created
-    // maximized with no flash.
+    // maximized with no flash where the start allows it, and owes it to the first show otherwise.
     let geometry = settings.map_or_else(
         ui::window_chrome::geometry::PersistedGeometry::fallback,
         ui::window_chrome::geometry::PersistedGeometry::from_settings,
     );
-    select_backend(geometry.maximized)?;
+    let create_maximized =
+        geometry.maximized && ui::shell::tray_bridge::may_create_maximized(start);
+    select_backend(create_maximized)?;
+    if geometry.maximized && !create_maximized {
+        ui::window_chrome::geometry::owe_maximize();
+    }
 
     let app = AppWindow::new().map_err(|e| AppError::io("main window", e))?;
 

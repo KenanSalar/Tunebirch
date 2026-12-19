@@ -48,7 +48,7 @@ struct Panel {
 impl MediaControlsHandle {
     /// macOS creates the controls eagerly. On Windows souvlaki's SMTC backend panics without a
     /// non-null `HWND`, and no window exists at `AppState::init`, so the controls wait for
-    /// `attach_smtc` once the Slint window is shown.
+    /// `attach_smtc` once the event loop builds the Slint window.
     pub(super) fn new(tx: mpsc::Sender<PlayerEvent>, paths: Arc<Paths>) -> Self {
         #[cfg(not(target_os = "windows"))]
         let panel = {
@@ -61,7 +61,7 @@ impl MediaControlsHandle {
 
         #[cfg(target_os = "windows")]
         let panel: Option<Panel> = {
-            log::info!("Windows SMTC init deferred until the OS window is shown");
+            log::info!("Windows SMTC init deferred until the OS window is built");
             None
         };
 

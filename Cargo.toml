@@ -19,7 +19,7 @@ exclude = ["winit"]
 # `build-{rpm,appimage,tarball}.sh`) anchor on this table by name and take the
 # first `version = ` inside it, so that entry stays first.
 [workspace.package]
-version = "0.26.0"
+version = "0.27.0"
 edition = "2024"
 license = "AGPL-3.0-or-later"
 # Lockstep with `rust-toolchain.toml` and `clippy.toml`'s `msrv`.
@@ -309,9 +309,10 @@ rustix = { version = "1.1.6", features = ["process", "thread"] }
 
 # Windows
 # `GetUserDefaultLocaleName`, the DWM accent values `window_border` reads out of
-# the registry, the process heap's trim, and the exclusive output's WASAPI error
-# codes and MMCSS registration. Declarations from here rather than a hand-rolled
-# `extern` block only review can keep true.
+# the registry, the process heap's trim, the exclusive output's WASAPI error codes
+# and MMCSS registration, and the main window's session-end subclass. Declarations
+# from here rather than a hand-rolled `extern` block only review can keep true. Held
+# to the release tokio, mio and tray-icon resolve, since any other is a second copy.
 windows-sys = { version = "0.61.2", features = [
     "Win32_Graphics_Dwm",
     "Win32_Foundation",
@@ -321,6 +322,8 @@ windows-sys = { version = "0.61.2", features = [
     "Win32_System_Registry",
     "Win32_System_SystemServices",
     "Win32_System_Threading",
+    "Win32_UI_Shell",
+    "Win32_UI_WindowsAndMessaging",
 ] }
 # The COM and WinRT interfaces `windows-sys` declares none of. Held to the release
 # `wasapi`, cpal and souvlaki resolve, since any other is a second copy; each member
@@ -392,12 +395,14 @@ useless_vec                 = "warn"
 io_other_error              = "warn"
 
 # winit 0.30.13 has no `wl_data_device` handling (rust-windowing/winit#1881), and on no
-# platform says where an OS file drag is. `winit/` is that tag plus 5 commits: Wayland
-# drag-and-drop, the positioned drag events `ui::window_chrome::winit_filter` routes a drop
-# by on Wayland, X11 and Windows, and the X11 activation request `ui::shell::tray_bridge`
-# sends after a tray restore. In-tree so a fresh clone and every CI runner build
-# identically. Delete both once a Slint release builds on a winit whose drag-and-drop
-# reports a position, with that request replaced.
+# platform says where an OS file drag is. `winit/` is that tag plus the patches its README
+# lists: Wayland drag-and-drop, the positioned drag events `ui::window_chrome::winit_filter`
+# routes a drop by, the X11 activation request `ui::shell::tray_bridge` sends after a tray
+# restore, X11 window state set before the first map, and the Windows event target kept
+# through a `WM_CLOSE`. In-tree so a fresh clone and every CI runner build identically.
+# Delete both once a Slint release builds on a winit whose drag-and-drop reports a position,
+# that keeps pre-map window state and whose event target survives a close, with that request
+# replaced.
 [patch.crates-io]
 winit = { path = "winit" }
 

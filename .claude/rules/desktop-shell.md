@@ -5,14 +5,19 @@ paths:
   - crates/tunebirch-views/src/ui/appearance/theme_paint.rs
   - crates/tunebirch-views/src/ui/appearance/window_border.rs
   - crates/tunebirch-views/src/ui/appearance/window_settings.rs
+  - crates/tunebirch-views/src/ui/appearance/login_start.rs
   - crates/tunebirch-views/src/ui/callbacks/updater/mod.rs
   - crates/tunebirch-platform/src/services/platform/tray/**/*.rs
   - crates/tunebirch-platform/src/services/platform/registry.rs
+  - crates/tunebirch-platform/src/services/platform/launch.rs
+  - crates/tunebirch-platform/src/services/platform/login_entry/**/*.rs
+  - crates/tunebirch-platform/src/services/platform/session_end.rs
   - crates/tunebirch-integrations/src/services/integrations/media_controls/**/*.rs
   - crates/tunebirch-app/src/services/settings/interface.rs
   - crates/tunebirch-app/src/tasks/device_volume.rs
   - crates/tunebirch/src/main.rs
   - crates/tunebirch/src/boot/**/*.rs
+  - crates/tunebirch/wix/main.wxs
   - crates/tunebirch-ui/ui/app-window.slint
   - crates/tunebirch-ui/ui/globals/dialog.slint
   - crates/tunebirch-ui/ui/globals/shell.slint
@@ -37,8 +42,9 @@ not at all, on at least one platform.
   which forward only when a cached flag differs, a flag Wayland never clears
   (`window_chrome::controls`).
 - **Nothing done through `with_winit_window` reaches the OS before the event loop builds the
-  window**, the accessor answering `None`, which a `let _ =` swallows. Await `winit_window()`, as
-  `window_chrome::seed_always_on_top` does, or ride the attributes hook, as maximized does.
+  window**, the accessor answering `None`, which a `let _ =` swallows. Go through
+  `window_chrome::once_built`, never a post timed to the first show, which a hidden start doesn't
+  make; or ride the attributes hook, as maximized does.
 - **A caption style is a chip index in Slint and a name in `settings.json`**
   (`window_settings::{idx_for, style_for}`), each chip group's `options` order being the index.
   `idx_for` is exhaustive, but nothing fails on a new style missing `style_for`'s arm, its chip in
@@ -49,17 +55,26 @@ not at all, on at least one platform.
   `window_chrome::controls`' `restart_toggle`.
 - **Every respawn goes through `window_chrome::request_respawn_and_quit`**, which can refuse and
   argues why the check sits before the exit.
-- **What the OS changes unannounced is re-read in the winit `Focused` arm**: the Windows app mode
-  and the accent a window border takes. A new OS-owned colour joins that arm.
+- **What the OS changes unannounced is re-read in the winit `Focused` arm**: the Windows app mode,
+  the accent a window border takes and the login entry. A new OS-owned colour or switch joins that
+  arm.
 - **The unfocused tint is one brush, `WindowChrome.mantle`**, which argues its terms, and every
   surface the chrome shows through reads it. One spelling the ternary, or `Theme.mantle`, stays
   dark on an unfocused KDE window.
 
 ## Tray and media keys
 
-- **Hiding and showing go through `tray_bridge::hide_window` and `raise_window`**, the only paths
-  that tell a tray hide from a minimize and rebuild the window a Wayland hide re-creates, and every
-  visibility change through `set_window_visible`, whose shadow stands in for winit's
-  `is_visible()`, `None` on Wayland.
+- **The window opens through `tray_bridge::start_window`, and hides and shows through `hide_window`
+  and `raise_window`**, the only paths that tell a tray hide from a minimize and rebuild the window
+  a Wayland hide re-creates, and every visibility change through `set_window_visible`, whose shadow
+  stands in for winit's `is_visible()`, `None` on Wayland. A hidden start leaves the state a tray
+  hide does.
+- **Every quit goes through `window_chrome::quit`**, `request_respawn_and_quit` aside, **and a
+  Windows session end is one** (`platform::session_end`): an installer's Restart Manager or a
+  logoff quits the copy whatever Close to Tray says, the `WM_CLOSE` it follows up with only hiding
+  it.
+- **Start at Login is the OS's login entry, never a `settings.json` field** (`login_entry`). The
+  autostart file's name is spelled in `login_entry` and `uninstall-linux.sh`, the Run value's in
+  `login_entry` and `main.wxs`, and nothing pins either pair together.
 - **`player::engine::state::volume_to_amplitude` is the one volume conversion**, which the OS media
   panel and the device's own control both take; never re-roll `/ 100`.
