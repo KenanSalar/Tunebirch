@@ -3,8 +3,8 @@
 Status: in progress. Each phase is ticked here in its own change.
 
 - [x] Phase 1: the login entry records how it starts
-- [ ] Phase 2: the Start at Login picker
-- [ ] Phase 3: a Startup step on the welcome card
+- [x] Phase 2: the Start at Login picker
+- [x] Phase 3: a Startup step on the welcome card
 - [ ] Phase 4: Tests
 
 ## What changes for the user
@@ -178,12 +178,13 @@ Its Windows hand checks run with Phase 2's.
 - A moved AppImage with `Window Open`: `Exec=` and `TryExec=` follow and the mode stays.
 - A German or other catalog shows the chips and description translated.
 
-The Linux checks have passed; Phase 2 is ticked once the Windows 11 set and its gates do.
+The Linux checks have passed, and so have the Windows 11 set and its gates.
 
 **Hand checks on Windows 11** (Phase 1's included; its `run_key.rs` edit was written blind from
 Linux, so the gates run there first):
 - `Window Open` writes `"<exe>"`, `In the Tray` writes `"<exe>" --hidden`, `Off` deletes both
-  values; Task Manager and Settings ▸ Apps ▸ Startup still list it as "Tunebirch".
+  values; Settings ▸ Apps ▸ Startup still lists it as "Tunebirch", and Task Manager as
+  "Tunebirch.exe", naming every app by its file there.
 - A relaunch from the same path leaves the Run value alone, in either mode.
 - Switched off in Settings ▸ Apps ▸ Startup, the picker reads `Off` on focus; picking a mode
   clears the mark.
@@ -223,8 +224,8 @@ Close to Tray would be a second copy in the card, so they move into `startup-con
 - The card eases to the step's height; a German catalog shows the new copy.
 - Settings ▸ Window and ▸ Playback look unchanged, and search finds all three rows.
 
-The Linux checks have passed. Its Windows check runs with Phase 2's, and the phase is ticked once it
-does: the step shows with the tray up, and the chips write the Run value as Settings does.
+The Linux checks have passed, and so has its Windows check: the step shows with the tray up, and
+the chips write the Run value as Settings does.
 
 ## Phase 4: Tests
 
