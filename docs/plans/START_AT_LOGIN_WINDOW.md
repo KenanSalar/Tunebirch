@@ -1,0 +1,199 @@
+# Plan: Start at Login with the window open
+
+Status: planned. Each phase is ticked here in its own change.
+
+- [ ] Phase 1: the login entry records how it starts
+- [ ] Phase 2: the Start at Login picker
+- [ ] Phase 3: Tests
+
+## What changes for the user
+
+Today Settings ▸ Window ▸ Start at Login is a switch. On, Tunebirch starts at login hidden in the
+tray; the window opens only when no tray icon is active. Someone who keeps the tray icon on can't
+have the window open at login.
+
+After this lands the switch is a picker of three chips, `Off` / `In the Tray` / `Window Open`:
+- **Off:** nothing starts at login (the default, as today).
+- **In the Tray:** today's on: hidden in the tray, or with the window open where no tray is active.
+- **Window Open:** starts at login with the window drawn, whether or not a tray icon is up.
+- The description reads "Start Tunebirch when you log in, hidden in the system tray or with its
+  window open." With no tray icon active it reads "Start Tunebirch when you log in. With no system
+  tray icon active, its window opens either way."
+
+What keeps working:
+- An entry switched on under 0.27.0 reads `In the Tray` with nothing to do; the first boot adds
+  the Linux entry's mark (below) and leaves it otherwise as it was.
+- `tunebirch --hidden` by hand, and a plain launch showing the window.
+- An entry switched off in Task Manager, Windows Settings or the desktop's autostart settings
+  reads `Off`, re-read on focus.
+- A launcher the desktop's own autostart settings copied in reads `Off` and boot leaves it
+  byte-identical.
+- A dev build's own entry (`<app id>.Devel.desktop`, `Tunebirch (development)`).
+- The MSI's uninstall and `uninstall-linux.sh` remove the entry: its name doesn't change.
+
+## Decisions
+
+- **The entry is still the whole setting**, now including how it opens: no entry (or one switched
+  off) is `Off`, an entry whose command carries `--hidden` is `In the Tray`, one without is
+  `Window Open`. Nothing goes into `settings.json`, so turning it off and on loses nothing a
+  setting would have kept, and another tool's change shows on focus as today.
+- **The mode is `launch::StartMode`**, the type a launch already parses `--hidden` into: the
+  login entry reads and writes `Option<StartMode>`, `None` being `Off`. No new enum.
+- **Linux tells its own entry by a mark.** A `Window Open` entry carries no `--hidden`, which is
+  today's only way to tell Tunebirch's entry from the launcher a desktop copies in under the same
+  file name. Every entry Tunebirch writes gains an `X-Tunebirch-Login=true` key in
+  `[Desktop Entry]` (spelled once, from the brand macro). An entry is Tunebirch's when it carries
+  the mark, or carries `--hidden` without it, the shape 0.27.0 wrote and boot's refresh then marks.
+- **Off removes only Tunebirch's own entry on Linux.** The desktop's copy reads `Off`, and a click
+  on the already selected `Off` chip still emits, so `disable` deletes the file only when it is
+  Tunebirch's. Windows needs no such test: the Run value's name is Tunebirch's own.
+- **Picking another mode rewrites the entry in place**, through `enable`, which already clears a
+  disable mark (`Hidden=true`, the `StartupApproved` twin).
+- **Boot's refresh keeps the mode** it reads while repointing a moved binary.
+- **A downgrade to 0.27.0** reads a `Window Open` entry as off and leaves it in place, so it keeps
+  starting at login with the window while its switch reads off.
+
+## Structure
+
+Paths below are under `crates/`, and `…` stands for `src/services/platform/` in
+`tunebirch-platform`.
+
+| File | Owns |
+|---|---|
+| `tunebirch-platform/…/launch.rs` | `HIDDEN_FLAG` and `StartMode`, which gains the one parse of a command line's mode (argv, an `Exec=` value, a Run value) and the flag a mode writes |
+| `tunebirch-platform/…/desktop_entry.rs` | `for_login(exe, StartMode)`, and the mark's one spelling |
+| `tunebirch-platform/…/login_entry/mod.rs` | `read() -> AppResult<Option<StartMode>>`, `enable(StartMode)`, `disable()`, `refresh()` |
+| `tunebirch-platform/…/login_entry/xdg.rs` | Whose entry it is (the mark, or an unmarked `--hidden`), its mode, a delete limited to its own |
+| `tunebirch-platform/…/login_entry/run_key.rs` | The Run value's mode on read, the mode's flag on write |
+| `tunebirch-platform/…/login_entry/unsupported.rs` | The new signatures |
+| `tunebirch-views/src/ui/appearance/login_start.rs` | The picker: chip index to and from `Option<StartMode>`, the read-back landing the index |
+| `tunebirch-ui/ui/settings.slint` | `start-at-login-idx` and `start-at-login-changed(int)` in place of the bool pair |
+| `tunebirch-ui/ui/views/settings/window-chrome-section.slint` | The row, now a `SettingRowStacked` holding a `ChipGroup` |
+
+Lines now (`wc -l`): `launch.rs` 58, `desktop_entry.rs` 64, `login_entry/mod.rs` 51, `xdg.rs` 86,
+`run_key.rs` 72, `unsupported.rs` 26, `login_start.rs` 91, `settings.slint` 669,
+`window-chrome-section.slint` 346. Nothing comes near 800.
+
+Duplication collapsed first, in Phase 1:
+- **A command line's mode is parsed in two places**, `Launch::from_args` and `xdg::starts_hidden`,
+  and Windows would make a third. `StartMode` gets the one parse, and all three call it.
+- **`<exe> --hidden` is rendered in two places**, `desktop_entry::for_login` and
+  `run_key::rewrite`, each interpolating `HIDDEN_FLAG`. Both take the flag from `StartMode`.
+
+## Prior art
+
+- **sonora**, `crates/state/src/autostart.rs`.
+  - Taken: an `X-Sonora-Autostart=true` key marks the desktop entry as its own (`:18`), and only an
+    entry carrying it is ever removed (`:151`, `:177-184`), since other tools write autostart files
+    too.
+  - Not taken: its `launch_at_login` setting is the truth (`settings.rs:500-502`), so a Task Manager
+    disable leaves its switch on. It has one mode, no hidden start.
+- **fooyin**, `src/gui/settings/generalpage.cpp:146-153`, and **Strawberry**,
+  `src/core/mainwindow.cpp:1065-1104`.
+  - Both offer a startup behaviour picker (fooyin: Normal, Start maximised, Start hidden to tray,
+    Remember; Strawberry: Show, Show maximized, Show minimized, Hide, Remember).
+  - Taken: the choice is a picker with first-class entries, not a switch naming one of them.
+  - Not taken: it governs every start, so a launch from the menu can open with no window. Here the
+    mode belongs to the login entry alone and a plain launch still shows the window.
+
+## Phase 1: the login entry records how it starts
+
+The switch keeps its look: on writes `In the Tray`, and any entry that reads `Some(_)` shows on.
+
+1. **`launch.rs`.** `StartMode` gains a parse over any command line's arguments, which
+   `Launch::from_args` calls, and a method giving the flag a mode writes (`Some(HIDDEN_FLAG)` for
+   `Hidden`, `None` for `Shown`).
+2. **`desktop_entry::for_login(exe, start)`** renders `Exec=` with the mode's flag, `TryExec=` as
+   today, and the mark.
+3. **`xdg.rs`.**
+   - `read()`: present, Tunebirch's, and not `Hidden=true` gives `Some(mode)` from `Exec=` in
+     `[Desktop Entry]`; anything else `None`.
+   - `disable()` deletes the file only when it is Tunebirch's.
+   - `rewrite(exe, start)` as today, through `atomic_file::write_if_changed`.
+4. **`run_key.rs`** (blind from Linux). `read()` takes the mode from the Run value's arguments
+   after the quoted path; `rewrite(exe, start)` writes `"<exe>"` plus the mode's flag, skipping an
+   identical value as today.
+5. **`login_entry/mod.rs`.** `read`, `enable(start)` and `disable`; `refresh()` rewrites with the
+   mode it read. The `//!` header stops saying the entry starts hidden.
+6. **`login_start.rs`** adapts to the new calls, the switch writing `StartMode::Hidden`.
+7. **Docs.** Only the anchors this phase makes wrong: the `//!` headers of `login_entry/mod.rs`,
+   `xdg.rs` and `desktop_entry.rs`, and `for_login`'s doc.
+8. **Tests the phase breaks** are fixed in it: `xdg_tests.rs` and `desktop_entry_tests.rs` call
+   the changed signatures.
+
+**Hand checks on Linux** (KDE Plasma, dev build under `cargo mcp`, so the `.Devel` entry):
+- A dev entry in 0.27.0's shape (`--hidden`, no mark): the switch reads on, and boot adds the mark
+  and changes nothing else.
+- A launcher copied in by KDE's Autostart settings: the switch reads off and the file is
+  byte-identical after boot; switching on replaces it with the marked hidden entry.
+- Switch off: the entry is deleted. With the copied launcher in place and the switch off, it stays.
+- A hand-written marked entry without `--hidden` reads on.
+
+**Hand checks on Windows 11** (after the pull, the `run_key.rs` edit being blind): switching on
+writes `"<exe>" --hidden` as before, and a relaunch from the same path leaves the value alone.
+
+## Phase 2: the Start at Login picker
+
+1. **`settings.slint`.** `start-at-login: bool` and `start-at-login-changed(bool)` become
+   `start-at-login-idx: int` and `start-at-login-changed(int)`, the comment naming the chip order
+   (0 Off, 1 In the Tray, 2 Window Open) and that Rust maps it.
+2. **`window-chrome-section.slint`.**
+   - The row becomes a `SettingRowStacked` with a `ChipGroup`, `manual: true`, its
+     `selected-index` bound to `Settings.start-at-login-idx`, so a failed write leaves the chips
+     where the read-back put them.
+   - The label stays declared once; the description swaps on `Settings.tray-active` as today, with
+     the two strings under "What changes for the user". `row-visible`, `has-matches`, the
+     `any-above-*` chain and the divider are unchanged.
+   - The chips are `@tr("Off")`, `@tr("In the Tray")`, `@tr("Window Open")`, one per line, with a
+     `// Translators:` line above `Window Open` saying it is how Tunebirch starts at login.
+   - The icon stays `login`, already subset.
+3. **`login_start.rs`.** The callback maps the index to `Some(mode)` (enable) or `None` (disable);
+   the read-back lands the index. Index and mode map in one pair of functions, as
+   `window_settings::{idx_for, style_for}` do for caption styles.
+4. **Translations.** `scripts/update-translations.py`, then every catalog finished: no empty
+   `msgstr`, no `#, fuzzy`.
+5. **Docs.**
+   - README's System integration bullet (`README.md:218`): the three choices, the tray fallback,
+     and `--hidden` by hand.
+   - `desktop-shell.md`'s Start at Login bullet: how a login start opens is the entry's too, never
+     a `settings.json` field.
+
+**Hand checks on Linux:**
+- Each chip writes the expected entry (`Exec=` with or without `--hidden`, the mark, `TryExec=`)
+  and reads back; `Off` deletes it.
+- `In the Tray` to `Window Open` rewrites in place; with `Hidden=true` added by hand first, the
+  pick clears it.
+- Turned off elsewhere (Remove in KDE's Autostart settings), the picker reads `Off` on focus.
+- A login, simulated as for 0.27.0 (`systemd-xdg-autostart-generator` into a scratch folder, then
+  the unit's command under `systemd-run --user`): `Window Open` draws the window with the tray up;
+  `In the Tray` doesn't; with the tray icon off both draw it.
+- The description swaps with the tray icon off, and Settings search finds the row by either form.
+- A moved AppImage with `Window Open`: `Exec=` and `TryExec=` follow and the mode stays.
+- A German or other catalog shows the chips and description translated.
+
+**Hand checks on Windows 11:**
+- `Window Open` writes `"<exe>"`, `In the Tray` writes `"<exe>" --hidden`, `Off` deletes both
+  values; Task Manager and Settings ▸ Apps ▸ Startup still list it as "Tunebirch".
+- Switched off in Settings ▸ Apps ▸ Startup, the picker reads `Off` on focus; picking a mode
+  clears the mark.
+- A login, simulated by starting the Run value's command: `Window Open` draws the window with the
+  tray up.
+
+## Phase 3: Tests
+
+## Out of scope
+
+- **macOS:** no macOS build ships. Its login item can come with one.
+- **A start mode for every launch** (fooyin's and Strawberry's startup behaviour): a plain launch
+  keeps showing the window.
+- **Reading the desktop's copied launcher as `Window Open`:** it isn't Tunebirch's to report,
+  repoint or delete.
+- **Flatpak and Snap**, which would go through the desktop's background portal.
+
+## Gates, every phase
+
+- `cargo fmt --all`
+- `cargo clippy --all-targets --locked --workspace -- -D warnings`
+- `cargo test --locked --workspace`, so a test the phase breaks is fixed in that phase
+- The comment audit in `code-style.md`
+- The `run_key.rs` edit runs the same gates on the Windows machine
