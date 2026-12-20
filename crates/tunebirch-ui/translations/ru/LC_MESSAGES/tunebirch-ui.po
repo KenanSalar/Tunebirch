@@ -1422,7 +1422,7 @@ msgstr "Повтор: все"
 #: ui/components/now-playing/flyout-presets.slint
 #: ui/components/now-playing/overflow-menu.slint
 #: ui/components/now-playing/visualizer-flyout.slint
-#: ui/views/settings/window-chrome-section.slint
+#: ui/components/settings/startup-controls.slint
 msgid "Off"
 msgstr "Выкл."
 
@@ -1808,8 +1808,8 @@ msgid "Welcome to Tunebirch"
 msgstr "Добро пожаловать в Tunebirch"
 
 #: ui/components/onboarding/onboarding-overlay.slint
-msgid "Three quick steps to set Tunebirch up. You can change any of it later in Settings."
-msgstr "Три быстрых шага, чтобы настроить Tunebirch. Всё это можно изменить позже в настройках."
+msgid "Four quick steps to set Tunebirch up. You can change any of it later in Settings."
+msgstr "Четыре быстрых шага, чтобы настроить Tunebirch. Всё это можно изменить позже в настройках."
 
 #: ui/components/onboarding/onboarding-overlay.slint
 msgid "Skip"
@@ -1818,6 +1818,18 @@ msgstr "Пропустить"
 #: ui/components/onboarding/onboarding-overlay.slint ui/globals/player.slint
 msgid "Next"
 msgstr "Далее"
+
+#: ui/components/onboarding/startup-panel.slint
+msgid "Startup"
+msgstr "Запуск"
+
+#: ui/components/onboarding/startup-panel.slint
+msgid "Choose how Tunebirch starts, and whether closing its window keeps it running in the tray."
+msgstr "Выберите, как запускается Tunebirch и продолжает ли она работать в системном трее после закрытия окна."
+
+#: ui/components/onboarding/startup-panel.slint
+msgid "Choose how Tunebirch starts."
+msgstr "Выберите, как запускается Tunebirch."
 
 #. Translators: `{}` is how many items are selected
 #: ui/components/rating-menu-row.slint
@@ -2112,6 +2124,47 @@ msgstr "Файлов: {} / {} · {}"
 #: ui/components/settings/scan-progress.slint
 msgid "{} / {} files"
 msgstr "Файлов: {} / {}"
+
+#: ui/components/settings/startup-controls.slint
+msgid "Start at Login"
+msgstr "Запускать при входе в систему"
+
+#: ui/components/settings/startup-controls.slint
+msgid "Start Tunebirch when you log in, hidden in the system tray or with its window open."
+msgstr "Запускать Tunebirch при входе в систему, свёрнутым в системный трей или с открытым окном."
+
+#: ui/components/settings/startup-controls.slint
+msgid "Start Tunebirch when you log in. With no system tray icon active, its window opens either way."
+msgstr "Запускать Tunebirch при входе в систему. Если значок в системном трее не включён, окно откроется в любом случае."
+
+#: ui/components/settings/startup-controls.slint
+msgid "Resume on Startup"
+msgstr "Продолжать при запуске"
+
+#: ui/components/settings/startup-controls.slint
+msgid "Automatically resume the last track from where you left off when the app starts"
+msgstr "При запуске автоматически продолжать последний трек с того места, где вы остановились"
+
+#: ui/components/settings/startup-controls.slint
+msgid "Close to Tray"
+msgstr "Сворачивать в трей при закрытии"
+
+#: ui/components/settings/startup-controls.slint
+msgid "Keep Tunebirch running in the system tray when you close the window, instead of quitting."
+msgstr "Оставлять Tunebirch работать в системном трее при закрытии окна, а не завершать её."
+
+#: ui/components/settings/startup-controls.slint
+msgid "Available only while the system tray icon is active."
+msgstr "Доступно, только пока включён значок в системном трее."
+
+#: ui/components/settings/startup-controls.slint
+msgid "In the Tray"
+msgstr "В трее"
+
+#. Translators: how Tunebirch starts at login: with its window open.
+#: ui/components/settings/startup-controls.slint
+msgid "Window Open"
+msgstr "С открытым окном"
 
 #: ui/components/sort-menu-popup.slint
 msgid "Sort"
@@ -4171,14 +4224,6 @@ msgid "Seamless transitions between tracks without silence gaps"
 msgstr "Бесшовные переходы между треками без пауз"
 
 #: ui/views/settings/playback-section.slint
-msgid "Resume on Startup"
-msgstr "Продолжать при запуске"
-
-#: ui/views/settings/playback-section.slint
-msgid "Automatically resume the last track from where you left off when the app starts"
-msgstr "При запуске автоматически продолжать последний трек с того места, где вы остановились"
-
-#: ui/views/settings/playback-section.slint
 msgid "Overlap the end of one track with the start of the next"
 msgstr "Накладывать конец одного трека на начало следующего"
 
@@ -4557,30 +4602,6 @@ msgid "Show a Tunebirch icon in the system tray with playback controls."
 msgstr "Показывать значок Tunebirch с управлением воспроизведением в системном трее."
 
 #: ui/views/settings/window-chrome-section.slint
-msgid "Close to Tray"
-msgstr "Сворачивать в трей при закрытии"
-
-#: ui/views/settings/window-chrome-section.slint
-msgid "Keep Tunebirch running in the system tray when you close the window, instead of quitting."
-msgstr "Оставлять Tunebirch работать в системном трее при закрытии окна, а не завершать её."
-
-#: ui/views/settings/window-chrome-section.slint
-msgid "Available only while the system tray icon is active."
-msgstr "Доступно, только пока включён значок в системном трее."
-
-#: ui/views/settings/window-chrome-section.slint
-msgid "Start at Login"
-msgstr "Запускать при входе в систему"
-
-#: ui/views/settings/window-chrome-section.slint
-msgid "Start Tunebirch when you log in, hidden in the system tray or with its window open."
-msgstr "Запускать Tunebirch при входе в систему, свёрнутым в системный трей или с открытым окном."
-
-#: ui/views/settings/window-chrome-section.slint
-msgid "Start Tunebirch when you log in. With no system tray icon active, its window opens either way."
-msgstr "Запускать Tunebirch при входе в систему. Если значок в системном трее не включён, окно откроется в любом случае."
-
-#: ui/views/settings/window-chrome-section.slint
 msgid "Switching to the native title bar requires restarting Tunebirch. Restart now?"
 msgstr "Чтобы перейти на системный заголовок окна, нужно перезапустить Tunebirch. Перезапустить сейчас?"
 
@@ -4603,12 +4624,3 @@ msgstr "Справа"
 #: ui/views/settings/window-chrome-section.slint
 msgid "Changing the system tray icon requires restarting Tunebirch. Restart now?"
 msgstr "Чтобы изменить значок в системном трее, нужно перезапустить Tunebirch. Перезапустить сейчас?"
-
-#: ui/views/settings/window-chrome-section.slint
-msgid "In the Tray"
-msgstr "В трее"
-
-#. Translators: how Tunebirch starts at login: with its window open.
-#: ui/views/settings/window-chrome-section.slint
-msgid "Window Open"
-msgstr "С открытым окном"

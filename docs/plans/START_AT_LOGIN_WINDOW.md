@@ -4,7 +4,8 @@ Status: in progress. Each phase is ticked here in its own change.
 
 - [x] Phase 1: the login entry records how it starts
 - [ ] Phase 2: the Start at Login picker
-- [ ] Phase 3: Tests
+- [ ] Phase 3: a Startup step on the welcome card
+- [ ] Phase 4: Tests
 
 ## What changes for the user
 
@@ -19,6 +20,9 @@ After this lands the switch is a picker of three chips, `Off` / `In the Tray` / 
 - The description reads "Start Tunebirch when you log in, hidden in the system tray or with its
   window open." With no tray icon active it reads "Start Tunebirch when you log in. With no system
   tray icon active, its window opens either way."
+- The welcome card gains a fourth and last step, **Startup**, holding the same chips beside Resume
+  on Startup and, while a tray icon is up, Close to Tray. The header reads "Four quick steps…".
+  Installs that have already seen the card aren't shown it again.
 
 What keeps working:
 - An entry switched on under 0.27.0 reads `In the Tray` with nothing to do; the first boot adds
@@ -68,11 +72,15 @@ Paths below are under `crates/`, and `…` stands for `src/services/platform/` i
 | `tunebirch-platform/…/login_entry/unsupported.rs` | The new signatures |
 | `tunebirch-views/src/ui/appearance/login_start.rs` | The picker: chip index to and from `Option<StartMode>`, the read-back landing the index |
 | `tunebirch-ui/ui/settings.slint` | `start-at-login-idx` and `start-at-login-changed(int)` in place of the bool pair |
-| `tunebirch-ui/ui/views/settings/window-chrome-section.slint` | The row, now a `SettingRowStacked` holding a `ChipGroup` |
+| `tunebirch-ui/ui/views/settings/window-chrome-section.slint` | The row, now a `SettingRowStacked` holding `StartAtLoginChips` |
+| `tunebirch-ui/ui/components/settings/startup-controls.slint` | `StartupText`, the words of the three startup rows that Settings and the welcome card both print, and `StartAtLoginChips` |
+| `tunebirch-ui/ui/components/onboarding/startup-panel.slint` | The welcome card's Startup step |
+| `tunebirch-ui/ui/components/onboarding/onboarding-feature-row.slint` | `OnboardingFeatureRow` and its stacked twin, sharing the glyph and copy columns |
 
 Lines now (`wc -l`): `launch.rs` 76, `desktop_entry.rs` 68, `login_entry/mod.rs` 52, `xdg.rs` 108,
 `run_key.rs` 75, `unsupported.rs` 28, `login_start.rs` 112, `settings.slint` 669,
-`window-chrome-section.slint` 352. Nothing comes near 800.
+`window-chrome-section.slint` 336, `startup-controls.slint` 30, `startup-panel.slint` 47,
+`onboarding-feature-row.slint` 100, `onboarding-overlay.slint` 160. Nothing comes near 800.
 
 Duplication collapsed first, in Phase 1:
 - **A command line's mode is parsed in two places**, `Launch::from_args` and `xdg::starts_hidden`,
@@ -182,7 +190,43 @@ Linux, so the gates run there first):
 - A login, simulated by starting the Run value's command: `Window Open` draws the window with the
   tray up.
 
-## Phase 3: Tests
+## Phase 3: a Startup step on the welcome card
+
+Duplication collapsed first: the chips and the conditional descriptions of Start at Login and
+Close to Tray would be a second copy in the card, so they move into `startup-controls.slint`.
+
+1. **`startup-controls.slint`.** `StartupText` holds the label and description of Start at Login,
+   Resume on Startup and Close to Tray, the msgids unchanged; `StartAtLoginChips` the three chips,
+   their `// Translators:` line moved byte for byte.
+2. **Settings.** `window-chrome-section.slint` and `playback-section.slint` read the rows' words
+   from `StartupText` and mount `StartAtLoginChips`, looking as before.
+3. **`onboarding-feature-row.slint`.** The glyph and copy columns become unexported components,
+   shared by `OnboardingFeatureRow` and its stacked twin for a control that sits under the copy.
+4. **`startup-panel.slint`.** Step 4: Start at Login (where supported), Resume on Startup, and
+   Close to Tray (while a tray icon is up), each control firing its Settings row's callback. The
+   summary drops the tray clause with no tray icon active.
+5. **Overlay and global.** `step-count` 4, a fourth state and branch, the step dots on
+   `step-count`, the header saying four. `ONBOARDING_VERSION` stays, so only a first launch or
+   Settings ▸ About shows the step.
+6. **Tests the phase breaks.** `onboarding_tests.rs` counts four panels, and its dots half goes, the
+   dots now reading `step-count`.
+7. **Translations** and **Docs**: the header, title and two summaries in every catalog; README's
+   first-run card bullet and the Start at Login bullet.
+
+**Hand checks on Linux:**
+- Settings ▸ About ▸ Welcome Guide: four dots, the header says four, and Next reaches Startup,
+  where Done closes.
+- Each chip writes the entry and reads back, matching Settings ▸ Window, and an entry switched off
+  in KDE's Autostart settings moves the card's chips on focus.
+- Resume on Startup and Close to Tray move with their Settings switches, both ways.
+- With the tray icon off: no Close to Tray row, the short summary, and the no-tray description.
+- The card eases to the step's height; a German catalog shows the new copy.
+- Settings ▸ Window and ▸ Playback look unchanged, and search finds all three rows.
+
+The Linux checks have passed. Its Windows check runs with Phase 2's, and the phase is ticked once it
+does: the step shows with the tray up, and the chips write the Run value as Settings does.
+
+## Phase 4: Tests
 
 ## Out of scope
 

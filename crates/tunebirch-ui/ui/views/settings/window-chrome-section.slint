@@ -9,6 +9,7 @@ import { SettingRowStacked } from "../../components/settings/setting-row-stacked
 import { ToggleSwitch } from "../../components/settings/toggle-switch.slint";
 import { ChipGroup } from "../../components/settings/chip-group.slint";
 import { ColorDotGrid } from "../../components/settings/color-dot-grid.slint";
+import { StartAtLoginChips, StartupText } from "../../components/settings/startup-controls.slint";
 
 // The OS-facing window shell, kept off the palette rows' card because it is set once and forgotten.
 // Search visibility follows `language-section.slint`, each row ANDing its state with the
@@ -60,14 +61,6 @@ export component WindowChromeSection inherits Rectangle {
     property <string> tb-side-label: @tr("Decoration Button Side");
     property <string> tray-icon-label: @tr("System Tray Icon");
     property <string> tray-icon-desc: @tr("Show a Tunebirch icon in the system tray with playback controls.");
-    property <string> close-to-tray-label: @tr("Close to Tray");
-    property <string> close-to-tray-desc: Settings.tray-active
-        ? @tr("Keep Tunebirch running in the system tray when you close the window, instead of quitting.")
-        : @tr("Available only while the system tray icon is active.");
-    property <string> start-at-login-label: @tr("Start at Login");
-    property <string> start-at-login-desc: Settings.tray-active
-        ? @tr("Start Tunebirch when you log in, hidden in the system tray or with its window open.")
-        : @tr("Start Tunebirch when you log in. With no system tray icon active, its window opens either way.");
     // The three OS-managed rows share one description, blank unless the native bar is on.
     property <string> os-managed-when-native: root.native-titlebar ? os-managed-desc : "";
 
@@ -83,9 +76,10 @@ export component WindowChromeSection inherits Rectangle {
     property <bool> show-titlebar-button-style: row-visible(tb-style-label, os-managed-when-native);
     property <bool> show-titlebar-button-side: row-visible(tb-side-label, os-managed-when-native);
     property <bool> show-tray-icon: row-visible(tray-icon-label, tray-icon-desc);
-    property <bool> show-close-to-tray: row-visible(close-to-tray-label, close-to-tray-desc);
+    property <bool> show-close-to-tray:
+        row-visible(StartupText.close-to-tray-label, StartupText.close-to-tray-desc);
     property <bool> show-start-at-login: Settings.start-at-login-supported
-        && row-visible(start-at-login-label, start-at-login-desc);
+        && row-visible(StartupText.start-at-login-label, StartupText.start-at-login-desc);
 
     out property <bool> has-matches:
         show-native-titlebar || show-match-unfocused || show-corner-radius
@@ -321,8 +315,8 @@ export component WindowChromeSection inherits Rectangle {
         // Greyed out with no tray icon up, where it would do nothing.
         if root.show-close-to-tray: SettingRow {
             icon: "move_to_inbox";
-            label: root.close-to-tray-label;
-            description: root.close-to-tray-desc;
+            label: StartupText.close-to-tray-label;
+            description: StartupText.close-to-tray-desc;
             disabled: !Settings.tray-active;
             ToggleSwitch {
                 checked <=> Settings.close-to-tray;
@@ -334,19 +328,9 @@ export component WindowChromeSection inherits Rectangle {
 
         if root.show-start-at-login: SettingRowStacked {
             icon: "login";
-            label: root.start-at-login-label;
-            description: root.start-at-login-desc;
-            ChipGroup {
-                options: [
-                    @tr("Off"),
-                    @tr("In the Tray"),
-                    // Translators: how Tunebirch starts at login: with its window open.
-                    @tr("Window Open"),
-                ];
-                manual: true;
-                selected-index: Settings.start-at-login-idx;
-                selected(i) => { Settings.start-at-login-changed(i); }
-            }
+            label: StartupText.start-at-login-label;
+            description: StartupText.start-at-login-desc;
+            StartAtLoginChips { }
         }
     }
 }

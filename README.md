@@ -99,7 +99,7 @@ Shrink the window and the full UI collapses into a mini-player that grows with i
 <details>
 <summary><b>Library</b>: scanning, search, playlists, and tag editing</summary>
 
-- A three-panel first-run card: add your Music folder or any other, pick the language, theme and accent, and see every feature that reaches the network before you switch it on. Settings ▸ About reopens it
+- A four-panel first-run card: add your Music folder or any other, pick the language, theme and accent, see every feature that reaches the network before you switch it on, and choose how Tunebirch starts (Start at Login, Resume on Startup, Close to Tray). Settings ▸ About reopens it
 - Parallel folder scanning, live folder watching, and incremental re-scans
 - Artist pictures for the Artists grid, looked up on **deezer.com** by each artist's name after a scan. On by default, and switchable under Settings ▸ Library or on the first-run card; switched off, no name is sent and the pictures already saved stay
 - Cue sheets: a whole-disc rip with its `.cue` lists as the disc's tracks, each with its own title, artist and number, and a playlist holding the whole disc holds its tracks in its place. A FLAC carrying its cue sheet inside, as a `CUESHEET` tag or its own CUESHEET block, splits the same way. Opening the `.cue`, or dropping it on the queue, queues the disc in order, and Edit Tags on its tracks saves into the `.cue` itself, or into the FLAC's `CUESHEET` tag
@@ -215,7 +215,7 @@ Sixteen locales (English, German, French, Spanish, Turkish, Greek, Italian, Braz
 - **Discord Rich Presence** (off by default): title, artist, album, and optionally a cover looked up on Deezer, or on iTunes when Deezer has none, sent to your running Discord client. Nothing leaves the machine while it is off
 - OS media controls (MPRIS2 on Linux, SMTC on Windows) and media keys
 - A system-tray icon with playback controls, on by default, and an optional close-to-tray; both under Settings ▸ Window
-- Start at Login (off by default, under Settings ▸ Window, on Linux and Windows) starts Tunebirch hidden in the tray or with its window open, and where there is no tray the window opens either way; `tunebirch --hidden` starts it hidden by hand
+- Start at Login (off by default, under Settings ▸ Window and on the first-run card, on Linux and Windows) starts Tunebirch hidden in the tray or with its window open, and where there is no tray the window opens either way; `tunebirch --hidden` starts it hidden by hand
 - A daily update check, named on first run and switchable under Settings ▸ Updates. It asks GitHub for a signed manifest and nothing else; package-managed installs skip it entirely
 - Set Tunebirch as your default player and double-click a track; it runs as a single instance, so files open in the window you already have
 - Always-on-top on Windows, on any X11 desktop, and on Wayland under KDE, or GNOME with the Window Calls extension

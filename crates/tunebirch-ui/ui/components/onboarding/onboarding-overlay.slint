@@ -7,6 +7,7 @@ import { ModalCard } from "../dialog/modal-card.slint";
 import { OnboardingAppearancePanel } from "appearance-panel.slint";
 import { OnboardingMusicPanel } from "music-panel.slint";
 import { OnboardingFeaturesPanel } from "features-panel.slint";
+import { OnboardingStartupPanel } from "startup-panel.slint";
 
 // The first-run card, laid out as the duplicate finder is: a header, the step dots over a well
 // holding the step's card, and a footer that doesn't close on Next.
@@ -44,6 +45,12 @@ export component OnboardingOverlay inherits Rectangle {
                 animate eased-height { duration: Theme.dur-med; easing: cubic-bezier(0.2, 0, 0, 1); }
             }
         }
+        startup when Onboarding.step == 3: {
+            eased-height: layout.preferred-height;
+            in {
+                animate eased-height { duration: Theme.dur-med; easing: cubic-bezier(0.2, 0, 0, 1); }
+            }
+        }
     ]
 
     frame := ModalCard {
@@ -66,15 +73,14 @@ export component OnboardingOverlay inherits Rectangle {
                 leading-image: @image-url("../../../../../assets/icons/logo.svg");
                 // Translators: Tunebirch is the product name and stays as is
                 title: @tr("Welcome to Tunebirch");
-                message: @tr("Three quick steps to set Tunebirch up. You can change any of it later in Settings.");
+                message: @tr("Four quick steps to set Tunebirch up. You can change any of it later in Settings.");
             }
 
-            // Hand-drawn rather than a `TabBar`, which carries a change tracker. The literal is
-            // pinned against `step-count` by `ui::onboarding::tests`.
+            // Hand-drawn rather than a `TabBar`, which carries a change tracker.
             HorizontalLayout {
                 spacing: Theme.pad-xs;
                 alignment: start;
-                for i in [0, 1, 2]: Rectangle {
+                for i in Onboarding.step-count: Rectangle {
                     width: i == Onboarding.step ? 20px : 8px;
                     height: 8px;
                     border-radius: 4px;
@@ -108,6 +114,7 @@ export component OnboardingOverlay inherits Rectangle {
                         if Onboarding.step == 0: OnboardingMusicPanel { }
                         if Onboarding.step == 1: OnboardingAppearancePanel { }
                         if Onboarding.step == 2: OnboardingFeaturesPanel { }
+                        if Onboarding.step == 3: OnboardingStartupPanel { }
                     }
                 }
             }

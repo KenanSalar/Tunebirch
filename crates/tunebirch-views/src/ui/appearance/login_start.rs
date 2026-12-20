@@ -93,7 +93,7 @@ fn land_read_back(
     });
 }
 
-/// The mode's chip, counted in the picker's `options` order in `window-chrome-section.slint`.
+/// The mode's chip, counted in `StartAtLoginChips`' `options` order in `startup-controls.slint`.
 fn idx_for(start: Option<StartMode>) -> i32 {
     match start {
         None => 0,

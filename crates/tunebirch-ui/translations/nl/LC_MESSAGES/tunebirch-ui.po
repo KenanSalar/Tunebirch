@@ -1409,7 +1409,7 @@ msgstr "Herhalen: alles"
 #: ui/components/now-playing/flyout-presets.slint
 #: ui/components/now-playing/overflow-menu.slint
 #: ui/components/now-playing/visualizer-flyout.slint
-#: ui/views/settings/window-chrome-section.slint
+#: ui/components/settings/startup-controls.slint
 msgid "Off"
 msgstr "Uit"
 
@@ -1793,8 +1793,8 @@ msgid "Welcome to Tunebirch"
 msgstr "Welkom bij Tunebirch"
 
 #: ui/components/onboarding/onboarding-overlay.slint
-msgid "Three quick steps to set Tunebirch up. You can change any of it later in Settings."
-msgstr "Drie snelle stappen om Tunebirch in te stellen. Je kunt alles later wijzigen in Instellingen."
+msgid "Four quick steps to set Tunebirch up. You can change any of it later in Settings."
+msgstr "Vier snelle stappen om Tunebirch in te stellen. Je kunt alles later wijzigen in Instellingen."
 
 #: ui/components/onboarding/onboarding-overlay.slint
 msgid "Skip"
@@ -1803,6 +1803,18 @@ msgstr "Overslaan"
 #: ui/components/onboarding/onboarding-overlay.slint ui/globals/player.slint
 msgid "Next"
 msgstr "Volgende"
+
+#: ui/components/onboarding/startup-panel.slint
+msgid "Startup"
+msgstr "Opstarten"
+
+#: ui/components/onboarding/startup-panel.slint
+msgid "Choose how Tunebirch starts, and whether closing its window keeps it running in the tray."
+msgstr "Kies hoe Tunebirch start en of het in het systeemvak doorloopt wanneer je het venster sluit."
+
+#: ui/components/onboarding/startup-panel.slint
+msgid "Choose how Tunebirch starts."
+msgstr "Kies hoe Tunebirch start."
 
 #. Translators: `{}` is how many items are selected
 #: ui/components/rating-menu-row.slint
@@ -2093,6 +2105,47 @@ msgstr "{} / {} bestanden · {}"
 #: ui/components/settings/scan-progress.slint
 msgid "{} / {} files"
 msgstr "{} / {} bestanden"
+
+#: ui/components/settings/startup-controls.slint
+msgid "Start at Login"
+msgstr "Starten bij aanmelden"
+
+#: ui/components/settings/startup-controls.slint
+msgid "Start Tunebirch when you log in, hidden in the system tray or with its window open."
+msgstr "Start Tunebirch wanneer je je aanmeldt, verborgen in het systeemvak of met het venster geopend."
+
+#: ui/components/settings/startup-controls.slint
+msgid "Start Tunebirch when you log in. With no system tray icon active, its window opens either way."
+msgstr "Start Tunebirch wanneer je je aanmeldt. Zonder actief pictogram in het systeemvak opent het venster hoe dan ook."
+
+#: ui/components/settings/startup-controls.slint
+msgid "Resume on Startup"
+msgstr "Hervatten bij opstarten"
+
+#: ui/components/settings/startup-controls.slint
+msgid "Automatically resume the last track from where you left off when the app starts"
+msgstr "Het laatste nummer automatisch hervatten waar je was gebleven wanneer de app start"
+
+#: ui/components/settings/startup-controls.slint
+msgid "Close to Tray"
+msgstr "Sluiten naar systeemvak"
+
+#: ui/components/settings/startup-controls.slint
+msgid "Keep Tunebirch running in the system tray when you close the window, instead of quitting."
+msgstr "Laat Tunebirch in het systeemvak doorlopen wanneer je het venster sluit, in plaats van af te sluiten."
+
+#: ui/components/settings/startup-controls.slint
+msgid "Available only while the system tray icon is active."
+msgstr "Alleen beschikbaar zolang het pictogram in het systeemvak actief is."
+
+#: ui/components/settings/startup-controls.slint
+msgid "In the Tray"
+msgstr "In systeemvak"
+
+#. Translators: how Tunebirch starts at login: with its window open.
+#: ui/components/settings/startup-controls.slint
+msgid "Window Open"
+msgstr "Venster open"
 
 #: ui/components/sort-menu-popup.slint
 msgid "Sort"
@@ -4111,14 +4164,6 @@ msgid "Seamless transitions between tracks without silence gaps"
 msgstr "Naadloze overgangen tussen nummers zonder stiltes"
 
 #: ui/views/settings/playback-section.slint
-msgid "Resume on Startup"
-msgstr "Hervatten bij opstarten"
-
-#: ui/views/settings/playback-section.slint
-msgid "Automatically resume the last track from where you left off when the app starts"
-msgstr "Het laatste nummer automatisch hervatten waar je was gebleven wanneer de app start"
-
-#: ui/views/settings/playback-section.slint
 msgid "Overlap the end of one track with the start of the next"
 msgstr "Laat het einde van een nummer overlappen met het begin van het volgende"
 
@@ -4497,30 +4542,6 @@ msgid "Show a Tunebirch icon in the system tray with playback controls."
 msgstr "Toon een Tunebirch-pictogram met afspeelknoppen in het systeemvak."
 
 #: ui/views/settings/window-chrome-section.slint
-msgid "Close to Tray"
-msgstr "Sluiten naar systeemvak"
-
-#: ui/views/settings/window-chrome-section.slint
-msgid "Keep Tunebirch running in the system tray when you close the window, instead of quitting."
-msgstr "Laat Tunebirch in het systeemvak doorlopen wanneer je het venster sluit, in plaats van af te sluiten."
-
-#: ui/views/settings/window-chrome-section.slint
-msgid "Available only while the system tray icon is active."
-msgstr "Alleen beschikbaar zolang het pictogram in het systeemvak actief is."
-
-#: ui/views/settings/window-chrome-section.slint
-msgid "Start at Login"
-msgstr "Starten bij aanmelden"
-
-#: ui/views/settings/window-chrome-section.slint
-msgid "Start Tunebirch when you log in, hidden in the system tray or with its window open."
-msgstr "Start Tunebirch wanneer je je aanmeldt, verborgen in het systeemvak of met het venster geopend."
-
-#: ui/views/settings/window-chrome-section.slint
-msgid "Start Tunebirch when you log in. With no system tray icon active, its window opens either way."
-msgstr "Start Tunebirch wanneer je je aanmeldt. Zonder actief pictogram in het systeemvak opent het venster hoe dan ook."
-
-#: ui/views/settings/window-chrome-section.slint
 msgid "Switching to the native title bar requires restarting Tunebirch. Restart now?"
 msgstr "Overschakelen naar de systeemtitelbalk vereist dat Tunebirch opnieuw start. Nu opnieuw starten?"
 
@@ -4543,12 +4564,3 @@ msgstr "Rechts"
 #: ui/views/settings/window-chrome-section.slint
 msgid "Changing the system tray icon requires restarting Tunebirch. Restart now?"
 msgstr "Het pictogram in het systeemvak wijzigen vereist dat Tunebirch opnieuw start. Nu opnieuw starten?"
-
-#: ui/views/settings/window-chrome-section.slint
-msgid "In the Tray"
-msgstr "In systeemvak"
-
-#. Translators: how Tunebirch starts at login: with its window open.
-#: ui/views/settings/window-chrome-section.slint
-msgid "Window Open"
-msgstr "Venster open"
