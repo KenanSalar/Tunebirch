@@ -9,6 +9,7 @@ use tokio::runtime::Handle;
 use tunebirch_app::state::AppState;
 use tunebirch_core::error::{AppError, AppResult, describe};
 use tunebirch_core::utils::toast::{self, ToastKind};
+use tunebirch_platform::services::platform::launch::StartMode;
 use tunebirch_platform::services::platform::login_entry;
 use tunebirch_ui::{AppWindow, Settings};
 
@@ -32,14 +33,14 @@ pub(super) fn wire(ui: &AppWindow, state: &AppState) {
     let runtime = state.runtime.clone();
     ui.global::<Settings>().on_start_at_login_changed(move |on| {
         let Some(ui) = weak.upgrade() else { return };
-        let write: fn() -> AppResult<()> =
-            if on { login_entry::enable } else { login_entry::disable };
         land_read_back(&ui, &runtime, move || {
-            if let Err(e) = write() {
+            let written =
+                if on { login_entry::enable(StartMode::Hidden) } else { login_entry::disable() };
+            if let Err(e) = written {
                 log::warn!("login_entry: write failed: {}", describe(&e));
                 toast::notify(ToastKind::OperationFailed, describe(&e));
             }
-            login_entry::is_enabled()
+            login_entry::read()
         });
     });
     reread(ui, &state.runtime);
@@ -48,7 +49,7 @@ pub(super) fn wire(ui: &AppWindow, state: &AppState) {
 /// For the focus arm, so an entry another tool switched shows without a restart.
 pub(crate) fn reread(ui: &AppWindow, runtime: &Handle) {
     if login_entry::SUPPORTED {
-        land_read_back(ui, runtime, login_entry::is_enabled);
+        land_read_back(ui, runtime, login_entry::read);
     }
 }
 
@@ -56,7 +57,7 @@ pub(crate) fn reread(ui: &AppWindow, runtime: &Handle) {
 fn land_read_back(
     ui: &AppWindow,
     runtime: &Handle,
-    read: impl FnOnce() -> AppResult<bool> + Send + 'static,
+    read: impl FnOnce() -> AppResult<Option<StartMode>> + Send + 'static,
 ) {
     let work = async move {
         tokio::task::spawn_blocking(move || {
@@ -84,7 +85,7 @@ fn land_read_back(
         SHOWN.set(number);
         let Some(ui) = weak.upgrade() else { return };
         match read {
-            Ok(on) => ui.global::<Settings>().set_start_at_login(on),
+            Ok(start) => ui.global::<Settings>().set_start_at_login(start.is_some()),
             Err(e) => log::warn!("login_entry: read failed: {}", describe(&e)),
         }
     });

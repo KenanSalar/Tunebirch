@@ -1,8 +1,8 @@
 # Plan: Start at Login with the window open
 
-Status: planned. Each phase is ticked here in its own change.
+Status: in progress. Each phase is ticked here in its own change.
 
-- [ ] Phase 1: the login entry records how it starts
+- [x] Phase 1: the login entry records how it starts
 - [ ] Phase 2: the Start at Login picker
 - [ ] Phase 3: Tests
 
@@ -60,7 +60,7 @@ Paths below are under `crates/`, and `…` stands for `src/services/platform/` i
 
 | File | Owns |
 |---|---|
-| `tunebirch-platform/…/launch.rs` | `HIDDEN_FLAG` and `StartMode`, which gains the one parse of a command line's mode (argv, an `Exec=` value, a Run value) and the flag a mode writes |
+| `tunebirch-platform/…/launch.rs` | `HIDDEN_FLAG`, now private, and `StartMode`, which gains the one parse of a command line's mode (argv, an `Exec=` value, a Run value) and `command_line`, appending the mode's flag to a quoted program |
 | `tunebirch-platform/…/desktop_entry.rs` | `for_login(exe, StartMode)`, and the mark's one spelling |
 | `tunebirch-platform/…/login_entry/mod.rs` | `read() -> AppResult<Option<StartMode>>`, `enable(StartMode)`, `disable()`, `refresh()` |
 | `tunebirch-platform/…/login_entry/xdg.rs` | Whose entry it is (the mark, or an unmarked `--hidden`), its mode, a delete limited to its own |
@@ -78,7 +78,7 @@ Duplication collapsed first, in Phase 1:
 - **A command line's mode is parsed in two places**, `Launch::from_args` and `xdg::starts_hidden`,
   and Windows would make a third. `StartMode` gets the one parse, and all three call it.
 - **`<exe> --hidden` is rendered in two places**, `desktop_entry::for_login` and
-  `run_key::rewrite`, each interpolating `HIDDEN_FLAG`. Both take the flag from `StartMode`.
+  `run_key::rewrite`, each interpolating `HIDDEN_FLAG`. Both go through `StartMode::command_line`.
 
 ## Prior art
 
@@ -101,8 +101,8 @@ Duplication collapsed first, in Phase 1:
 The switch keeps its look: on writes `In the Tray`, and any entry that reads `Some(_)` shows on.
 
 1. **`launch.rs`.** `StartMode` gains a parse over any command line's arguments, which
-   `Launch::from_args` calls, and a method giving the flag a mode writes (`Some(HIDDEN_FLAG)` for
-   `Hidden`, `None` for `Shown`).
+   `Launch::from_args` calls, and `command_line(program)`, which appends ` --hidden` for `Hidden`
+   and returns `program` as it is for `Shown`, so the flag is written in one place.
 2. **`desktop_entry::for_login(exe, start)`** renders `Exec=` with the mode's flag, `TryExec=` as
    today, and the mark.
 3. **`xdg.rs`.**
@@ -110,8 +110,8 @@ The switch keeps its look: on writes `In the Tray`, and any entry that reads `So
      `[Desktop Entry]`; anything else `None`.
    - `disable()` deletes the file only when it is Tunebirch's.
    - `rewrite(exe, start)` as today, through `atomic_file::write_if_changed`.
-4. **`run_key.rs`** (blind from Linux). `read()` takes the mode from the Run value's arguments
-   after the quoted path; `rewrite(exe, start)` writes `"<exe>"` plus the mode's flag, skipping an
+4. **`run_key.rs`** (blind from Linux). `read()` takes the mode from the whole Run value, as `xdg`
+   reads the whole `Exec=`; `rewrite(exe, start)` writes `"<exe>"` plus the mode's flag, skipping an
    identical value as today.
 5. **`login_entry/mod.rs`.** `read`, `enable(start)` and `disable`; `refresh()` rewrites with the
    mode it read. The `//!` header stops saying the entry starts hidden.
@@ -129,8 +129,7 @@ The switch keeps its look: on writes `In the Tray`, and any entry that reads `So
 - Switch off: the entry is deleted. With the copied launcher in place and the switch off, it stays.
 - A hand-written marked entry without `--hidden` reads on.
 
-**Hand checks on Windows 11** (after the pull, the `run_key.rs` edit being blind): switching on
-writes `"<exe>" --hidden` as before, and a relaunch from the same path leaves the value alone.
+Its Windows hand checks run with Phase 2's.
 
 ## Phase 2: the Start at Login picker
 
@@ -171,9 +170,11 @@ writes `"<exe>" --hidden` as before, and a relaunch from the same path leaves th
 - A moved AppImage with `Window Open`: `Exec=` and `TryExec=` follow and the mode stays.
 - A German or other catalog shows the chips and description translated.
 
-**Hand checks on Windows 11:**
+**Hand checks on Windows 11** (Phase 1's included; its `run_key.rs` edit was written blind from
+Linux, so the gates run there first):
 - `Window Open` writes `"<exe>"`, `In the Tray` writes `"<exe>" --hidden`, `Off` deletes both
   values; Task Manager and Settings ▸ Apps ▸ Startup still list it as "Tunebirch".
+- A relaunch from the same path leaves the Run value alone, in either mode.
 - Switched off in Settings ▸ Apps ▸ Startup, the picker reads `Off` on focus; picking a mode
   clears the mark.
 - A login, simulated by starting the Run value's command: `Window Open` draws the window with the

@@ -4,19 +4,21 @@ use std::path::Path;
 
 use tunebirch_core::error::{AppError, AppResult};
 
+use crate::services::platform::launch::StartMode;
+
 pub(super) const SUPPORTED: bool = false;
 
 #[expect(clippy::unnecessary_wraps, reason = "Every platform's entry answers to one signature.")]
-pub(super) fn is_enabled() -> AppResult<bool> {
-    Ok(false)
+pub(super) fn read() -> AppResult<Option<StartMode>> {
+    Ok(None)
 }
 
-pub(super) fn enable(_: &Path) -> AppResult<()> {
+pub(super) fn enable(_: &Path, _: StartMode) -> AppResult<()> {
     Err(AppError::io_other("there is no login entry on this platform"))
 }
 
 #[expect(clippy::unnecessary_wraps, reason = "Every platform's entry answers to one signature.")]
-pub(super) fn rewrite(_: &Path) -> AppResult<()> {
+pub(super) fn rewrite(_: &Path, _: StartMode) -> AppResult<()> {
     Ok(())
 }
 

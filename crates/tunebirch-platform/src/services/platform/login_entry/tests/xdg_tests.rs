@@ -4,8 +4,9 @@ use tunebirch_core::error::{AppError, AppResult};
 use tunebirch_core::utils::atomic_file;
 use tunebirch_testkit::with_env_set;
 
-use super::{disable, enable, entry_path, is_disabled, is_enabled, starts_hidden};
+use super::{disable, enable, entry_path, is_disabled, own_start, read};
 use crate::services::platform::desktop_entry;
+use crate::services::platform::launch::StartMode;
 use crate::services::platform::login_entry::refresh;
 
 const CONFIG_HOME: &str = "XDG_CONFIG_HOME";
@@ -22,19 +23,20 @@ fn in_scratch_config(body: impl FnOnce() -> AppResult<()>) -> AppResult<()> {
 }
 
 #[test]
-fn only_an_exec_carrying_the_flag_starts_hidden() {
-    for (case, entry, hidden) in [
-        ("our entry", "[Desktop Entry]\nExec=/opt/Tunebirch --hidden\n", true),
-        ("a quoted path", "[Desktop Entry]\nExec=\"/home/A B/Tunebirch\" --hidden\n", true),
-        ("spaced =", "[Desktop Entry]\nExec = /opt/Tunebirch --hidden\n", true),
-        ("a copied launcher", "[Desktop Entry]\nExec=tunebirch %F\n", false),
+fn an_unmarked_entry_is_ours_only_when_its_exec_carries_the_flag() {
+    let hidden = Some(StartMode::Hidden);
+    for (case, entry, own) in [
+        ("our entry", "[Desktop Entry]\nExec=/opt/Tunebirch --hidden\n", hidden),
+        ("a quoted path", "[Desktop Entry]\nExec=\"/home/A B/Tunebirch\" --hidden\n", hidden),
+        ("spaced =", "[Desktop Entry]\nExec = /opt/Tunebirch --hidden\n", hidden),
+        ("a copied launcher", "[Desktop Entry]\nExec=tunebirch %F\n", None),
         (
             "the flag in another group",
             "[Desktop Entry]\nExec=tunebirch %F\n[Desktop Action Tray]\nExec=tunebirch --hidden\n",
-            false,
+            None,
         ),
     ] {
-        assert_eq!(starts_hidden(entry), hidden, "{case}");
+        assert_eq!(own_start(entry), own, "{case}");
     }
 }
 
@@ -55,7 +57,7 @@ fn only_hidden_true_in_the_main_group_switches_an_entry_off() {
 #[test]
 fn a_missing_entry_reads_off() -> AppResult<()> {
     in_scratch_config(|| {
-        assert!(!is_enabled()?, "an install that never switched it on has no entry");
+        assert_eq!(read()?, None, "an install that never switched it on has no entry");
         Ok(())
     })
 }
@@ -64,9 +66,9 @@ fn a_missing_entry_reads_off() -> AppResult<()> {
 #[test]
 fn what_enable_writes_reads_back_on() -> AppResult<()> {
     in_scratch_config(|| {
-        enable(Path::new("/home/User Name/Applications/Tunebirch.AppImage"))?;
+        enable(Path::new("/home/User Name/Applications/Tunebirch.AppImage"), StartMode::Hidden)?;
 
-        assert!(is_enabled()?, "the entry just written reads as switched off");
+        assert_eq!(read()?, Some(StartMode::Hidden), "the entry just written reads otherwise");
         Ok(())
     })
 }
@@ -74,7 +76,7 @@ fn what_enable_writes_reads_back_on() -> AppResult<()> {
 #[test]
 fn disabling_deletes_the_entry() -> AppResult<()> {
     in_scratch_config(|| {
-        enable(Path::new(EXE))?;
+        enable(Path::new(EXE), StartMode::Hidden)?;
 
         disable()?;
 
