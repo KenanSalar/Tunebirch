@@ -33,7 +33,7 @@ pub(super) fn read() -> AppResult<Option<StartMode>> {
         return Ok(None);
     };
     let on = approved(registry::read_user_binary(APPROVED_KEY, name).as_deref());
-    Ok(on.then(|| StartMode::from_args(command.split_whitespace())))
+    Ok(on.then(|| start_of(&command)))
 }
 
 /// Clears the twin too: a mark Task Manager or Settings left would keep the new entry off.
@@ -45,7 +45,7 @@ pub(super) fn enable(exe: &Path, start: StartMode) -> AppResult<()> {
 
 pub(super) fn rewrite(exe: &Path, start: StartMode) -> AppResult<()> {
     let name = value_name();
-    let command = start.command_line(format!("\"{}\"", exe.display()));
+    let command = command_for(exe, start);
     if registry::read_user_string(RUN_KEY, name).is_some_and(|current| current == command) {
         return Ok(());
     }
@@ -63,6 +63,15 @@ pub(super) fn disable() -> AppResult<()> {
 
 fn value_name() -> &'static str {
     if is_dev_build() { DEV_VALUE_NAME } else { VALUE_NAME }
+}
+
+/// Quoted so a path with a space reads as one program.
+fn command_for(exe: &Path, start: StartMode) -> String {
+    start.command_line(format!("\"{}\"", exe.display()))
+}
+
+fn start_of(command: &str) -> StartMode {
+    StartMode::from_args(command.split_whitespace())
 }
 
 /// An entry Explorer has no twin for was never switched, so it reads on.
