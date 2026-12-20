@@ -8,9 +8,9 @@ export global Onboarding {
     in-out property <bool> open;
 
     in-out property <int> step;
-    // **The sole definition of how many panels there are**: the footer, the step dots and Rust's
-    // clamp all read it.
-    out property <int> step-count: 3;
+    // **The sole definition of how many panels there are**: the footer, the step dots and
+    // `advance`'s clamp all read it.
+    out property <int> step-count: 4;
 
     public function advance(delta: int) {
         root.step = clamp(root.step + delta, 0, root.step-count - 1);

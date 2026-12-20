@@ -1,0 +1,47 @@
+import { Settings } from "../../settings.slint";
+import { StartAtLoginChips, StartupText } from "../settings/startup-controls.slint";
+import { ToggleSwitch } from "../settings/toggle-switch.slint";
+import { OnboardingCard } from "onboarding-card.slint";
+import { OnboardingFeatureRow, OnboardingStackedFeatureRow } from "onboarding-feature-row.slint";
+
+// Components rather than mounts, for the reason `features-panel.slint` gives on `UpdateCheckRow`.
+component StartAtLoginRow inherits OnboardingStackedFeatureRow {
+    icon: "login";
+    label: StartupText.start-at-login-label;
+    description: StartupText.start-at-login-desc;
+    StartAtLoginChips { }
+}
+
+component CloseToTrayRow inherits OnboardingFeatureRow {
+    icon: "move_to_inbox";
+    label: StartupText.close-to-tray-label;
+    description: StartupText.close-to-tray-desc;
+    ToggleSwitch {
+        checked <=> Settings.close-to-tray;
+        toggled(v) => { Settings.close-to-tray-changed(v); }
+    }
+}
+
+// Step 4. Each control fires the callback its Settings row fires, so it needs no wiring of its own.
+export component OnboardingStartupPanel inherits OnboardingCard {
+    title: @tr("Startup");
+    summary: Settings.tray-active
+        ? @tr("Choose how Tunebirch starts, and whether closing its window keeps it running in the tray.")
+        : @tr("Choose how Tunebirch starts.");
+
+    // Hidden where it would change nothing: no login entry to write, or no tray to close into.
+    if Settings.start-at-login-supported: StartAtLoginRow { first: true; }
+
+    OnboardingFeatureRow {
+        first: !Settings.start-at-login-supported;
+        icon: "play_circle";
+        label: StartupText.resume-label;
+        description: StartupText.resume-desc;
+        ToggleSwitch {
+            checked <=> Settings.resume-on-startup;
+            toggled(v) => { Settings.resume-on-startup-changed(v); }
+        }
+    }
+
+    if Settings.tray-active: CloseToTrayRow { }
+}

@@ -7,7 +7,7 @@ use std::path::Path;
 use tunebirch_core::error::{AppError, AppResult};
 use tunebirch_core::utils::exe::is_dev_build;
 
-use crate::services::platform::launch::HIDDEN_FLAG;
+use crate::services::platform::launch::StartMode;
 use crate::services::platform::registry;
 
 pub(super) const SUPPORTED: bool = true;
@@ -27,22 +27,24 @@ const DEV_VALUE_NAME: &str = concat!(tunebirch_core::brand_name!(), " (developme
     clippy::unnecessary_wraps,
     reason = "Every platform's entry answers to one signature, and the autostart file's read can fail."
 )]
-pub(super) fn is_enabled() -> AppResult<bool> {
+pub(super) fn read() -> AppResult<Option<StartMode>> {
     let name = value_name();
-    let present = registry::read_user_string(RUN_KEY, name).is_some();
-    Ok(present && approved(registry::read_user_binary(APPROVED_KEY, name).as_deref()))
+    let Some(command) = registry::read_user_string(RUN_KEY, name) else {
+        return Ok(None);
+    };
+    let on = approved(registry::read_user_binary(APPROVED_KEY, name).as_deref());
+    Ok(on.then(|| StartMode::from_command_line(&command)))
 }
 
 /// Clears the twin too: a mark Task Manager or Settings left would keep the new entry off.
-pub(super) fn enable(exe: &Path) -> AppResult<()> {
-    rewrite(exe)?;
-    registry::delete_user_value(APPROVED_KEY, value_name())
-        .map_err(|e| AppError::io("clear the login entry's startup mark", e))
+pub(super) fn enable(exe: &Path, start: StartMode) -> AppResult<()> {
+    rewrite(exe, start)?;
+    clear_startup_mark(value_name())
 }
 
-pub(super) fn rewrite(exe: &Path) -> AppResult<()> {
+pub(super) fn rewrite(exe: &Path, start: StartMode) -> AppResult<()> {
     let name = value_name();
-    let command = format!("\"{}\" {HIDDEN_FLAG}", exe.display());
+    let command = command_for(exe, start);
     if registry::read_user_string(RUN_KEY, name).is_some_and(|current| current == command) {
         return Ok(());
     }
@@ -54,12 +56,21 @@ pub(super) fn disable() -> AppResult<()> {
     let name = value_name();
     registry::delete_user_value(RUN_KEY, name)
         .map_err(|e| AppError::io("delete the login entry", e))?;
+    clear_startup_mark(name)
+}
+
+fn clear_startup_mark(name: &str) -> AppResult<()> {
     registry::delete_user_value(APPROVED_KEY, name)
         .map_err(|e| AppError::io("clear the login entry's startup mark", e))
 }
 
 fn value_name() -> &'static str {
     if is_dev_build() { DEV_VALUE_NAME } else { VALUE_NAME }
+}
+
+/// Quoted so a path with a space reads as one program.
+fn command_for(exe: &Path, start: StartMode) -> String {
+    start.command_line(format!("\"{}\"", exe.display()))
 }
 
 /// An entry Explorer has no twin for was never switched, so it reads on.

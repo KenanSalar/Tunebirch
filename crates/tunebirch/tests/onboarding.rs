@@ -6,9 +6,9 @@
 
 use tunebirch_testkit::{UI_DIR, strip_line_comments};
 
-/// The card's own components. A floor rather than a list, so a sixth panel is covered on arrival,
-/// and low enough to survive two of the three panels being folded together, which is an ordinary
-/// edit rather than the walk's subject.
+/// The card's own components. A floor rather than a list, so a new panel is covered on arrival,
+/// and low enough to survive panels being folded together, which is an ordinary edit rather than
+/// the walk's subject.
 const MIN_ONBOARDING_SOURCES: usize = 3;
 
 const BOOT_UI: &str = include_str!("../src/boot/ui_setup/install.rs");
@@ -89,7 +89,7 @@ fn no_onboarding_component_carries_a_change_tracker() {
 
 /// The card paints *under* `DialogOverlay`, and the Escape chain answers in the same order.
 ///
-/// Step 2's folder picker raises a real `Dialog` when it fails, so a card mounted above the dialog
+/// Step 1's folder picker raises a real `Dialog` when it fails, so a card mounted above the dialog
 /// layer would cover the error it just caused and swallow the Escape meant to dismiss it. Both
 /// halves are one edit away from disagreeing and neither fails a build.
 #[test]

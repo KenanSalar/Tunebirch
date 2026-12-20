@@ -101,7 +101,7 @@ fn a_binary_value_reads_back_byte_for_byte() -> io::Result<()> {
     Ok(())
 }
 
-/// What the Start at Login switch shows after turning it off is this read.
+/// What the Start at Login picker shows after picking Off is this read.
 #[test]
 fn a_deleted_value_reads_as_none() -> io::Result<()> {
     let key = ScratchKey::new("deleted")?;

@@ -90,8 +90,7 @@ pub fn start_window(ui: &AppWindow, start: StartMode) -> Result<(), slint::Platf
 /// With no tray nothing could raise the window, so a hidden start shows it. The check is posted
 /// behind [`install`]'s, which on Windows and macOS creates the tray on the loop's first pass.
 fn start_hidden(ui: &AppWindow) {
-    HIDDEN_TO_TRAY.store(true, Ordering::Relaxed);
-    set_window_visible(ui, false);
+    mark_hidden_to_tray(ui);
 
     let weak = ui.as_weak();
     let posted = slint::invoke_from_event_loop(move || {
@@ -113,12 +112,14 @@ fn start_hidden(ui: &AppWindow) {
 /// dispatcher still borrows the window and Slint logs "references to the window still exist".
 pub fn hide_window(ui: &AppWindow) {
     match ui.window().hide() {
-        Ok(()) => {
-            HIDDEN_TO_TRAY.store(true, Ordering::Relaxed);
-            set_window_visible(ui, false);
-        }
+        Ok(()) => mark_hidden_to_tray(ui),
         Err(e) => log::warn!("tray: failed to hide the window: {}", describe(&e)),
     }
+}
+
+fn mark_hidden_to_tray(ui: &AppWindow) {
+    HIDDEN_TO_TRAY.store(true, Ordering::Relaxed);
+    set_window_visible(ui, false);
 }
 
 /// Shows the window again. Restoring from a minimize goes through `hide()` first, Wayland having

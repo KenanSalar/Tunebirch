@@ -1,0 +1,30 @@
+import { Settings } from "../../settings.slint";
+import { ChipGroup } from "chip-group.slint";
+
+// The words the Settings rows and the welcome card's startup step print, so a reworded label can't
+// leave the other on its old msgid.
+export global StartupText {
+    out property <string> start-at-login-label: @tr("Start at Login");
+    out property <string> start-at-login-desc: Settings.tray-active
+        ? @tr("Start Tunebirch when you log in, hidden in the system tray or with its window open.")
+        : @tr("Start Tunebirch when you log in. With no system tray icon active, its window opens either way.");
+    out property <string> resume-label: @tr("Resume on Startup");
+    out property <string> resume-desc: @tr("Automatically resume the last track from where you left off when the app starts");
+    out property <string> close-to-tray-label: @tr("Close to Tray");
+    out property <string> close-to-tray-desc: Settings.tray-active
+        ? @tr("Keep Tunebirch running in the system tray when you close the window, instead of quitting.")
+        : @tr("Available only while the system tray icon is active.");
+}
+
+// One list for both mounts, Rust mapping each chip by its position in it.
+export component StartAtLoginChips inherits ChipGroup {
+    options: [
+        @tr("Off"),
+        @tr("In the Tray"),
+        // Translators: how Tunebirch starts at login: with its window open.
+        @tr("Window Open"),
+    ];
+    manual: true;
+    selected-index: Settings.start-at-login-idx;
+    selected(i) => { Settings.start-at-login-changed(i); }
+}

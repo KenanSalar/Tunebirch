@@ -6,6 +6,7 @@ import { SettingRow } from "../../components/settings/setting-row.slint";
 import { SettingRowStacked } from "../../components/settings/setting-row-stacked.slint";
 import { ToggleSwitch } from "../../components/settings/toggle-switch.slint";
 import { SettingSlider } from "../../components/settings/setting-slider.slint";
+import { StartupText } from "../../components/settings/startup-controls.slint";
 
 // Two plain rows, plus crossfade, a cluster whose duration slider and sub-toggles mount only
 // while its toggle is on. Search visibility follows `language-section.slint`.
@@ -40,8 +41,6 @@ export component PlaybackSection inherits Rectangle {
     // search matches on.
     property <string> gapless-label: @tr("Gapless Playback");
     property <string> gapless-desc: @tr("Seamless transitions between tracks without silence gaps");
-    property <string> resume-label: @tr("Resume on Startup");
-    property <string> resume-desc: @tr("Automatically resume the last track from where you left off when the app starts");
     property <string> crossfade-label: @tr("Crossfade");
     property <string> crossfade-desc: @tr("Overlap the end of one track with the start of the next");
     property <string> crossfade-format-desc: @tr("Overlap the end of one track with the start of the next, unless the device has to change format between them");
@@ -58,7 +57,7 @@ export component PlaybackSection inherits Rectangle {
 
     // Per row, feeding both the inner `if` and the section's `has-matches`.
     property <bool> show-gapless: row-visible(gapless-label, gapless-desc);
-    property <bool> show-resume: row-visible(resume-label, resume-desc);
+    property <bool> show-resume: row-visible(StartupText.resume-label, StartupText.resume-desc);
     // The cluster searches as one unit: any of its labels reveals the toggle plus whichever
     // sub-rows are mounted, so every sub-row's pair is a term here. Left off, a sub-row is
     // reachable only by scrolling to it.
@@ -157,8 +156,8 @@ export component PlaybackSection inherits Rectangle {
 
         if root.show-resume: SettingRow {
             icon: "play_circle";
-            label: root.resume-label;
-            description: root.resume-desc;
+            label: StartupText.resume-label;
+            description: StartupText.resume-desc;
             ToggleSwitch {
                 checked <=> Settings.resume-on-startup;
                 toggled(v) => { Settings.resume-on-startup-changed(v); }

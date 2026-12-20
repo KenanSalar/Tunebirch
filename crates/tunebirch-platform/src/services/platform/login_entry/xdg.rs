@@ -8,8 +8,8 @@ use tunebirch_core::error::{AppError, AppResult};
 use tunebirch_core::utils::atomic_file;
 use tunebirch_core::utils::exe::is_dev_build;
 
-use crate::services::platform::desktop_entry;
-use crate::services::platform::launch::HIDDEN_FLAG;
+use crate::services::platform::desktop_entry::{self, LOGIN_MARK};
+use crate::services::platform::launch::StartMode;
 
 pub(super) const SUPPORTED: bool = true;
 
@@ -17,28 +17,36 @@ pub(super) const SUPPORTED: bool = true;
 const FILE_NAME: &str = concat!(tunebirch_core::brand_app_id!(), ".desktop");
 const DEV_FILE_NAME: &str = concat!(tunebirch_core::brand_app_id!(), ".Devel.desktop");
 
-pub(super) fn is_enabled() -> AppResult<bool> {
-    let path = entry_path()?;
-    match std::fs::read_to_string(&path) {
-        Ok(entry) => Ok(starts_hidden(&entry) && !is_disabled(&entry)),
-        Err(e) if e.kind() == ErrorKind::NotFound => Ok(false),
-        Err(e) => Err(AppError::io(format!("read {}", path.display()), e)),
+pub(super) fn read() -> AppResult<Option<StartMode>> {
+    let Some(entry) = read_entry(&entry_path()?)? else {
+        return Ok(None);
+    };
+    if is_disabled(&entry) {
+        return Ok(None);
     }
+    Ok(own_start(&entry))
 }
 
 /// The whole entry is written, which drops a disable mark along with the rest.
-pub(super) fn enable(exe: &Path) -> AppResult<()> {
-    rewrite(exe)
+pub(super) fn enable(exe: &Path, start: StartMode) -> AppResult<()> {
+    rewrite(exe, start)
 }
 
-pub(super) fn rewrite(exe: &Path) -> AppResult<()> {
-    let entry = desktop_entry::for_login(exe);
+pub(super) fn rewrite(exe: &Path, start: StartMode) -> AppResult<()> {
+    let entry = desktop_entry::for_login(exe, start);
     atomic_file::write_if_changed(&entry_path()?, entry.as_bytes())?;
     Ok(())
 }
 
+/// Leaves a launcher the desktop copied in: it reads off and is the user's to remove.
 pub(super) fn disable() -> AppResult<()> {
     let path = entry_path()?;
+    let Some(entry) = read_entry(&path)? else {
+        return Ok(());
+    };
+    if own_start(&entry).is_none() {
+        return Ok(());
+    }
     match std::fs::remove_file(&path) {
         Err(e) if e.kind() != ErrorKind::NotFound => {
             Err(AppError::io(format!("remove {}", path.display()), e))
@@ -55,11 +63,25 @@ fn entry_path() -> AppResult<PathBuf> {
     Ok(config.join("autostart").join(name))
 }
 
-/// The desktop's own autostart settings copy the launcher in under this same file name, and that
-/// copy opens the window: only an entry that starts hidden is ours to report or repoint.
-fn starts_hidden(entry: &str) -> bool {
-    main_group(entry)
-        .any(|(key, value)| key == "Exec" && value.split_whitespace().any(|arg| arg == HIDDEN_FLAG))
+fn read_entry(path: &Path) -> AppResult<Option<String>> {
+    match std::fs::read_to_string(path) {
+        Ok(entry) => Ok(Some(entry)),
+        Err(e) if e.kind() == ErrorKind::NotFound => Ok(None),
+        Err(e) => Err(AppError::io(format!("read {}", path.display()), e)),
+    }
+}
+
+/// How Tunebirch's own entry starts it, `None` for a launcher the desktop copied in under the same
+/// name. That copy keeps the launcher's flagless `Exec=`, so an unmarked hidden entry is ours too.
+fn own_start(entry: &str) -> Option<StartMode> {
+    let start = exec_start(entry);
+    let marked = main_group(entry).any(|pair| pair == (LOGIN_MARK, "true"));
+    (marked || start == StartMode::Hidden).then_some(start)
+}
+
+fn exec_start(entry: &str) -> StartMode {
+    let exec = main_group(entry).find_map(|(key, value)| (key == "Exec").then_some(value));
+    StartMode::from_command_line(exec.unwrap_or_default())
 }
 
 /// `Hidden=true`, the autostart spec's off. Not `X-GNOME-Autostart-enabled=false`: systemd's

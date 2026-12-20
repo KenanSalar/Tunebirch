@@ -1,6 +1,7 @@
 use std::path::PathBuf;
 
 use super::{DESKTOP_ENTRY, for_launcher, for_login};
+use crate::services::platform::launch::StartMode;
 
 #[test]
 fn for_launcher_swaps_the_packaged_command_for_the_absolute_path() {
@@ -66,7 +67,7 @@ fn for_launcher_escapes_a_backslash_for_both_unescaping_layers() {
 #[test]
 fn for_login_starts_the_binary_hidden_in_place_of_the_field_code() {
     let exec = PathBuf::from("/home/user/.local/share/Tunebirch/Tunebirch");
-    let rendered = for_login(&exec);
+    let rendered = for_login(&exec, StartMode::Hidden);
     assert!(
         rendered.contains("\nExec=/home/user/.local/share/Tunebirch/Tunebirch --hidden\n"),
         "a login start opens no files and draws no window; got:\n{rendered}"
@@ -78,7 +79,7 @@ fn for_login_starts_the_binary_hidden_in_place_of_the_field_code() {
 #[test]
 fn for_login_names_the_binary_in_try_exec_unquoted() {
     let exec = PathBuf::from("/home/User Name/.local/share/Tunebirch/Tunebirch");
-    let rendered = for_login(&exec);
+    let rendered = for_login(&exec, StartMode::Hidden);
     assert!(
         rendered.contains("\nTryExec=/home/User Name/.local/share/Tunebirch/Tunebirch\n"),
         "TryExec= must carry the bare path while Exec= quotes it; got:\n{rendered}"
@@ -88,7 +89,7 @@ fn for_login_names_the_binary_in_try_exec_unquoted() {
 #[test]
 fn for_login_escapes_a_backslash_in_try_exec_once() {
     let exec = PathBuf::from(r"/home/od\d/Tunebirch");
-    let rendered = for_login(&exec);
+    let rendered = for_login(&exec, StartMode::Hidden);
     assert!(
         rendered.contains(concat!("\nTryExec=", r"/home/od\\d/Tunebirch", "\n")),
         "a plain string unescapes once, so a literal backslash lands as two; got:\n{rendered}"

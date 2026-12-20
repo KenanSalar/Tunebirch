@@ -73,8 +73,9 @@ not at all, on at least one platform.
   Windows session end is one** (`platform::session_end`): an installer's Restart Manager or a
   logoff quits the copy whatever Close to Tray says, the `WM_CLOSE` it follows up with only hiding
   it.
-- **Start at Login is the OS's login entry, never a `settings.json` field** (`login_entry`). The
-  autostart file's name is spelled in `login_entry` and `uninstall-linux.sh`, the Run value's in
-  `login_entry` and `main.wxs`, and nothing pins either pair together.
+- **Start at Login is the OS's login entry, never a `settings.json` field** (`login_entry`), and so
+  is how a login start opens: the entry's command carries it. The autostart file's name is spelled
+  in `login_entry` and `uninstall-linux.sh`, the Run value's in `login_entry` and `main.wxs`, and
+  nothing pins either pair together.
 - **`player::engine::state::volume_to_amplitude` is the one volume conversion**, which the OS media
   panel and the device's own control both take; never re-roll `/ 100`.

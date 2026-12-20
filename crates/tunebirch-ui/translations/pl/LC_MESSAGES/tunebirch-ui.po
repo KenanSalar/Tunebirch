@@ -1422,6 +1422,7 @@ msgstr "Powtarzanie: wszystkie"
 #: ui/components/now-playing/flyout-presets.slint
 #: ui/components/now-playing/overflow-menu.slint
 #: ui/components/now-playing/visualizer-flyout.slint
+#: ui/components/settings/startup-controls.slint
 msgid "Off"
 msgstr "Wył."
 
@@ -1807,8 +1808,8 @@ msgid "Welcome to Tunebirch"
 msgstr "Witaj w aplikacji Tunebirch"
 
 #: ui/components/onboarding/onboarding-overlay.slint
-msgid "Three quick steps to set Tunebirch up. You can change any of it later in Settings."
-msgstr "Trzy szybkie kroki, aby skonfigurować aplikację Tunebirch. Wszystko możesz później zmienić w Ustawieniach."
+msgid "Four quick steps to set Tunebirch up. You can change any of it later in Settings."
+msgstr "Cztery szybkie kroki, aby skonfigurować aplikację Tunebirch. Wszystko możesz później zmienić w Ustawieniach."
 
 #: ui/components/onboarding/onboarding-overlay.slint
 msgid "Skip"
@@ -1817,6 +1818,18 @@ msgstr "Pomiń"
 #: ui/components/onboarding/onboarding-overlay.slint ui/globals/player.slint
 msgid "Next"
 msgstr "Dalej"
+
+#: ui/components/onboarding/startup-panel.slint
+msgid "Startup"
+msgstr "Uruchamianie"
+
+#: ui/components/onboarding/startup-panel.slint
+msgid "Choose how Tunebirch starts, and whether closing its window keeps it running in the tray."
+msgstr "Wybierz, jak uruchamia się aplikacja Tunebirch i czy po zamknięciu okna działa dalej w zasobniku systemowym."
+
+#: ui/components/onboarding/startup-panel.slint
+msgid "Choose how Tunebirch starts."
+msgstr "Wybierz, jak uruchamia się aplikacja Tunebirch."
 
 #. Translators: `{}` is how many items are selected
 #: ui/components/rating-menu-row.slint
@@ -2111,6 +2124,47 @@ msgstr "Pliki: {} / {} · {}"
 #: ui/components/settings/scan-progress.slint
 msgid "{} / {} files"
 msgstr "Pliki: {} / {}"
+
+#: ui/components/settings/startup-controls.slint
+msgid "Start at Login"
+msgstr "Uruchamiaj po zalogowaniu"
+
+#: ui/components/settings/startup-controls.slint
+msgid "Start Tunebirch when you log in, hidden in the system tray or with its window open."
+msgstr "Po zalogowaniu uruchamiaj aplikację Tunebirch, ukrytą w zasobniku systemowym lub z otwartym oknem."
+
+#: ui/components/settings/startup-controls.slint
+msgid "Start Tunebirch when you log in. With no system tray icon active, its window opens either way."
+msgstr "Po zalogowaniu uruchamiaj aplikację Tunebirch. Bez aktywnej ikony w zasobniku systemowym jej okno otworzy się w każdym przypadku."
+
+#: ui/components/settings/startup-controls.slint
+msgid "Resume on Startup"
+msgstr "Wznawiaj przy uruchomieniu"
+
+#: ui/components/settings/startup-controls.slint
+msgid "Automatically resume the last track from where you left off when the app starts"
+msgstr "Po uruchomieniu aplikacji automatycznie wznawiaj ostatni utwór od miejsca, w którym przerwano"
+
+#: ui/components/settings/startup-controls.slint
+msgid "Close to Tray"
+msgstr "Zamykaj do zasobnika"
+
+#: ui/components/settings/startup-controls.slint
+msgid "Keep Tunebirch running in the system tray when you close the window, instead of quitting."
+msgstr "Po zamknięciu okna pozostaw aplikację Tunebirch uruchomioną w zasobniku systemowym zamiast kończyć działanie."
+
+#: ui/components/settings/startup-controls.slint
+msgid "Available only while the system tray icon is active."
+msgstr "Dostępne tylko, gdy ikona w zasobniku systemowym jest aktywna."
+
+#: ui/components/settings/startup-controls.slint
+msgid "In the Tray"
+msgstr "W zasobniku"
+
+#. Translators: how Tunebirch starts at login: with its window open.
+#: ui/components/settings/startup-controls.slint
+msgid "Window Open"
+msgstr "Z otwartym oknem"
 
 #: ui/components/sort-menu-popup.slint
 msgid "Sort"
@@ -4170,14 +4224,6 @@ msgid "Seamless transitions between tracks without silence gaps"
 msgstr "Płynne przejścia między utworami bez przerw ciszy"
 
 #: ui/views/settings/playback-section.slint
-msgid "Resume on Startup"
-msgstr "Wznawiaj przy uruchomieniu"
-
-#: ui/views/settings/playback-section.slint
-msgid "Automatically resume the last track from where you left off when the app starts"
-msgstr "Po uruchomieniu aplikacji automatycznie wznawiaj ostatni utwór od miejsca, w którym przerwano"
-
-#: ui/views/settings/playback-section.slint
 msgid "Overlap the end of one track with the start of the next"
 msgstr "Nakładaj koniec utworu na początek następnego"
 
@@ -4554,30 +4600,6 @@ msgstr "Ikona w zasobniku systemowym"
 #: ui/views/settings/window-chrome-section.slint
 msgid "Show a Tunebirch icon in the system tray with playback controls."
 msgstr "Pokazuj ikonę aplikacji Tunebirch w zasobniku systemowym z elementami sterowania odtwarzaniem."
-
-#: ui/views/settings/window-chrome-section.slint
-msgid "Close to Tray"
-msgstr "Zamykaj do zasobnika"
-
-#: ui/views/settings/window-chrome-section.slint
-msgid "Keep Tunebirch running in the system tray when you close the window, instead of quitting."
-msgstr "Po zamknięciu okna pozostaw aplikację Tunebirch uruchomioną w zasobniku systemowym zamiast kończyć działanie."
-
-#: ui/views/settings/window-chrome-section.slint
-msgid "Available only while the system tray icon is active."
-msgstr "Dostępne tylko, gdy ikona w zasobniku systemowym jest aktywna."
-
-#: ui/views/settings/window-chrome-section.slint
-msgid "Start at Login"
-msgstr "Uruchamiaj po zalogowaniu"
-
-#: ui/views/settings/window-chrome-section.slint
-msgid "Start Tunebirch in the system tray when you log in, without opening its window."
-msgstr "Po zalogowaniu uruchamiaj aplikację Tunebirch w zasobniku systemowym, bez otwierania jej okna."
-
-#: ui/views/settings/window-chrome-section.slint
-msgid "Start Tunebirch when you log in. With no system tray icon active, its window opens."
-msgstr "Po zalogowaniu uruchamiaj aplikację Tunebirch. Bez aktywnej ikony w zasobniku systemowym otworzy się jej okno."
 
 #: ui/views/settings/window-chrome-section.slint
 msgid "Switching to the native title bar requires restarting Tunebirch. Restart now?"

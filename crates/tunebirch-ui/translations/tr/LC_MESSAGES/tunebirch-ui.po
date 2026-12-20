@@ -1413,6 +1413,7 @@ msgstr "Tekrarla: tümü"
 #: ui/components/now-playing/flyout-presets.slint
 #: ui/components/now-playing/overflow-menu.slint
 #: ui/components/now-playing/visualizer-flyout.slint
+#: ui/components/settings/startup-controls.slint
 msgid "Off"
 msgstr "Kapalı"
 
@@ -1797,8 +1798,8 @@ msgid "Welcome to Tunebirch"
 msgstr "Tunebirch uygulamasına hoş geldiniz"
 
 #: ui/components/onboarding/onboarding-overlay.slint
-msgid "Three quick steps to set Tunebirch up. You can change any of it later in Settings."
-msgstr "Tunebirch uygulamasını kurmak için üç kısa adım. Hepsini daha sonra Ayarlar'dan değiştirebilirsiniz."
+msgid "Four quick steps to set Tunebirch up. You can change any of it later in Settings."
+msgstr "Tunebirch uygulamasını kurmak için dört kısa adım. Hepsini daha sonra Ayarlar'dan değiştirebilirsiniz."
 
 #: ui/components/onboarding/onboarding-overlay.slint
 msgid "Skip"
@@ -1807,6 +1808,18 @@ msgstr "Atla"
 #: ui/components/onboarding/onboarding-overlay.slint ui/globals/player.slint
 msgid "Next"
 msgstr "Sonraki"
+
+#: ui/components/onboarding/startup-panel.slint
+msgid "Startup"
+msgstr "Başlangıç"
+
+#: ui/components/onboarding/startup-panel.slint
+msgid "Choose how Tunebirch starts, and whether closing its window keeps it running in the tray."
+msgstr "Tunebirch uygulamasının nasıl başlayacağını ve penceresini kapattığınızda sistem tepsisinde çalışmaya devam edip etmeyeceğini seçin."
+
+#: ui/components/onboarding/startup-panel.slint
+msgid "Choose how Tunebirch starts."
+msgstr "Tunebirch uygulamasının nasıl başlayacağını seçin."
 
 #. Translators: `{}` is how many items are selected
 #: ui/components/rating-menu-row.slint
@@ -2098,6 +2111,47 @@ msgstr "{} / {} dosya · {}"
 #: ui/components/settings/scan-progress.slint
 msgid "{} / {} files"
 msgstr "{} / {} dosya"
+
+#: ui/components/settings/startup-controls.slint
+msgid "Start at Login"
+msgstr "Oturum Açılışında Başlat"
+
+#: ui/components/settings/startup-controls.slint
+msgid "Start Tunebirch when you log in, hidden in the system tray or with its window open."
+msgstr "Oturum açtığınızda Tunebirch uygulamasını sistem tepsisinde gizli olarak veya penceresi açık şekilde başlat."
+
+#: ui/components/settings/startup-controls.slint
+msgid "Start Tunebirch when you log in. With no system tray icon active, its window opens either way."
+msgstr "Oturum açtığınızda Tunebirch uygulamasını başlat. Etkin bir sistem tepsisi simgesi yoksa penceresi her durumda açılır."
+
+#: ui/components/settings/startup-controls.slint
+msgid "Resume on Startup"
+msgstr "Başlangıçta Devam Et"
+
+#: ui/components/settings/startup-controls.slint
+msgid "Automatically resume the last track from where you left off when the app starts"
+msgstr "Uygulama başladığında son parçayı kaldığın yerden otomatik olarak devam ettir"
+
+#: ui/components/settings/startup-controls.slint
+msgid "Close to Tray"
+msgstr "Sistem Tepsisine Kapat"
+
+#: ui/components/settings/startup-controls.slint
+msgid "Keep Tunebirch running in the system tray when you close the window, instead of quitting."
+msgstr "Pencereyi kapattığınızda Tunebirch uygulamasından çıkmak yerine sistem tepsisinde çalışır durumda tut."
+
+#: ui/components/settings/startup-controls.slint
+msgid "Available only while the system tray icon is active."
+msgstr "Yalnızca sistem tepsisi simgesi etkinken kullanılabilir."
+
+#: ui/components/settings/startup-controls.slint
+msgid "In the Tray"
+msgstr "Sistem Tepsisinde"
+
+#. Translators: how Tunebirch starts at login: with its window open.
+#: ui/components/settings/startup-controls.slint
+msgid "Window Open"
+msgstr "Pencere Açık"
 
 #: ui/components/sort-menu-popup.slint
 msgid "Sort"
@@ -4123,14 +4177,6 @@ msgid "Seamless transitions between tracks without silence gaps"
 msgstr "Parçalar arasında sessizlik olmadan kesintisiz geçişler"
 
 #: ui/views/settings/playback-section.slint
-msgid "Resume on Startup"
-msgstr "Başlangıçta Devam Et"
-
-#: ui/views/settings/playback-section.slint
-msgid "Automatically resume the last track from where you left off when the app starts"
-msgstr "Uygulama başladığında son parçayı kaldığın yerden otomatik olarak devam ettir"
-
-#: ui/views/settings/playback-section.slint
 msgid "Overlap the end of one track with the start of the next"
 msgstr "Bir parçanın sonunu sonraki parçanın başıyla üst üste bindir"
 
@@ -4507,30 +4553,6 @@ msgstr "Sistem Tepsisi Simgesi"
 #: ui/views/settings/window-chrome-section.slint
 msgid "Show a Tunebirch icon in the system tray with playback controls."
 msgstr "Sistem tepsisinde oynatma denetimleriyle bir Tunebirch simgesi göster."
-
-#: ui/views/settings/window-chrome-section.slint
-msgid "Close to Tray"
-msgstr "Sistem Tepsisine Kapat"
-
-#: ui/views/settings/window-chrome-section.slint
-msgid "Keep Tunebirch running in the system tray when you close the window, instead of quitting."
-msgstr "Pencereyi kapattığınızda Tunebirch uygulamasından çıkmak yerine sistem tepsisinde çalışır durumda tut."
-
-#: ui/views/settings/window-chrome-section.slint
-msgid "Available only while the system tray icon is active."
-msgstr "Yalnızca sistem tepsisi simgesi etkinken kullanılabilir."
-
-#: ui/views/settings/window-chrome-section.slint
-msgid "Start at Login"
-msgstr "Oturum Açılışında Başlat"
-
-#: ui/views/settings/window-chrome-section.slint
-msgid "Start Tunebirch in the system tray when you log in, without opening its window."
-msgstr "Oturum açtığınızda Tunebirch uygulamasını penceresini açmadan sistem tepsisinde başlat."
-
-#: ui/views/settings/window-chrome-section.slint
-msgid "Start Tunebirch when you log in. With no system tray icon active, its window opens."
-msgstr "Oturum açtığınızda Tunebirch uygulamasını başlat. Etkin bir sistem tepsisi simgesi yoksa penceresi açılır."
 
 #: ui/views/settings/window-chrome-section.slint
 msgid "Switching to the native title bar requires restarting Tunebirch. Restart now?"

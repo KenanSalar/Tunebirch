@@ -1396,6 +1396,7 @@ msgstr "Lặp lại: tất cả"
 #: ui/components/now-playing/flyout-presets.slint
 #: ui/components/now-playing/overflow-menu.slint
 #: ui/components/now-playing/visualizer-flyout.slint
+#: ui/components/settings/startup-controls.slint
 msgid "Off"
 msgstr "Tắt"
 
@@ -1777,8 +1778,8 @@ msgid "Welcome to Tunebirch"
 msgstr "Chào mừng đến với Tunebirch"
 
 #: ui/components/onboarding/onboarding-overlay.slint
-msgid "Three quick steps to set Tunebirch up. You can change any of it later in Settings."
-msgstr "Ba bước nhanh để thiết lập Tunebirch. Bạn có thể thay đổi mọi thứ sau này trong phần Cài đặt."
+msgid "Four quick steps to set Tunebirch up. You can change any of it later in Settings."
+msgstr "Bốn bước nhanh để thiết lập Tunebirch. Bạn có thể thay đổi mọi thứ sau này trong phần Cài đặt."
 
 #: ui/components/onboarding/onboarding-overlay.slint
 msgid "Skip"
@@ -1787,6 +1788,18 @@ msgstr "Bỏ qua"
 #: ui/components/onboarding/onboarding-overlay.slint ui/globals/player.slint
 msgid "Next"
 msgstr "Tiếp theo"
+
+#: ui/components/onboarding/startup-panel.slint
+msgid "Startup"
+msgstr "Khởi động"
+
+#: ui/components/onboarding/startup-panel.slint
+msgid "Choose how Tunebirch starts, and whether closing its window keeps it running in the tray."
+msgstr "Chọn cách Tunebirch khởi động và việc nó có tiếp tục chạy trong khay hệ thống khi bạn đóng cửa sổ hay không."
+
+#: ui/components/onboarding/startup-panel.slint
+msgid "Choose how Tunebirch starts."
+msgstr "Chọn cách Tunebirch khởi động."
 
 #. Translators: `{}` is how many items are selected
 #: ui/components/rating-menu-row.slint
@@ -2073,6 +2086,47 @@ msgstr "{} / {} tệp · {}"
 #: ui/components/settings/scan-progress.slint
 msgid "{} / {} files"
 msgstr "{} / {} tệp"
+
+#: ui/components/settings/startup-controls.slint
+msgid "Start at Login"
+msgstr "Khởi động khi đăng nhập"
+
+#: ui/components/settings/startup-controls.slint
+msgid "Start Tunebirch when you log in, hidden in the system tray or with its window open."
+msgstr "Khởi động Tunebirch khi bạn đăng nhập, ẩn trong khay hệ thống hoặc mở sẵn cửa sổ."
+
+#: ui/components/settings/startup-controls.slint
+msgid "Start Tunebirch when you log in. With no system tray icon active, its window opens either way."
+msgstr "Khởi động Tunebirch khi bạn đăng nhập. Nếu không có biểu tượng khay hệ thống nào đang bật, cửa sổ vẫn sẽ mở ra."
+
+#: ui/components/settings/startup-controls.slint
+msgid "Resume on Startup"
+msgstr "Tiếp tục phát khi khởi động"
+
+#: ui/components/settings/startup-controls.slint
+msgid "Automatically resume the last track from where you left off when the app starts"
+msgstr "Tự động phát tiếp bản nhạc cuối cùng từ chỗ bạn dừng khi ứng dụng khởi động"
+
+#: ui/components/settings/startup-controls.slint
+msgid "Close to Tray"
+msgstr "Đóng xuống khay"
+
+#: ui/components/settings/startup-controls.slint
+msgid "Keep Tunebirch running in the system tray when you close the window, instead of quitting."
+msgstr "Giữ Tunebirch chạy trong khay hệ thống khi bạn đóng cửa sổ, thay vì thoát."
+
+#: ui/components/settings/startup-controls.slint
+msgid "Available only while the system tray icon is active."
+msgstr "Chỉ khả dụng khi biểu tượng khay hệ thống đang bật."
+
+#: ui/components/settings/startup-controls.slint
+msgid "In the Tray"
+msgstr "Trong khay"
+
+#. Translators: how Tunebirch starts at login: with its window open.
+#: ui/components/settings/startup-controls.slint
+msgid "Window Open"
+msgstr "Mở cửa sổ"
 
 #: ui/components/sort-menu-popup.slint
 msgid "Sort"
@@ -4050,14 +4104,6 @@ msgid "Seamless transitions between tracks without silence gaps"
 msgstr "Chuyển tiếp giữa các bản nhạc không có khoảng lặng"
 
 #: ui/views/settings/playback-section.slint
-msgid "Resume on Startup"
-msgstr "Tiếp tục phát khi khởi động"
-
-#: ui/views/settings/playback-section.slint
-msgid "Automatically resume the last track from where you left off when the app starts"
-msgstr "Tự động phát tiếp bản nhạc cuối cùng từ chỗ bạn dừng khi ứng dụng khởi động"
-
-#: ui/views/settings/playback-section.slint
 msgid "Overlap the end of one track with the start of the next"
 msgstr "Chồng phần cuối của bản nhạc này lên phần đầu của bản tiếp theo"
 
@@ -4434,30 +4480,6 @@ msgstr "Biểu tượng khay hệ thống"
 #: ui/views/settings/window-chrome-section.slint
 msgid "Show a Tunebirch icon in the system tray with playback controls."
 msgstr "Hiện biểu tượng Tunebirch trong khay hệ thống kèm các nút điều khiển phát nhạc."
-
-#: ui/views/settings/window-chrome-section.slint
-msgid "Close to Tray"
-msgstr "Đóng xuống khay"
-
-#: ui/views/settings/window-chrome-section.slint
-msgid "Keep Tunebirch running in the system tray when you close the window, instead of quitting."
-msgstr "Giữ Tunebirch chạy trong khay hệ thống khi bạn đóng cửa sổ, thay vì thoát."
-
-#: ui/views/settings/window-chrome-section.slint
-msgid "Available only while the system tray icon is active."
-msgstr "Chỉ khả dụng khi biểu tượng khay hệ thống đang bật."
-
-#: ui/views/settings/window-chrome-section.slint
-msgid "Start at Login"
-msgstr "Khởi động khi đăng nhập"
-
-#: ui/views/settings/window-chrome-section.slint
-msgid "Start Tunebirch in the system tray when you log in, without opening its window."
-msgstr "Khởi động Tunebirch trong khay hệ thống khi bạn đăng nhập, không mở cửa sổ."
-
-#: ui/views/settings/window-chrome-section.slint
-msgid "Start Tunebirch when you log in. With no system tray icon active, its window opens."
-msgstr "Khởi động Tunebirch khi bạn đăng nhập. Nếu không có biểu tượng khay hệ thống nào đang bật, cửa sổ sẽ mở ra."
 
 #: ui/views/settings/window-chrome-section.slint
 msgid "Switching to the native title bar requires restarting Tunebirch. Restart now?"
