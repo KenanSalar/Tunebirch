@@ -7,11 +7,9 @@ const CALLBACKS: &str = include_str!("../callbacks/mod.rs");
 /// silently rewrite what these assert.
 const PANELS: usize = 4;
 
-/// `Onboarding.step-count` is the sole definition of how many panels there are, but the overlay
-/// spells out one branch per panel.
-///
-/// So the two have to agree and nothing in the build notices when they don't: a panel without a
-/// bump is unreachable, and a bump without a branch shows an empty card with a live Done button.
+/// The overlay spells out one branch per panel, so `Onboarding.step-count` and the branches have
+/// to agree, and nothing in the build notices when they don't: a panel without a bump is
+/// unreachable, and a bump without a branch shows an empty card with a live Done button.
 #[test]
 fn the_step_count_matches_the_panels() {
     let declared = GLOBAL
