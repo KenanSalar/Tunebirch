@@ -14,7 +14,7 @@
 //! - **`debug`**: what the user did, as a narrative: one line per class of action at the seam
 //!   every path funnels through, and **nothing on a timer, frame or keystroke**. The *action*,
 //!   never the widget: a play/pause line at the button misses the shortcut, the tray, the media
-//!   keys and Now Playing. `trace` is unused, hence [`VERBOSE_LEVEL`] stopping here.
+//!   keys and Now Playing. `trace` is unused, hence `VERBOSE_LEVEL` stopping here.
 //!
 //! One writer, `single_instance` forwarding a second launch before `install` runs. Nothing here
 //! defends the file though: an unmakeable claim boots anyway.

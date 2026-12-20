@@ -33,7 +33,7 @@ pub(super) fn read() -> AppResult<Option<StartMode>> {
         return Ok(None);
     };
     let on = approved(registry::read_user_binary(APPROVED_KEY, name).as_deref());
-    Ok(on.then(|| start_of(&command)))
+    Ok(on.then(|| StartMode::from_command_line(&command)))
 }
 
 /// Clears the twin too: a mark Task Manager or Settings left would keep the new entry off.
@@ -68,10 +68,6 @@ fn value_name() -> &'static str {
 /// Quoted so a path with a space reads as one program.
 fn command_for(exe: &Path, start: StartMode) -> String {
     start.command_line(format!("\"{}\"", exe.display()))
-}
-
-fn start_of(command: &str) -> StartMode {
-    StartMode::from_args(command.split_whitespace())
 }
 
 /// An entry Explorer has no twin for was never switched, so it reads on.

@@ -1,6 +1,6 @@
 use std::path::Path;
 
-use super::{approved, command_for, start_of};
+use super::{approved, command_for};
 use crate::services::platform::launch::StartMode;
 
 #[test]
@@ -32,16 +32,5 @@ fn the_command_quotes_the_program_and_carries_the_flag_only_when_hidden() {
         (StartMode::Hidden, r#""C:\Program Files\Tunebirch\Tunebirch.exe" --hidden"#),
     ] {
         assert_eq!(command_for(exe, start), command, "{start:?}");
-    }
-}
-
-/// Boot's refresh rewrites the entry in the mode read here, so a misread flips the user's pick.
-#[test]
-fn a_command_reads_hidden_only_when_it_carries_the_flag() {
-    for (command, start) in [
-        (r#""C:\Program Files\Tunebirch\Tunebirch.exe""#, StartMode::Shown),
-        (r#""C:\Program Files\Tunebirch\Tunebirch.exe" --hidden"#, StartMode::Hidden),
-    ] {
-        assert_eq!(start_of(command), start, "{command}");
     }
 }

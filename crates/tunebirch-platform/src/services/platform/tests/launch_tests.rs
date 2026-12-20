@@ -19,6 +19,17 @@ fn the_hidden_flag_starts_hidden_wherever_it_stands() {
     }
 }
 
+/// Boot's refresh rewrites a login entry in the mode read here, so a misread flips the user's pick.
+#[test]
+fn a_command_line_reads_hidden_only_when_it_carries_the_flag() {
+    for (command, start) in [
+        (r#""C:\Program Files\Tunebirch\Tunebirch.exe""#, StartMode::Shown),
+        (r#""C:\Program Files\Tunebirch\Tunebirch.exe" --hidden"#, StartMode::Hidden),
+    ] {
+        assert_eq!(StartMode::from_command_line(command), start, "{command}");
+    }
+}
+
 /// A flag taken for a file would be handed to a running copy to open, raising its window.
 #[test]
 fn a_launch_keeps_its_library_files_but_not_the_flag() {

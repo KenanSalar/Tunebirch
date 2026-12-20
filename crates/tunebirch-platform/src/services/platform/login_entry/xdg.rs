@@ -81,7 +81,7 @@ fn own_start(entry: &str) -> Option<StartMode> {
 
 fn exec_start(entry: &str) -> StartMode {
     let exec = main_group(entry).find_map(|(key, value)| (key == "Exec").then_some(value));
-    StartMode::from_args(exec.unwrap_or_default().split_whitespace())
+    StartMode::from_command_line(exec.unwrap_or_default())
 }
 
 /// `Hidden=true`, the autostart spec's off. Not `X-GNOME-Autostart-enabled=false`: systemd's

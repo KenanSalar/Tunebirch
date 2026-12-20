@@ -77,8 +77,8 @@ Paths below are under `crates/`, and `…` stands for `src/services/platform/` i
 | `tunebirch-ui/ui/components/onboarding/startup-panel.slint` | The welcome card's Startup step |
 | `tunebirch-ui/ui/components/onboarding/onboarding-feature-row.slint` | `OnboardingFeatureRow` and its stacked twin, sharing the glyph and copy columns |
 
-Lines now (`wc -l`): `launch.rs` 76, `desktop_entry.rs` 68, `login_entry/mod.rs` 52, `xdg.rs` 108,
-`run_key.rs` 75, `unsupported.rs` 28, `login_start.rs` 112, `settings.slint` 669,
+Lines now (`wc -l`): `launch.rs` 81, `desktop_entry.rs` 68, `login_entry/mod.rs` 52, `xdg.rs` 108,
+`run_key.rs` 80, `unsupported.rs` 28, `login_start.rs` 112, `settings.slint` 669,
 `window-chrome-section.slint` 336, `startup-controls.slint` 30, `startup-panel.slint` 47,
 `onboarding-feature-row.slint` 100, `onboarding-overlay.slint` 160. Nothing comes near 800.
 

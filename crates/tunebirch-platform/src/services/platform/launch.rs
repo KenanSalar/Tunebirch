@@ -24,6 +24,11 @@ impl StartMode {
         }
     }
 
+    /// The mode a [`Self::command_line`] reads back as.
+    pub fn from_command_line(command: &str) -> Self {
+        Self::from_args(command.split_whitespace())
+    }
+
     /// `program`, already quoted for its command line, then this mode's flag.
     pub fn command_line(self, mut program: String) -> String {
         match self {
