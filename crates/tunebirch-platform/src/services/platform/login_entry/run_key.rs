@@ -39,8 +39,7 @@ pub(super) fn read() -> AppResult<Option<StartMode>> {
 /// Clears the twin too: a mark Task Manager or Settings left would keep the new entry off.
 pub(super) fn enable(exe: &Path, start: StartMode) -> AppResult<()> {
     rewrite(exe, start)?;
-    registry::delete_user_value(APPROVED_KEY, value_name())
-        .map_err(|e| AppError::io("clear the login entry's startup mark", e))
+    clear_startup_mark(value_name())
 }
 
 pub(super) fn rewrite(exe: &Path, start: StartMode) -> AppResult<()> {
@@ -57,6 +56,10 @@ pub(super) fn disable() -> AppResult<()> {
     let name = value_name();
     registry::delete_user_value(RUN_KEY, name)
         .map_err(|e| AppError::io("delete the login entry", e))?;
+    clear_startup_mark(name)
+}
+
+fn clear_startup_mark(name: &str) -> AppResult<()> {
     registry::delete_user_value(APPROVED_KEY, name)
         .map_err(|e| AppError::io("clear the login entry's startup mark", e))
 }
