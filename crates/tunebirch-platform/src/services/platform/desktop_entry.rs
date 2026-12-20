@@ -21,8 +21,8 @@ pub(super) fn for_launcher(exe: &Path) -> String {
     DESKTOP_ENTRY.replace(PACKAGED_EXEC, &format!("Exec={command} %F"))
 }
 
-/// Starts the binary as `start` says. `TryExec=` has the session skip the entry once the binary is
-/// gone, which no package's uninstall can clear out of a user's config.
+/// The login entry for `exe`. `TryExec=` has the session skip it once the binary is gone:
+/// removing a system package or deleting an `AppImage` leaves it in the user's config.
 pub(super) fn for_login(exe: &Path, start: StartMode) -> String {
     let path = exe.display().to_string();
     let command = start.command_line(quote_exec(&path));

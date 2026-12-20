@@ -38,7 +38,7 @@ pub(super) fn rewrite(exe: &Path, start: StartMode) -> AppResult<()> {
     Ok(())
 }
 
-/// Only Tunebirch's own: a launcher the desktop copied in reads off and is the user's to remove.
+/// Leaves a launcher the desktop copied in: it reads off and is the user's to remove.
 pub(super) fn disable() -> AppResult<()> {
     let path = entry_path()?;
     let Some(entry) = read_entry(&path)? else {
@@ -72,7 +72,7 @@ fn read_entry(path: &Path) -> AppResult<Option<String>> {
 }
 
 /// How Tunebirch's own entry starts it, `None` for a launcher the desktop copied in under the same
-/// name. An unmarked entry that starts hidden is ours too: that copy never carries the flag.
+/// name. That copy keeps the launcher's flagless `Exec=`, so an unmarked hidden entry is ours too.
 fn own_start(entry: &str) -> Option<StartMode> {
     let start = exec_start(entry);
     let marked = main_group(entry).any(|pair| pair == (LOGIN_MARK, "true"));

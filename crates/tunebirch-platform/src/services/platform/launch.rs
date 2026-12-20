@@ -24,11 +24,15 @@ impl StartMode {
         }
     }
 
-    /// `program`, quoted as its command line needs, then this mode's flag.
-    pub fn command_line(self, program: String) -> String {
+    /// `program`, already quoted for its command line, then this mode's flag.
+    pub fn command_line(self, mut program: String) -> String {
         match self {
             Self::Shown => program,
-            Self::Hidden => format!("{program} {HIDDEN_FLAG}"),
+            Self::Hidden => {
+                program.push(' ');
+                program.push_str(HIDDEN_FLAG);
+                program
+            }
         }
     }
 }

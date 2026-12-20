@@ -70,8 +70,8 @@ Paths below are under `crates/`, and `…` stands for `src/services/platform/` i
 | `tunebirch-ui/ui/settings.slint` | `start-at-login-idx` and `start-at-login-changed(int)` in place of the bool pair |
 | `tunebirch-ui/ui/views/settings/window-chrome-section.slint` | The row, now a `SettingRowStacked` holding a `ChipGroup` |
 
-Lines now (`wc -l`): `launch.rs` 58, `desktop_entry.rs` 64, `login_entry/mod.rs` 51, `xdg.rs` 86,
-`run_key.rs` 72, `unsupported.rs` 26, `login_start.rs` 91, `settings.slint` 669,
+Lines now (`wc -l`): `launch.rs` 76, `desktop_entry.rs` 68, `login_entry/mod.rs` 52, `xdg.rs` 108,
+`run_key.rs` 75, `unsupported.rs` 28, `login_start.rs` 92, `settings.slint` 669,
 `window-chrome-section.slint` 346. Nothing comes near 800.
 
 Duplication collapsed first, in Phase 1:

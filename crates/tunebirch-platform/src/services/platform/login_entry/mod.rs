@@ -1,5 +1,5 @@
 //! The entry that starts Tunebirch at login, and how its window opens. The entry is the setting:
-//! nothing in `settings.json` mirrors it, so one another tool switched off reads off here too.
+//! nothing in `settings.json` mirrors it, so an entry another tool switched off reads off here too.
 //!
 //! A development build keeps an entry of its own, as it keeps a data folder of its own, so its
 //! switch can't take over the installed app's.
