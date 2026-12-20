@@ -1422,6 +1422,7 @@ msgstr "Повтор: усі"
 #: ui/components/now-playing/flyout-presets.slint
 #: ui/components/now-playing/overflow-menu.slint
 #: ui/components/now-playing/visualizer-flyout.slint
+#: ui/views/settings/window-chrome-section.slint
 msgid "Off"
 msgstr "Вимк."
 
@@ -4572,12 +4573,12 @@ msgid "Start at Login"
 msgstr "Запускати під час входу в систему"
 
 #: ui/views/settings/window-chrome-section.slint
-msgid "Start Tunebirch in the system tray when you log in, without opening its window."
-msgstr "Запускати Tunebirch у системному лотку під час входу в систему, не відкриваючи вікно."
+msgid "Start Tunebirch when you log in, hidden in the system tray or with its window open."
+msgstr "Запускати Tunebirch під час входу в систему, згорнутим у системний лоток або з відкритим вікном."
 
 #: ui/views/settings/window-chrome-section.slint
-msgid "Start Tunebirch when you log in. With no system tray icon active, its window opens."
-msgstr "Запускати Tunebirch під час входу в систему. Якщо значок у системному лотку не ввімкнено, відкриється вікно."
+msgid "Start Tunebirch when you log in. With no system tray icon active, its window opens either way."
+msgstr "Запускати Tunebirch під час входу в систему. Якщо значок у системному лотку не ввімкнено, вікно відкриється в будь-якому разі."
 
 #: ui/views/settings/window-chrome-section.slint
 msgid "Switching to the native title bar requires restarting Tunebirch. Restart now?"
@@ -4602,3 +4603,12 @@ msgstr "Праворуч"
 #: ui/views/settings/window-chrome-section.slint
 msgid "Changing the system tray icon requires restarting Tunebirch. Restart now?"
 msgstr "Щоб змінити значок у системному лотку, потрібно перезапустити Tunebirch. Перезапустити зараз?"
+
+#: ui/views/settings/window-chrome-section.slint
+msgid "In the Tray"
+msgstr "У лотку"
+
+#. Translators: how Tunebirch starts at login: with its window open.
+#: ui/views/settings/window-chrome-section.slint
+msgid "Window Open"
+msgstr "З відкритим вікном"

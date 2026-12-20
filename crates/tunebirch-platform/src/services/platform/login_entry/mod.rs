@@ -2,7 +2,7 @@
 //! nothing in `settings.json` mirrors it, so an entry another tool switched off reads off here too.
 //!
 //! A development build keeps an entry of its own, as it keeps a data folder of its own, so its
-//! switch can't take over the installed app's.
+//! Start at Login can't take over the installed app's.
 
 cfg_select! {
     target_os = "linux" => {

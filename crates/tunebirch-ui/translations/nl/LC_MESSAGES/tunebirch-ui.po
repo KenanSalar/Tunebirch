@@ -1409,6 +1409,7 @@ msgstr "Herhalen: alles"
 #: ui/components/now-playing/flyout-presets.slint
 #: ui/components/now-playing/overflow-menu.slint
 #: ui/components/now-playing/visualizer-flyout.slint
+#: ui/views/settings/window-chrome-section.slint
 msgid "Off"
 msgstr "Uit"
 
@@ -4512,12 +4513,12 @@ msgid "Start at Login"
 msgstr "Starten bij aanmelden"
 
 #: ui/views/settings/window-chrome-section.slint
-msgid "Start Tunebirch in the system tray when you log in, without opening its window."
-msgstr "Start Tunebirch in het systeemvak wanneer je je aanmeldt, zonder het venster te openen."
+msgid "Start Tunebirch when you log in, hidden in the system tray or with its window open."
+msgstr "Start Tunebirch wanneer je je aanmeldt, verborgen in het systeemvak of met het venster geopend."
 
 #: ui/views/settings/window-chrome-section.slint
-msgid "Start Tunebirch when you log in. With no system tray icon active, its window opens."
-msgstr "Start Tunebirch wanneer je je aanmeldt. Zonder actief pictogram in het systeemvak opent het venster."
+msgid "Start Tunebirch when you log in. With no system tray icon active, its window opens either way."
+msgstr "Start Tunebirch wanneer je je aanmeldt. Zonder actief pictogram in het systeemvak opent het venster hoe dan ook."
 
 #: ui/views/settings/window-chrome-section.slint
 msgid "Switching to the native title bar requires restarting Tunebirch. Restart now?"
@@ -4542,3 +4543,12 @@ msgstr "Rechts"
 #: ui/views/settings/window-chrome-section.slint
 msgid "Changing the system tray icon requires restarting Tunebirch. Restart now?"
 msgstr "Het pictogram in het systeemvak wijzigen vereist dat Tunebirch opnieuw start. Nu opnieuw starten?"
+
+#: ui/views/settings/window-chrome-section.slint
+msgid "In the Tray"
+msgstr "In systeemvak"
+
+#. Translators: how Tunebirch starts at login: with its window open.
+#: ui/views/settings/window-chrome-section.slint
+msgid "Window Open"
+msgstr "Venster open"

@@ -3,7 +3,7 @@
 Status: in progress. Each phase is ticked here in its own change.
 
 - [x] Phase 1: the login entry records how it starts
-- [ ] Phase 2: the Start at Login picker
+- [x] Phase 2: the Start at Login picker
 - [ ] Phase 3: Tests
 
 ## What changes for the user

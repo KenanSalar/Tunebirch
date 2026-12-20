@@ -1,4 +1,4 @@
-//! No login entry: the switch is hidden, so only boot's refresh reads here, finding nothing on.
+//! No login entry: the picker is hidden, so only boot's refresh reads here, finding nothing on.
 
 use std::path::Path;
 

@@ -1411,6 +1411,7 @@ msgstr "Ismétlés: összes"
 #: ui/components/now-playing/flyout-presets.slint
 #: ui/components/now-playing/overflow-menu.slint
 #: ui/components/now-playing/visualizer-flyout.slint
+#: ui/views/settings/window-chrome-section.slint
 msgid "Off"
 msgstr "Ki"
 
@@ -4514,12 +4515,12 @@ msgid "Start at Login"
 msgstr "Indítás bejelentkezéskor"
 
 #: ui/views/settings/window-chrome-section.slint
-msgid "Start Tunebirch in the system tray when you log in, without opening its window."
-msgstr "Bejelentkezéskor a Tunebirch a rendszertálcán indul, az ablaka megnyitása nélkül."
+msgid "Start Tunebirch when you log in, hidden in the system tray or with its window open."
+msgstr "Bejelentkezéskor a Tunebirch elindul, rejtve a rendszertálcán vagy megnyitott ablakkal."
 
 #: ui/views/settings/window-chrome-section.slint
-msgid "Start Tunebirch when you log in. With no system tray icon active, its window opens."
-msgstr "Bejelentkezéskor a Tunebirch elindul. Aktív rendszertálca-ikon nélkül megnyílik az ablaka."
+msgid "Start Tunebirch when you log in. With no system tray icon active, its window opens either way."
+msgstr "Bejelentkezéskor a Tunebirch elindul. Aktív rendszertálca-ikon nélkül az ablaka mindenképp megnyílik."
 
 #: ui/views/settings/window-chrome-section.slint
 msgid "Switching to the native title bar requires restarting Tunebirch. Restart now?"
@@ -4544,3 +4545,12 @@ msgstr "Jobb"
 #: ui/views/settings/window-chrome-section.slint
 msgid "Changing the system tray icon requires restarting Tunebirch. Restart now?"
 msgstr "A rendszertálca-ikon módosításához újra kell indítani a Tunebirch alkalmazást. Újraindítod most?"
+
+#: ui/views/settings/window-chrome-section.slint
+msgid "In the Tray"
+msgstr "A tálcán"
+
+#. Translators: how Tunebirch starts at login: with its window open.
+#: ui/views/settings/window-chrome-section.slint
+msgid "Window Open"
+msgstr "Nyitott ablakkal"

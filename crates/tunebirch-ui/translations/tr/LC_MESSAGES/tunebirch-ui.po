@@ -1413,6 +1413,7 @@ msgstr "Tekrarla: tümü"
 #: ui/components/now-playing/flyout-presets.slint
 #: ui/components/now-playing/overflow-menu.slint
 #: ui/components/now-playing/visualizer-flyout.slint
+#: ui/views/settings/window-chrome-section.slint
 msgid "Off"
 msgstr "Kapalı"
 
@@ -4525,12 +4526,12 @@ msgid "Start at Login"
 msgstr "Oturum Açılışında Başlat"
 
 #: ui/views/settings/window-chrome-section.slint
-msgid "Start Tunebirch in the system tray when you log in, without opening its window."
-msgstr "Oturum açtığınızda Tunebirch uygulamasını penceresini açmadan sistem tepsisinde başlat."
+msgid "Start Tunebirch when you log in, hidden in the system tray or with its window open."
+msgstr "Oturum açtığınızda Tunebirch uygulamasını sistem tepsisinde gizli olarak veya penceresi açık şekilde başlat."
 
 #: ui/views/settings/window-chrome-section.slint
-msgid "Start Tunebirch when you log in. With no system tray icon active, its window opens."
-msgstr "Oturum açtığınızda Tunebirch uygulamasını başlat. Etkin bir sistem tepsisi simgesi yoksa penceresi açılır."
+msgid "Start Tunebirch when you log in. With no system tray icon active, its window opens either way."
+msgstr "Oturum açtığınızda Tunebirch uygulamasını başlat. Etkin bir sistem tepsisi simgesi yoksa penceresi her durumda açılır."
 
 #: ui/views/settings/window-chrome-section.slint
 msgid "Switching to the native title bar requires restarting Tunebirch. Restart now?"
@@ -4555,3 +4556,12 @@ msgstr "Sağ"
 #: ui/views/settings/window-chrome-section.slint
 msgid "Changing the system tray icon requires restarting Tunebirch. Restart now?"
 msgstr "Sistem tepsisi simgesini değiştirmek Tunebirch uygulamasını yeniden başlatmayı gerektirir. Şimdi yeniden başlatılsın mı?"
+
+#: ui/views/settings/window-chrome-section.slint
+msgid "In the Tray"
+msgstr "Sistem Tepsisinde"
+
+#. Translators: how Tunebirch starts at login: with its window open.
+#: ui/views/settings/window-chrome-section.slint
+msgid "Window Open"
+msgstr "Pencere Açık"

@@ -1410,6 +1410,7 @@ msgstr "Επανάληψη: όλα"
 #: ui/components/now-playing/flyout-presets.slint
 #: ui/components/now-playing/overflow-menu.slint
 #: ui/components/now-playing/visualizer-flyout.slint
+#: ui/views/settings/window-chrome-section.slint
 msgid "Off"
 msgstr "Ανενεργό"
 
@@ -4516,12 +4517,12 @@ msgid "Start at Login"
 msgstr "Εκκίνηση κατά τη σύνδεση"
 
 #: ui/views/settings/window-chrome-section.slint
-msgid "Start Tunebirch in the system tray when you log in, without opening its window."
-msgstr "Εκκίνηση του Tunebirch στην περιοχή ειδοποιήσεων κατά τη σύνδεση, χωρίς να ανοίγει το παράθυρό του."
+msgid "Start Tunebirch when you log in, hidden in the system tray or with its window open."
+msgstr "Εκκίνηση του Tunebirch κατά τη σύνδεση, κρυφά στην περιοχή ειδοποιήσεων ή με ανοιχτό το παράθυρό του."
 
 #: ui/views/settings/window-chrome-section.slint
-msgid "Start Tunebirch when you log in. With no system tray icon active, its window opens."
-msgstr "Εκκίνηση του Tunebirch κατά τη σύνδεση. Χωρίς ενεργό εικονίδιο περιοχής ειδοποιήσεων, ανοίγει το παράθυρό του."
+msgid "Start Tunebirch when you log in. With no system tray icon active, its window opens either way."
+msgstr "Εκκίνηση του Tunebirch κατά τη σύνδεση. Χωρίς ενεργό εικονίδιο περιοχής ειδοποιήσεων, το παράθυρό του ανοίγει σε κάθε περίπτωση."
 
 #: ui/views/settings/window-chrome-section.slint
 msgid "Switching to the native title bar requires restarting Tunebirch. Restart now?"
@@ -4546,3 +4547,12 @@ msgstr "Δεξιά"
 #: ui/views/settings/window-chrome-section.slint
 msgid "Changing the system tray icon requires restarting Tunebirch. Restart now?"
 msgstr "Η αλλαγή του εικονιδίου περιοχής ειδοποιήσεων απαιτεί επανεκκίνηση του Tunebirch. Επανεκκίνηση τώρα;"
+
+#: ui/views/settings/window-chrome-section.slint
+msgid "In the Tray"
+msgstr "Στην περιοχή ειδοποιήσεων"
+
+#. Translators: how Tunebirch starts at login: with its window open.
+#: ui/views/settings/window-chrome-section.slint
+msgid "Window Open"
+msgstr "Ανοιχτό παράθυρο"

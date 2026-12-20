@@ -1409,6 +1409,7 @@ msgstr "Repetir: todas"
 #: ui/components/now-playing/flyout-presets.slint
 #: ui/components/now-playing/overflow-menu.slint
 #: ui/components/now-playing/visualizer-flyout.slint
+#: ui/views/settings/window-chrome-section.slint
 msgid "Off"
 msgstr "Desactivado"
 
@@ -4512,12 +4513,12 @@ msgid "Start at Login"
 msgstr "Iniciar al iniciar sesión"
 
 #: ui/views/settings/window-chrome-section.slint
-msgid "Start Tunebirch in the system tray when you log in, without opening its window."
-msgstr "Iniciar Tunebirch en la bandeja del sistema al iniciar sesión, sin abrir su ventana."
+msgid "Start Tunebirch when you log in, hidden in the system tray or with its window open."
+msgstr "Iniciar Tunebirch al iniciar sesión, oculto en la bandeja del sistema o con su ventana abierta."
 
 #: ui/views/settings/window-chrome-section.slint
-msgid "Start Tunebirch when you log in. With no system tray icon active, its window opens."
-msgstr "Iniciar Tunebirch al iniciar sesión. Si no hay un icono de la bandeja del sistema activo, se abre su ventana."
+msgid "Start Tunebirch when you log in. With no system tray icon active, its window opens either way."
+msgstr "Iniciar Tunebirch al iniciar sesión. Si no hay un icono de la bandeja del sistema activo, su ventana se abre en cualquier caso."
 
 #: ui/views/settings/window-chrome-section.slint
 msgid "Switching to the native title bar requires restarting Tunebirch. Restart now?"
@@ -4542,3 +4543,12 @@ msgstr "Derecha"
 #: ui/views/settings/window-chrome-section.slint
 msgid "Changing the system tray icon requires restarting Tunebirch. Restart now?"
 msgstr "Cambiar el icono de la bandeja del sistema requiere reiniciar Tunebirch. ¿Reiniciar ahora?"
+
+#: ui/views/settings/window-chrome-section.slint
+msgid "In the Tray"
+msgstr "En la bandeja"
+
+#. Translators: how Tunebirch starts at login: with its window open.
+#: ui/views/settings/window-chrome-section.slint
+msgid "Window Open"
+msgstr "Ventana abierta"

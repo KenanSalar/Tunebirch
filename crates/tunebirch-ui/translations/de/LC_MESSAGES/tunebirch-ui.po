@@ -1409,6 +1409,7 @@ msgstr "Wiederholen: Alle"
 #: ui/components/now-playing/flyout-presets.slint
 #: ui/components/now-playing/overflow-menu.slint
 #: ui/components/now-playing/visualizer-flyout.slint
+#: ui/views/settings/window-chrome-section.slint
 msgid "Off"
 msgstr "Aus"
 
@@ -4513,12 +4514,12 @@ msgid "Start at Login"
 msgstr "Beim Anmelden starten"
 
 #: ui/views/settings/window-chrome-section.slint
-msgid "Start Tunebirch in the system tray when you log in, without opening its window."
-msgstr "Tunebirch beim Anmelden im Systembereich starten, ohne das Fenster zu öffnen."
+msgid "Start Tunebirch when you log in, hidden in the system tray or with its window open."
+msgstr "Tunebirch beim Anmelden starten, verborgen im Systembereich oder mit geöffnetem Fenster."
 
 #: ui/views/settings/window-chrome-section.slint
-msgid "Start Tunebirch when you log in. With no system tray icon active, its window opens."
-msgstr "Tunebirch beim Anmelden starten. Ist kein Systembereich-Symbol aktiv, öffnet sich das Fenster."
+msgid "Start Tunebirch when you log in. With no system tray icon active, its window opens either way."
+msgstr "Tunebirch beim Anmelden starten. Ist kein Systembereich-Symbol aktiv, öffnet sich das Fenster in jedem Fall."
 
 #: ui/views/settings/window-chrome-section.slint
 msgid "Switching to the native title bar requires restarting Tunebirch. Restart now?"
@@ -4543,3 +4544,12 @@ msgstr "Rechts"
 #: ui/views/settings/window-chrome-section.slint
 msgid "Changing the system tray icon requires restarting Tunebirch. Restart now?"
 msgstr "Das Ändern des Systembereich-Symbols erfordert einen Neustart von Tunebirch. Jetzt neu starten?"
+
+#: ui/views/settings/window-chrome-section.slint
+msgid "In the Tray"
+msgstr "Im Systembereich"
+
+#. Translators: how Tunebirch starts at login: with its window open.
+#: ui/views/settings/window-chrome-section.slint
+msgid "Window Open"
+msgstr "Fenster geöffnet"

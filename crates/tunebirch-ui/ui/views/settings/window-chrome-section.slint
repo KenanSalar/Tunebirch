@@ -66,8 +66,8 @@ export component WindowChromeSection inherits Rectangle {
         : @tr("Available only while the system tray icon is active.");
     property <string> start-at-login-label: @tr("Start at Login");
     property <string> start-at-login-desc: Settings.tray-active
-        ? @tr("Start Tunebirch in the system tray when you log in, without opening its window.")
-        : @tr("Start Tunebirch when you log in. With no system tray icon active, its window opens.");
+        ? @tr("Start Tunebirch when you log in, hidden in the system tray or with its window open.")
+        : @tr("Start Tunebirch when you log in. With no system tray icon active, its window opens either way.");
     // The three OS-managed rows share one description, blank unless the native bar is on.
     property <string> os-managed-when-native: root.native-titlebar ? os-managed-desc : "";
 
@@ -332,14 +332,20 @@ export component WindowChromeSection inherits Rectangle {
 
         if root.any-above-start-at-login && root.show-start-at-login: SectionDivider {}
 
-        if root.show-start-at-login: SettingRow {
+        if root.show-start-at-login: SettingRowStacked {
             icon: "login";
             label: root.start-at-login-label;
             description: root.start-at-login-desc;
-            ToggleSwitch {
-                checked: Settings.start-at-login;
+            ChipGroup {
+                options: [
+                    @tr("Off"),
+                    @tr("In the Tray"),
+                    // Translators: how Tunebirch starts at login: with its window open.
+                    @tr("Window Open"),
+                ];
                 manual: true;
-                toggled(new-value) => { Settings.start-at-login-changed(new-value); }
+                selected-index: Settings.start-at-login-idx;
+                selected(i) => { Settings.start-at-login-changed(i); }
             }
         }
     }

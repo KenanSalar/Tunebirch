@@ -1396,6 +1396,7 @@ msgstr "Lặp lại: tất cả"
 #: ui/components/now-playing/flyout-presets.slint
 #: ui/components/now-playing/overflow-menu.slint
 #: ui/components/now-playing/visualizer-flyout.slint
+#: ui/views/settings/window-chrome-section.slint
 msgid "Off"
 msgstr "Tắt"
 
@@ -4452,12 +4453,12 @@ msgid "Start at Login"
 msgstr "Khởi động khi đăng nhập"
 
 #: ui/views/settings/window-chrome-section.slint
-msgid "Start Tunebirch in the system tray when you log in, without opening its window."
-msgstr "Khởi động Tunebirch trong khay hệ thống khi bạn đăng nhập, không mở cửa sổ."
+msgid "Start Tunebirch when you log in, hidden in the system tray or with its window open."
+msgstr "Khởi động Tunebirch khi bạn đăng nhập, ẩn trong khay hệ thống hoặc mở sẵn cửa sổ."
 
 #: ui/views/settings/window-chrome-section.slint
-msgid "Start Tunebirch when you log in. With no system tray icon active, its window opens."
-msgstr "Khởi động Tunebirch khi bạn đăng nhập. Nếu không có biểu tượng khay hệ thống nào đang bật, cửa sổ sẽ mở ra."
+msgid "Start Tunebirch when you log in. With no system tray icon active, its window opens either way."
+msgstr "Khởi động Tunebirch khi bạn đăng nhập. Nếu không có biểu tượng khay hệ thống nào đang bật, cửa sổ vẫn sẽ mở ra."
 
 #: ui/views/settings/window-chrome-section.slint
 msgid "Switching to the native title bar requires restarting Tunebirch. Restart now?"
@@ -4482,3 +4483,12 @@ msgstr "Phải"
 #: ui/views/settings/window-chrome-section.slint
 msgid "Changing the system tray icon requires restarting Tunebirch. Restart now?"
 msgstr "Thay đổi biểu tượng khay hệ thống cần khởi động lại Tunebirch. Khởi động lại ngay?"
+
+#: ui/views/settings/window-chrome-section.slint
+msgid "In the Tray"
+msgstr "Trong khay"
+
+#. Translators: how Tunebirch starts at login: with its window open.
+#: ui/views/settings/window-chrome-section.slint
+msgid "Window Open"
+msgstr "Mở cửa sổ"
