@@ -93,7 +93,7 @@ fn land_read_back(
     });
 }
 
-/// The mode as the picker's chip index, `None` being Off.
+/// The mode's chip, counted in the picker's `options` order in `window-chrome-section.slint`.
 fn idx_for(start: Option<StartMode>) -> i32 {
     match start {
         None => 0,
@@ -102,7 +102,7 @@ fn idx_for(start: Option<StartMode>) -> i32 {
     }
 }
 
-/// The chip index back to a mode, the inverse of [`idx_for`].
+/// The inverse of [`idx_for`]; any other index reads as Off.
 fn start_for(idx: i32) -> Option<StartMode> {
     match idx {
         1 => Some(StartMode::Hidden),

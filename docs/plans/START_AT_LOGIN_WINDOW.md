@@ -3,7 +3,7 @@
 Status: in progress. Each phase is ticked here in its own change.
 
 - [x] Phase 1: the login entry records how it starts
-- [x] Phase 2: the Start at Login picker
+- [ ] Phase 2: the Start at Login picker
 - [ ] Phase 3: Tests
 
 ## What changes for the user
@@ -71,8 +71,8 @@ Paths below are under `crates/`, and `…` stands for `src/services/platform/` i
 | `tunebirch-ui/ui/views/settings/window-chrome-section.slint` | The row, now a `SettingRowStacked` holding a `ChipGroup` |
 
 Lines now (`wc -l`): `launch.rs` 76, `desktop_entry.rs` 68, `login_entry/mod.rs` 52, `xdg.rs` 108,
-`run_key.rs` 75, `unsupported.rs` 28, `login_start.rs` 92, `settings.slint` 669,
-`window-chrome-section.slint` 346. Nothing comes near 800.
+`run_key.rs` 75, `unsupported.rs` 28, `login_start.rs` 112, `settings.slint` 669,
+`window-chrome-section.slint` 352. Nothing comes near 800.
 
 Duplication collapsed first, in Phase 1:
 - **A command line's mode is parsed in two places**, `Launch::from_args` and `xdg::starts_hidden`,
@@ -169,6 +169,8 @@ Its Windows hand checks run with Phase 2's.
 - The description swaps with the tray icon off, and Settings search finds the row by either form.
 - A moved AppImage with `Window Open`: `Exec=` and `TryExec=` follow and the mode stays.
 - A German or other catalog shows the chips and description translated.
+
+The Linux checks have passed; Phase 2 is ticked once the Windows 11 set and its gates do.
 
 **Hand checks on Windows 11** (Phase 1's included; its `run_key.rs` edit was written blind from
 Linux, so the gates run there first):

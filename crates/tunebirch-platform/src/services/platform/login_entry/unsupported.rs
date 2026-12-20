@@ -1,4 +1,4 @@
-//! No login entry: the picker is hidden, so only boot's refresh reads here, finding nothing on.
+//! No login entry: the picker is hidden, and boot's refresh reads `None`.
 
 use std::path::Path;
 
