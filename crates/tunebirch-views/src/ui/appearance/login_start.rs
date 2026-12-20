@@ -110,3 +110,7 @@ fn start_for(idx: i32) -> Option<StartMode> {
         _ => None,
     }
 }
+
+#[cfg(test)]
+#[path = "tests/login_start_tests.rs"]
+mod tests;
