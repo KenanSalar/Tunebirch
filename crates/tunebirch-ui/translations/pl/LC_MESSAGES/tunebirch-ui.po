@@ -219,6 +219,7 @@ msgid "Connect"
 msgstr "Połącz"
 
 #: ui/components/dialog/dialog.slint
+#: ui/components/onboarding/onboarding-overlay.slint
 msgid "Continue"
 msgstr "Dalej"
 
@@ -1393,13 +1394,12 @@ msgstr "Pokaż tekst"
 #: ui/components/mini-player/mini-controls.slint ui/globals/player.slint
 #: ui/layout/now-playing-bar.slint
 msgid "Previous"
-msgstr "Wstecz"
+msgstr "Poprzedni"
 
-#: ui/components/mini-player/mini-controls.slint
-#: ui/components/onboarding/onboarding-overlay.slint ui/globals/player.slint
+#: ui/components/mini-player/mini-controls.slint ui/globals/player.slint
 #: ui/layout/now-playing-bar.slint
 msgid "Next"
-msgstr "Dalej"
+msgstr "Następny"
 
 #: ui/components/mini-player/mini-controls.slint
 #: ui/components/now-playing/overflow-menu.slint
@@ -2626,11 +2626,11 @@ msgstr "NA ŻYWO"
 
 #: ui/globals/player.slint
 msgid "Previous (hold to rewind)"
-msgstr "Wstecz (przytrzymaj, aby przewinąć do tyłu)"
+msgstr "Poprzedni (przytrzymaj, aby przewinąć do tyłu)"
 
 #: ui/globals/player.slint
 msgid "Next (hold to fast-forward)"
-msgstr "Dalej (przytrzymaj, aby przewinąć do przodu)"
+msgstr "Następny (przytrzymaj, aby przewinąć do przodu)"
 
 #: ui/globals/signal-path.slint
 msgid "Nothing is playing"

@@ -218,6 +218,7 @@ msgid "Connect"
 msgstr "Σύνδεση"
 
 #: ui/components/dialog/dialog.slint
+#: ui/components/onboarding/onboarding-overlay.slint
 msgid "Continue"
 msgstr "Συνέχεια"
 
@@ -1383,8 +1384,7 @@ msgstr "Εμφάνιση στίχων"
 msgid "Previous"
 msgstr "Προηγούμενο"
 
-#: ui/components/mini-player/mini-controls.slint
-#: ui/components/onboarding/onboarding-overlay.slint ui/globals/player.slint
+#: ui/components/mini-player/mini-controls.slint ui/globals/player.slint
 #: ui/layout/now-playing-bar.slint
 msgid "Next"
 msgstr "Επόμενο"

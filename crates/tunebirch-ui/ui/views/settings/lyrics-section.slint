@@ -114,7 +114,10 @@ export component LyricsSection inherits Rectangle {
                 icon: "";
                 primary: false;
                 button-enabled: Player.vm.has_track;
-                clicked => { Dialog.open-lyrics-finder(); }
+                // The row's `disabled` stops the pointer but not a screen reader's press. Not in
+                // `button-enabled`, which would dim the button again under the row's scrim.
+                accessible-enabled: Settings.lyrics-enabled && self.button-enabled;
+                clicked => { if (Settings.lyrics-enabled) { Dialog.open-lyrics-finder(); } }
             }
         }
     }

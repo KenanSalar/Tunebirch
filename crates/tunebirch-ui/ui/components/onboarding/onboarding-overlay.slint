@@ -10,7 +10,7 @@ import { OnboardingFeaturesPanel } from "features-panel.slint";
 import { OnboardingStartupPanel } from "startup-panel.slint";
 
 // The first-run card, laid out as the duplicate finder is: a header, the step dots over a well
-// holding the step's card, and a footer that doesn't close on Next.
+// holding the step's card, and a footer that doesn't close on Continue.
 //
 // No `changed` handler watching anything outside the branch: the branch drops on close, so such a
 // tracker survives the first open and panics on the second. That rules out `TabBar`, `SearchBar`,
@@ -142,7 +142,7 @@ export component OnboardingOverlay inherits Rectangle {
                     clicked => { Onboarding.advance(-1); }
                 }
                 SectionButton {
-                    label: Onboarding.step < Onboarding.step-count - 1 ? @tr("Next") : @tr("Done");
+                    label: Onboarding.step < Onboarding.step-count - 1 ? @tr("Continue") : @tr("Done");
                     icon: "";
                     primary: true;
                     button-enabled: Onboarding.open;

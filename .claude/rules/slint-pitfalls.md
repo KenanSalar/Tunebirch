@@ -454,7 +454,8 @@ there, never in the `.slint`.
 - **A clip hides an element from a screen reader and transparency doesn't.** The winit backend marks
   hidden what `is_visible` (`i-slint-core/item_tree.rs`) finds outside the clips above it,
   `visible: false` being one such clip. Alpha, `fade` and `opacity` at 0 all stay exposed, which is
-  what lets a hover-only card button be reached.
+  what lets a hover-only card button be reached. One mounted by an `if` on the hover can't be: there
+  is no element until the pointer is over it.
 
 - **`accessible-expanded` says nothing on Linux and can't be undone from Windows.**
   `accesskit_atspi_common` has no mapping for it. On Windows it takes the plain press away

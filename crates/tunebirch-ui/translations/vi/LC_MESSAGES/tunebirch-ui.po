@@ -215,6 +215,7 @@ msgid "Connect"
 msgstr "Kết nối"
 
 #: ui/components/dialog/dialog.slint
+#: ui/components/onboarding/onboarding-overlay.slint
 msgid "Continue"
 msgstr "Tiếp tục"
 
@@ -1369,11 +1370,10 @@ msgstr "Hiện lời bài hát"
 msgid "Previous"
 msgstr "Bài trước"
 
-#: ui/components/mini-player/mini-controls.slint
-#: ui/components/onboarding/onboarding-overlay.slint ui/globals/player.slint
+#: ui/components/mini-player/mini-controls.slint ui/globals/player.slint
 #: ui/layout/now-playing-bar.slint
 msgid "Next"
-msgstr "Tiếp theo"
+msgstr "Bài tiếp theo"
 
 #: ui/components/mini-player/mini-controls.slint
 #: ui/components/now-playing/overflow-menu.slint

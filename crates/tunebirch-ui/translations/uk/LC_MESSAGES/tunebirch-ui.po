@@ -219,6 +219,7 @@ msgid "Connect"
 msgstr "Підключити"
 
 #: ui/components/dialog/dialog.slint
+#: ui/components/onboarding/onboarding-overlay.slint
 msgid "Continue"
 msgstr "Продовжити"
 
@@ -1395,11 +1396,10 @@ msgstr "Показати текст"
 msgid "Previous"
 msgstr "Попередній"
 
-#: ui/components/mini-player/mini-controls.slint
-#: ui/components/onboarding/onboarding-overlay.slint ui/globals/player.slint
+#: ui/components/mini-player/mini-controls.slint ui/globals/player.slint
 #: ui/layout/now-playing-bar.slint
 msgid "Next"
-msgstr "Далі"
+msgstr "Наступний"
 
 #: ui/components/mini-player/mini-controls.slint
 #: ui/components/now-playing/overflow-menu.slint

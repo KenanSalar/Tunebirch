@@ -1,6 +1,7 @@
 # Plan: screen reader support (#36)
 
-Status: Phase 2 is next. Each phase is ticked here in its own change.
+Status: Phase 1's Windows checks are open, then Phase 2 is next. Each phase is ticked here in its
+own change.
 
 - [x] Phase 1: buttons and icons
 - [ ] Phase 2: switches, choices, sliders and fields
@@ -230,6 +231,13 @@ Duplication collapsed first:
   Nothing reads twice, and a compact pill reads its name once.
 - A German catalog: the names come out in German.
 
+**Hand checks on Windows 11** (NVDA and Narrator, after the pull), before Phase 2 starts:
+- The bar, the miniplayer and the title bar: each button is read once, by its name, and none as a
+  ligature. A toggle says whether it's on, and the screen reader's own press flips it.
+- Narrator moving over the bar's buttons leaves the keyboard where it was: Slint passes a button's
+  focus request on to the next item that takes focus (`move_focus`, `i-slint-core/window.rs`), which
+  could be a text field.
+
 ## Phase 2: switches, choices, sliders and fields
 
 1. **`toggle-switch.slint`**: `switch`, checkable, `checked`, enabled, and a default action that
@@ -250,7 +258,9 @@ Duplication collapsed first:
 5. **Settings mounts**: every control under a `SettingRow` or `SettingRowStacked` (110 mounts of
    `ToggleSwitch`, `ChipGroup`, `ChoiceList`, `Dropdown`, `SettingSlider`, `PreampSlider`) takes
    `accessible-label` and `accessible-description` from the row's declared pair. A control outside
-   a row, in the EQ or correction dialogs, takes its own.
+   a row, in the EQ or correction dialogs, takes its own. A row that binds `disabled` (12 mounts,
+   Find lyrics' done in Phase 1) hands the same condition to its control's `accessible-enabled` and
+   actions: the row's overlay stops the pointer and not a screen reader's press.
 6. **Fields**:
    - the `TextInput` inside `SingleLineInput` and `MultilineInput` takes
      `accessible-placeholder-text` from `placeholder`, and the faked hint `Text` goes silent;
@@ -275,6 +285,9 @@ Duplication collapsed first:
   second, its value is coarsened before this phase closes.
 - A German catalog: the names and readouts translated, the decimal separator German.
 
+**Hand checks on Windows 11** (NVDA and Narrator): a switch says on or off, a slider moves and says
+its value, a dropdown opens, and a chip group says which chip is picked.
+
 ## Phase 3: track lists, the queue, card grids, the sidebar and tabs
 
 1. **`globals/track-speech.slint`** (new): `label(title, artist)` and `details(album, length,
@@ -288,8 +301,12 @@ Duplication collapsed first:
      row-data.selected`, and a default action playing it as a double-click does.
    - The cell texts (`track-list-cell.slint`, `track-title.slint`) and the checkbox go silent. The
      hand-rolled heart becomes a checkable "Favorite" button.
+   - The heart (`:346`) is mounted only under the pointer, so nothing is there to find without one.
+     An unpainted element that is always mounted carries the role, name, state and action, and the
+     drawn heart goes silent.
 4. **`queue-row.slint`** and **`queue-panel.slint`**: the same, with the queue's index, its count,
-   and playing as `row-index == Queue.current-index`.
+   and playing as `row-index == Queue.current-index`. The remove button (`queue-row.slint:222`) is
+   mounted only under the pointer too, and takes the heart's shape.
 5. **Grids**:
    - `entity-card-grid.slint` sets each card's index (`row-idx * columns + col-idx`), and its
      list's count from the model, as under Decisions.

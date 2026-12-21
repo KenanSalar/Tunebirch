@@ -215,6 +215,7 @@ msgid "Connect"
 msgstr "Hubungkan"
 
 #: ui/components/dialog/dialog.slint
+#: ui/components/onboarding/onboarding-overlay.slint
 msgid "Continue"
 msgstr "Lanjutkan"
 
@@ -1369,8 +1370,7 @@ msgstr "Tampilkan lirik"
 msgid "Previous"
 msgstr "Sebelumnya"
 
-#: ui/components/mini-player/mini-controls.slint
-#: ui/components/onboarding/onboarding-overlay.slint ui/globals/player.slint
+#: ui/components/mini-player/mini-controls.slint ui/globals/player.slint
 #: ui/layout/now-playing-bar.slint
 msgid "Next"
 msgstr "Berikutnya"
