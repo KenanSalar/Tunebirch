@@ -23,8 +23,9 @@ jobs:
     steps:
       - uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
         env:
-          # Issue-only labels: `accepted` is what puts an item on the project board.
-          EXCLUDED_LABELS: accepted
+          # Issue-only labels: `accepted` and `needs-decision` each put an item on the
+          # project board, and `waiting-for-upstream` says why an issue isn't moving.
+          EXCLUDED_LABELS: accepted,needs-decision,waiting-for-upstream
         with:
           script: |
             const excludedLabels = new Set(

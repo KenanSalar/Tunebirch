@@ -1,8 +1,9 @@
 ---
 name: Task or tracking issue
-about: "Planned work: a feature, a refactor, a chore, or a multi-phase migration"
+about: "Planned work that isn't a new feature: a refactor, a chore, or a multi-phase migration"
 title: ''
-labels: ''
+labels: task
+type: Task
 assignees: ''
 ---
 

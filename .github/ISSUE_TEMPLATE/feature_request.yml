@@ -1,6 +1,6 @@
 name: Feature request
 description: Suggest something Tunebirch should be able to do
-labels: ["enhancement"]
+labels: ["feature"]
 type: Feature
 body:
   - type: markdown
