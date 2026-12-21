@@ -441,6 +441,27 @@ there, never in the `.slint`.
   anywhere**: `DragArea`/`DropArea` is in-process, with no `PathBuf`. The vendored fork reports the
   pointer and Rust routes the drop (`window_chrome::file_drop`); winit #4571 is the upstream fix.
 
+## Accessibility
+
+- **A `Text` is read unless told otherwise**, `apply_builtin` (`passes/lower_accessibility.rs`)
+  giving every one a role and its own string as the name, and an `Image` a role with no name. So a
+  ligature is spoken as written, and a control's own label is read once more inside it.
+
+- **`accessible-role: none` hides an element and not its children**: `accessible_descendents`
+  (`i-slint-core/accessibility.rs`) walks on through it. The role is a constant expression, so it
+  can't switch on a property.
+
+- **A clip hides an element from a screen reader and transparency doesn't.** The winit backend marks
+  hidden what `is_visible` (`i-slint-core/item_tree.rs`) finds outside the clips above it,
+  `visible: false` being one such clip. Alpha, `fade` and `opacity` at 0 all stay exposed, which is
+  what lets a hover-only card button be reached.
+
+- **`accessible-expanded` says nothing on Linux and can't be undone from Windows.**
+  `accesskit_atspi_common` has no mapping for it. On Windows it takes the plain press away
+  (`is_invocable`, `accesskit_consumer`), leaving Expand and Collapse, and the backend's
+  `handle_request` answers only Expand. An element that carries it anyway owes an
+  `accessible-action-expand`.
+
 ## Filter boxes
 
 - **A filter box binds `text <=> SomeGlobal.filter` and `blur-trigger: SomeGlobal.blur-search-tick`,

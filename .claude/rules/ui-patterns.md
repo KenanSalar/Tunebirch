@@ -75,6 +75,17 @@ Paths are under `crates/tunebirch-ui/ui/components/` unless stated.
   on a card fills with `Theme.card-control` / `card-control-hover`. Card-only controls default to
   the pair; `FilledChip` and `SliderTrack` take it from a card host, `SearchBar` and `EntityCard`
   through `on-card`.
+- **A control states its role, state and press in its component, and its name at the mount** where
+  the component can't know it. An `IconButton` or a `PillButton` without text is named by its
+  `tooltip-text`; one with no tooltip, or whose tooltip words a state or a hold, takes an
+  `accessible-label`. A `Text` or an `Image` inside a named control is `accessible-role: none`, as
+  `MaterialIcon` and `Tooltip` already are.
+- **Whatever a click does is bound to `accessible-action-default` too**, behind the same enabled
+  test.
+- **A toggle keeps one name and says its state through `accessible-checkable` and
+  `accessible-checked`**, and so does what one click opens and the next closes, never
+  `accessible-expanded` (`slint-pitfalls.md`'s Accessibility). A button drawn as its next action
+  (Play and Pause, the sidebar's Expand and Collapse) is named for it and carries no state.
 - **Sorting** goes through `next_sort`, `persist_view_sort` and `persisted_sort`, and a view whose
   natural order is a synthetic field (`"position"`) through `next_sort_with_natural`. Where the
   order *is* the page, `sortable: false` instead.

@@ -194,6 +194,7 @@ export component NowPlayingBar inherits Rectangle {
                     hold-delay: Player.scan-hold;
                     repeat-interval: Player.scan-interval;
                     tooltip-text: Player.previous-tooltip;
+                    accessible-label: @tr("Previous");
                     clicked => { Player.previous(); }
                     held(step) => { Player.scan-step(-1, step); }
                 }
@@ -220,6 +221,7 @@ export component NowPlayingBar inherits Rectangle {
                     hold-delay: Player.scan-hold;
                     repeat-interval: Player.scan-interval;
                     tooltip-text: Player.next-tooltip;
+                    accessible-label: @tr("Next");
                     clicked => { Player.next(); }
                     held(step) => { Player.scan-step(1, step); }
                 }
@@ -289,6 +291,8 @@ export component NowPlayingBar inherits Rectangle {
                         : (Player.queue.repeat_mode == "one"
                             ? @tr("Repeat: one")
                             : @tr("Repeat: all"));
+                    accessible-checkable: true;
+                    accessible-checked: self.active;
                     clicked => { Player.cycle-repeat(); }
                 }
                 if !Settings.overflow-shuffle: IconButton {
@@ -298,6 +302,9 @@ export component NowPlayingBar inherits Rectangle {
                     icon-size: root.btn-icon-d;
                     active: Player.queue.shuffle;
                     tooltip-text: Player.queue.shuffle ? @tr("Shuffle: on") : @tr("Shuffle: off");
+                    accessible-label: @tr("Shuffle");
+                    accessible-checkable: true;
+                    accessible-checked: self.active;
                     clicked => { Player.toggle-shuffle(); }
                 }
                 if !Settings.overflow-favorite: IconButton {
@@ -309,6 +316,9 @@ export component NowPlayingBar inherits Rectangle {
                     filled: Player.vm.track.is_favorite;
                     button-enabled: Player.vm.has_track;
                     tooltip-text: Player.vm.track.is_favorite ? @tr("Unfavorite") : @tr("Favorite");
+                    accessible-label: @tr("Favorite");
+                    accessible-checkable: true;
+                    accessible-checked: self.active;
                     clicked => { Player.toggle-favorite(); }
                 }
                 if WindowChrome.always-on-top-supported && !Settings.overflow-pin: IconButton {
@@ -319,6 +329,9 @@ export component NowPlayingBar inherits Rectangle {
                     active: WindowChrome.always-on-top-active;
                     filled: WindowChrome.always-on-top-active;
                     tooltip-text: WindowChrome.always-on-top-active ? @tr("Unpin from Top") : @tr("Pin on Top");
+                    accessible-label: @tr("Pin on Top");
+                    accessible-checkable: true;
+                    accessible-checked: self.active;
                     clicked => { WindowChrome.toggle-always-on-top(); }
                 }
                 // In the overflow menu it takes no drop: a drag's opening press shuts the menu.

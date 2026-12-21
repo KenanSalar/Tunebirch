@@ -44,6 +44,7 @@ component RecentChip inherits Rectangle {
         color: Theme.text;
         font-size: Theme.font-size-sm;
         overflow: elide;
+        accessible-role: none;
     }
 
     // Declared **before** the close cell, so that cell's nested TouchArea wins dispatch on
@@ -51,6 +52,11 @@ component RecentChip inherits Rectangle {
     chip-touch := TouchArea {
         mouse-cursor: pointer;
         clicked => { root.picked(); }
+
+        // Here rather than on the root, which would put the X's button inside this one.
+        accessible-role: button;
+        accessible-label: root.term;
+        accessible-action-default => { root.picked(); }
     }
 
     close-cell := Rectangle {
@@ -63,6 +69,9 @@ component RecentChip inherits Rectangle {
             ? Theme.surface2
             : transparent;
         animate background { duration: Theme.dur-fast; easing: ease-in-out; enabled: !Theme.recoloring; }
+        accessible-role: button;
+        accessible-label: @tr("Remove");
+        accessible-action-default => { root.removed(); }
         MaterialIcon {
             name: "close";
             icon-size: 14px;
@@ -104,12 +113,16 @@ export component RecentSearches inherits VerticalLayout {
                 ? Theme.surface1
                 : transparent;
             animate background { duration: Theme.dur-fast; easing: ease-in-out; enabled: !Theme.recoloring; }
+            accessible-role: button;
+            accessible-label: clear-label.text;
+            accessible-action-default => { clear-touch.clicked(); }
             clear-label := Text {
                 x: 8px;
                 y: (parent.height - self.height) / 2;
                 text: @tr("Clear all");
                 color: Theme.subtext0;
                 font-size: Theme.font-size-sm;
+                accessible-role: none;
             }
             clear-touch := TouchArea {
                 mouse-cursor: pointer;

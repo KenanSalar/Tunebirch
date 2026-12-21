@@ -66,6 +66,13 @@ export component Sidebar inherits Rectangle {
             height: 36px;
             background: transparent;
 
+            accessible-role: button;
+            accessible-label: Nav.sidebar-rail ? @tr("Expand") : @tr("Collapse");
+            accessible-enabled: collapse-touch.enabled;
+            accessible-action-default => {
+                if (collapse-touch.enabled) { collapse-touch.clicked(); }
+            }
+
             // The tooltip shows only on the rail, so it names the click's action, "Expand".
             property <bool> hover-mirror: collapse-touch.has-hover;
             changed hover-mirror => {
@@ -117,6 +124,7 @@ export component Sidebar inherits Rectangle {
                         font-size: Theme.font-size-md;
                         vertical-alignment: center;
                         overflow: elide;
+                        accessible-role: none;
                     }
                 }
             }

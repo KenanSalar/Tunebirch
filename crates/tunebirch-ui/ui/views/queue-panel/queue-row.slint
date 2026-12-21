@@ -225,6 +225,7 @@ export component QueueRowItem inherits Rectangle {
                             icon: "close";
                             hover-fg: Theme.danger;
                             fade: root.fade;
+                            accessible-label: @tr("Remove from Queue");
                             clicked => { Queue.remove(root.row-index); }
                         }
                     }

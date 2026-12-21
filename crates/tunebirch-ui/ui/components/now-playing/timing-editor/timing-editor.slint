@@ -32,6 +32,13 @@ component FooterButton inherits Rectangle {
         : Player.np-accent-disc-hover.transparentize(1.0);
     animate background { duration: Theme.dur-fast; easing: ease-in-out; enabled: !Theme.recoloring; }
 
+    accessible-role: button;
+    accessible-label: root.label;
+    accessible-enabled: root.enabled;
+    accessible-action-default => {
+        if (root.enabled) { root.clicked(); }
+    }
+
     HorizontalLayout {
         padding-left: Theme.pad-md;
         padding-right: Theme.pad-md;
@@ -52,6 +59,7 @@ component FooterButton inherits Rectangle {
             font-size: Theme.font-size-md;
             vertical-alignment: center;
             overflow: elide;
+            accessible-role: none;
         }
     }
 

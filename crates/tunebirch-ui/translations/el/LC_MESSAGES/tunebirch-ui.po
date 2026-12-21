@@ -60,7 +60,9 @@ msgid "Restore"
 msgstr "Επαναφορά"
 
 #: ui/components/caption-buttons.slint
+#: ui/components/dialog/notification-card.slint
 #: ui/components/macos-titlebar-cluster.slint
+#: ui/views/queue-panel/queue-panel.slint
 #: ui/views/settings/duplicates-section.slint
 msgid "Close"
 msgstr "Κλείσιμο"
@@ -194,6 +196,8 @@ msgstr "Προσθήκη περιγραφής…"
 
 #: ui/components/dialog/dialog.slint
 #: ui/components/onboarding/onboarding-overlay.slint ui/views/browse-view.slint
+#: ui/views/my-library-view.slint ui/views/now-playing-view.slint
+#: ui/views/radio-view.slint
 msgid "Back"
 msgstr "Πίσω"
 
@@ -217,8 +221,11 @@ msgstr "Σύνδεση"
 msgid "Continue"
 msgstr "Συνέχεια"
 
-#: ui/components/dialog/dialog.slint ui/components/dialog/tag-editor-body.slint
+#: ui/components/dialog/dialog.slint
+#: ui/components/dialog/remove-row-button.slint
+#: ui/components/dialog/tag-editor-body.slint
 #: ui/components/settings/folder-row.slint ui/globals/dialog.slint
+#: ui/views/radio/station-card.slint ui/views/search/recent-searches.slint
 #: ui/views/settings/library-section.slint
 msgid "Remove"
 msgstr "Κατάργηση"
@@ -643,7 +650,7 @@ msgid "{} / 4 selected"
 msgstr "{} / 4 επιλεγμένα"
 
 #: ui/components/dialog/playlist-mosaic-picker.slint
-#: ui/views/queue-panel/queue-panel.slint
+#: ui/components/search-bar.slint ui/views/queue-panel/queue-panel.slint
 #: ui/views/settings/headphones-section.slint
 msgid "Clear"
 msgstr "Εκκαθάριση"
@@ -817,9 +824,10 @@ msgid "Date added"
 msgstr "Ημερομηνία προσθήκης"
 
 #: ui/components/dialog/smart-playlist-editor-body.slint
+#: ui/components/grid/card-favorite-button.slint
 #: ui/components/mini-player/mini-controls.slint
 #: ui/components/now-playing/overflow-menu.slint
-#: ui/layout/now-playing-bar.slint
+#: ui/layout/now-playing-bar.slint ui/views/now-playing-view.slint
 #: ui/views/settings/overflow-menu-section.slint
 msgid "Favorite"
 msgstr "Προσθήκη στα αγαπημένα"
@@ -1200,12 +1208,14 @@ msgstr "Καλλιτέχνης - Άλμπουμ"
 #: ui/components/grid/station-context-menu.slint
 #: ui/components/now-playing/play-button.slint
 #: ui/components/track-list/track-context-menu.slint
-#: ui/views/radio/tab-pills.slint
+#: ui/views/radio/station-card.slint ui/views/radio/tab-pills.slint
 msgid "Play"
 msgstr "Αναπαραγωγή"
 
 #: ui/components/grid/card-context-menu.slint
-#: ui/components/now-playing/overflow-menu.slint ui/views/favorites-view.slint
+#: ui/components/mini-player/mini-controls.slint
+#: ui/components/now-playing/overflow-menu.slint
+#: ui/layout/now-playing-bar.slint ui/views/favorites-view.slint
 #: ui/views/my-library/tab-pills.slint ui/views/recently-played-view.slint
 #: ui/views/settings/overflow-menu-section.slint
 msgid "Shuffle"
@@ -1324,7 +1334,20 @@ msgstr "Διαγραφή λίστας"
 msgid "0 tracks"
 msgstr "0 κομμάτια"
 
+#: ui/components/grid/playlist-grid.slint ui/views/my-library/tab-pills.slint
+msgid "Delete playlist"
+msgstr "Διαγραφή λίστας"
+
+#: ui/components/grid/playlist-grid.slint ui/views/my-library/tab-pills.slint
+msgid "Edit artwork"
+msgstr "Επεξεργασία εικόνας"
+
+#: ui/components/grid/playlist-grid.slint ui/views/my-library/tab-pills.slint
+msgid "Rename"
+msgstr "Μετονομασία"
+
 #: ui/components/grid/station-context-menu.slint
+#: ui/views/radio/station-card.slint
 msgid "Open Website"
 msgstr "Άνοιγμα ιστότοπου"
 
@@ -1355,6 +1378,17 @@ msgstr "Εμφάνιση επόμενων"
 msgid "Show lyrics"
 msgstr "Εμφάνιση στίχων"
 
+#: ui/components/mini-player/mini-controls.slint ui/globals/player.slint
+#: ui/layout/now-playing-bar.slint
+msgid "Previous"
+msgstr "Προηγούμενο"
+
+#: ui/components/mini-player/mini-controls.slint
+#: ui/components/onboarding/onboarding-overlay.slint ui/globals/player.slint
+#: ui/layout/now-playing-bar.slint
+msgid "Next"
+msgstr "Επόμενο"
+
 #: ui/components/mini-player/mini-controls.slint
 #: ui/components/now-playing/overflow-menu.slint
 #: ui/layout/now-playing-bar.slint
@@ -1375,6 +1409,11 @@ msgstr "Φόντο άλμπουμ: ανενεργό"
 #: ui/components/mini-player/mini-controls.slint
 msgid "Album Backdrop: on"
 msgstr "Φόντο άλμπουμ: ενεργό"
+
+#: ui/components/mini-player/mini-controls.slint
+#: ui/views/settings/mini-player-section.slint
+msgid "Album Backdrop"
+msgstr "Φόντο άλμπουμ"
 
 #: ui/components/mini-player/mini-controls.slint
 #: ui/components/now-playing/overflow-menu.slint
@@ -1568,16 +1607,16 @@ msgid "Queue"
 msgstr "Ουρά"
 
 #: ui/components/now-playing/play-button.slint
+msgid "Pause"
+msgstr "Παύση"
+
+#: ui/components/now-playing/play-button.slint
 msgid "Pause (hold to stop)"
 msgstr "Παύση (κράτα πατημένο για διακοπή)"
 
 #: ui/components/now-playing/play-button.slint
 msgid "Play (hold to stop)"
 msgstr "Αναπαραγωγή (κράτα πατημένο για διακοπή)"
-
-#: ui/components/now-playing/play-button.slint
-msgid "Pause"
-msgstr "Παύση"
 
 #: ui/components/now-playing/sleep-timer-flyout.slint
 msgid "Start"
@@ -1800,10 +1839,6 @@ msgstr "Τέσσερα γρήγορα βήματα για να ρυθμίσετ�
 #: ui/components/onboarding/onboarding-overlay.slint
 msgid "Skip"
 msgstr "Παράλειψη"
-
-#: ui/components/onboarding/onboarding-overlay.slint ui/globals/player.slint
-msgid "Next"
-msgstr "Επόμενο"
 
 #: ui/components/onboarding/startup-panel.slint
 msgid "Startup"
@@ -2273,6 +2308,7 @@ msgid "Remove {} from Queue"
 msgstr "Κατάργηση {} από την ουρά"
 
 #: ui/components/track-list/track-context-menu.slint
+#: ui/views/queue-panel/queue-row.slint
 msgid "Remove from Queue"
 msgstr "Κατάργηση από την ουρά"
 
@@ -2563,10 +2599,6 @@ msgid "Previous (hold to rewind)"
 msgstr "Προηγούμενο (κράτα πατημένο για γρήγορη επιστροφή)"
 
 #: ui/globals/player.slint
-msgid "Previous"
-msgstr "Προηγούμενο"
-
-#: ui/globals/player.slint
 msgid "Next (hold to fast-forward)"
 msgstr "Επόμενο (κράτα πατημένο για γρήγορη προώθηση)"
 
@@ -2711,14 +2743,14 @@ msgstr "Πάρα πολλά για αναίρεση"
 msgid "Couldn't undo"
 msgstr "Η αναίρεση απέτυχε"
 
+#: ui/layout/sidebar.slint
+msgid "Collapse"
+msgstr "Σύμπτυξη"
+
 #. Translators: the action a click takes, expanding the sidebar
 #: ui/layout/sidebar.slint
 msgid "Expand"
 msgstr "Ανάπτυξη"
-
-#: ui/layout/sidebar.slint
-msgid "Collapse"
-msgstr "Σύμπτυξη"
 
 #: ui/settings.slint
 msgid "File watching disabled"
@@ -3033,6 +3065,18 @@ msgstr "Δεν ήταν δυνατή η αποθήκευση των ετικετ
 msgid "No tracks were updated."
 msgstr "Δεν ενημερώθηκε κανένα κομμάτι."
 
+#: ui/views/browse-view.slint ui/views/settings/library-section.slint
+msgid "Library Folders"
+msgstr "Φάκελοι βιβλιοθήκης"
+
+#: ui/views/browse-view.slint
+msgid "Card view"
+msgstr "Προβολή καρτών"
+
+#: ui/views/browse-view.slint
+msgid "List view"
+msgstr "Προβολή λίστας"
+
 #: ui/views/browse-view.slint
 msgid "No library folders configured"
 msgstr "Δεν έχουν διαμορφωθεί φάκελοι βιβλιοθήκης"
@@ -3052,14 +3096,6 @@ msgstr "Δεν ήταν δυνατή η φόρτωση του φακέλου"
 #: ui/views/browse-view.slint
 msgid "Empty folder"
 msgstr "Άδειος φάκελος"
-
-#: ui/views/browse-view.slint
-msgid "Card view"
-msgstr "Προβολή καρτών"
-
-#: ui/views/browse-view.slint
-msgid "List view"
-msgstr "Προβολή λίστας"
 
 #: ui/views/favorites-view.slint ui/views/recently-played-view.slint
 msgid "Filter most played…"
@@ -3220,24 +3256,12 @@ msgid "Tracks"
 msgstr "Κομμάτια"
 
 #: ui/views/my-library/tab-pills.slint
-msgid "Edit artwork"
-msgstr "Επεξεργασία εικόνας"
-
-#: ui/views/my-library/tab-pills.slint
-msgid "Rename"
-msgstr "Μετονομασία"
-
-#: ui/views/my-library/tab-pills.slint
 msgid "Edit rules"
 msgstr "Επεξεργασία κανόνων"
 
 #: ui/views/my-library/tab-pills.slint
 msgid "Convert to regular playlist"
 msgstr "Μετατροπή σε κανονική λίστα"
-
-#: ui/views/my-library/tab-pills.slint
-msgid "Delete playlist"
-msgstr "Διαγραφή λίστας"
 
 #: ui/views/my-library/tab-pills.slint
 msgid "Create an empty playlist"
@@ -3394,6 +3418,10 @@ msgstr "Φιλτράρισμα…"
 msgid "Nothing to pick from"
 msgstr "Δεν υπάρχει τίποτα προς επιλογή"
 
+#: ui/views/radio/station-card.slint ui/views/radio/tab-pills.slint
+msgid "Edit"
+msgstr "Επεξεργασία"
+
 #: ui/views/radio/station-detail.slint
 msgid "The directory reached this station on its last check."
 msgstr "Ο κατάλογος προσέγγισε αυτόν τον σταθμό στον τελευταίο έλεγχο."
@@ -3421,10 +3449,6 @@ msgstr "Προστέθηκε"
 #: ui/views/radio/tab-pills.slint
 msgid "More station actions"
 msgstr "Περισσότερες ενέργειες σταθμού"
-
-#: ui/views/radio/tab-pills.slint
-msgid "Edit"
-msgstr "Επεξεργασία"
 
 #: ui/views/recently-played-view.slint
 msgid "Filter recently played…"
@@ -3786,10 +3810,6 @@ msgid "Manage Folders"
 msgstr "Διαχείριση φακέλων"
 
 #: ui/views/settings/library-section.slint
-msgid "Library Folders"
-msgstr "Φάκελοι βιβλιοθήκης"
-
-#: ui/views/settings/library-section.slint
 msgid "Remove Folder?"
 msgstr "Κατάργηση φακέλου;"
 
@@ -3841,10 +3861,6 @@ msgstr "Κουμπιά παραθύρου"
 #: ui/views/settings/mini-player-section.slint
 msgid "The minimize, full player and close buttons in the miniplayer's corner."
 msgstr "Τα κουμπιά ελαχιστοποίησης, πλήρους αναπαραγωγέα και κλεισίματος στη γωνία του μίνι αναπαραγωγέα."
-
-#: ui/views/settings/mini-player-section.slint
-msgid "Album Backdrop"
-msgstr "Φόντο άλμπουμ"
 
 #: ui/views/settings/mini-player-section.slint
 msgid "Paint the miniplayer with the colors of the album that is playing, as the Now Playing view does."

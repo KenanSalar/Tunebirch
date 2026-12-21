@@ -16,6 +16,13 @@ export component CollapsibleSectionHeader inherits Rectangle {
     background: touch.has-hover ? Theme.card-control : transparent;
     animate background { duration: Theme.dur-fast; easing: ease-in-out; enabled: !Theme.recoloring; }
 
+    accessible-role: button;
+    accessible-label: root.label;
+    // Not `accessible-expanded`, which AccessKit drops on Linux and Windows can't collapse.
+    accessible-checkable: true;
+    accessible-checked: !root.collapsed;
+    accessible-action-default => { root.toggled(); }
+
     row := HorizontalLayout {
         padding-left: 10px;
         padding-right: 10px;
@@ -28,6 +35,7 @@ export component CollapsibleSectionHeader inherits Rectangle {
             color: Theme.text;
             font-size: Theme.font-size-lg;
             font-weight: 600;
+            accessible-role: none;
         }
         MaterialIcon {
             name: root.collapsed ? "expand_more" : "expand_less";

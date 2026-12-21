@@ -65,6 +65,16 @@ export component IconButton inherits Rectangle {
     height: diameter;
     background: transparent;
 
+    accessible-role: button;
+    // A mount overrides it where the tooltip is missing, or words a state or a hold.
+    accessible-label: root.tooltip-text;
+    accessible-enabled: root.button-enabled;
+    accessible-action-default => { root.click(); }
+
+    function click() {
+        if (root.button-enabled) { root.clicked(); }
+    }
+
     // **Only the factor is animated**: the sizes derived from it also move when the diameter
     // re-clamps on a resize, and easing them wobbles the button on every tick.
     property <float> press-scale: root.press-shrink && touch.pressed ? 0.9 : 1.0;
@@ -135,9 +145,7 @@ export component IconButton inherits Rectangle {
         mouse-cursor: root.button-enabled ? pointer : default;
         hold-delay: root.hold-delay;
         repeat-interval: root.repeat-interval;
-        clicked => {
-            if (root.button-enabled) { root.clicked(); }
-        }
+        clicked => { root.click(); }
         held(step) => { root.held(step); }
         scroll-event(event) => { return root.scroll-event(event); }
     }

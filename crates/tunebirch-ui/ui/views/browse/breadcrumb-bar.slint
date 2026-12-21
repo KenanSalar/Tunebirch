@@ -13,6 +13,10 @@ component BreadcrumbPill inherits Rectangle {
     background: touch.has-hover ? Theme.surface0 : transparent;
     animate background { duration: Theme.dur-fast; easing: ease-in-out; enabled: !Theme.recoloring; }
 
+    accessible-role: button;
+    accessible-label: root.label;
+    accessible-action-default => { root.clicked(); }
+
     layout := HorizontalLayout {
         padding-left: 8px;
         padding-right: 8px;
@@ -26,6 +30,7 @@ component BreadcrumbPill inherits Rectangle {
             // For the ink, not the elision: the bound width keeps the segment whole, and this
             // drops the line-box scissor that would cut Arabic marks.
             overflow: elide;
+            accessible-role: none;
         }
     }
 

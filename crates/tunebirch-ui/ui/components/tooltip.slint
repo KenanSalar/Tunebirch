@@ -120,6 +120,8 @@ export component Tooltip {
             // info, intrinsic to the string, so the two don't cycle.
             width: parent.width - 16px;
             wrap: word-wrap;
+            // Or a hovered host reads twice, by its own name and by its pill.
+            accessible-role: none;
         }
     }
 }

@@ -131,6 +131,9 @@ export component MiniCaptionsRow inherits Rectangle {
                 tooltip-text: Lyrics.enabled
                     ? @tr("Show Up Next") : @tr("Show lyrics");
                 tooltip-side: TooltipSide.right;
+                accessible-label: @tr("Show lyrics");
+                accessible-checkable: true;
+                accessible-checked: self.active;
                 // The property swaps the panel on the press, the callback persists it.
                 clicked => {
                     Lyrics.enabled = !Lyrics.enabled;

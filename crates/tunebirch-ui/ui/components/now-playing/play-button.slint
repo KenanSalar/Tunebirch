@@ -29,6 +29,11 @@ export component PlayButton inherits Rectangle {
     height: wrapper-d;
     background: transparent;
 
+    accessible-role: button;
+    // Without the tooltip's hold, which a screen reader has no way to make.
+    accessible-label: root.is-playing ? @tr("Pause") : @tr("Play");
+    accessible-action-default => { root.clicked(); }
+
     // A fired hold lets go of the press shrink at once, so the stop shows while the pointer is down.
     property <bool> held-down: pp-touch.pressed && !pp-touch.hold-fired;
 

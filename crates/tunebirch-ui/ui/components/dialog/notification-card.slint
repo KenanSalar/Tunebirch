@@ -326,6 +326,7 @@ export component NotificationCard inherits Rectangle {
                     // A step up from the card's fill, so the hover reads.
                     hover-bg: Theme.surface1;
                     fade: root.fade;
+                    accessible-label: @tr("Close");
                     clicked => {
                         Notifications.dismiss(root.data.id);
                     }

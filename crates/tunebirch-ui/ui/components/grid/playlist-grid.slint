@@ -118,6 +118,7 @@ export component PlaylistGrid inherits Rectangle {
                                 idle-bg: Theme.floating-chrome-bg;
                                 hover-fg: Theme.danger;
                                 fade: card.overlay-fade;
+                                accessible-label: @tr("Delete playlist");
                                 clicked => { root.delete-playlists([playlist.id]); }
                             }
 
@@ -129,6 +130,7 @@ export component PlaylistGrid inherits Rectangle {
                                 diameter: 30px;
                                 idle-bg: Theme.floating-chrome-bg;
                                 fade: card.overlay-fade;
+                                accessible-label: @tr("Edit artwork");
                                 clicked => { root.edit-playlist-artwork(playlist.id); }
                             }
 
@@ -140,6 +142,7 @@ export component PlaylistGrid inherits Rectangle {
                                 diameter: 30px;
                                 idle-bg: Theme.floating-chrome-bg;
                                 fade: card.overlay-fade;
+                                accessible-label: @tr("Rename");
                                 clicked => { root.rename-playlist(playlist.id); }
                             }
                         }

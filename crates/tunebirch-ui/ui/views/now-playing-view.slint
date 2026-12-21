@@ -84,6 +84,7 @@ export component NowPlayingView inherits Rectangle {
 
             AccentDiscButton {
                 icon: "arrow_back";
+                accessible-label: @tr("Back");
                 clicked => {
                     Nav.pending-enter-from = NavEnterFrom.above;
                     Nav.now-playing-open = false;
@@ -110,6 +111,9 @@ export component NowPlayingView inherits Rectangle {
                 filled: Player.vm.track.is_favorite;
                 active: Player.vm.track.is_favorite;
                 button-enabled: Player.vm.has_track;
+                accessible-label: @tr("Favorite");
+                accessible-checkable: true;
+                accessible-checked: self.active;
                 clicked => { Player.toggle-favorite(); }
             }
 

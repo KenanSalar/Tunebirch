@@ -51,6 +51,8 @@ export component QueueButton inherits Rectangle {
             active: Queue.shown;
             force-bg: drop.has-drag;
             tooltip-text: @tr("Queue");
+            accessible-checkable: true;
+            accessible-checked: self.active;
             clicked => { Queue.toggle(); }
         }
     }

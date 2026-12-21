@@ -49,6 +49,10 @@ export component CaptionButton inherits Rectangle {
     horizontal-stretch: 0;
     vertical-stretch: 0;
 
+    accessible-role: button;
+    accessible-label: root.tooltip-text;
+    accessible-action-default => { root.clicked(); }
+
     property <length> glyph-size: root.kde ? 18px : 10px;
 
     // Only the fill's alpha moves: straight RGBA from `transparent` dips through black, which a

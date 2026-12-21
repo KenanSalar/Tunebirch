@@ -91,6 +91,12 @@ export component SearchBar inherits Rectangle {
         input.focus-input();
     }
 
+    function clear() {
+        root.text = "";
+        root.edited("");
+        root.cleared();
+    }
+
     // The `min`/`preferred`/`max` split rather than a bound `width`, which would drag the window's
     // resize floor out with a locale-sized default. The floor gives way once the fold begins.
     property <length> slot-w: input-width + (root.bar-height - input-width) * root.fold-t;
@@ -180,6 +186,9 @@ export component SearchBar inherits Rectangle {
                 border-radius: self.height / 2;
                 background: clear-touch.has-hover ? Theme.surface1 : transparent;
                 animate background { duration: Theme.dur-fast; easing: ease-in-out; enabled: !Theme.recoloring; }
+                accessible-role: button;
+                accessible-label: @tr("Clear");
+                accessible-action-default => { root.clear(); }
                 MaterialIcon {
                     x: (parent.width - self.width) / 2;
                     y: (parent.height - self.height) / 2;
@@ -189,11 +198,7 @@ export component SearchBar inherits Rectangle {
                 }
                 clear-touch := TouchArea {
                     mouse-cursor: pointer;
-                    clicked => {
-                        root.text = "";
-                        root.edited("");
-                        root.cleared();
-                    }
+                    clicked => { root.clear(); }
                 }
             }
         }

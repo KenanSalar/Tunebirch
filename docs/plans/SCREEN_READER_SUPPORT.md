@@ -1,8 +1,8 @@
 # Plan: screen reader support (#36)
 
-Status: planned. Each phase is ticked here in its own change.
+Status: Phase 2 is next. Each phase is ticked here in its own change.
 
-- [ ] Phase 1: buttons and icons
+- [x] Phase 1: buttons and icons
 - [ ] Phase 2: switches, choices, sliders and fields
 - [ ] Phase 3: track lists, the queue, card grids, the sidebar and tabs
 - [ ] Phase 4: regions, pictures, menus and dialogs
@@ -19,7 +19,8 @@ title is announced when it appears.
 
 After this lands:
 - Every button, switch, chip, slider, dropdown, tab, menu entry, card and row is read by name and
-  kind: "Next, button", "Gapless Playback, switch, on", "Crossfade duration, slider, 2.5 s".
+  kind: "Next, button", "Gapless Playback, switch, on" (on Linux "toggle button, pressed"),
+  "Crossfade duration, slider, 2.5 s".
 - An icon-only button's name is its tooltip's words. One without a tooltip gets a name and still
   no tooltip.
 - A toggle in the bar is a button that says whether it's pressed: "Shuffle, toggle button,
@@ -64,7 +65,15 @@ What keeps working:
 - **A toggle in the bar is a checkable button; a Settings toggle is a switch.** The bar's look like
   buttons, as Slint's checkable `Button` does. A `ToggleSwitch` is a switch. Slint 1.19.1 leaves
   Switch out of the screen reader's Focus action (`accesskit.rs:823-839`, slint#15340, fixed after
-  1.19.1); keyboard focus is #37's anyway.
+  1.19.1); keyboard focus is #37's anyway. On Linux the two sound alike: AccessKit hands a switch
+  to Orca as a toggle button (`accesskit_atspi_common/node.rs:115`), so it reads "pressed" or "not
+  pressed" there and "on" or "off" only on Windows.
+- **What one click opens and the next closes is a toggle too**: the queue button, a collapsible
+  section's header, the timing editor's words. AccessKit's Linux layer
+  (`accesskit_atspi_common` 0.21.1) has no mapping for `accessible-expanded`, so Orca says nothing.
+  On Windows it takes the plain press away (`accesskit_consumer/node.rs:674-689`), and Slint drops
+  the collapse request sent instead (`accesskit.rs`, `handle_request`). It stays right for what
+  closes by itself, a dropdown or a flyout, with `accessible-action-expand` bound.
 - **Whatever a click does, the screen reader can do.** Every activatable control binds
   `accessible-action-default` to the callback its click runs, and every slider increment,
   decrement and set-value to its commit path. Slint offers the action only when one is bound
@@ -109,25 +118,27 @@ Paths are under `crates/tunebirch-ui/ui/` unless they start with a crate.
 
 | File | Owns |
 |---|---|
-| `components/material-icon.slint` | the glyph, silent |
+| `components/material-icon.slint`, `components/tooltip.slint` | the glyph and the tooltip's pill, silent |
 | `components/icon-button.slint` | button role, name from `tooltip-text`, enabled, default action, for it and its subclasses (`MiniIconButton`, `AccentGlyphButton`, `AccentDiscButton`, `CardFavoriteButton`, `RemoveRowButton`) |
 | `components/action-pill.slint` | `PillButton`: name from its text or its tooltip, its `Text` silent |
-| `components/settings/section-button.slint`, `caption-buttons.slint`, `now-playing/play-button.slint`, `now-playing/queue-button.slint`, `search-bar.slint` | the buttons outside `IconButton` |
+| `components/{caption-buttons,macos-traffic-light,search-bar,quality-chip,collapsible-section-header}.slint`, `components/settings/section-button.slint`, `components/now-playing/play-button.slint`, `components/now-playing/timing-editor/timing-editor.slint`, `views/browse/breadcrumb-bar.slint`, `views/search/{recent-searches,songs-section}.slint`, `layout/sidebar.slint` | the buttons outside `IconButton` |
 | `components/settings/toggle-switch.slint` | switch |
-| `components/filled-chip.slint`, `settings/chip-group.slint`, `settings/choice-list.slint` | radio group and radio buttons |
+| `components/settings/{chip-group,choice-list,color-dot-grid}.slint` | radio group and radio buttons |
+| `components/dialog/toolbar-chip.slint`, `views/radio/{facet-chip,suggestion-pill}.slint` | the `FilledChip`s that are buttons |
 | `components/settings/dropdown.slint` | combobox, its options |
 | `components/slider-track.slint`, `settings/{setting,preamp,eq-band}-slider.slint`, `now-playing/{seek-row,volume-popup,volume-popup-horizontal,volume-trigger}.slint` | sliders: value, range, actions; the volume button's name |
-| `components/{single-line,multiline,labeled}-input.slint` | a field's name and placeholder |
+| `components/{single-line,multiline,labeled}-input.slint`, `now-playing/timing-editor/inline-field.slint` | a field's name and placeholder |
 | `globals/track-speech.slint` (new) | how a track is spoken |
 | `components/track-list/{track-list,track-list-row,track-list-cell,track-title}.slint` | the list's count, a row as a list item |
 | `views/queue-panel/{queue-row,queue-panel}.slint` | the queue as a list, the panel as a landmark |
 | `components/grid/{entity-card-grid,entity-card,horizontal-card-strip}.slint` | a card's place and count, a card as a list item |
+| `components/track-list/track-list-header.slint`, `components/{sort-pill-row,sort-menu-popup}.slint` | which field sorts, and which way |
 | `components/tab-bar.slint` | tab list and tabs |
 | `layout/sidebar.slint`, `components/nav-row.slint` | the navigation landmark and its entries |
 | `app-window.slint` | the content panel as `main`, the announcer's mount |
 | `layout/now-playing-bar.slint`, `views/mini-player.slint`, `components/custom-titlebar.slint` | player regions, title bar |
 | `components/artwork-image.slint`, `now-playing/now-playing-cover.slint`, the backdrop stacks | pictures |
-| `components/context-menu.slint`, `track-list/track-context-menu.slint`, `rating-menu-row.slint`, `star-rating.slint` | menu entries, the rating |
+| `components/context-menu.slint`, `track-list/track-context-menu.slint`, `rating-menu-row.slint`, `star-rating.slint`, `now-playing/{overflow-row,flyout-option,flyout-stepper,sleep-timer-flyout}.slint` | menu entries, the rating |
 | `components/dialog/{modal-card,dialog-header,notification-card}.slint` | the dialog region and title, the notice's message |
 | `components/live-announcer.slint` (new) | the one live region for what happens on its own |
 | `globals/library-settings.slint` | `scans-finished`, the count the announcer watches |
@@ -172,24 +183,29 @@ Duplication collapsed first:
 
 ## Phase 1: buttons and icons
 
-1. **`material-icon.slint`**: `accessible-role: none` on the `Text`.
+1. **`material-icon.slint`** and **`tooltip.slint`**: `accessible-role: none` on the `Text`. A
+   tooltip is drawn inside its button, so on hover the name would read twice.
 2. **`icon-button.slint`**: `accessible-role: button`, `accessible-label: root.tooltip-text`,
    `accessible-enabled: root.button-enabled`, and `accessible-action-default` running the click.
    The five subclasses inherit it.
 3. **`action-pill.slint`**, `PillButton`: the same, its name the text or else the tooltip, its
    description the tooltip where both show. The label `Text` goes silent: compact, it stays mounted
    at alpha 0 (`:103-120`), which leaves it exposed, alpha being no hiding.
-4. **The buttons outside `IconButton`**: `SectionButton`, the caption buttons, `PlayButton` (Play
-   or Pause, its tooltip's words), `QueueButton` (expanded while the queue is open), and
-   `SearchBar`'s clear button.
+4. **The buttons outside `IconButton`**:
+   - `SectionButton`, the caption buttons and the macOS traffic lights, `PlayButton` (Play or Pause,
+     without the hold its tooltip adds), and `SearchBar`'s clear button;
+   - the sidebar's collapse button, the quality chip (its tooltip's verdict as the description),
+     Browse's breadcrumb pills, the timing editor's footer buttons;
+   - Search's recent terms, each with its remove, "Clear all" and "Show all songs";
+   - `CollapsibleSectionHeader`, checkable, checked while its section is open.
 5. **Mounts**:
    - Every icon-only mount without a tooltip takes a name. The inventory: `notification-card.slint:322`,
      `playlist-grid.slint:111,124,135`, `library-tab-band.slint:246`, `browse-view.slint:63,72`,
      `queue-panel.slint:256`, `queue-row.slint:222`, `station-card.slint:104,116,129,142`,
      `now-playing-view.slint:85,108`, the three `CardFavoriteButton` and four `RemoveRowButton`
      mounts.
-   - Every toggle (shuffle, repeat, favorite, pin and the like) takes a stable name,
-     `accessible-checkable: true` and `accessible-checked`. Repeat's name carries its mode.
+   - Every toggle (shuffle, repeat, favorite, pin, the queue button and the like) takes a stable
+     name, `accessible-checkable: true` and `accessible-checked`. Repeat's name carries its mode.
 6. **Translations**: `scripts/update-translations.py`, then every catalog finished: no empty
    `msgstr`, no `#, fuzzy`.
 7. **Docs**:
@@ -199,9 +215,10 @@ Duplication collapsed first:
    - `slint-pitfalls.md` gains an Accessibility section:
      - the role is a constant;
      - `accessible-role: none` hides an element but not its children (`i-slint-core/accessibility.rs:80-124`);
-     - `visible: false` marks a subtree hidden rather than removing it;
+     - a clip, `visible: false` among them, marks a subtree hidden rather than removing it;
      - alpha or `opacity` 0 stays exposed;
-     - a `Text` takes its role and label by itself (`passes/lower_accessibility.rs:66-77`).
+     - a `Text` takes its role and label by itself (`passes/lower_accessibility.rs:66-77`);
+     - `accessible-expanded` is silent on Linux and can't be collapsed from Windows.
 
 **Hand checks on Linux** (KDE Plasma, `cargo mcp`, and Orca):
 - Through the MCP server, `query_element_descendants` with `matchElementAccessibleRole: Button`
@@ -217,9 +234,10 @@ Duplication collapsed first:
 
 1. **`toggle-switch.slint`**: `switch`, checkable, `checked`, enabled, and a default action that
    toggles through the path a click takes, `manual` included.
-2. **Chips**: `ChipGroup` and `ChoiceList` become radio groups. Each chip or row is a
-   `radio-button`, named by its text (its `Text` silent), checked when selected, with a default
-   action.
+2. **Chips**: `ChipGroup`, `ChoiceList` and `ColorDotGrid` become radio groups. Each chip, row or
+   dot is a `radio-button`, named by its text (its `Text` silent), checked when selected, with a
+   default action. The role goes on `ChipGroup`'s own `Chip` and not on `FilledChip`, whose other
+   hosts (`ToolbarChip`, `FacetChip`, Radio's `SuggestionPill`) are buttons and take that role here.
 3. **`dropdown.slint`**: `combobox`, its value the current label, expandable, expanded while the
    popup is open, `accessible-action-expand` opening it. Each option is a radio button, checked
    when it is the current one.
@@ -237,6 +255,7 @@ Duplication collapsed first:
    - the `TextInput` inside `SingleLineInput` and `MultilineInput` takes
      `accessible-placeholder-text` from `placeholder`, and the faked hint `Text` goes silent;
    - `LabeledInput` hands its caption to the input as its name;
+   - the timing editor's `InlineField` is named for the line or time it edits;
    - `SearchBar` is named "Search".
 7. **`Checkbox`** is drawn only. A host where it stands alone (`column-toggle-popup.slint`,
    `overflow-menu-section.slint`, `duplicate-row.slint`) is a `checkbox` named for its line. In a
@@ -250,8 +269,8 @@ Duplication collapsed first:
 - MCP: a sample switch per Settings category reads role `Switch` with its row's label, and
   `Default_` flips it and persists across a relaunch. `Increment` on Crossfade duration moves and
   persists it, and `Expand` opens a dropdown.
-- Orca: "Gapless Playback, switch, on", "Crossfade duration, slider, 2.5 s", a chip group read as
-  radio buttons with the picked one checked.
+- Orca: "Gapless Playback, toggle button, pressed", "Crossfade duration, slider, 2.5 s", a chip
+  group read as radio buttons with the picked one checked.
 - The seek slider, under Orca's review cursor for half a minute of playback: if it speaks every
   second, its value is coarsened before this phase closes.
 - A German catalog: the names and readouts translated, the decimal separator German.
@@ -280,7 +299,8 @@ Duplication collapsed first:
    - `horizontal-card-strip.slint` likewise, indexed within the strip.
 6. **Sidebar**: each `NavRow` is a `list-item` named from the nav map, so the collapsed rail keeps
    its names, the `show-label` text being under an `if`. It is selected on the current page, with
-   a default action. The entries' column carries the count.
+   a default action. The entries' column carries the count. `settings-nav.slint` mounts the same
+   rows and gives them the same.
 7. **`tab-bar.slint`**:
    - the bar is a `tab-list` with the count; each `TabBarCell` a `tab` with its label, index,
      selection and default action;
@@ -289,9 +309,17 @@ Duplication collapsed first:
      confirm no screen reader lists it.
 8. **Every other list**, with the same three bindings (`list-item`, index, selected):
    `now-playing/up-next-list.slint`, the pickers (`dialog/selectable-picker.slint`,
-   `dialog/pick-list.slint`), `dialog/duplicate-row.slint`, and the search results.
-9. **Translations**, as Phase 1.
-10. **Docs**: `ui-patterns.md`'s Lists and Grids entries: a row is a `list-item` that speaks
+   `dialog/pick-list.slint`, the covers in `dialog/playlist-mosaic-picker.slint`),
+   `dialog/duplicate-row.slint`, `dialog/kept-out-body.slint`, the timing editor's
+   `timing-row.slint`, Browse's folder rows (`views/browse/folder-row.slint`), and the search
+   results, the top result included. A synced lyric line takes a default action that seeks to it;
+   the click finds its line by position (`lyrics-panel.slint`), so this one needs a callback by row.
+9. **The bar's track info** (`now-playing-bar.slint`): a button named through `TrackSpeech`, opening
+   what its click opens.
+10. **Sorting**: `track-list-header.slint`'s `HeaderCell`, `SortPillRow` and `SortMenuPopup` say
+    which field sorts and which way. The direction is a new string, so the three land together.
+11. **Translations**, as Phase 1.
+12. **Docs**: `ui-patterns.md`'s Lists and Grids entries: a row is a `list-item` that speaks
     through `TrackSpeech`, a card's place comes from `EntityCardGrid`.
 
 **Hand checks on Linux:**
@@ -323,15 +351,20 @@ sidebar and a tab bar read as on Linux, positions included.
    - `now-playing-cover.slint` is an `image` named for the album;
    - silent: the backdrops (`hero-blur-backdrop.slint`, `aurora-backdrop.slint`),
      `mosaic-hero-tile.slint`, `playlist-mosaic-picker.slint`'s preview, the title bar's logo, and
-     the glyph images in `setting-row.slint`, `section-button.slint` and `dialog-header.slint`;
+     the glyph images in `setting-row.slint` and `dialog-header.slint`;
    - an `Image` left at Slint's default role is read as an unnamed image
      (`passes/lower_accessibility.rs:136-143`), so each of the tree's 20 `Image` elements, in 10
-     files, gets one or the other.
-3. **Menus** (`context-menu.slint`, `track-context-menu.slint`):
+     files, gets one or the other. `SectionButton`'s is silent since Phase 1.
+3. **Menus** (`context-menu.slint`, `track-context-menu.slint`, and the bar's under
+   `components/now-playing/`):
    - `MenuItem` is a `button` named by its label (the `Text` silent), enabled, its default action
      acting then dismissing as its click does;
    - `FavoriteMenuItem` is checkable;
-   - `MenuFlyout`'s opener is expandable and expanded while open;
+   - `MenuFlyout`'s opener is expandable and expanded while open, `accessible-action-expand`
+     opening it;
+   - the bar's `OverflowRow` and `FlyoutOption`, `FlyoutStepper`'s two buttons and the sleep timer's
+     Start are buttons. An `OverflowRow` that switches something (Shuffle, Favorite, Equalizer) and
+     a `FlyoutOption` are checkable;
    - `RatingMenuRow`'s `StarRating` is a `slider`, "Rating", 0 to 5, with set-value.
 4. **Dialogs**:
    - `modal-card.slint`'s card is a `region` named with the title its host passes;
@@ -346,15 +379,14 @@ sidebar and a tab bar read as on Linux, positions included.
 **Hand checks on Linux:**
 - Orca's landmark keys move sidebar, page, queue and player, and the page's landmark is named for
   it.
-- A track's right-click menu reads its entries as buttons, Favorite with its state. A flyout
-  reports expanded.
+- A track's right-click menu reads its entries as buttons, Favorite with its state.
 - Opening New Playlist, a confirm and the welcome card each announce the title. The same dialog
   opened twice announces it both times; if the second is silent, the header's title clears on
   close.
 - A failure notice reads title and message.
 
 **Hand checks on Windows 11** (NVDA and Narrator): landmarks, a menu and a dialog, the issue's
-riskiest pair across screen readers.
+riskiest pair across screen readers. A flyout's opener reports expanded and opens on Expand.
 
 ## Phase 5: announcements
 

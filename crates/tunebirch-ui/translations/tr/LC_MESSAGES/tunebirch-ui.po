@@ -60,7 +60,9 @@ msgid "Restore"
 msgstr "Geri Yükle"
 
 #: ui/components/caption-buttons.slint
+#: ui/components/dialog/notification-card.slint
 #: ui/components/macos-titlebar-cluster.slint
+#: ui/views/queue-panel/queue-panel.slint
 #: ui/views/settings/duplicates-section.slint
 msgid "Close"
 msgstr "Kapat"
@@ -195,6 +197,8 @@ msgstr "Açıklama ekle…"
 
 #: ui/components/dialog/dialog.slint
 #: ui/components/onboarding/onboarding-overlay.slint ui/views/browse-view.slint
+#: ui/views/my-library-view.slint ui/views/now-playing-view.slint
+#: ui/views/radio-view.slint
 msgid "Back"
 msgstr "Geri"
 
@@ -218,8 +222,11 @@ msgstr "Bağlan"
 msgid "Continue"
 msgstr "Devam"
 
-#: ui/components/dialog/dialog.slint ui/components/dialog/tag-editor-body.slint
+#: ui/components/dialog/dialog.slint
+#: ui/components/dialog/remove-row-button.slint
+#: ui/components/dialog/tag-editor-body.slint
 #: ui/components/settings/folder-row.slint ui/globals/dialog.slint
+#: ui/views/radio/station-card.slint ui/views/search/recent-searches.slint
 #: ui/views/settings/library-section.slint
 msgid "Remove"
 msgstr "Kaldır"
@@ -646,7 +653,7 @@ msgid "{} / 4 selected"
 msgstr "{} / 4 seçili"
 
 #: ui/components/dialog/playlist-mosaic-picker.slint
-#: ui/views/queue-panel/queue-panel.slint
+#: ui/components/search-bar.slint ui/views/queue-panel/queue-panel.slint
 #: ui/views/settings/headphones-section.slint
 msgid "Clear"
 msgstr "Temizle"
@@ -820,9 +827,10 @@ msgid "Date added"
 msgstr "Eklenme tarihi"
 
 #: ui/components/dialog/smart-playlist-editor-body.slint
+#: ui/components/grid/card-favorite-button.slint
 #: ui/components/mini-player/mini-controls.slint
 #: ui/components/now-playing/overflow-menu.slint
-#: ui/layout/now-playing-bar.slint
+#: ui/layout/now-playing-bar.slint ui/views/now-playing-view.slint
 #: ui/views/settings/overflow-menu-section.slint
 msgid "Favorite"
 msgstr "Favoriye Ekle"
@@ -1203,12 +1211,14 @@ msgstr "Sanatçı - Albüm"
 #: ui/components/grid/station-context-menu.slint
 #: ui/components/now-playing/play-button.slint
 #: ui/components/track-list/track-context-menu.slint
-#: ui/views/radio/tab-pills.slint
+#: ui/views/radio/station-card.slint ui/views/radio/tab-pills.slint
 msgid "Play"
 msgstr "Çal"
 
 #: ui/components/grid/card-context-menu.slint
-#: ui/components/now-playing/overflow-menu.slint ui/views/favorites-view.slint
+#: ui/components/mini-player/mini-controls.slint
+#: ui/components/now-playing/overflow-menu.slint
+#: ui/layout/now-playing-bar.slint ui/views/favorites-view.slint
 #: ui/views/my-library/tab-pills.slint ui/views/recently-played-view.slint
 #: ui/views/settings/overflow-menu-section.slint
 msgid "Shuffle"
@@ -1327,7 +1337,20 @@ msgstr "Çalma listesini sil"
 msgid "0 tracks"
 msgstr "0 parça"
 
+#: ui/components/grid/playlist-grid.slint ui/views/my-library/tab-pills.slint
+msgid "Delete playlist"
+msgstr "Çalma listesini sil"
+
+#: ui/components/grid/playlist-grid.slint ui/views/my-library/tab-pills.slint
+msgid "Edit artwork"
+msgstr "Görseli düzenle"
+
+#: ui/components/grid/playlist-grid.slint ui/views/my-library/tab-pills.slint
+msgid "Rename"
+msgstr "Yeniden adlandır"
+
 #: ui/components/grid/station-context-menu.slint
+#: ui/views/radio/station-card.slint
 msgid "Open Website"
 msgstr "Web Sitesini Aç"
 
@@ -1358,6 +1381,17 @@ msgstr "Sıradakileri göster"
 msgid "Show lyrics"
 msgstr "Şarkı sözlerini göster"
 
+#: ui/components/mini-player/mini-controls.slint ui/globals/player.slint
+#: ui/layout/now-playing-bar.slint
+msgid "Previous"
+msgstr "Önceki"
+
+#: ui/components/mini-player/mini-controls.slint
+#: ui/components/onboarding/onboarding-overlay.slint ui/globals/player.slint
+#: ui/layout/now-playing-bar.slint
+msgid "Next"
+msgstr "Sonraki"
+
 #: ui/components/mini-player/mini-controls.slint
 #: ui/components/now-playing/overflow-menu.slint
 #: ui/layout/now-playing-bar.slint
@@ -1378,6 +1412,11 @@ msgstr "Albüm arka planı: kapalı"
 #: ui/components/mini-player/mini-controls.slint
 msgid "Album Backdrop: on"
 msgstr "Albüm arka planı: açık"
+
+#: ui/components/mini-player/mini-controls.slint
+#: ui/views/settings/mini-player-section.slint
+msgid "Album Backdrop"
+msgstr "Albüm arka planı"
 
 #: ui/components/mini-player/mini-controls.slint
 #: ui/components/now-playing/overflow-menu.slint
@@ -1571,16 +1610,16 @@ msgid "Queue"
 msgstr "Sıra"
 
 #: ui/components/now-playing/play-button.slint
+msgid "Pause"
+msgstr "Duraklat"
+
+#: ui/components/now-playing/play-button.slint
 msgid "Pause (hold to stop)"
 msgstr "Duraklat (durdurmak için basılı tut)"
 
 #: ui/components/now-playing/play-button.slint
 msgid "Play (hold to stop)"
 msgstr "Çal (durdurmak için basılı tut)"
-
-#: ui/components/now-playing/play-button.slint
-msgid "Pause"
-msgstr "Duraklat"
 
 #: ui/components/now-playing/sleep-timer-flyout.slint
 msgid "Start"
@@ -1804,10 +1843,6 @@ msgstr "Tunebirch uygulamasını kurmak için dört kısa adım. Hepsini daha so
 #: ui/components/onboarding/onboarding-overlay.slint
 msgid "Skip"
 msgstr "Atla"
-
-#: ui/components/onboarding/onboarding-overlay.slint ui/globals/player.slint
-msgid "Next"
-msgstr "Sonraki"
 
 #: ui/components/onboarding/startup-panel.slint
 msgid "Startup"
@@ -2280,6 +2315,7 @@ msgid "Remove {} from Queue"
 msgstr "{} Sıradan Çıkar"
 
 #: ui/components/track-list/track-context-menu.slint
+#: ui/views/queue-panel/queue-row.slint
 msgid "Remove from Queue"
 msgstr "Sıradan çıkar"
 
@@ -2572,10 +2608,6 @@ msgid "Previous (hold to rewind)"
 msgstr "Önceki (geri sarmak için basılı tut)"
 
 #: ui/globals/player.slint
-msgid "Previous"
-msgstr "Önceki"
-
-#: ui/globals/player.slint
 msgid "Next (hold to fast-forward)"
 msgstr "Sonraki (ileri sarmak için basılı tut)"
 
@@ -2720,14 +2752,14 @@ msgstr "Geri alınamayacak kadar çok"
 msgid "Couldn't undo"
 msgstr "Geri alınamadı"
 
+#: ui/layout/sidebar.slint
+msgid "Collapse"
+msgstr "Daralt"
+
 #. Translators: the action a click takes, expanding the sidebar
 #: ui/layout/sidebar.slint
 msgid "Expand"
 msgstr "Genişlet"
-
-#: ui/layout/sidebar.slint
-msgid "Collapse"
-msgstr "Daralt"
 
 #: ui/settings.slint
 msgid "File watching disabled"
@@ -3043,6 +3075,18 @@ msgstr "Etiketler kaydedilemedi"
 msgid "No tracks were updated."
 msgstr "Hiçbir parça güncellenmedi."
 
+#: ui/views/browse-view.slint ui/views/settings/library-section.slint
+msgid "Library Folders"
+msgstr "Kitaplık Klasörleri"
+
+#: ui/views/browse-view.slint
+msgid "Card view"
+msgstr "Kart görünümü"
+
+#: ui/views/browse-view.slint
+msgid "List view"
+msgstr "Liste görünümü"
+
 #: ui/views/browse-view.slint
 msgid "No library folders configured"
 msgstr "Yapılandırılmış kütüphane klasörü yok"
@@ -3062,14 +3106,6 @@ msgstr "Klasör yüklenemedi"
 #: ui/views/browse-view.slint
 msgid "Empty folder"
 msgstr "Boş klasör"
-
-#: ui/views/browse-view.slint
-msgid "Card view"
-msgstr "Kart görünümü"
-
-#: ui/views/browse-view.slint
-msgid "List view"
-msgstr "Liste görünümü"
 
 #: ui/views/favorites-view.slint ui/views/recently-played-view.slint
 msgid "Filter most played…"
@@ -3230,24 +3266,12 @@ msgid "Tracks"
 msgstr "Parçalar"
 
 #: ui/views/my-library/tab-pills.slint
-msgid "Edit artwork"
-msgstr "Görseli düzenle"
-
-#: ui/views/my-library/tab-pills.slint
-msgid "Rename"
-msgstr "Yeniden adlandır"
-
-#: ui/views/my-library/tab-pills.slint
 msgid "Edit rules"
 msgstr "Kuralları düzenle"
 
 #: ui/views/my-library/tab-pills.slint
 msgid "Convert to regular playlist"
 msgstr "Normal çalma listesine dönüştür"
-
-#: ui/views/my-library/tab-pills.slint
-msgid "Delete playlist"
-msgstr "Çalma listesini sil"
 
 #: ui/views/my-library/tab-pills.slint
 msgid "Create an empty playlist"
@@ -3405,6 +3429,10 @@ msgstr "Filtrele…"
 msgid "Nothing to pick from"
 msgstr "Seçilecek bir şey yok"
 
+#: ui/views/radio/station-card.slint ui/views/radio/tab-pills.slint
+msgid "Edit"
+msgstr "Düzenle"
+
 #: ui/views/radio/station-detail.slint
 msgid "The directory reached this station on its last check."
 msgstr "Dizin son denetiminde bu istasyona ulaştı."
@@ -3432,10 +3460,6 @@ msgstr "Eklenme"
 #: ui/views/radio/tab-pills.slint
 msgid "More station actions"
 msgstr "Diğer istasyon işlemleri"
-
-#: ui/views/radio/tab-pills.slint
-msgid "Edit"
-msgstr "Düzenle"
 
 #: ui/views/recently-played-view.slint
 msgid "Filter recently played…"
@@ -3795,10 +3819,6 @@ msgid "Manage Folders"
 msgstr "Klasörleri Yönet"
 
 #: ui/views/settings/library-section.slint
-msgid "Library Folders"
-msgstr "Kitaplık Klasörleri"
-
-#: ui/views/settings/library-section.slint
 msgid "Remove Folder?"
 msgstr "Klasör Kaldırılsın mı?"
 
@@ -3850,10 +3870,6 @@ msgstr "Pencere düğmeleri"
 #: ui/views/settings/mini-player-section.slint
 msgid "The minimize, full player and close buttons in the miniplayer's corner."
 msgstr "Mini oynatıcının köşesindeki simge durumuna küçültme, tam oynatıcı ve kapatma düğmeleri."
-
-#: ui/views/settings/mini-player-section.slint
-msgid "Album Backdrop"
-msgstr "Albüm arka planı"
 
 #: ui/views/settings/mini-player-section.slint
 msgid "Paint the miniplayer with the colors of the album that is playing, as the Now Playing view does."

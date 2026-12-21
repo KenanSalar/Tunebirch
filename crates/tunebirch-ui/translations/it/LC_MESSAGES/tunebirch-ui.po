@@ -60,7 +60,9 @@ msgid "Restore"
 msgstr "Ripristina"
 
 #: ui/components/caption-buttons.slint
+#: ui/components/dialog/notification-card.slint
 #: ui/components/macos-titlebar-cluster.slint
+#: ui/views/queue-panel/queue-panel.slint
 #: ui/views/settings/duplicates-section.slint
 msgid "Close"
 msgstr "Chiudi"
@@ -193,6 +195,8 @@ msgstr "Aggiungi una descrizione…"
 
 #: ui/components/dialog/dialog.slint
 #: ui/components/onboarding/onboarding-overlay.slint ui/views/browse-view.slint
+#: ui/views/my-library-view.slint ui/views/now-playing-view.slint
+#: ui/views/radio-view.slint
 msgid "Back"
 msgstr "Indietro"
 
@@ -216,8 +220,11 @@ msgstr "Connetti"
 msgid "Continue"
 msgstr "Continua"
 
-#: ui/components/dialog/dialog.slint ui/components/dialog/tag-editor-body.slint
+#: ui/components/dialog/dialog.slint
+#: ui/components/dialog/remove-row-button.slint
+#: ui/components/dialog/tag-editor-body.slint
 #: ui/components/settings/folder-row.slint ui/globals/dialog.slint
+#: ui/views/radio/station-card.slint ui/views/search/recent-searches.slint
 #: ui/views/settings/library-section.slint
 msgid "Remove"
 msgstr "Rimuovi"
@@ -642,7 +649,7 @@ msgid "{} / 4 selected"
 msgstr "{} / 4 selezionati"
 
 #: ui/components/dialog/playlist-mosaic-picker.slint
-#: ui/views/queue-panel/queue-panel.slint
+#: ui/components/search-bar.slint ui/views/queue-panel/queue-panel.slint
 #: ui/views/settings/headphones-section.slint
 msgid "Clear"
 msgstr "Svuota"
@@ -816,9 +823,10 @@ msgid "Date added"
 msgstr "Data di aggiunta"
 
 #: ui/components/dialog/smart-playlist-editor-body.slint
+#: ui/components/grid/card-favorite-button.slint
 #: ui/components/mini-player/mini-controls.slint
 #: ui/components/now-playing/overflow-menu.slint
-#: ui/layout/now-playing-bar.slint
+#: ui/layout/now-playing-bar.slint ui/views/now-playing-view.slint
 #: ui/views/settings/overflow-menu-section.slint
 msgid "Favorite"
 msgstr "Aggiungi ai preferiti"
@@ -1199,12 +1207,14 @@ msgstr "Artista - Album"
 #: ui/components/grid/station-context-menu.slint
 #: ui/components/now-playing/play-button.slint
 #: ui/components/track-list/track-context-menu.slint
-#: ui/views/radio/tab-pills.slint
+#: ui/views/radio/station-card.slint ui/views/radio/tab-pills.slint
 msgid "Play"
 msgstr "Riproduci"
 
 #: ui/components/grid/card-context-menu.slint
-#: ui/components/now-playing/overflow-menu.slint ui/views/favorites-view.slint
+#: ui/components/mini-player/mini-controls.slint
+#: ui/components/now-playing/overflow-menu.slint
+#: ui/layout/now-playing-bar.slint ui/views/favorites-view.slint
 #: ui/views/my-library/tab-pills.slint ui/views/recently-played-view.slint
 #: ui/views/settings/overflow-menu-section.slint
 msgid "Shuffle"
@@ -1323,7 +1333,20 @@ msgstr "Elimina playlist"
 msgid "0 tracks"
 msgstr "0 brani"
 
+#: ui/components/grid/playlist-grid.slint ui/views/my-library/tab-pills.slint
+msgid "Delete playlist"
+msgstr "Elimina playlist"
+
+#: ui/components/grid/playlist-grid.slint ui/views/my-library/tab-pills.slint
+msgid "Edit artwork"
+msgstr "Modifica immagine"
+
+#: ui/components/grid/playlist-grid.slint ui/views/my-library/tab-pills.slint
+msgid "Rename"
+msgstr "Rinomina"
+
 #: ui/components/grid/station-context-menu.slint
+#: ui/views/radio/station-card.slint
 msgid "Open Website"
 msgstr "Apri sito web"
 
@@ -1354,6 +1377,17 @@ msgstr "Mostra in coda"
 msgid "Show lyrics"
 msgstr "Mostra il testo"
 
+#: ui/components/mini-player/mini-controls.slint ui/globals/player.slint
+#: ui/layout/now-playing-bar.slint
+msgid "Previous"
+msgstr "Precedente"
+
+#: ui/components/mini-player/mini-controls.slint
+#: ui/components/onboarding/onboarding-overlay.slint ui/globals/player.slint
+#: ui/layout/now-playing-bar.slint
+msgid "Next"
+msgstr "Successivo"
+
 #: ui/components/mini-player/mini-controls.slint
 #: ui/components/now-playing/overflow-menu.slint
 #: ui/layout/now-playing-bar.slint
@@ -1374,6 +1408,11 @@ msgstr "Sfondo dell'album: disattivato"
 #: ui/components/mini-player/mini-controls.slint
 msgid "Album Backdrop: on"
 msgstr "Sfondo dell'album: attivato"
+
+#: ui/components/mini-player/mini-controls.slint
+#: ui/views/settings/mini-player-section.slint
+msgid "Album Backdrop"
+msgstr "Sfondo dell'album"
 
 #: ui/components/mini-player/mini-controls.slint
 #: ui/components/now-playing/overflow-menu.slint
@@ -1567,16 +1606,16 @@ msgid "Queue"
 msgstr "Coda"
 
 #: ui/components/now-playing/play-button.slint
+msgid "Pause"
+msgstr "Pausa"
+
+#: ui/components/now-playing/play-button.slint
 msgid "Pause (hold to stop)"
 msgstr "Pausa (tieni premuto per interrompere)"
 
 #: ui/components/now-playing/play-button.slint
 msgid "Play (hold to stop)"
 msgstr "Riproduci (tieni premuto per interrompere)"
-
-#: ui/components/now-playing/play-button.slint
-msgid "Pause"
-msgstr "Pausa"
 
 #: ui/components/now-playing/sleep-timer-flyout.slint
 msgid "Start"
@@ -1799,10 +1838,6 @@ msgstr "Quattro rapidi passaggi per configurare Tunebirch. Puoi cambiare tutto p
 #: ui/components/onboarding/onboarding-overlay.slint
 msgid "Skip"
 msgstr "Salta"
-
-#: ui/components/onboarding/onboarding-overlay.slint ui/globals/player.slint
-msgid "Next"
-msgstr "Successivo"
 
 #: ui/components/onboarding/startup-panel.slint
 msgid "Startup"
@@ -2272,6 +2307,7 @@ msgid "Remove {} from Queue"
 msgstr "Rimuovi {} dalla coda"
 
 #: ui/components/track-list/track-context-menu.slint
+#: ui/views/queue-panel/queue-row.slint
 msgid "Remove from Queue"
 msgstr "Rimuovi dalla coda"
 
@@ -2561,10 +2597,6 @@ msgid "Previous (hold to rewind)"
 msgstr "Precedente (tieni premuto per riavvolgere)"
 
 #: ui/globals/player.slint
-msgid "Previous"
-msgstr "Precedente"
-
-#: ui/globals/player.slint
 msgid "Next (hold to fast-forward)"
 msgstr "Successivo (tieni premuto per avanzare velocemente)"
 
@@ -2709,14 +2741,14 @@ msgstr "Troppi elementi da annullare"
 msgid "Couldn't undo"
 msgstr "Impossibile annullare"
 
+#: ui/layout/sidebar.slint
+msgid "Collapse"
+msgstr "Comprimi"
+
 #. Translators: the action a click takes, expanding the sidebar
 #: ui/layout/sidebar.slint
 msgid "Expand"
 msgstr "Espandi"
-
-#: ui/layout/sidebar.slint
-msgid "Collapse"
-msgstr "Comprimi"
 
 #: ui/settings.slint
 msgid "File watching disabled"
@@ -3031,6 +3063,18 @@ msgstr "Impossibile salvare i tag"
 msgid "No tracks were updated."
 msgstr "Nessuna traccia è stata aggiornata."
 
+#: ui/views/browse-view.slint ui/views/settings/library-section.slint
+msgid "Library Folders"
+msgstr "Cartelle della libreria"
+
+#: ui/views/browse-view.slint
+msgid "Card view"
+msgstr "Vista a schede"
+
+#: ui/views/browse-view.slint
+msgid "List view"
+msgstr "Vista a elenco"
+
 #: ui/views/browse-view.slint
 msgid "No library folders configured"
 msgstr "Nessuna cartella della libreria configurata"
@@ -3050,14 +3094,6 @@ msgstr "Impossibile caricare la cartella"
 #: ui/views/browse-view.slint
 msgid "Empty folder"
 msgstr "Cartella vuota"
-
-#: ui/views/browse-view.slint
-msgid "Card view"
-msgstr "Vista a schede"
-
-#: ui/views/browse-view.slint
-msgid "List view"
-msgstr "Vista a elenco"
 
 #: ui/views/favorites-view.slint ui/views/recently-played-view.slint
 msgid "Filter most played…"
@@ -3218,24 +3254,12 @@ msgid "Tracks"
 msgstr "Brani"
 
 #: ui/views/my-library/tab-pills.slint
-msgid "Edit artwork"
-msgstr "Modifica immagine"
-
-#: ui/views/my-library/tab-pills.slint
-msgid "Rename"
-msgstr "Rinomina"
-
-#: ui/views/my-library/tab-pills.slint
 msgid "Edit rules"
 msgstr "Modifica regole"
 
 #: ui/views/my-library/tab-pills.slint
 msgid "Convert to regular playlist"
 msgstr "Converti in playlist normale"
-
-#: ui/views/my-library/tab-pills.slint
-msgid "Delete playlist"
-msgstr "Elimina playlist"
 
 #: ui/views/my-library/tab-pills.slint
 msgid "Create an empty playlist"
@@ -3392,6 +3416,10 @@ msgstr "Filtra…"
 msgid "Nothing to pick from"
 msgstr "Niente da scegliere"
 
+#: ui/views/radio/station-card.slint ui/views/radio/tab-pills.slint
+msgid "Edit"
+msgstr "Modifica"
+
 #: ui/views/radio/station-detail.slint
 msgid "The directory reached this station on its last check."
 msgstr "La directory ha raggiunto questa stazione all'ultimo controllo."
@@ -3419,10 +3447,6 @@ msgstr "Aggiunta"
 #: ui/views/radio/tab-pills.slint
 msgid "More station actions"
 msgstr "Altre azioni stazione"
-
-#: ui/views/radio/tab-pills.slint
-msgid "Edit"
-msgstr "Modifica"
 
 #: ui/views/recently-played-view.slint
 msgid "Filter recently played…"
@@ -3782,10 +3806,6 @@ msgid "Manage Folders"
 msgstr "Gestisci cartelle"
 
 #: ui/views/settings/library-section.slint
-msgid "Library Folders"
-msgstr "Cartelle della libreria"
-
-#: ui/views/settings/library-section.slint
 msgid "Remove Folder?"
 msgstr "Rimuovere la cartella?"
 
@@ -3837,10 +3857,6 @@ msgstr "Pulsanti della finestra"
 #: ui/views/settings/mini-player-section.slint
 msgid "The minimize, full player and close buttons in the miniplayer's corner."
 msgstr "I pulsanti per ridurre a icona, tornare al player completo e chiudere, nell'angolo del mini player."
-
-#: ui/views/settings/mini-player-section.slint
-msgid "Album Backdrop"
-msgstr "Sfondo dell'album"
 
 #: ui/views/settings/mini-player-section.slint
 msgid "Paint the miniplayer with the colors of the album that is playing, as the Now Playing view does."

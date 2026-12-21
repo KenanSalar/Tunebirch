@@ -185,6 +185,9 @@ export component TimingRowView inherits Rectangle {
             tooltip-text: root.data.expanded ? @tr("Hide words") : @tr("Show words");
             // Beside it: centred above, the pill would hang past the list's edge, which clips it.
             tooltip-side: TooltipSide.right;
+            accessible-label: @tr("Show words");
+            accessible-checkable: true;
+            accessible-checked: root.data.expanded;
             clicked => {
                 LyricsTiming.end-typing();
                 LyricsTiming.toggle-words(root.index);

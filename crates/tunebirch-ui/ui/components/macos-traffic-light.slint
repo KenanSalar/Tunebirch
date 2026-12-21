@@ -41,6 +41,10 @@ export component MacOsTrafficLight inherits Rectangle {
     vertical-stretch: 0;
     background: transparent;
 
+    accessible-role: button;
+    accessible-label: root.tooltip-text;
+    accessible-action-default => { root.clicked(); }
+
     // **All-integer centring**: in centring layouts the 11 px glyph sat on a half pixel the renderer
     // snapped differently across hover states, jiggling it as the fade came in.
     circle := Rectangle {

@@ -60,7 +60,9 @@ msgid "Restore"
 msgstr "Előző méret"
 
 #: ui/components/caption-buttons.slint
+#: ui/components/dialog/notification-card.slint
 #: ui/components/macos-titlebar-cluster.slint
+#: ui/views/queue-panel/queue-panel.slint
 #: ui/views/settings/duplicates-section.slint
 msgid "Close"
 msgstr "Bezárás"
@@ -195,6 +197,8 @@ msgstr "Adj hozzá leírást…"
 
 #: ui/components/dialog/dialog.slint
 #: ui/components/onboarding/onboarding-overlay.slint ui/views/browse-view.slint
+#: ui/views/my-library-view.slint ui/views/now-playing-view.slint
+#: ui/views/radio-view.slint
 msgid "Back"
 msgstr "Vissza"
 
@@ -218,8 +222,11 @@ msgstr "Csatlakozás"
 msgid "Continue"
 msgstr "Tovább"
 
-#: ui/components/dialog/dialog.slint ui/components/dialog/tag-editor-body.slint
+#: ui/components/dialog/dialog.slint
+#: ui/components/dialog/remove-row-button.slint
+#: ui/components/dialog/tag-editor-body.slint
 #: ui/components/settings/folder-row.slint ui/globals/dialog.slint
+#: ui/views/radio/station-card.slint ui/views/search/recent-searches.slint
 #: ui/views/settings/library-section.slint
 msgid "Remove"
 msgstr "Eltávolítás"
@@ -644,7 +651,7 @@ msgid "{} / 4 selected"
 msgstr "{}/4 kijelölve"
 
 #: ui/components/dialog/playlist-mosaic-picker.slint
-#: ui/views/queue-panel/queue-panel.slint
+#: ui/components/search-bar.slint ui/views/queue-panel/queue-panel.slint
 #: ui/views/settings/headphones-section.slint
 msgid "Clear"
 msgstr "Törlés"
@@ -818,9 +825,10 @@ msgid "Date added"
 msgstr "Hozzáadás dátuma"
 
 #: ui/components/dialog/smart-playlist-editor-body.slint
+#: ui/components/grid/card-favorite-button.slint
 #: ui/components/mini-player/mini-controls.slint
 #: ui/components/now-playing/overflow-menu.slint
-#: ui/layout/now-playing-bar.slint
+#: ui/layout/now-playing-bar.slint ui/views/now-playing-view.slint
 #: ui/views/settings/overflow-menu-section.slint
 msgid "Favorite"
 msgstr "Kedvenc"
@@ -1201,12 +1209,14 @@ msgstr "Előadó - Album"
 #: ui/components/grid/station-context-menu.slint
 #: ui/components/now-playing/play-button.slint
 #: ui/components/track-list/track-context-menu.slint
-#: ui/views/radio/tab-pills.slint
+#: ui/views/radio/station-card.slint ui/views/radio/tab-pills.slint
 msgid "Play"
 msgstr "Lejátszás"
 
 #: ui/components/grid/card-context-menu.slint
-#: ui/components/now-playing/overflow-menu.slint ui/views/favorites-view.slint
+#: ui/components/mini-player/mini-controls.slint
+#: ui/components/now-playing/overflow-menu.slint
+#: ui/layout/now-playing-bar.slint ui/views/favorites-view.slint
 #: ui/views/my-library/tab-pills.slint ui/views/recently-played-view.slint
 #: ui/views/settings/overflow-menu-section.slint
 msgid "Shuffle"
@@ -1325,7 +1335,20 @@ msgstr "Lejátszási lista törlése"
 msgid "0 tracks"
 msgstr "0 szám"
 
+#: ui/components/grid/playlist-grid.slint ui/views/my-library/tab-pills.slint
+msgid "Delete playlist"
+msgstr "Lejátszási lista törlése"
+
+#: ui/components/grid/playlist-grid.slint ui/views/my-library/tab-pills.slint
+msgid "Edit artwork"
+msgstr "Borító szerkesztése"
+
+#: ui/components/grid/playlist-grid.slint ui/views/my-library/tab-pills.slint
+msgid "Rename"
+msgstr "Átnevezés"
+
 #: ui/components/grid/station-context-menu.slint
+#: ui/views/radio/station-card.slint
 msgid "Open Website"
 msgstr "Weboldal megnyitása"
 
@@ -1356,6 +1379,17 @@ msgstr "Következők megjelenítése"
 msgid "Show lyrics"
 msgstr "Dalszöveg megjelenítése"
 
+#: ui/components/mini-player/mini-controls.slint ui/globals/player.slint
+#: ui/layout/now-playing-bar.slint
+msgid "Previous"
+msgstr "Előző"
+
+#: ui/components/mini-player/mini-controls.slint
+#: ui/components/onboarding/onboarding-overlay.slint ui/globals/player.slint
+#: ui/layout/now-playing-bar.slint
+msgid "Next"
+msgstr "Következő"
+
 #: ui/components/mini-player/mini-controls.slint
 #: ui/components/now-playing/overflow-menu.slint
 #: ui/layout/now-playing-bar.slint
@@ -1376,6 +1410,11 @@ msgstr "Albumháttér: ki"
 #: ui/components/mini-player/mini-controls.slint
 msgid "Album Backdrop: on"
 msgstr "Albumháttér: be"
+
+#: ui/components/mini-player/mini-controls.slint
+#: ui/views/settings/mini-player-section.slint
+msgid "Album Backdrop"
+msgstr "Albumháttér"
 
 #: ui/components/mini-player/mini-controls.slint
 #: ui/components/now-playing/overflow-menu.slint
@@ -1569,16 +1608,16 @@ msgid "Queue"
 msgstr "Lejátszási sor"
 
 #: ui/components/now-playing/play-button.slint
+msgid "Pause"
+msgstr "Szünet"
+
+#: ui/components/now-playing/play-button.slint
 msgid "Pause (hold to stop)"
 msgstr "Szünet (tartsd lenyomva a leállításhoz)"
 
 #: ui/components/now-playing/play-button.slint
 msgid "Play (hold to stop)"
 msgstr "Lejátszás (tartsd lenyomva a leállításhoz)"
-
-#: ui/components/now-playing/play-button.slint
-msgid "Pause"
-msgstr "Szünet"
 
 #: ui/components/now-playing/sleep-timer-flyout.slint
 msgid "Start"
@@ -1801,10 +1840,6 @@ msgstr "Négy gyors lépés a Tunebirch beállításához. Később bármit mód
 #: ui/components/onboarding/onboarding-overlay.slint
 msgid "Skip"
 msgstr "Kihagyás"
-
-#: ui/components/onboarding/onboarding-overlay.slint ui/globals/player.slint
-msgid "Next"
-msgstr "Következő"
 
 #: ui/components/onboarding/startup-panel.slint
 msgid "Startup"
@@ -2274,6 +2309,7 @@ msgid "Remove {} from Queue"
 msgstr "{} elem eltávolítása a lejátszási sorból"
 
 #: ui/components/track-list/track-context-menu.slint
+#: ui/views/queue-panel/queue-row.slint
 msgid "Remove from Queue"
 msgstr "Eltávolítás a lejátszási sorból"
 
@@ -2563,10 +2599,6 @@ msgid "Previous (hold to rewind)"
 msgstr "Előző (tartsd lenyomva a visszatekeréshez)"
 
 #: ui/globals/player.slint
-msgid "Previous"
-msgstr "Előző"
-
-#: ui/globals/player.slint
 msgid "Next (hold to fast-forward)"
 msgstr "Következő (tartsd lenyomva az előretekeréshez)"
 
@@ -2711,14 +2743,14 @@ msgstr "Túl sok a visszavonáshoz"
 msgid "Couldn't undo"
 msgstr "Nem sikerült visszavonni"
 
+#: ui/layout/sidebar.slint
+msgid "Collapse"
+msgstr "Összecsukás"
+
 #. Translators: the action a click takes, expanding the sidebar
 #: ui/layout/sidebar.slint
 msgid "Expand"
 msgstr "Kibontás"
-
-#: ui/layout/sidebar.slint
-msgid "Collapse"
-msgstr "Összecsukás"
 
 #: ui/settings.slint
 msgid "File watching disabled"
@@ -3033,6 +3065,18 @@ msgstr "Nem sikerült menteni a címkéket"
 msgid "No tracks were updated."
 msgstr "Egy szám sem frissült."
 
+#: ui/views/browse-view.slint ui/views/settings/library-section.slint
+msgid "Library Folders"
+msgstr "Könyvtármappák"
+
+#: ui/views/browse-view.slint
+msgid "Card view"
+msgstr "Kártyanézet"
+
+#: ui/views/browse-view.slint
+msgid "List view"
+msgstr "Listanézet"
+
 #: ui/views/browse-view.slint
 msgid "No library folders configured"
 msgstr "Nincs beállított könyvtármappa"
@@ -3052,14 +3096,6 @@ msgstr "Nem sikerült betölteni a mappát"
 #: ui/views/browse-view.slint
 msgid "Empty folder"
 msgstr "Üres mappa"
-
-#: ui/views/browse-view.slint
-msgid "Card view"
-msgstr "Kártyanézet"
-
-#: ui/views/browse-view.slint
-msgid "List view"
-msgstr "Listanézet"
 
 #: ui/views/favorites-view.slint ui/views/recently-played-view.slint
 msgid "Filter most played…"
@@ -3220,24 +3256,12 @@ msgid "Tracks"
 msgstr "Számok"
 
 #: ui/views/my-library/tab-pills.slint
-msgid "Edit artwork"
-msgstr "Borító szerkesztése"
-
-#: ui/views/my-library/tab-pills.slint
-msgid "Rename"
-msgstr "Átnevezés"
-
-#: ui/views/my-library/tab-pills.slint
 msgid "Edit rules"
 msgstr "Szabályok szerkesztése"
 
 #: ui/views/my-library/tab-pills.slint
 msgid "Convert to regular playlist"
 msgstr "Átalakítás normál lejátszási listává"
-
-#: ui/views/my-library/tab-pills.slint
-msgid "Delete playlist"
-msgstr "Lejátszási lista törlése"
 
 #: ui/views/my-library/tab-pills.slint
 msgid "Create an empty playlist"
@@ -3394,6 +3418,10 @@ msgstr "Szűrés…"
 msgid "Nothing to pick from"
 msgstr "Nincs miből választani"
 
+#: ui/views/radio/station-card.slint ui/views/radio/tab-pills.slint
+msgid "Edit"
+msgstr "Szerkesztés"
+
 #: ui/views/radio/station-detail.slint
 msgid "The directory reached this station on its last check."
 msgstr "A katalógus a legutóbbi ellenőrzéskor elérte ezt az állomást."
@@ -3421,10 +3449,6 @@ msgstr "Hozzáadva"
 #: ui/views/radio/tab-pills.slint
 msgid "More station actions"
 msgstr "További állomásműveletek"
-
-#: ui/views/radio/tab-pills.slint
-msgid "Edit"
-msgstr "Szerkesztés"
 
 #: ui/views/recently-played-view.slint
 msgid "Filter recently played…"
@@ -3784,10 +3808,6 @@ msgid "Manage Folders"
 msgstr "Mappák kezelése"
 
 #: ui/views/settings/library-section.slint
-msgid "Library Folders"
-msgstr "Könyvtármappák"
-
-#: ui/views/settings/library-section.slint
 msgid "Remove Folder?"
 msgstr "Eltávolítod a mappát?"
 
@@ -3839,10 +3859,6 @@ msgstr "Ablakgombok"
 #: ui/views/settings/mini-player-section.slint
 msgid "The minimize, full player and close buttons in the miniplayer's corner."
 msgstr "A kis méret, a teljes lejátszó és a bezárás gomb a minilejátszó sarkában."
-
-#: ui/views/settings/mini-player-section.slint
-msgid "Album Backdrop"
-msgstr "Albumháttér"
 
 #: ui/views/settings/mini-player-section.slint
 msgid "Paint the miniplayer with the colors of the album that is playing, as the Now Playing view does."

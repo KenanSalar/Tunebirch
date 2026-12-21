@@ -60,7 +60,9 @@ msgid "Restore"
 msgstr "Відновити"
 
 #: ui/components/caption-buttons.slint
+#: ui/components/dialog/notification-card.slint
 #: ui/components/macos-titlebar-cluster.slint
+#: ui/views/queue-panel/queue-panel.slint
 #: ui/views/settings/duplicates-section.slint
 msgid "Close"
 msgstr "Закрити"
@@ -195,6 +197,8 @@ msgstr "Додайте опис…"
 
 #: ui/components/dialog/dialog.slint
 #: ui/components/onboarding/onboarding-overlay.slint ui/views/browse-view.slint
+#: ui/views/my-library-view.slint ui/views/now-playing-view.slint
+#: ui/views/radio-view.slint
 msgid "Back"
 msgstr "Назад"
 
@@ -218,8 +222,11 @@ msgstr "Підключити"
 msgid "Continue"
 msgstr "Продовжити"
 
-#: ui/components/dialog/dialog.slint ui/components/dialog/tag-editor-body.slint
+#: ui/components/dialog/dialog.slint
+#: ui/components/dialog/remove-row-button.slint
+#: ui/components/dialog/tag-editor-body.slint
 #: ui/components/settings/folder-row.slint ui/globals/dialog.slint
+#: ui/views/radio/station-card.slint ui/views/search/recent-searches.slint
 #: ui/views/settings/library-section.slint
 msgid "Remove"
 msgstr "Вилучити"
@@ -654,7 +661,7 @@ msgid "{} / 4 selected"
 msgstr "Вибрано: {} / 4"
 
 #: ui/components/dialog/playlist-mosaic-picker.slint
-#: ui/views/queue-panel/queue-panel.slint
+#: ui/components/search-bar.slint ui/views/queue-panel/queue-panel.slint
 #: ui/views/settings/headphones-section.slint
 msgid "Clear"
 msgstr "Очистити"
@@ -828,9 +835,10 @@ msgid "Date added"
 msgstr "Дата додавання"
 
 #: ui/components/dialog/smart-playlist-editor-body.slint
+#: ui/components/grid/card-favorite-button.slint
 #: ui/components/mini-player/mini-controls.slint
 #: ui/components/now-playing/overflow-menu.slint
-#: ui/layout/now-playing-bar.slint
+#: ui/layout/now-playing-bar.slint ui/views/now-playing-view.slint
 #: ui/views/settings/overflow-menu-section.slint
 msgid "Favorite"
 msgstr "Обране"
@@ -1212,12 +1220,14 @@ msgstr "Виконавець - Альбом"
 #: ui/components/grid/station-context-menu.slint
 #: ui/components/now-playing/play-button.slint
 #: ui/components/track-list/track-context-menu.slint
-#: ui/views/radio/tab-pills.slint
+#: ui/views/radio/station-card.slint ui/views/radio/tab-pills.slint
 msgid "Play"
 msgstr "Відтворити"
 
 #: ui/components/grid/card-context-menu.slint
-#: ui/components/now-playing/overflow-menu.slint ui/views/favorites-view.slint
+#: ui/components/mini-player/mini-controls.slint
+#: ui/components/now-playing/overflow-menu.slint
+#: ui/layout/now-playing-bar.slint ui/views/favorites-view.slint
 #: ui/views/my-library/tab-pills.slint ui/views/recently-played-view.slint
 #: ui/views/settings/overflow-menu-section.slint
 msgid "Shuffle"
@@ -1336,7 +1346,20 @@ msgstr "Видалити плейлист"
 msgid "0 tracks"
 msgstr "0 треків"
 
+#: ui/components/grid/playlist-grid.slint ui/views/my-library/tab-pills.slint
+msgid "Delete playlist"
+msgstr "Видалити плейлист"
+
+#: ui/components/grid/playlist-grid.slint ui/views/my-library/tab-pills.slint
+msgid "Edit artwork"
+msgstr "Змінити обкладинку"
+
+#: ui/components/grid/playlist-grid.slint ui/views/my-library/tab-pills.slint
+msgid "Rename"
+msgstr "Перейменувати"
+
 #: ui/components/grid/station-context-menu.slint
+#: ui/views/radio/station-card.slint
 msgid "Open Website"
 msgstr "Відкрити вебсайт"
 
@@ -1367,6 +1390,17 @@ msgstr "Показати «Далі»"
 msgid "Show lyrics"
 msgstr "Показати текст"
 
+#: ui/components/mini-player/mini-controls.slint ui/globals/player.slint
+#: ui/layout/now-playing-bar.slint
+msgid "Previous"
+msgstr "Попередній"
+
+#: ui/components/mini-player/mini-controls.slint
+#: ui/components/onboarding/onboarding-overlay.slint ui/globals/player.slint
+#: ui/layout/now-playing-bar.slint
+msgid "Next"
+msgstr "Далі"
+
 #: ui/components/mini-player/mini-controls.slint
 #: ui/components/now-playing/overflow-menu.slint
 #: ui/layout/now-playing-bar.slint
@@ -1387,6 +1421,11 @@ msgstr "Фон з обкладинки: вимк."
 #: ui/components/mini-player/mini-controls.slint
 msgid "Album Backdrop: on"
 msgstr "Фон з обкладинки: увімк."
+
+#: ui/components/mini-player/mini-controls.slint
+#: ui/views/settings/mini-player-section.slint
+msgid "Album Backdrop"
+msgstr "Фон з обкладинки"
 
 #: ui/components/mini-player/mini-controls.slint
 #: ui/components/now-playing/overflow-menu.slint
@@ -1580,16 +1619,16 @@ msgid "Queue"
 msgstr "Черга"
 
 #: ui/components/now-playing/play-button.slint
+msgid "Pause"
+msgstr "Пауза"
+
+#: ui/components/now-playing/play-button.slint
 msgid "Pause (hold to stop)"
 msgstr "Пауза (утримуйте, щоб зупинити)"
 
 #: ui/components/now-playing/play-button.slint
 msgid "Play (hold to stop)"
 msgstr "Відтворити (утримуйте, щоб зупинити)"
-
-#: ui/components/now-playing/play-button.slint
-msgid "Pause"
-msgstr "Пауза"
 
 #: ui/components/now-playing/sleep-timer-flyout.slint
 msgid "Start"
@@ -1814,10 +1853,6 @@ msgstr "Чотири швидкі кроки, щоб налаштувати Tune
 #: ui/components/onboarding/onboarding-overlay.slint
 msgid "Skip"
 msgstr "Пропустити"
-
-#: ui/components/onboarding/onboarding-overlay.slint ui/globals/player.slint
-msgid "Next"
-msgstr "Далі"
 
 #: ui/components/onboarding/startup-panel.slint
 msgid "Startup"
@@ -2293,6 +2328,7 @@ msgid "Remove {} from Queue"
 msgstr "Вилучити з черги ({})"
 
 #: ui/components/track-list/track-context-menu.slint
+#: ui/views/queue-panel/queue-row.slint
 msgid "Remove from Queue"
 msgstr "Вилучити з черги"
 
@@ -2593,10 +2629,6 @@ msgid "Previous (hold to rewind)"
 msgstr "Попередній (утримуйте, щоб перемотати назад)"
 
 #: ui/globals/player.slint
-msgid "Previous"
-msgstr "Попередній"
-
-#: ui/globals/player.slint
 msgid "Next (hold to fast-forward)"
 msgstr "Наступний (утримуйте, щоб перемотати вперед)"
 
@@ -2747,14 +2779,14 @@ msgstr "Забагато, щоб скасувати"
 msgid "Couldn't undo"
 msgstr "Не вдалося скасувати"
 
+#: ui/layout/sidebar.slint
+msgid "Collapse"
+msgstr "Згорнути"
+
 #. Translators: the action a click takes, expanding the sidebar
 #: ui/layout/sidebar.slint
 msgid "Expand"
 msgstr "Розгорнути"
-
-#: ui/layout/sidebar.slint
-msgid "Collapse"
-msgstr "Згорнути"
 
 #: ui/settings.slint
 msgid "File watching disabled"
@@ -3080,6 +3112,18 @@ msgstr "Не вдалося зберегти теги"
 msgid "No tracks were updated."
 msgstr "Жоден трек не оновлено."
 
+#: ui/views/browse-view.slint ui/views/settings/library-section.slint
+msgid "Library Folders"
+msgstr "Теки медіатеки"
+
+#: ui/views/browse-view.slint
+msgid "Card view"
+msgstr "Картки"
+
+#: ui/views/browse-view.slint
+msgid "List view"
+msgstr "Список"
+
 #: ui/views/browse-view.slint
 msgid "No library folders configured"
 msgstr "Теки медіатеки не задано"
@@ -3099,14 +3143,6 @@ msgstr "Не вдалося завантажити теку"
 #: ui/views/browse-view.slint
 msgid "Empty folder"
 msgstr "Порожня тека"
-
-#: ui/views/browse-view.slint
-msgid "Card view"
-msgstr "Картки"
-
-#: ui/views/browse-view.slint
-msgid "List view"
-msgstr "Список"
 
 #: ui/views/favorites-view.slint ui/views/recently-played-view.slint
 msgid "Filter most played…"
@@ -3271,24 +3307,12 @@ msgid "Tracks"
 msgstr "Треки"
 
 #: ui/views/my-library/tab-pills.slint
-msgid "Edit artwork"
-msgstr "Змінити обкладинку"
-
-#: ui/views/my-library/tab-pills.slint
-msgid "Rename"
-msgstr "Перейменувати"
-
-#: ui/views/my-library/tab-pills.slint
 msgid "Edit rules"
 msgstr "Змінити правила"
 
 #: ui/views/my-library/tab-pills.slint
 msgid "Convert to regular playlist"
 msgstr "Перетворити на звичайний плейлист"
-
-#: ui/views/my-library/tab-pills.slint
-msgid "Delete playlist"
-msgstr "Видалити плейлист"
 
 #: ui/views/my-library/tab-pills.slint
 msgid "Create an empty playlist"
@@ -3451,6 +3475,10 @@ msgstr "Фільтр…"
 msgid "Nothing to pick from"
 msgstr "Немає з чого вибирати"
 
+#: ui/views/radio/station-card.slint ui/views/radio/tab-pills.slint
+msgid "Edit"
+msgstr "Змінити"
+
 #: ui/views/radio/station-detail.slint
 msgid "The directory reached this station on its last check."
 msgstr "Під час останньої перевірки каталог зміг звʼязатися з цією станцією."
@@ -3478,10 +3506,6 @@ msgstr "Додано"
 #: ui/views/radio/tab-pills.slint
 msgid "More station actions"
 msgstr "Інші дії зі станцією"
-
-#: ui/views/radio/tab-pills.slint
-msgid "Edit"
-msgstr "Змінити"
 
 #: ui/views/recently-played-view.slint
 msgid "Filter recently played…"
@@ -3842,10 +3866,6 @@ msgid "Manage Folders"
 msgstr "Керування теками"
 
 #: ui/views/settings/library-section.slint
-msgid "Library Folders"
-msgstr "Теки медіатеки"
-
-#: ui/views/settings/library-section.slint
 msgid "Remove Folder?"
 msgstr "Вилучити теку?"
 
@@ -3897,10 +3917,6 @@ msgstr "Кнопки вікна"
 #: ui/views/settings/mini-player-section.slint
 msgid "The minimize, full player and close buttons in the miniplayer's corner."
 msgstr "Кнопки згортання, повного плеєра та закриття в куті мініплеєра."
-
-#: ui/views/settings/mini-player-section.slint
-msgid "Album Backdrop"
-msgstr "Фон з обкладинки"
 
 #: ui/views/settings/mini-player-section.slint
 msgid "Paint the miniplayer with the colors of the album that is playing, as the Now Playing view does."

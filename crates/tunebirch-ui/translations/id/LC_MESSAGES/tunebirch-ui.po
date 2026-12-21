@@ -60,7 +60,9 @@ msgid "Restore"
 msgstr "Pulihkan"
 
 #: ui/components/caption-buttons.slint
+#: ui/components/dialog/notification-card.slint
 #: ui/components/macos-titlebar-cluster.slint
+#: ui/views/queue-panel/queue-panel.slint
 #: ui/views/settings/duplicates-section.slint
 msgid "Close"
 msgstr "Tutup"
@@ -191,6 +193,8 @@ msgstr "Tambahkan deskripsi…"
 
 #: ui/components/dialog/dialog.slint
 #: ui/components/onboarding/onboarding-overlay.slint ui/views/browse-view.slint
+#: ui/views/my-library-view.slint ui/views/now-playing-view.slint
+#: ui/views/radio-view.slint
 msgid "Back"
 msgstr "Kembali"
 
@@ -214,8 +218,11 @@ msgstr "Hubungkan"
 msgid "Continue"
 msgstr "Lanjutkan"
 
-#: ui/components/dialog/dialog.slint ui/components/dialog/tag-editor-body.slint
+#: ui/components/dialog/dialog.slint
+#: ui/components/dialog/remove-row-button.slint
+#: ui/components/dialog/tag-editor-body.slint
 #: ui/components/settings/folder-row.slint ui/globals/dialog.slint
+#: ui/views/radio/station-card.slint ui/views/search/recent-searches.slint
 #: ui/views/settings/library-section.slint
 msgid "Remove"
 msgstr "Hapus"
@@ -630,7 +637,7 @@ msgid "{} / 4 selected"
 msgstr "{} / 4 dipilih"
 
 #: ui/components/dialog/playlist-mosaic-picker.slint
-#: ui/views/queue-panel/queue-panel.slint
+#: ui/components/search-bar.slint ui/views/queue-panel/queue-panel.slint
 #: ui/views/settings/headphones-section.slint
 msgid "Clear"
 msgstr "Bersihkan"
@@ -804,9 +811,10 @@ msgid "Date added"
 msgstr "Tanggal ditambahkan"
 
 #: ui/components/dialog/smart-playlist-editor-body.slint
+#: ui/components/grid/card-favorite-button.slint
 #: ui/components/mini-player/mini-controls.slint
 #: ui/components/now-playing/overflow-menu.slint
-#: ui/layout/now-playing-bar.slint
+#: ui/layout/now-playing-bar.slint ui/views/now-playing-view.slint
 #: ui/views/settings/overflow-menu-section.slint
 msgid "Favorite"
 msgstr "Favorit"
@@ -1186,12 +1194,14 @@ msgstr "Artis - Album"
 #: ui/components/grid/station-context-menu.slint
 #: ui/components/now-playing/play-button.slint
 #: ui/components/track-list/track-context-menu.slint
-#: ui/views/radio/tab-pills.slint
+#: ui/views/radio/station-card.slint ui/views/radio/tab-pills.slint
 msgid "Play"
 msgstr "Putar"
 
 #: ui/components/grid/card-context-menu.slint
-#: ui/components/now-playing/overflow-menu.slint ui/views/favorites-view.slint
+#: ui/components/mini-player/mini-controls.slint
+#: ui/components/now-playing/overflow-menu.slint
+#: ui/layout/now-playing-bar.slint ui/views/favorites-view.slint
 #: ui/views/my-library/tab-pills.slint ui/views/recently-played-view.slint
 #: ui/views/settings/overflow-menu-section.slint
 msgid "Shuffle"
@@ -1310,7 +1320,20 @@ msgstr "Hapus Playlist"
 msgid "0 tracks"
 msgstr "0 lagu"
 
+#: ui/components/grid/playlist-grid.slint ui/views/my-library/tab-pills.slint
+msgid "Delete playlist"
+msgstr "Hapus playlist"
+
+#: ui/components/grid/playlist-grid.slint ui/views/my-library/tab-pills.slint
+msgid "Edit artwork"
+msgstr "Edit sampul"
+
+#: ui/components/grid/playlist-grid.slint ui/views/my-library/tab-pills.slint
+msgid "Rename"
+msgstr "Ganti nama"
+
 #: ui/components/grid/station-context-menu.slint
+#: ui/views/radio/station-card.slint
 msgid "Open Website"
 msgstr "Buka Situs Web"
 
@@ -1341,6 +1364,17 @@ msgstr "Tampilkan Berikutnya"
 msgid "Show lyrics"
 msgstr "Tampilkan lirik"
 
+#: ui/components/mini-player/mini-controls.slint ui/globals/player.slint
+#: ui/layout/now-playing-bar.slint
+msgid "Previous"
+msgstr "Sebelumnya"
+
+#: ui/components/mini-player/mini-controls.slint
+#: ui/components/onboarding/onboarding-overlay.slint ui/globals/player.slint
+#: ui/layout/now-playing-bar.slint
+msgid "Next"
+msgstr "Berikutnya"
+
 #: ui/components/mini-player/mini-controls.slint
 #: ui/components/now-playing/overflow-menu.slint
 #: ui/layout/now-playing-bar.slint
@@ -1361,6 +1395,11 @@ msgstr "Latar Album: nonaktif"
 #: ui/components/mini-player/mini-controls.slint
 msgid "Album Backdrop: on"
 msgstr "Latar Album: aktif"
+
+#: ui/components/mini-player/mini-controls.slint
+#: ui/views/settings/mini-player-section.slint
+msgid "Album Backdrop"
+msgstr "Latar Album"
 
 #: ui/components/mini-player/mini-controls.slint
 #: ui/components/now-playing/overflow-menu.slint
@@ -1554,16 +1593,16 @@ msgid "Queue"
 msgstr "Antrean"
 
 #: ui/components/now-playing/play-button.slint
+msgid "Pause"
+msgstr "Jeda"
+
+#: ui/components/now-playing/play-button.slint
 msgid "Pause (hold to stop)"
 msgstr "Jeda (tahan untuk berhenti)"
 
 #: ui/components/now-playing/play-button.slint
 msgid "Play (hold to stop)"
 msgstr "Putar (tahan untuk berhenti)"
-
-#: ui/components/now-playing/play-button.slint
-msgid "Pause"
-msgstr "Jeda"
 
 #: ui/components/now-playing/sleep-timer-flyout.slint
 msgid "Start"
@@ -1784,10 +1823,6 @@ msgstr "Empat langkah singkat untuk menyiapkan Tunebirch. Semuanya dapat diubah 
 #: ui/components/onboarding/onboarding-overlay.slint
 msgid "Skip"
 msgstr "Lewati"
-
-#: ui/components/onboarding/onboarding-overlay.slint ui/globals/player.slint
-msgid "Next"
-msgstr "Berikutnya"
 
 #: ui/components/onboarding/startup-panel.slint
 msgid "Startup"
@@ -2251,6 +2286,7 @@ msgid "Remove {} from Queue"
 msgstr "Hapus {} dari Antrean"
 
 #: ui/components/track-list/track-context-menu.slint
+#: ui/views/queue-panel/queue-row.slint
 msgid "Remove from Queue"
 msgstr "Hapus dari Antrean"
 
@@ -2529,10 +2565,6 @@ msgid "Previous (hold to rewind)"
 msgstr "Sebelumnya (tahan untuk mundur)"
 
 #: ui/globals/player.slint
-msgid "Previous"
-msgstr "Sebelumnya"
-
-#: ui/globals/player.slint
 msgid "Next (hold to fast-forward)"
 msgstr "Berikutnya (tahan untuk maju cepat)"
 
@@ -2671,14 +2703,14 @@ msgstr "Terlalu banyak untuk diurungkan"
 msgid "Couldn't undo"
 msgstr "Tidak dapat mengurungkan"
 
+#: ui/layout/sidebar.slint
+msgid "Collapse"
+msgstr "Ciutkan"
+
 #. Translators: the action a click takes, expanding the sidebar
 #: ui/layout/sidebar.slint
 msgid "Expand"
 msgstr "Perluas"
-
-#: ui/layout/sidebar.slint
-msgid "Collapse"
-msgstr "Ciutkan"
 
 #: ui/settings.slint
 msgid "File watching disabled"
@@ -2982,6 +3014,18 @@ msgstr "Tidak dapat menyimpan tag"
 msgid "No tracks were updated."
 msgstr "Tidak ada lagu yang diperbarui."
 
+#: ui/views/browse-view.slint ui/views/settings/library-section.slint
+msgid "Library Folders"
+msgstr "Folder Pustaka"
+
+#: ui/views/browse-view.slint
+msgid "Card view"
+msgstr "Tampilan kartu"
+
+#: ui/views/browse-view.slint
+msgid "List view"
+msgstr "Tampilan daftar"
+
 #: ui/views/browse-view.slint
 msgid "No library folders configured"
 msgstr "Belum ada folder pustaka yang diatur"
@@ -3001,14 +3045,6 @@ msgstr "Tidak dapat memuat folder"
 #: ui/views/browse-view.slint
 msgid "Empty folder"
 msgstr "Folder kosong"
-
-#: ui/views/browse-view.slint
-msgid "Card view"
-msgstr "Tampilan kartu"
-
-#: ui/views/browse-view.slint
-msgid "List view"
-msgstr "Tampilan daftar"
 
 #: ui/views/favorites-view.slint ui/views/recently-played-view.slint
 msgid "Filter most played…"
@@ -3165,24 +3201,12 @@ msgid "Tracks"
 msgstr "Lagu"
 
 #: ui/views/my-library/tab-pills.slint
-msgid "Edit artwork"
-msgstr "Edit sampul"
-
-#: ui/views/my-library/tab-pills.slint
-msgid "Rename"
-msgstr "Ganti nama"
-
-#: ui/views/my-library/tab-pills.slint
 msgid "Edit rules"
 msgstr "Edit aturan"
 
 #: ui/views/my-library/tab-pills.slint
 msgid "Convert to regular playlist"
 msgstr "Ubah ke playlist biasa"
-
-#: ui/views/my-library/tab-pills.slint
-msgid "Delete playlist"
-msgstr "Hapus playlist"
 
 #: ui/views/my-library/tab-pills.slint
 msgid "Create an empty playlist"
@@ -3333,6 +3357,10 @@ msgstr "Saring…"
 msgid "Nothing to pick from"
 msgstr "Tidak ada yang bisa dipilih"
 
+#: ui/views/radio/station-card.slint ui/views/radio/tab-pills.slint
+msgid "Edit"
+msgstr "Edit"
+
 #: ui/views/radio/station-detail.slint
 msgid "The directory reached this station on its last check."
 msgstr "Direktori berhasil menjangkau stasiun ini pada pemeriksaan terakhir."
@@ -3360,10 +3388,6 @@ msgstr "Ditambahkan"
 #: ui/views/radio/tab-pills.slint
 msgid "More station actions"
 msgstr "Tindakan stasiun lainnya"
-
-#: ui/views/radio/tab-pills.slint
-msgid "Edit"
-msgstr "Edit"
 
 #: ui/views/recently-played-view.slint
 msgid "Filter recently played…"
@@ -3722,10 +3746,6 @@ msgid "Manage Folders"
 msgstr "Kelola Folder"
 
 #: ui/views/settings/library-section.slint
-msgid "Library Folders"
-msgstr "Folder Pustaka"
-
-#: ui/views/settings/library-section.slint
 msgid "Remove Folder?"
 msgstr "Hapus Folder?"
 
@@ -3777,10 +3797,6 @@ msgstr "Tombol Jendela"
 #: ui/views/settings/mini-player-section.slint
 msgid "The minimize, full player and close buttons in the miniplayer's corner."
 msgstr "Tombol perkecil, pemutar penuh, dan tutup di sudut pemutar mini."
-
-#: ui/views/settings/mini-player-section.slint
-msgid "Album Backdrop"
-msgstr "Latar Album"
 
 #: ui/views/settings/mini-player-section.slint
 msgid "Paint the miniplayer with the colors of the album that is playing, as the Now Playing view does."

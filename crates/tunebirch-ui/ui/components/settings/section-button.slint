@@ -47,6 +47,15 @@ export component SectionButton inherits Rectangle {
         : Theme.card-control-hover.transparentize(1.0 - root.fade);
     border-width: 1px;
 
+    accessible-role: button;
+    accessible-label: root.label;
+    accessible-enabled: root.button-enabled;
+    accessible-action-default => { root.click(); }
+
+    function click() {
+        if (root.button-enabled) { root.clicked(); }
+    }
+
     HorizontalLayout {
         padding-left: Theme.pad-md;
         padding-right: Theme.pad-md;
@@ -70,6 +79,7 @@ export component SectionButton inherits Rectangle {
             image-fit: contain;
             // Free on a childless `Image`, which never gets a texture for it.
             opacity: root.dim * root.fade;
+            accessible-role: none;
         }
 
         Text {
@@ -78,6 +88,7 @@ export component SectionButton inherits Rectangle {
             font-size: Theme.font-size-sm;
             font-weight: 600;
             vertical-alignment: center;
+            accessible-role: none;
         }
     }
 
@@ -85,8 +96,6 @@ export component SectionButton inherits Rectangle {
 
     touch := TouchArea {
         mouse-cursor: root.button-enabled ? pointer : default;
-        clicked => {
-            if (root.button-enabled) { root.clicked(); }
-        }
+        clicked => { root.click(); }
     }
 }
