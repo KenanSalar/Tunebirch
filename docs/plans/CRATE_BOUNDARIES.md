@@ -7,9 +7,10 @@ Status: Proposed, nothing started. Phase 1 is first. Each phase is ticked here i
 - [ ] Phase 3: online clients handed out behind their switch
 - [ ] Phase 4: the player's vocabulary in `tunebirch-core`
 - [ ] Phase 5: `tunebirch-thumbnails`, and a backend without Slint
-- [ ] Phase 6: `tunebirch-updater`
-- [ ] Phase 7: `tunebirch-lyrics`
-- [ ] Phase 8: Tests
+- [ ] Phase 6: `tunebirch-media`, and a database only its own crate can open
+- [ ] Phase 7: `tunebirch-updater`
+- [ ] Phase 8: `tunebirch-lyrics`
+- [ ] Phase 9: Tests
 
 ## What changes for the user
 
@@ -28,6 +29,8 @@ Today:
 - Scrobbling, Discord and the OS media controls depend on the audio engine for a few plain types.
 - The database and everything built on it carry the UI toolkit, through two files in
   `tunebirch-artwork`.
+- The tag reader, the scanner and the file watcher share a crate with the database, so any of them
+  could open a transaction. None does.
 
 After this lands:
 - A banned call fails Clippy at its own line, with the replacement named. The places allowed to make
@@ -35,6 +38,7 @@ After this lands:
 - A new edge between two crates fails until the graph's table says it's meant.
 - The lock pair, the online switches and the integrations' reach are held by types and manifests.
 - Everything below the UI builds without Slint, so another front end could sit on it.
+- Code that reads or writes music files can't reach the database.
 - The updater can't see the library or its database, and a lyrics parser can't see the app.
 
 What keeps working:
@@ -75,6 +79,12 @@ What keeps working:
   the binary, where the database does today. The palette goes with the cache, reading its buffers.
 - **The Material You task moves up to `tunebirch-views`.** It is the one background task that reads
   a thumbnail, and its only listener is `ui::appearance`. The binary still spawns it.
+- **`tunebirch-media` sits below the store.** The write carves an image's cue sheet inside its own
+  transaction, so the database has to see the sheets, and nothing about a file needs the database.
+  It isn't called ingest, `queries/ingest.rs` being the half that writes.
+- **A cue plan is readable from outside the crate and can't be built there.** The store needs what
+  is crate-private today, and `tunebirch-app` sees whatever the store does. So the fields stay
+  private behind read-only methods, and `settle` stays the one way to a plan.
 - **`run_check` stays in `tunebirch-app`.** It is the only updater file that reads settings, and it
   ties a check to what gets recorded. Everything it calls moves, so the new crate needs no trait and
   no callback to reach settings.
@@ -107,6 +117,10 @@ Paths are under `crates/` unless they start at the root.
 | `tunebirch-thumbnails/` (new) | the decoded cover cache and the palette read from a cover, on Slint's pixel buffers |
 | `tunebirch-artwork/` | decoding, resizing, storing and sweeping covers, with no toolkit |
 | `tunebirch-views/src/ui/appearance/cover_palette.rs` (from `tasks/material_you.rs`) | the task that turns the playing cover into a palette |
+| `tunebirch-media/` (new) | reading and writing tags, finding and watching music files, cue sheets |
+| `tunebirch-store/` | the database: its schema, its queries and every write |
+| `tunebirch-core/src/utils/path_case.rs` (new) | whether two spellings of a path name one file |
+| `tunebirch-core/src/entities/fixtures.rs` (new) | `make_test_metadata`, `#[doc(hidden)]` like the player's |
 | `tunebirch-updater/` (new) | checking, downloading, verifying and installing a release |
 | `tunebirch-app/src/services/update_check.rs` (from `updater/run.rs`) | `run_check`: one check and what gets recorded |
 | `tunebirch-lyrics/` (new) | reading and rewriting LRC and TTML, romanizing, the draft's edits |
@@ -120,15 +134,18 @@ The edges that change, by phase:
 | 5 | `tunebirch-thumbnails` | new: `artwork`, `core` |
 | 5 | `tunebirch-views`, `tunebirch` | gain `tunebirch-thumbnails` |
 | 5 | `tunebirch-artwork` | loses Slint, and `tunebirch-store` and `tunebirch-app` with it |
-| 6 | `tunebirch-updater` | new: `core`, `net`, `platform` |
-| 6 | `tunebirch-app`, `tunebirch-views`, `tunebirch` | gain `tunebirch-updater` |
-| 7 | `tunebirch-lyrics` | new: `core` |
-| 7 | `tunebirch-app`, `tunebirch-views` | gain `tunebirch-lyrics` |
+| 6 | `tunebirch-media` | new: `artwork`, `audio`, `core` |
+| 6 | `tunebirch-store` | gains `tunebirch-media`, loses `tunebirch-artwork` |
+| 6 | `tunebirch-app` | gains `tunebirch-media` |
+| 7 | `tunebirch-updater` | new: `core`, `net`, `platform` |
+| 7 | `tunebirch-app`, `tunebirch-views`, `tunebirch` | gain `tunebirch-updater` |
+| 8 | `tunebirch-lyrics` | new: `core` |
+| 8 | `tunebirch-app`, `tunebirch-views` | gain `tunebirch-lyrics` |
 
 Lines now (`wc -l`): the files that grow are `workspace_shape.rs` 283, `lyrics/mod.rs` 285,
 `state/mod.rs` 296, which loses the levels in Phase 4, and `radio_browser/mod.rs` 318. The largest
-that moves is `cover_thumbs.rs`, 562, and it doesn't grow. Nothing comes near 800. `CLAUDE.md` is at
-200, its limit, so every edit to it keeps or lowers its length.
+that moves is `ingest/metadata.rs`, 590, and it doesn't grow. Nothing comes near 800. `CLAUDE.md`
+is at 200, its limit, so every edit to it keeps or lowers its length.
 
 Duplication collapsed first:
 - **The exemption list each walk restates**, replaced by a note at the call it allows (Phase 1).
@@ -299,7 +316,42 @@ Duplication collapsed first:
   light and dark setting repaints at once.
 - Peak RSS of a release build, `/usr/bin/time -v`, the same as `main`'s.
 
-## Phase 6: `tunebirch-updater`
+## Phase 6: `tunebirch-media`, and a database only its own crate can open
+
+1. **What moves down first**, the two imports `media/` takes from `database/`:
+   - `SheetsAround`, plain data, goes beside `settle_dirs`, which reads it. `sheets_around`, the
+     query that fills it, stays;
+   - `case_folded`, `names_one_file` and `DISK_IGNORES_CASE` go to `path_case.rs`, both halves
+     using them.
+2. **The crate**: `media/ingest/` and `media/cue/` with their tests, 5,296 lines without them.
+   `ingest/`'s files sit at its root, `cue/` staying a folder.
+3. **The cue types the store reads**: `SheetJob`, `SheetRead`, `Claim` and `CueRow` become public
+   with private fields. `Claim` carves its own rows, so `Sheet` and `FileLayout` stay private.
+   `CueChunk`'s `jobs` and `claims`, `embedded::carve` and `codec_name` become public too.
+4. **`tunebirch-store`'s manifest** loses `walkdir`, `notify`, `notify-debouncer-full`, `image`,
+   `chardetng` and `encoding_rs`. `tunebirch-artwork` becomes a dev-dependency, for one test. `lofty`
+   stays for the `FileType` a query filters on, and `rayon` for `queries/ingest.rs`'s parallel pass.
+5. **`make_test_metadata`** moves to `tunebirch-core`, two of the moved suites building on it.
+6. **The callers**: 27 files in `tunebirch-app`, and `packaging.rs`, which names `scan_pool.rs`.
+7. **Docs**:
+   - the globs of `lofty.md`, `library-data.md`, `blake3.md`, `serde.md` and `rayon.md`, and the
+     paths the second and the last give in their text;
+   - `tunebirch-store`'s `//!` and manifest description, and the new crate's `//!`;
+   - the comments giving an old path: `entities/tags.rs` in core, `file_decode.rs` in audio,
+     `queries/loudness/mod.rs` and `queries/scan/finish.rs`;
+   - ADR 16's amendment gains the crate.
+
+**Hand checks:**
+- `cargo tree -p tunebirch-media -e normal --depth 1` lists neither `rusqlite` nor
+  `tunebirch-store`. Without the depth `rusqlite` shows, through `tunebirch-core`.
+- A new folder holding a disc image with its `.cue`, a FLAC with a sheet inside it and ordinary
+  files scans into the same tracks as before. A second scan changes nothing.
+- With the app open, a file added, one renamed only in case and one deleted: the library follows,
+  and the renamed one keeps its play count.
+- A tag edit on an ordinary file and on a cue sheet track, and a rating, each reach the file.
+- A `.cue` opened from outside the library plays its tracks.
+
+## Phase 7: `tunebirch-updater`
 
 1. **The crate**: everything under `services/updater/` but `run.rs`, 1,813 lines. It inherits
    `version` and `repository` from the workspace. The updater reads both at build time, and without
@@ -327,7 +379,7 @@ Duplication collapsed first:
 - A second check answers "up to date" from the stored tag.
 - On Windows, the MSI installs.
 
-## Phase 7: `tunebirch-lyrics`
+## Phase 8: `tunebirch-lyrics`
 
 1. **The crate**:
    - `sheet/` and `romanize/`, 2,351 lines;
@@ -359,13 +411,12 @@ Duplication collapsed first:
 - A nudge kept on a sheet still applies, and Save to file writes it in.
 - Peak RSS of a release build, `/usr/bin/time -v`, the same as `main`'s.
 
-## Phase 8: Tests
+## Phase 9: Tests
 
 ## Out of scope
 
 - **Cutting `tunebirch-views` or `tunebirch-ui`**: ADR 18's argument stands, the views sharing one
   component library and each other's pieces.
-- **Splitting `tunebirch-store`** into database and media: each half imports the other.
 - **A crate per feature** (radio, podcasts): over half of radio is UI, which can't leave
   `tunebirch-ui`'s one Slint build or the import cycle its views sit in, and its writes belong to
   `tunebirch-store`. It also needs the three inversions ADR 18 names. Worth another look when a
@@ -375,7 +426,7 @@ Duplication collapsed first:
 - **Slicing `AppState`**: `state/contexts.rs` argues why one slice is enough.
 - **Dropping the engine from `tunebirch-views`**: what it still needs is listed in Phase 4, and
   hiding those would mean wrappers whose only purpose is the edge.
-- **The self-update feature gate**: Phase 6 makes it smaller, and ADR 18 still says when it's due.
+- **The self-update feature gate**: Phase 7 makes it smaller, and ADR 18 still says when it's due.
 - **`rusqlite` in `tunebirch-core`**: three entities implement its traits and the one error type wraps
   its error, which only the crate that owns them can do.
 - **macOS**: CI runs Clippy on Linux and Windows, so a banned call in macOS-only code goes unseen
