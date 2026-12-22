@@ -1,5 +1,6 @@
 import { Theme } from "../theme.slint";
 import { MaterialIcon } from "material-icon.slint";
+import { ScreenReaderFocus } from "screen-reader-focus.slint";
 
 // A collapsible section's header pill. The hit area is the label and chevron alone, so a caller
 // keeps it at its natural width in a start-aligned layout. The chevron points the way the content
@@ -22,6 +23,8 @@ export component CollapsibleSectionHeader inherits Rectangle {
     accessible-checkable: true;
     accessible-checked: !root.collapsed;
     accessible-action-default => { root.toggled(); }
+
+    ScreenReaderFocus {}
 
     row := HorizontalLayout {
         padding-left: 10px;

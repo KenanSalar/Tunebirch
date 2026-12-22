@@ -4,6 +4,7 @@ import { Settings } from "../settings.slint";
 import { Nav, NavEnterFrom } from "../globals/nav.slint";
 import { WindowChrome } from "../globals/shell.slint";
 import { MaterialIcon } from "../components/material-icon.slint";
+import { ScreenReaderFocus } from "../components/screen-reader-focus.slint";
 import { NavRow } from "../components/nav-row.slint";
 import { OverlayScrollbar } from "../components/overlay-scrollbar.slint";
 import { EdgeResizeHandle, GrowEdge } from "../components/edge-resize-handle.slint";
@@ -93,6 +94,8 @@ export component Sidebar inherits Rectangle {
                 duration: collapse-touch.pressed ? 100ms : Theme.dur-med;
                 easing: cubic-bezier(0.34, 1.56, 0.64, 1);
             }
+
+            ScreenReaderFocus {}
 
             // Scales on press while the outer keeps the fixed layout slot.
             Rectangle {

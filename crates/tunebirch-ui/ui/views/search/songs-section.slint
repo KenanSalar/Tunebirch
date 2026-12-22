@@ -2,6 +2,7 @@ import { Theme } from "../../theme.slint";
 import { Player } from "../../globals/player.slint";
 import { Search } from "../../globals/search.slint";
 import { ActionPill } from "../../components/action-pill.slint";
+import { ScreenReaderFocus } from "../../components/screen-reader-focus.slint";
 import { ColumnTogglePopup } from "../../components/track-list/column-toggle-popup.slint";
 import { TrackList } from "../../components/track-list/track-list.slint";
 
@@ -85,6 +86,7 @@ export component SongsSection inherits VerticalLayout {
             accessible-role: button;
             accessible-label: show-more-label.text;
             accessible-action-default => { show-more-touch.clicked(); }
+            ScreenReaderFocus {}
             show-more-label := Text {
                 x: (parent.width - self.width) / 2;
                 y: (parent.height - self.height) / 2;

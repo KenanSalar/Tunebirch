@@ -2,6 +2,7 @@ import { Theme } from "../theme.slint";
 import { MaterialIcon } from "material-icon.slint";
 import { Tooltip, TooltipSide } from "tooltip.slint";
 import { HoldTouchArea } from "hold-touch-area.slint";
+import { ScreenReaderFocus } from "screen-reader-focus.slint";
 
 export component IconButton inherits Rectangle {
     in property <string> icon;
@@ -89,6 +90,8 @@ export component IconButton inherits Rectangle {
         ? Theme.lit-rest
         : 1.0;
     animate lit-level { duration: root.recolor-duration; easing: ease-in-out; }
+
+    ScreenReaderFocus {}
 
     // **The glyph is the disc's sibling, not its child**, so the disc stays childless and `fade`
     // costs no layer (`need_layer`'s second bail).

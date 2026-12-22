@@ -1,7 +1,8 @@
 # Plan: screen reader support (#36)
 
-Status: Phase 1's Windows checks are open, then Phase 2 is next. Each phase is ticked here in its
-own change.
+Status: Phase 1 is done, its Windows checks passed through UI Automation and Narrator; Phase 2 is
+next. Each phase is ticked here in its own change. Windows checks use Narrator, which ships with
+Windows; NVDA isn't checked.
 
 - [x] Phase 1: buttons and icons
 - [ ] Phase 2: switches, choices, sliders and fields
@@ -79,6 +80,15 @@ What keeps working:
   `accessible-action-default` to the callback its click runs, and every slider increment,
   decrement and set-value to its commit path. Slint offers the action only when one is bound
   (`accesskit.rs:929-932`).
+- **A control a screen reader can focus holds that focus itself.** Slint offers focus by role
+  (`accesskit.rs:824-839`), and a request on an element no `FocusScope` holds walks on to the next
+  item that takes focus (`move_focus`, `i-slint-core/window.rs`): from the sidebar, My Library's
+  filter. Narrator sends one at each move while it syncs its cursor with the focus. So the element
+  carrying the role takes a zero-size `ScreenReaderFocus` as its first child, off Tab's walk, its
+  keys bubbling on to `ShortcutScope`. Phase 2's checkbox, combobox and sliders, Phase 3's list
+  items and tabs and Phase 4's menu entries take it too; a switch joins with the Slint that fixes
+  slint#15340. Slint leaves the focus on a destroyed item, so one that unmounts while focused, a
+  pressed Clear or a row scrolled away, leaves the keys nowhere until focus moves again.
 - **A row's position is `accessible-item-index` and `accessible-item-count`, never a string.** The
   screen reader says "12 of 4,302" in its own language (`accesskit_atspi_common/node.rs:395-402`).
 - **A track is spoken one way.** `TrackSpeech` holds `label(title, artist)` and `details(album,
@@ -123,6 +133,7 @@ Paths are under `crates/tunebirch-ui/ui/` unless they start with a crate.
 | `components/icon-button.slint` | button role, name from `tooltip-text`, enabled, default action, for it and its subclasses (`MiniIconButton`, `AccentGlyphButton`, `AccentDiscButton`, `CardFavoriteButton`, `RemoveRowButton`) |
 | `components/action-pill.slint` | `PillButton`: name from its text or its tooltip, its `Text` silent |
 | `components/{caption-buttons,macos-traffic-light,search-bar,quality-chip,collapsible-section-header}.slint`, `components/settings/section-button.slint`, `components/now-playing/play-button.slint`, `components/now-playing/timing-editor/timing-editor.slint`, `views/browse/breadcrumb-bar.slint`, `views/search/{recent-searches,songs-section}.slint`, `layout/sidebar.slint` | the buttons outside `IconButton` |
+| `components/screen-reader-focus.slint` (new) | where a screen reader's focus request lands, the first child of every control it can focus |
 | `components/settings/toggle-switch.slint` | switch |
 | `components/settings/{chip-group,choice-list,color-dot-grid}.slint` | radio group and radio buttons |
 | `components/dialog/toolbar-chip.slint`, `views/radio/{facet-chip,suggestion-pill}.slint` | the `FilledChip`s that are buttons |
@@ -155,6 +166,8 @@ Duplication collapsed first:
 - **The ligature reading**, silenced once in `MaterialIcon` rather than at 69 mounts.
 - **A button's name and its tooltip**, one string: the name defaults to the tooltip, so a reworded
   tooltip renames the button too.
+- **The focus target**, one `ScreenReaderFocus` rather than a bare `FocusScope` restated in every
+  control.
 - **A track's spoken form**, composed once in `TrackSpeech` before any row reads it (Phase 3), so
   the track rows, queue rows and the announcer can't drift apart.
 - **A Settings control's name**: the row's label and description pair, already declared once
@@ -207,19 +220,23 @@ Duplication collapsed first:
      mounts.
    - Every toggle (shuffle, repeat, favorite, pin, the queue button and the like) takes a stable
      name, `accessible-checkable: true` and `accessible-checked`. Repeat's name carries its mode.
-6. **Translations**: `scripts/update-translations.py`, then every catalog finished: no empty
+6. **`screen-reader-focus.slint`** (new): `ScreenReaderFocus`, mounted first in each of the 16
+   elements carrying the button role, as Decisions says.
+7. **Translations**: `scripts/update-translations.py`, then every catalog finished: no empty
    `msgstr`, no `#, fuzzy`.
-7. **Docs**:
+8. **Docs**:
    - `ui-patterns.md` gains the contract: the role in the component, the name at the mount, glyphs
      and a named control's own text silent, the tooltip as an icon-only button's name, whatever a
-     click does bound to the default action.
+     click does bound to the default action, the focus held by `ScreenReaderFocus`, and
+     `ShortcutScope` the only `FocusScope` that handles keys.
    - `slint-pitfalls.md` gains an Accessibility section:
      - the role is a constant;
      - `accessible-role: none` hides an element but not its children (`i-slint-core/accessibility.rs:80-124`);
      - a clip, `visible: false` among them, marks a subtree hidden rather than removing it;
      - alpha or `opacity` 0 stays exposed;
      - a `Text` takes its role and label by itself (`passes/lower_accessibility.rs:66-77`);
-     - `accessible-expanded` is silent on Linux and can't be collapsed from Windows.
+     - `accessible-expanded` is silent on Linux and can't be collapsed from Windows;
+     - a screen reader can focus a role, and a request nothing takes walks on.
 
 **Hand checks on Linux** (KDE Plasma, `cargo mcp`, and Orca):
 - Through the MCP server, `query_element_descendants` with `matchElementAccessibleRole: Button`
@@ -231,12 +248,12 @@ Duplication collapsed first:
   Nothing reads twice, and a compact pill reads its name once.
 - A German catalog: the names come out in German.
 
-**Hand checks on Windows 11** (NVDA and Narrator, after the pull), before Phase 2 starts:
+**Hand checks on Windows 11** (Narrator, after the pull), before Phase 2 starts:
 - The bar, the miniplayer and the title bar: each button is read once, by its name, and none as a
   ligature. A toggle says whether it's on, and the screen reader's own press flips it.
-- Narrator moving over the bar's buttons leaves the keyboard where it was: Slint passes a button's
-  focus request on to the next item that takes focus (`move_focus`, `i-slint-core/window.rs`), which
-  could be a text field.
+- Narrator moving over the bar's, the title bar's and the sidebar's buttons, with My Library's
+  filter mounted, leaves the keyboard where it was. Through UI Automation, the `SetFocus` it sends
+  puts the focus on that button, and a shortcut key after it still reaches `ShortcutScope`.
 
 ## Phase 2: switches, choices, sliders and fields
 
@@ -285,7 +302,7 @@ Duplication collapsed first:
   second, its value is coarsened before this phase closes.
 - A German catalog: the names and readouts translated, the decimal separator German.
 
-**Hand checks on Windows 11** (NVDA and Narrator): a switch says on or off, a slider moves and says
+**Hand checks on Windows 11** (Narrator): a switch says on or off, a slider moves and says
 its value, a dropdown opens, and a chip group says which chip is picked.
 
 ## Phase 3: track lists, the queue, card grids, the sidebar and tabs
@@ -352,7 +369,7 @@ its value, a dropdown opens, and a chip group says which chip is picked.
   - peak RSS with no screen reader running, which shouldn't move;
   - then, with Orca running, Songs scrolled end to end at 50k, which should stay flat.
 
-**Hand checks on Windows 11** (NVDA and Narrator, after the pull): a track row, a card, the
+**Hand checks on Windows 11** (Narrator, after the pull): a track row, a card, the
 sidebar and a tab bar read as on Linux, positions included.
 
 ## Phase 4: regions, pictures, menus and dialogs
@@ -402,8 +419,8 @@ sidebar and a tab bar read as on Linux, positions included.
   close.
 - A failure notice reads title and message.
 
-**Hand checks on Windows 11** (NVDA and Narrator): landmarks, a menu and a dialog, the issue's
-riskiest pair across screen readers. A flyout's opener reports expanded and opens on Expand.
+**Hand checks on Windows 11** (Narrator): landmarks, a menu and a dialog, the issue's riskiest
+pair. A flyout's opener reports expanded and opens on Expand.
 
 ## Phase 5: announcements
 
@@ -436,7 +453,7 @@ riskiest pair across screen readers. A flyout's opener reports expanded and open
 - The undo notice and a failure notice still announce, and don't cut off a track announcement.
 - In the miniplayer, the next track is announced too.
 
-**Hand checks on Windows 11** (NVDA and Narrator): a track change and a finished scan.
+**Hand checks on Windows 11** (Narrator): a track change and a finished scan.
 
 ## Phase 6: Tests
 

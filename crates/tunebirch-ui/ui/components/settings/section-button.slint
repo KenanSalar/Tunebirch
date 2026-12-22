@@ -1,5 +1,6 @@
 import { Theme } from "../../theme.slint";
 import { MaterialIcon } from "../material-icon.slint";
+import { ScreenReaderFocus } from "../screen-reader-focus.slint";
 
 // The labelled pill button, filled primary or outline secondary. A host's children lie over it,
 // each setting its own `x` and `y` to stay out of the button's size, and paint in `ink`, which
@@ -55,6 +56,8 @@ export component SectionButton inherits Rectangle {
     function click() {
         if (root.button-enabled) { root.clicked(); }
     }
+
+    ScreenReaderFocus {}
 
     HorizontalLayout {
         padding-left: Theme.pad-md;

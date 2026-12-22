@@ -1,0 +1,13 @@
+// Takes a screen reader's focus request on the control around it, which Slint otherwise hands on
+// to the next item that takes focus, a search field included. **Mount it first**: that walk starts
+// with the control's own children. Keys bubble on to `ShortcutScope`.
+export component ScreenReaderFocus inherits FocusScope {
+    // Zero-size, so no press lands here, and pinned, so it stays out of its host's layout info.
+    x: 0px;
+    y: 0px;
+    width: 0px;
+    height: 0px;
+    // The request arrives as a pointer click, which a scope with this off turns away.
+    focus-on-click: true;
+    focus-on-tab-navigation: false;
+}

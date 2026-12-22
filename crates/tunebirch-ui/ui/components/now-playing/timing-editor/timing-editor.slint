@@ -5,6 +5,7 @@ import { Lyrics } from "../../../globals/lyrics.slint";
 import { LyricsTiming } from "../../../globals/lyrics-timing.slint";
 import { Dialog, DialogKind } from "../../../globals/dialog.slint";
 import { MaterialIcon } from "../../material-icon.slint";
+import { ScreenReaderFocus } from "../../screen-reader-focus.slint";
 import { NpOverlayScrollbar } from "../np-overlay-scrollbar.slint";
 import { TimingRowView } from "timing-row.slint";
 
@@ -38,6 +39,8 @@ component FooterButton inherits Rectangle {
     accessible-action-default => {
         if (root.enabled) { root.clicked(); }
     }
+
+    ScreenReaderFocus {}
 
     HorizontalLayout {
         padding-left: Theme.pad-md;

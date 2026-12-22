@@ -1,6 +1,7 @@
 import { Theme } from "../../theme.slint";
 import { BreadcrumbRow } from "../../models.slint";
 import { MaterialIcon } from "../../components/material-icon.slint";
+import { ScreenReaderFocus } from "../../components/screen-reader-focus.slint";
 
 component BreadcrumbPill inherits Rectangle {
     in property <string> label;
@@ -16,6 +17,8 @@ component BreadcrumbPill inherits Rectangle {
     accessible-role: button;
     accessible-label: root.label;
     accessible-action-default => { root.clicked(); }
+
+    ScreenReaderFocus {}
 
     layout := HorizontalLayout {
         padding-left: 8px;

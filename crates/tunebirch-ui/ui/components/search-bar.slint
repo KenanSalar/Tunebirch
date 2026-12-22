@@ -1,6 +1,7 @@
 import { Theme } from "../theme.slint";
 import { MaterialIcon } from "material-icon.slint";
 import { SingleLineInput } from "single-line-input.slint";
+import { ScreenReaderFocus } from "screen-reader-focus.slint";
 
 // The compact filter input. Its fill **solidifies once the bar is engaged**: half its mounts sit
 // over a detail hero, so at rest it lets some blur through like the `ActionPill` beside it.
@@ -189,6 +190,7 @@ export component SearchBar inherits Rectangle {
                 accessible-role: button;
                 accessible-label: @tr("Clear");
                 accessible-action-default => { root.clear(); }
+                ScreenReaderFocus {}
                 MaterialIcon {
                     x: (parent.width - self.width) / 2;
                     y: (parent.height - self.height) / 2;

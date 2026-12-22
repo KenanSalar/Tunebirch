@@ -81,6 +81,9 @@ Paths are under `crates/tunebirch-ui/ui/components/` unless stated.
   words a state (Repeat excepted, below) or a hold, takes an `accessible-label`. A `Text` or an
   `Image` inside a named control is `accessible-role: none`, as `MaterialIcon` and `Tooltip` already
   are.
+- **A control a screen reader can focus holds that focus itself**: the element carrying a role
+  Slint offers focus on takes a `ScreenReaderFocus` as its first child (`slint-pitfalls.md`'s
+  Accessibility).
 - **Whatever a click does is bound to `accessible-action-default` too**, behind the same enabled
   test. A `SettingRow`'s `disabled` stops only the pointer, so the control in it tests that
   condition itself.
@@ -117,9 +120,9 @@ Paths are under `crates/tunebirch-ui/ui/components/` unless stated.
   keeping a confirmation only where undo doesn't cover it.
 - **A leave shrinks the grid tier to proxies** (`hand_back_covers`), and a prewarm is guarded ahead
   of its decode, on `section_active()` or `SectionState::grid_on_screen`.
-- **`ShortcutScope` is the only `FocusScope`**; put new keys there. **A `changed` mirror on each
-  view-mounting branch selector regrabs focus**, Slint not handing it back when the focused item is
-  destroyed; one unmounting a composite view also owes `CompositeScroll.reset()`.
+- **`ShortcutScope` is the only `FocusScope` that handles keys**; put new keys there. **A `changed`
+  mirror on each view-mounting branch selector regrabs focus**, Slint not handing it back when the
+  focused item is destroyed; one unmounting a composite view also owes `CompositeScroll.reset()`.
 - **A new detail view** is a `view_id::*` const, `set_last_detail_id` on open and close, and a seed
   fn.
 

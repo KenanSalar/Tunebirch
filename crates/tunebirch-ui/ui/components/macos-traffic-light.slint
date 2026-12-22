@@ -1,6 +1,7 @@
 import { Theme } from "../theme.slint";
 import { MaterialIcon } from "material-icon.slint";
 import { Tooltip, TooltipSide } from "tooltip.slint";
+import { ScreenReaderFocus } from "screen-reader-focus.slint";
 
 // One macOS traffic light: a 14 px circle with a glyph revealed on the *cluster's* hover, so
 // crossing the cluster reveals all three at once.
@@ -44,6 +45,8 @@ export component MacOsTrafficLight inherits Rectangle {
     accessible-role: button;
     accessible-label: root.tooltip-text;
     accessible-action-default => { root.clicked(); }
+
+    ScreenReaderFocus {}
 
     // **All-integer centring**: in centring layouts the 11 px glyph sat on a half pixel the renderer
     // snapped differently across hover states, jiggling it as the fade came in.

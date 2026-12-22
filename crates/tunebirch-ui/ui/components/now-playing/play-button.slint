@@ -3,6 +3,7 @@ import { MaterialIcon } from "../material-icon.slint";
 import { Tooltip } from "../tooltip.slint";
 import { HoldTouchArea } from "../hold-touch-area.slint";
 import { ProgressTrace } from "../progress-trace.slint";
+import { ScreenReaderFocus } from "../screen-reader-focus.slint";
 
 // The now-playing bar's play / pause button, with the ring a hold fills and the optional
 // Equalizer overlay. The overlay's four bars ride one shared phase counter rather than an
@@ -33,6 +34,8 @@ export component PlayButton inherits Rectangle {
     // Without the tooltip's hold, which a screen reader has no way to make.
     accessible-label: root.is-playing ? @tr("Pause") : @tr("Play");
     accessible-action-default => { root.clicked(); }
+
+    ScreenReaderFocus {}
 
     // A fired hold lets go of the press shrink at once, so the stop shows while the pointer is down.
     property <bool> held-down: pp-touch.pressed && !pp-touch.hold-fired;

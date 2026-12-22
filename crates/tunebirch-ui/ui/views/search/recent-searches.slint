@@ -1,6 +1,7 @@
 import { Theme } from "../../theme.slint";
 import { Search } from "../../globals/search.slint";
 import { MaterialIcon } from "../../components/material-icon.slint";
+import { ScreenReaderFocus } from "../../components/screen-reader-focus.slint";
 
 // One history chip: the body re-runs the term, the X forgets it. Unexported, as `ChipGroup`'s
 // own `Chip` is — nothing else wants a removable pill.
@@ -57,6 +58,8 @@ component RecentChip inherits Rectangle {
         accessible-role: button;
         accessible-label: root.term;
         accessible-action-default => { root.picked(); }
+
+        ScreenReaderFocus {}
     }
 
     close-cell := Rectangle {
@@ -72,6 +75,7 @@ component RecentChip inherits Rectangle {
         accessible-role: button;
         accessible-label: @tr("Remove");
         accessible-action-default => { root.removed(); }
+        ScreenReaderFocus {}
         MaterialIcon {
             name: "close";
             icon-size: 14px;
@@ -116,6 +120,7 @@ export component RecentSearches inherits VerticalLayout {
             accessible-role: button;
             accessible-label: clear-label.text;
             accessible-action-default => { clear-touch.clicked(); }
+            ScreenReaderFocus {}
             clear-label := Text {
                 x: 8px;
                 y: (parent.height - self.height) / 2;
