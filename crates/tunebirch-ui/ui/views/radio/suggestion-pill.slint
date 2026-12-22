@@ -3,6 +3,7 @@ import { Radio } from "../../globals/radio.slint";
 import { RadioSuggestionRow } from "../../models.slint";
 import { FilledChip } from "../../components/filled-chip.slint";
 import { MaterialIcon } from "../../components/material-icon.slint";
+import { ScreenReaderFocus } from "../../components/screen-reader-focus.slint";
 
 // A scope the needle could be asking for: "Language: Turkish · 281 stations". Taking one fills
 // the chip of that name and empties the box in one query edit (`ui::radio::suggest::apply`). The
@@ -27,6 +28,12 @@ export component SuggestionPill inherits Rectangle {
         ? @tr("{} kbps and up", root.data.name)
         : root.data.name;
 
+    private property <string> line: @tr("{}: {}", root.scope-label, root.scope-value);
+
+    // `-1` is a scope read off the needle's shape (a bitrate floor), which nothing counted.
+    private property <string> count-text: root.data.station_count >= 0
+        ? @tr("{n} station" | "{n} stations" % root.data.station_count) : "";
+
     height: 32px;
     min-width: 0px;
     preferred-width: chip.preferred-width;
@@ -35,6 +42,13 @@ export component SuggestionPill inherits Rectangle {
     chip := FilledChip {
         height: 100%;
         clicked => { root.picked(); }
+
+        accessible-role: button;
+        accessible-label: root.line;
+        accessible-description: root.count-text;
+        accessible-action-default => { root.picked(); }
+
+        ScreenReaderFocus {}
 
         HorizontalLayout {
             padding-left: Theme.pad-sm;
@@ -49,17 +63,18 @@ export component SuggestionPill inherits Rectangle {
             }
 
             Text {
+                accessible-role: none;
                 // Leading U+200E, as `FacetOption` marks the same names: the value can be any
                 // script, and the mark pins the line's direction and its elide edge.
-                text: "\u{200e}" + @tr("{}: {}", root.scope-label, root.scope-value);
+                text: "\u{200e}" + root.line;
                 color: Theme.text;
                 font-size: Theme.font-size-sm;
                 overflow: elide;
             }
 
-            // `-1` is a scope read off the needle's shape (a bitrate floor), which nothing counted.
-            if root.data.station_count >= 0: Text {
-                text: @tr("{n} station" | "{n} stations" % root.data.station_count);
+            if root.count-text != "": Text {
+                accessible-role: none;
+                text: root.count-text;
                 color: Theme.subtext0;
                 font-size: Theme.font-size-sm;
                 overflow: elide;

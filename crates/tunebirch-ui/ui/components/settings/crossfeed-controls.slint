@@ -7,8 +7,13 @@ export global CrossfeedText {
     out property <string> strength-label: @tr("Strength");
 }
 
+// In percent, where the store holds 0..1.
 export component CrossfeedStrengthSlider inherits SettingSlider {
-    value: Crossfeed.strength;
+    accessible-label: CrossfeedText.strength-label;
+    value: Crossfeed.strength * 100;
+    minimum: 0;
+    maximum: 100;
+    step: 10;
     // Translators: crossfeed's strength, at the slider's low end.
     readout: Crossfeed.level == CrossfeedLevel.subtle ? @tr("Subtle")
         // Translators: crossfeed's strength, in the slider's middle.
@@ -16,6 +21,6 @@ export component CrossfeedStrengthSlider inherits SettingSlider {
         // Translators: crossfeed's strength, at the slider's high end.
         : @tr("Strong");
     readout-width: 60px;
-    changed(v) => { Crossfeed.preview-strength(v); }
-    committed(v) => { Crossfeed.set-strength(v); }
+    changed(percent) => { Crossfeed.preview-strength(percent / 100); }
+    committed(percent) => { Crossfeed.set-strength(percent / 100); }
 }

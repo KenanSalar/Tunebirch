@@ -103,6 +103,8 @@ export component ScrobblingSection inherits Rectangle {
             label: root.lastfm-scrobble-label;
             description: root.lastfm-scrobble-desc;
             ToggleSwitch {
+                accessible-label: parent.label;
+                accessible-description: parent.description;
                 checked <=> Settings.scrobble-lastfm-enabled;
                 toggled(v) => { Settings.scrobble-lastfm-enabled-changed(v); }
             }
@@ -113,6 +115,8 @@ export component ScrobblingSection inherits Rectangle {
             label: root.lastfm-loves-label;
             description: root.lastfm-loves-desc;
             ToggleSwitch {
+                accessible-label: parent.label;
+                accessible-description: parent.description;
                 checked <=> Settings.scrobble-lastfm-love;
                 toggled(v) => { Settings.scrobble-lastfm-love-changed(v); }
             }
@@ -158,6 +162,8 @@ export component ScrobblingSection inherits Rectangle {
             label: root.lb-scrobble-label;
             description: root.lb-scrobble-desc;
             ToggleSwitch {
+                accessible-label: parent.label;
+                accessible-description: parent.description;
                 checked <=> Settings.scrobble-listenbrainz-enabled;
                 toggled(v) => { Settings.scrobble-listenbrainz-enabled-changed(v); }
             }
@@ -168,6 +174,8 @@ export component ScrobblingSection inherits Rectangle {
             label: root.lb-loves-label;
             description: root.lb-loves-desc;
             ToggleSwitch {
+                accessible-label: parent.label;
+                accessible-description: parent.description;
                 checked <=> Settings.scrobble-listenbrainz-love;
                 toggled(v) => { Settings.scrobble-listenbrainz-love-changed(v); }
             }
@@ -200,6 +208,9 @@ export component ScrobblingSection inherits Rectangle {
                 : @tr("Turn on Last.fm or ListenBrainz above first");
             disabled: !root.any-service-on;
             ToggleSwitch {
+                accessible-label: parent.label;
+                accessible-description: parent.description;
+                enabled: !parent.disabled;
                 checked <=> Settings.radio-scrobble;
                 toggled(v) => { Settings.radio-scrobble-changed(v); }
             }

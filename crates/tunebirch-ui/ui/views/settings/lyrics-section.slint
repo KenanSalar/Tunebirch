@@ -66,6 +66,8 @@ export component LyricsSection inherits Rectangle {
             label: root.enabled-label;
             description: root.enabled-desc;
             ToggleSwitch {
+                accessible-label: parent.label;
+                accessible-description: parent.description;
                 checked <=> Settings.lyrics-enabled;
                 toggled(v) => { Settings.lyrics-enabled-changed(v); }
             }
@@ -76,6 +78,8 @@ export component LyricsSection inherits Rectangle {
             label: root.online-label;
             description: root.online-desc;
             ToggleSwitch {
+                accessible-label: parent.label;
+                accessible-description: parent.description;
                 checked <=> Settings.lyrics-online-enabled;
                 toggled(v) => { Settings.lyrics-online-enabled-changed(v); }
             }
@@ -88,6 +92,9 @@ export component LyricsSection inherits Rectangle {
                 : @tr("Turn on \"Look up lyrics online\" above first");
             disabled: !Settings.lyrics-online-enabled;
             ToggleSwitch {
+                accessible-label: parent.label;
+                accessible-description: parent.description;
+                enabled: !parent.disabled;
                 checked <=> Settings.lyrics-auto-lookup;
                 toggled(v) => { Settings.lyrics-auto-lookup-changed(v); }
             }
@@ -98,6 +105,8 @@ export component LyricsSection inherits Rectangle {
             label: root.romanization-label;
             description: root.romanization-desc;
             ToggleSwitch {
+                accessible-label: parent.label;
+                accessible-description: parent.description;
                 checked <=> Settings.lyrics-romanization-shown;
                 toggled(v) => { Settings.lyrics-romanization-shown-changed(v); }
             }

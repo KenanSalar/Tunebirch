@@ -18,6 +18,8 @@ export global StartupText {
 
 // One list for both mounts, Rust mapping each chip by its position in it.
 export component StartAtLoginChips inherits ChipGroup {
+    accessible-label: StartupText.start-at-login-label;
+    accessible-description: StartupText.start-at-login-desc;
     options: [
         @tr("Off"),
         @tr("In the Tray"),

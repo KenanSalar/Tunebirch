@@ -33,8 +33,8 @@ Paths are under `crates/tunebirch-ui/ui/components/` unless stated.
   picker dialogs wire up, `dialog/pick-list.slint`'s `PickList` a single pick behind a search box
   (Find Headphones, Find Lyrics), and `dialog/toolbar-chip.slint` an action over a dialog's list.
   `HoldTouchArea` for a press whose hold differs from its click, `ProgressTrace` for how far a hold
-  or a countdown has got, traced round a circle or a pill, `SliderPointer` under every slider,
-  `EdgeResizeHandle` for a resizable edge.
+  or a countdown has got, traced round a circle or a pill, `SliderPointer` under every slider for
+  its drag and `SpokenSlider` round it for a screen reader, `EdgeResizeHandle` for a resizable edge.
 - **Grids.** `EntityCard` inside `grid/card-cell.slint`'s `CardCell`, in a chunked `ListView` sized
   by `GridGeometry` and `GridColumnsSync`. `HorizontalCardStrip`, panel included, for every
   short set, `EntityCardGrid` otherwise. `CardFavoriteButton` is a card's heart,
@@ -84,6 +84,8 @@ Paths are under `crates/tunebirch-ui/ui/components/` unless stated.
 - **A control a screen reader can focus holds that focus itself**: the element carrying a role
   Slint offers focus on takes a `ScreenReaderFocus` as its first child
   (`screen-reader-focus.slint`).
+- **A text field is named through `spoken-label`**, on `SingleLineInput`, `MultilineInput` and what
+  wraps them, `LabeledInput` passing its caption. A caption beside a field names nothing.
 - **Whatever a click does is bound to `accessible-action-default` too**, behind the same enabled
   test. A `SettingRow`'s `disabled` stops only the pointer, so the control in it tests that
   condition itself.
@@ -178,5 +180,8 @@ tests pin its own copy, so a fourth tabbed page owes the same tests.
 - **A row's label and description are declared once**, read by both the row and `row-visible`, or a
   reworded description stops matching its own row; a toggle whose sub-rows hang off it owes each
   sub-row's pair. Nothing enforces this.
+- **The same pair names the row's control**, `accessible-label: parent.label` and
+  `accessible-description: parent.description` in the control's mount, and a row binding `disabled`
+  gives it `enabled: !parent.disabled`. The welcome card's rows work the same way.
 - **Geometry is `SettingsPage`'s and nothing in a card measures**: the view publishes `body-avail`,
   the global derives `card-w`, and controls wrap at their drawn width.

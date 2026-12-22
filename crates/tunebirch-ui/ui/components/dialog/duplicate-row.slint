@@ -7,6 +7,7 @@ import { ContextClick } from "../context-menu.slint";
 import { IconButton } from "../icon-button.slint";
 import { MaterialIcon } from "../material-icon.slint";
 import { MetaChip } from "../meta-chip.slint";
+import { ScreenReaderFocus } from "../screen-reader-focus.slint";
 import { SkeletonLines } from "../skeleton.slint";
 import { TooltipSide } from "../tooltip.slint";
 import { DuplicateRowMenu } from "duplicates-menus.slint";
@@ -186,11 +187,21 @@ component CopyRow inherits Rectangle {
             Rectangle {
                 width: root.checkbox-w;
                 height: root.checkbox-w;
-                if !root.row-data.dismissed && root.row-data.removable: Checkbox {
-                    checked: root.row-data.selected;
-                    // The default border is the hover fill's own colour, so the box would
-                    // vanish under the pointer.
-                    unchecked-border: Theme.subtext0;
+                if !root.row-data.dismissed && root.row-data.removable: Rectangle {
+                    accessible-role: checkbox;
+                    accessible-label: root.row-data.file_name;
+                    accessible-checkable: true;
+                    accessible-checked: root.row-data.selected;
+                    accessible-action-default => { DuplicatesUi.toggle(root.row-data.id); }
+
+                    ScreenReaderFocus {}
+
+                    Checkbox {
+                        checked: root.row-data.selected;
+                        // The default border is the hover fill's own colour, so the box would
+                        // vanish under the pointer.
+                        unchecked-border: Theme.subtext0;
+                    }
                 }
             }
         }

@@ -51,6 +51,8 @@ export component AnimationsSection inherits Rectangle {
             label: root.anim-label;
             description: root.anim-desc;
             ChipGroup {
+                accessible-label: parent.label;
+                accessible-description: parent.description;
                 options: [
                     @tr("None"),
                     @tr("Equalizer"),
@@ -69,6 +71,8 @@ export component AnimationsSection inherits Rectangle {
             label: root.visualizer-label;
             description: root.visualizer-desc;
             ToggleSwitch {
+                accessible-label: parent.label;
+                accessible-description: parent.description;
                 checked <=> Visualizer.enabled;
                 toggled(v) => { Visualizer.set-enabled(v); }
             }
@@ -81,6 +85,8 @@ export component AnimationsSection inherits Rectangle {
             description: root.viz-style-desc;
             // The same list the Now-Playing flyout renders, so the two pickers can't drift.
             ChipGroup {
+                accessible-label: parent.label;
+                accessible-description: parent.description;
                 options: VizStylePresets.viz-style-names;
                 selected-index <=> Visualizer.style-idx;
                 selected(i) => { Visualizer.set-style(i); }

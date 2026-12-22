@@ -35,6 +35,8 @@ export component FileWatchingSection inherits Rectangle {
             label: root.watch-label;
             description: root.watch-desc;
             ToggleSwitch {
+                accessible-label: parent.label;
+                accessible-description: parent.description;
                 checked <=> Settings.watch-for-file-changes;
                 toggled(v) => { Settings.watch-for-file-changes-changed(v); }
             }

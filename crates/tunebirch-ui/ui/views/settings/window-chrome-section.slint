@@ -131,6 +131,8 @@ export component WindowChromeSection inherits Rectangle {
             label: root.native-titlebar-label;
             description: root.native-titlebar-desc;
             ToggleSwitch {
+                accessible-label: parent.label;
+                accessible-description: parent.description;
                 checked: root.native-titlebar;
                 manual: true;
                 toggled(new-value) => {
@@ -158,6 +160,9 @@ export component WindowChromeSection inherits Rectangle {
             description: root.match-unfocused-desc;
             disabled: !Theme.use-native-titlebar;
             ToggleSwitch {
+                accessible-label: parent.label;
+                accessible-description: parent.description;
+                enabled: !parent.disabled;
                 checked <=> Settings.match-unfocused-bg;
                 toggled(v) => { Settings.match-unfocused-bg-changed(v); }
             }
@@ -174,6 +179,7 @@ export component WindowChromeSection inherits Rectangle {
             disabled: root.native-titlebar;
 
             if !root.native-titlebar: ChipGroup {
+                accessible-label: parent.label;
                 // "Square" is a generic UI label and takes `@tr()`; the rest are
                 // brand names and never do.
                 options: [@tr("Square"), "KDE", "Windows 11", "macOS", "GNOME"];
@@ -196,6 +202,8 @@ export component WindowChromeSection inherits Rectangle {
             label: root.window-border-label;
             description: root.window-border-desc;
             ToggleSwitch {
+                accessible-label: parent.label;
+                accessible-description: parent.description;
                 checked <=> Settings.window-border-shown;
                 toggled(v) => { Settings.window-border-shown-changed(v); }
             }
@@ -211,6 +219,9 @@ export component WindowChromeSection inherits Rectangle {
             description: root.border-system-desc;
             disabled: !Settings.window-border-shown;
             ToggleSwitch {
+                accessible-label: parent.label;
+                accessible-description: parent.description;
+                enabled: !parent.disabled;
                 checked <=> Settings.window-border-system;
                 toggled(v) => { Settings.window-border-system-changed(v); }
             }
@@ -225,6 +236,9 @@ export component WindowChromeSection inherits Rectangle {
             description: root.border-tint-desc;
             disabled: !Settings.window-border-shown || !Settings.window-border-system;
             ToggleSwitch {
+                accessible-label: parent.label;
+                accessible-description: parent.description;
+                enabled: !parent.disabled;
                 checked <=> Settings.window-border-material-you;
                 toggled(v) => { Settings.window-border-material-you-changed(v); }
             }
@@ -239,6 +253,9 @@ export component WindowChromeSection inherits Rectangle {
             description: root.border-color-desc;
             disabled: !Settings.window-border-shown;
             ColorDotGrid {
+                accessible-label: parent.label;
+                accessible-description: parent.description;
+                enabled: !parent.disabled;
                 colors: Settings.accent-colors;
                 labels: Settings.accent-names;
                 selected-index <=> Settings.window-border-color-idx;
@@ -257,6 +274,7 @@ export component WindowChromeSection inherits Rectangle {
             disabled: root.native-titlebar;
 
             if !root.native-titlebar: ChipGroup {
+                accessible-label: parent.label;
                 // All three name a desktop, so none takes `@tr()`; the corner-radius chips above
                 // carry the rule.
                 options: ["Windows", "macOS", "KDE"];
@@ -278,6 +296,7 @@ export component WindowChromeSection inherits Rectangle {
             disabled: root.native-titlebar;
 
             if !root.native-titlebar: ChipGroup {
+                accessible-label: parent.label;
                 options: [@tr("Right"), @tr("Left")];
                 selected-index <=> Settings.titlebar-button-side;
                 selected(i) => {
@@ -295,6 +314,8 @@ export component WindowChromeSection inherits Rectangle {
             label: root.tray-icon-label;
             description: root.tray-icon-desc;
             ToggleSwitch {
+                accessible-label: parent.label;
+                accessible-description: parent.description;
                 checked: Settings.tray-enabled;
                 manual: true;
                 toggled(new-value) => {
@@ -319,6 +340,9 @@ export component WindowChromeSection inherits Rectangle {
             description: StartupText.close-to-tray-desc;
             disabled: !Settings.tray-active;
             ToggleSwitch {
+                accessible-label: parent.label;
+                accessible-description: parent.description;
+                enabled: !parent.disabled;
                 checked <=> Settings.close-to-tray;
                 toggled(v) => { Settings.close-to-tray-changed(v); }
             }

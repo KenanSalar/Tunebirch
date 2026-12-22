@@ -356,8 +356,9 @@ export component AppWindow inherits Window {
 
     // A `TextInput` reaches the clipboard Slint's backend owns, which on Wayland is our own
     // connection where a clipboard crate would land on XWayland. Disabled so a Tab walk can't focus
-    // it, and pinned, a child with no `x`/`y` here being centred.
+    // it, no field to a screen reader, and pinned, a child with no `x`/`y` here being centred.
     clipboard-sink := TextInput {
+        accessible-role: none;
         x: 0px;
         y: 0px;
         width: 0px;

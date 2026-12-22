@@ -11,7 +11,7 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
-#: ui/app-window.slint ui/layout/sidebar.slint
+#: ui/app-window.slint ui/components/search-bar.slint ui/layout/sidebar.slint
 #: ui/views/settings/settings-nav.slint
 msgid "Search"
 msgstr "Suche"
@@ -144,6 +144,11 @@ msgstr "Name und Stream dieses Senders gehören dem Verzeichnis. Was es offen ge
 #: ui/components/dialog/add-station-body.slint
 msgid "Checking the stream…"
 msgstr "Stream wird geprüft …"
+
+#. Translators: what goes between two credited artists, such as & or feat.
+#: ui/components/dialog/credit-editor.slint
+msgid "Joining phrase"
+msgstr "Verbindungstext"
 
 #: ui/components/dialog/credit-editor.slint
 #: ui/components/dialog/name-list-editor.slint ui/globals/dialog.slint
@@ -597,6 +602,11 @@ msgstr "Füge ein parametrisches EQ-Profil ein, wie AutoEq es schreibt, oder wä
 msgid "Choose File…"
 msgstr "Datei wählen…"
 
+#. Translators: the box a parametric EQ profile is pasted into
+#: ui/components/dialog/parametric-import-body.slint
+msgid "Profile"
+msgstr "Profil"
+
 #: ui/components/dialog/parametric-import-body.slint
 msgid "The file couldn't be read."
 msgstr "Die Datei konnte nicht gelesen werden."
@@ -712,6 +722,21 @@ msgstr "Alle auswählen"
 #: ui/components/dialog/selectable-picker.slint
 msgid "{} selected"
 msgstr "{} ausgewählt"
+
+#. Translators: what a smart playlist rule compares with
+#: ui/components/dialog/smart-playlist-editor-body.slint
+msgid "Value"
+msgstr "Wert"
+
+#. Translators: what a smart playlist rule looks at, such as Artist or Year
+#: ui/components/dialog/smart-playlist-editor-body.slint
+msgid "Field"
+msgstr "Feld"
+
+#. Translators: how a smart playlist rule compares, such as contains
+#: ui/components/dialog/smart-playlist-editor-body.slint
+msgid "Condition"
+msgstr "Bedingung"
 
 #: ui/components/dialog/smart-playlist-editor-body.slint
 msgid "value"
@@ -966,12 +991,21 @@ msgid "Limit to"
 msgstr "Begrenzen auf"
 
 #: ui/components/dialog/smart-playlist-editor-body.slint
+msgid "Number of tracks"
+msgstr "Anzahl der Lieder"
+
+#: ui/components/dialog/smart-playlist-editor-body.slint
 msgid "N"
 msgstr "N"
 
 #: ui/components/dialog/smart-playlist-editor-body.slint
 msgid "tracks by"
 msgstr "Titel nach"
+
+#. Translators: a smart playlist's sort order, such as most played
+#: ui/components/dialog/smart-playlist-editor-body.slint
+msgid "Order"
+msgstr "Reihenfolge"
 
 #: ui/components/dialog/tag-editor-body.slint ui/settings.slint
 msgid "Arranger"
@@ -1029,12 +1063,18 @@ msgstr "Das Cue-Sheet dieses Titels ist die Titelliste in seiner FLAC-Datei. Sie
 msgid "Changes are saved to the cue sheet, where album, album artist, disc and barcode apply to every track it lists. Fields a cue sheet can't hold are read-only."
 msgstr "Änderungen werden im Cue-Sheet gespeichert, wo Album, Album-Interpret, Disc und Barcode für jeden darin aufgeführten Titel gelten. Felder, die ein Cue-Sheet nicht aufnehmen kann, sind schreibgeschützt."
 
+#. Translators: a part of the tag editor, such as Credits or Lyrics
+#: ui/components/dialog/tag-editor-body.slint
+msgid "Section"
+msgstr "Bereich"
+
 #: ui/components/dialog/tag-editor-body.slint ui/settings.slint
 msgid "Details"
 msgstr "Details"
 
 #: ui/components/dialog/tag-editor-body.slint
-#: ui/components/now-playing/lyrics-menu.slint ui/settings.slint
+#: ui/components/now-playing/lyrics-menu.slint
+#: ui/components/now-playing/timing-editor/timing-row.slint ui/settings.slint
 #: ui/views/now-playing-view.slint ui/views/settings-view.slint
 #: ui/views/settings/lyrics-section.slint
 #: ui/views/settings/pages/lyrics-page.slint
@@ -1617,6 +1657,11 @@ msgstr "Pause (halten zum Stoppen)"
 msgid "Play (hold to stop)"
 msgstr "Abspielen (halten zum Stoppen)"
 
+#. Translators: the playing track's seek bar, as a screen reader names it
+#: ui/components/now-playing/seek-row.slint
+msgid "Position"
+msgstr "Position"
+
 #: ui/components/now-playing/sleep-timer-flyout.slint
 msgid "Start"
 msgstr "Starten"
@@ -1628,6 +1673,11 @@ msgstr "Früher"
 #: ui/components/now-playing/timing-editor/step-button.slint
 msgid "Later"
 msgstr "Später"
+
+#. Translators: the field for when a lyrics line or word starts
+#: ui/components/now-playing/timing-editor/time-field.slint
+msgid "Time"
+msgstr "Zeit"
 
 #. Translators: lines of a lyrics sheet that have no time yet.
 #: ui/components/now-playing/timing-editor/timing-editor.slint
@@ -1698,6 +1748,12 @@ msgstr "Keine weiteren Titel"
 #: ui/views/settings/animations-section.slint
 msgid "Visualizer"
 msgstr "Visualisierung"
+
+#: ui/components/now-playing/volume-slider.slint
+#: ui/components/now-playing/volume-trigger.slint
+#: ui/views/settings/output-section.slint
+msgid "Volume"
+msgstr "Lautstärke"
 
 #: ui/components/onboarding/appearance-panel.slint ui/views/settings-view.slint
 #: ui/views/settings/appearance-section.slint
@@ -1951,6 +2007,11 @@ msgstr "Vorverstärkung"
 msgid "Mode"
 msgstr "Modus"
 
+#. Translators: an equalizer preset, such as Rock or Jazz
+#: ui/components/settings/equalizer-controls.slint
+msgid "Preset"
+msgstr "Voreinstellung"
+
 #: ui/components/settings/equalizer-controls.slint
 msgid "Parametric"
 msgstr "Parametrisch"
@@ -2042,6 +2103,20 @@ msgstr "Tiefen-Shelf"
 #: ui/components/settings/parametric-bands.slint
 msgid "Peak"
 msgstr "Glocke"
+
+#. Translators: a parametric equalizer band's kind, such as Peak or Low shelf
+#: ui/components/settings/parametric-bands.slint
+msgid "Filter type"
+msgstr "Filtertyp"
+
+#: ui/components/settings/parametric-bands.slint
+msgid "Frequency"
+msgstr "Frequenz"
+
+#. Translators: how far an equalizer band raises or lowers the sound
+#: ui/components/settings/parametric-bands.slint
+msgid "Gain"
+msgstr "Verstärkung"
 
 #: ui/components/settings/parametric-bands.slint
 msgid "No bands yet. Add one, or import a parametric EQ file."
@@ -3351,7 +3426,8 @@ msgstr "Warteschlange ist leer"
 msgid "Drop to add to queue"
 msgstr "Zum Hinzufügen zur Warteschlange ablegen"
 
-#: ui/views/radio-view.slint ui/views/radio/suggestion-pill.slint
+#: ui/views/radio-view.slint ui/views/radio/facet-chip.slint
+#: ui/views/radio/suggestion-pill.slint
 msgid "{n} station"
 msgid_plural "{n} stations"
 msgstr[0] "{n} Sender"
@@ -3772,11 +3848,6 @@ msgstr "Aus der Bibliothek ausgeschlossene Dateien"
 msgid "Copies you removed as duplicates. Their files stay where they are, and scans leave them out until you bring them back."
 msgstr "Kopien, die du als Duplikate entfernt hast. Ihre Dateien bleiben, wo sie sind, und Scans lassen sie aus, bis du sie zurückholst."
 
-#. Translators: an equalizer preset, such as Rock or Jazz
-#: ui/views/settings/equalizer-section.slint
-msgid "Preset"
-msgstr "Voreinstellung"
-
 #. Translators: the equalizer's frequency bands
 #: ui/views/settings/equalizer-section.slint
 msgid "Bands"
@@ -4086,10 +4157,6 @@ msgstr "{}, auf 32-Bit-Gleitkomma gerundet"
 #: ui/views/settings/output-section.slint
 msgid "Normal"
 msgstr "Normal"
-
-#: ui/views/settings/output-section.slint
-msgid "Volume"
-msgstr "Lautstärke"
 
 #: ui/views/settings/output-section.slint
 msgid "Muted"

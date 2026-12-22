@@ -87,6 +87,8 @@ export component UpdateSection inherits Rectangle {
             label: root.auto-check-label;
             description: root.auto-check-desc;
             ToggleSwitch {
+                accessible-label: parent.label;
+                accessible-description: parent.description;
                 checked <=> UpdaterUi.auto-check-enabled;
                 toggled(v) => { UpdaterUi.auto-check-changed(v); }
             }

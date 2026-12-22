@@ -77,6 +77,8 @@ export component DiagnosticsSection inherits Rectangle {
             label: root.verbose-label;
             description: root.verbose-desc;
             ToggleSwitch {
+                accessible-label: parent.label;
+                accessible-description: parent.description;
                 checked <=> Settings.verbose-logging;
                 toggled(v) => { Settings.verbose-logging-changed(v); }
             }

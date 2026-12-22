@@ -49,6 +49,8 @@ export component MiniPlayerSection inherits Rectangle {
             description: root.buttons-desc;
 
             ChipGroup {
+                accessible-label: parent.label;
+                accessible-description: parent.description;
                 // The brand-name rule the titlebar's style row keeps.
                 options: ["Windows", "macOS", "KDE"];
                 selected-index <=> Settings.mini-player-button-style;
@@ -67,6 +69,8 @@ export component MiniPlayerSection inherits Rectangle {
             label: root.backdrop-label;
             description: root.backdrop-desc;
             ToggleSwitch {
+                accessible-label: parent.label;
+                accessible-description: parent.description;
                 checked <=> MiniPlayer.backdrop-shown;
                 toggled(on) => { MiniPlayer.set-backdrop-shown(on); }
             }

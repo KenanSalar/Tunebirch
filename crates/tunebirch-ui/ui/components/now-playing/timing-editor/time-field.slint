@@ -3,6 +3,8 @@ import { InlineField } from "inline-field.slint";
 export component TimeField inherits InlineField {
     // Fits `mm:ss.mmm`, the widest a time under an hour is spelled.
     width: 80px;
+    // Translators: the field for when a lyrics line or word starts
+    spoken-label: @tr("Time");
     blank: "-:--.--";
     label-alignment: TextHorizontalAlignment.center;
     selects-on-open: true;

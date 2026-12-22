@@ -7,6 +7,7 @@ import { MaterialIcon } from "../../components/material-icon.slint";
 import { OverlayScrollbar } from "../../components/overlay-scrollbar.slint";
 import { PopupFit } from "../../components/popup-fit.slint";
 import { PopupSurface } from "../../components/popup-surface.slint";
+import { ScreenReaderFocus } from "../../components/screen-reader-focus.slint";
 import { SearchBar } from "../../components/search-bar.slint";
 
 component FacetOption inherits Rectangle {
@@ -21,6 +22,14 @@ component FacetOption inherits Rectangle {
     background: touch.has-hover ? Theme.surface1 : transparent;
     animate background { duration: 100ms; easing: ease-in-out; enabled: !Theme.recoloring; }
 
+    accessible-role: radio-button;
+    accessible-label: root.label;
+    accessible-description: root.count > 0
+        ? @tr("{n} station" | "{n} stations" % root.count) : "";
+    accessible-checkable: true;
+    accessible-checked: root.active;
+    accessible-action-default => { root.clicked(); }
+
     HorizontalLayout {
         padding-left: Theme.pad-sm;
         // The row's own inset plus the scrollbar's lane: flush against the bar, the count's last
@@ -30,6 +39,7 @@ component FacetOption inherits Rectangle {
         cross-axis-alignment: center;
 
         Text {
+            accessible-role: none;
             horizontal-stretch: 1;
             text: "‎" + root.label;
             color: root.active ? Theme.accent : Theme.text;
@@ -38,6 +48,7 @@ component FacetOption inherits Rectangle {
         }
         // The bitrate floors are ours, so they arrive uncounted.
         if root.count > 0: Text {
+            accessible-role: none;
             horizontal-stretch: 0;
             text: root.count;
             color: Theme.overlay1;
@@ -98,6 +109,15 @@ export component FacetChip inherits Rectangle {
             }
         }
 
+        accessible-role: button;
+        accessible-label: root.label;
+        accessible-description: root.value;
+        accessible-checkable: true;
+        accessible-checked: root.is-set;
+        accessible-action-default => { self.clicked(); }
+
+        ScreenReaderFocus {}
+
         HorizontalLayout {
             padding-left: Theme.pad-md;
             padding-right: Theme.pad-sm;
@@ -105,6 +125,7 @@ export component FacetChip inherits Rectangle {
             cross-axis-alignment: center;
 
             Text {
+                accessible-role: none;
                 text: root.is-set ? root.value : root.label;
                 color: chip.ink;
                 font-size: Theme.font-size-sm;

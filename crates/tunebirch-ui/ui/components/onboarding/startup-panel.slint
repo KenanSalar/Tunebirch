@@ -17,6 +17,8 @@ component CloseToTrayRow inherits OnboardingFeatureRow {
     label: StartupText.close-to-tray-label;
     description: StartupText.close-to-tray-desc;
     ToggleSwitch {
+        accessible-label: parent.label;
+        accessible-description: parent.description;
         checked <=> Settings.close-to-tray;
         toggled(v) => { Settings.close-to-tray-changed(v); }
     }
@@ -38,6 +40,8 @@ export component OnboardingStartupPanel inherits OnboardingCard {
         label: StartupText.resume-label;
         description: StartupText.resume-desc;
         ToggleSwitch {
+            accessible-label: parent.label;
+            accessible-description: parent.description;
             checked <=> Settings.resume-on-startup;
             toggled(v) => { Settings.resume-on-startup-changed(v); }
         }

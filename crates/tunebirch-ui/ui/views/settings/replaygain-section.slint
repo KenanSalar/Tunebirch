@@ -39,6 +39,8 @@ export component ReplayGainSection inherits Rectangle {
             label: ReplayGainText.enable-label;
             description: ReplayGainText.enable-desc;
             ToggleSwitch {
+                accessible-label: parent.label;
+                accessible-description: parent.description;
                 checked <=> ReplayGain.enabled;
                 toggled(v) => { ReplayGain.set-enabled(v); }
             }
@@ -48,7 +50,7 @@ export component ReplayGainSection inherits Rectangle {
             icon: "album";
             label: ReplayGainText.mode-label;
             description: ReplayGainText.mode-desc;
-            RgModePicker { }
+            RgModePicker { accessible-description: parent.description; }
         }
 
         if root.show-details: SettingRowStacked {
@@ -61,6 +63,7 @@ export component ReplayGainSection inherits Rectangle {
             icon: "shield";
             label: ReplayGainText.clipping-label;
             ToggleSwitch {
+                accessible-label: parent.label;
                 checked <=> ReplayGain.prevent-clipping;
                 toggled(v) => { ReplayGain.set-prevent-clipping(v); }
             }
@@ -71,6 +74,8 @@ export component ReplayGainSection inherits Rectangle {
             label: ReplayGainText.measure-label;
             description: ReplayGainText.measure-desc;
             ToggleSwitch {
+                accessible-label: parent.label;
+                accessible-description: parent.description;
                 checked <=> ReplayGain.measure-untagged;
                 toggled(v) => { ReplayGain.set-measure-untagged(v); }
             }

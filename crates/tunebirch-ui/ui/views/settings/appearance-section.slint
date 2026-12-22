@@ -79,6 +79,7 @@ export component AppearanceSection inherits Rectangle {
             label: root.theme-label;
             description: "";
             ChipGroup {
+                accessible-label: parent.label;
                 options: Settings.theme-names;
                 selected-index <=> Settings.theme-idx;
                 selected(i) => { Settings.theme-changed(i); }
@@ -93,6 +94,7 @@ export component AppearanceSection inherits Rectangle {
             label: root.variant-label;
             description: "";
             ChipGroup {
+                accessible-label: parent.label;
                 options: Settings.catppuccin-selected
                     ? ["Latte", "Frappe", "Macchiato", "Mocha", @tr("System")]
                     : [@tr("Dark"), @tr("Light"), @tr("System")];
@@ -108,6 +110,8 @@ export component AppearanceSection inherits Rectangle {
             label: root.follow-artwork-label;
             description: root.follow-artwork-desc;
             ToggleSwitch {
+                accessible-label: parent.label;
+                accessible-description: parent.description;
                 checked <=> Settings.accent-follows-artwork;
                 toggled(v) => { Settings.accent-follows-artwork-changed(v); }
             }
@@ -120,6 +124,7 @@ export component AppearanceSection inherits Rectangle {
             label: root.accent-label;
             description: "";
             ColorDotGrid {
+                accessible-label: parent.label;
                 colors: Settings.accent-colors;
                 labels: Settings.accent-names;
                 selected-index <=> Settings.accent-idx;
@@ -137,6 +142,8 @@ export component AppearanceSection inherits Rectangle {
             label: root.color-style-label;
             description: root.color-style-desc;
             ChipGroup {
+                accessible-label: parent.label;
+                accessible-description: parent.description;
                 options: [
                     @tr("None"),
                     @tr("Tonal Spot"),
@@ -162,6 +169,8 @@ export component AppearanceSection inherits Rectangle {
             label: root.backdrop-label;
             description: root.backdrop-desc;
             ToggleSwitch {
+                accessible-label: parent.label;
+                accessible-description: parent.description;
                 checked: root.aurora-backdrop;
                 manual: true;
                 toggled(new-value) => {

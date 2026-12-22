@@ -1,6 +1,7 @@
 import { Theme } from "../../theme.slint";
 import { Player } from "../../globals/player.slint";
 import { SliderTrack } from "../slider-track.slint";
+import { SpokenSlider } from "../spoken-slider.slint";
 
 // The bar's and the miniplayer's timeline. One component because the elapsed label is easy to get
 // subtly wrong: it follows the thumb through a drag and holds a committed seek until the engine
@@ -38,17 +39,29 @@ export component SeekRow inherits HorizontalLayout {
         vertical-alignment: center;
     }
 
-    slider := SliderTrack {
+    SpokenSlider {
         horizontal-stretch: 1;
-        value: Player.duration-ms > 0 ? clamp(root.settled-ms / Player.duration-ms, 0, 1) : 0;
+        // Translators: the playing track's seek bar, as a screen reader names it
+        accessible-label: @tr("Position");
+        // In seconds. Held, or it would be spoken every second of playback.
+        reading: floor(root.settled-ms / 1000);
+        maximum: floor(Player.duration-ms / 1000);
+        step: 5;
+        holds-while-focused: true;
         is-disabled: !Player.vm.has_track || Player.duration-ms <= 0;
-        fill-color: root.fill-color;
-        track-color: root.track-color;
-        seam-mask-color: root.seam-mask-color;
+        moved-to(seconds) => { Player.seek-to(round(seconds * 1000)); }
 
-        committed(v) => {
-            if (Player.duration-ms > 0) {
-                Player.seek-to(round(v * Player.duration-ms));
+        slider := SliderTrack {
+            value: Player.duration-ms > 0 ? clamp(root.settled-ms / Player.duration-ms, 0, 1) : 0;
+            is-disabled: parent.is-disabled;
+            fill-color: root.fill-color;
+            track-color: root.track-color;
+            seam-mask-color: root.seam-mask-color;
+
+            committed(v) => {
+                if (Player.duration-ms > 0) {
+                    Player.seek-to(round(v * Player.duration-ms));
+                }
             }
         }
     }

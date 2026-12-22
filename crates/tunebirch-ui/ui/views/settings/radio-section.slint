@@ -44,6 +44,8 @@ export component RadioSection inherits Rectangle {
             label: root.radio-label;
             description: root.radio-desc;
             ToggleSwitch {
+                accessible-label: parent.label;
+                accessible-description: parent.description;
                 checked <=> Settings.radio-enabled;
                 toggled(v) => { Settings.radio-enabled-changed(v); }
             }
@@ -56,6 +58,8 @@ export component RadioSection inherits Rectangle {
             label: root.segmented-label;
             description: root.segmented-desc;
             ToggleSwitch {
+                accessible-label: parent.label;
+                accessible-description: parent.description;
                 checked <=> Settings.radio-hide-segmented;
                 toggled(v) => { Settings.radio-hide-segmented-changed(v); }
             }
@@ -66,6 +70,8 @@ export component RadioSection inherits Rectangle {
             label: root.clicks-label;
             description: root.clicks-desc;
             ToggleSwitch {
+                accessible-label: parent.label;
+                accessible-description: parent.description;
                 checked <=> Settings.radio-send-clicks;
                 toggled(v) => { Settings.radio-send-clicks-changed(v); }
             }

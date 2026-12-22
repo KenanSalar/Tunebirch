@@ -33,6 +33,8 @@ export component ArtistsSection inherits Rectangle {
             label: ArtistImagesText.online-label;
             description: ArtistImagesText.online-desc;
             ToggleSwitch {
+                accessible-label: parent.label;
+                accessible-description: parent.description;
                 checked <=> Settings.artist-images-online;
                 toggled(v) => { Settings.artist-images-online-changed(v); }
             }

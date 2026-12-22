@@ -23,8 +23,6 @@ export component EqualizerSection inherits Rectangle {
                                         SettingsPage.search-query);
     }
 
-    // Translators: an equalizer preset, such as Rock or Jazz
-    property <string> preset-label: @tr("Preset");
     // Translators: the equalizer's frequency bands
     property <string> bands-label: @tr("Bands");
 
@@ -32,7 +30,7 @@ export component EqualizerSection inherits Rectangle {
     out property <bool> has-matches: row-visible(HeardDeviceText.device-desc, "")
         || row-visible(EqualizerText.enable-label, EqualizerText.enable-desc)
         || row-visible(EqualizerText.mode-label, "")
-        || row-visible(preset-label, "")
+        || row-visible(EqualizerText.preset-label, "")
         || row-visible(EqualizerText.preamp-label, "")
         || row-visible(bands-label, "");
 
@@ -49,6 +47,8 @@ export component EqualizerSection inherits Rectangle {
             label: EqualizerText.enable-label;
             description: EqualizerText.enable-desc;
             ToggleSwitch {
+                accessible-label: parent.label;
+                accessible-description: parent.description;
                 checked <=> Equalizer.enabled;
                 toggled(v) => { Equalizer.set-enabled(v); }
             }
@@ -63,7 +63,7 @@ export component EqualizerSection inherits Rectangle {
         // Stacked so the dropdown and Reset never contend with the label for the row's width.
         if root.show-details && root.ten-band: SettingRowStacked {
             icon: "music_note";
-            label: root.preset-label;
+            label: EqualizerText.preset-label;
             EqPresetPicker { }
         }
 

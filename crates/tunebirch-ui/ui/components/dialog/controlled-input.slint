@@ -11,6 +11,7 @@ import { SingleLineInput } from "../single-line-input.slint";
 export component ControlledInput inherits FieldFrame {
     in property <string> text;
     in property <string> placeholder;
+    in property <string> spoken-label;
     in property <InputType> input-type: InputType.text;
     in property <bool> read-only;
     callback edited(string);
@@ -27,6 +28,7 @@ export component ControlledInput inherits FieldFrame {
             horizontal-stretch: 1;
             text: root.text;
             placeholder: root.placeholder;
+            spoken-label: root.spoken-label;
             input-type: root.input-type;
             read-only: root.read-only;
             edited(t) => { root.edited(t); }

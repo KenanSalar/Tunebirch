@@ -16,6 +16,7 @@ export component DialogToggleRow inherits HorizontalLayout {
     cross-axis-alignment: center;
 
     ToggleSwitch {
+        accessible-label: root.label;
         checked <=> root.checked;
         enabled: root.enabled;
         toggled(v) => { root.toggled(v); }

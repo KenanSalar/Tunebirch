@@ -61,6 +61,8 @@ export component VolumeTrigger inherits Rectangle {
         hover-bg: root.hover-bg;
         recolor-duration: root.recolor-duration;
         on-backdrop: root.on-backdrop;
+        accessible-label: @tr("Volume");
+        accessible-description: self.tooltip-text;
         tooltip-text: round(Player.vm.volume) + "%";
         // An open popup reads the level out beside its own slider, and the miniplayer's flyout
         // leaves this pill uncovered.

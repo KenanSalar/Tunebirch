@@ -82,6 +82,8 @@ export component DuplicatesBody inherits VerticalLayout {
             // Translators: {} is how many groups were marked Not Duplicates.
             label: @tr("Show Dismissed ({})", DuplicatesUi.dismissed-count);
             selected: DuplicatesUi.show-dismissed;
+            accessible-checkable: true;
+            accessible-checked: self.selected;
             clicked => { DuplicatesUi.set-show-dismissed(!DuplicatesUi.show-dismissed); }
         }
     }

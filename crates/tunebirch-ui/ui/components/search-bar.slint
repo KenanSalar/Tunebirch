@@ -172,6 +172,7 @@ export component SearchBar inherits Rectangle {
                 horizontal-stretch: 1;
                 text <=> root.text;
                 placeholder: root.placeholder;
+                spoken-label: @tr("Search");
                 // `PillButton`'s label brush, dimmed to stay a hint, and gone by the time the fold
                 // is half closed, as a compact pill's label is.
                 placeholder-color: Theme.text.transparentize(0.3)

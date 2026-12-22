@@ -36,6 +36,7 @@ export component LanguageSection inherits Rectangle {
 
         // Rust resolves the code, switches the bundled translation and persists.
         ChoiceList {
+            accessible-label: root.card-title;
             options: Settings.language-names;
             selected-index <=> Settings.language-idx;
             selected(idx) => { Settings.language-changed(idx); }

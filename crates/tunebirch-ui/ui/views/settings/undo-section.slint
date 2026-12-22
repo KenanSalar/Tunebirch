@@ -25,11 +25,6 @@ export component UndoSection inherits Rectangle {
                                         SettingsPage.search-query);
     }
 
-    // A slider fraction as the whole seconds the readout shows.
-    pure function secs-step(fraction: float) -> int {
-        return round(UndoSettings.min-secs + fraction * (UndoSettings.max-secs - UndoSettings.min-secs));
-    }
-
     property <string> enabled-label: @tr("Offer undo after a removal");
     property <string> enabled-desc: @tr("Show a notice with an Undo button after something is removed. Ctrl+Z works too while it is up.");
     property <string> single-label: @tr("Also for a single item");
@@ -76,6 +71,8 @@ export component UndoSection inherits Rectangle {
             label: root.enabled-label;
             description: root.enabled-desc;
             ToggleSwitch {
+                accessible-label: parent.label;
+                accessible-description: parent.description;
                 checked <=> UndoSettings.enabled;
                 toggled(v) => { UndoSettings.enabled-changed(v); }
             }
@@ -88,6 +85,8 @@ export component UndoSection inherits Rectangle {
             label: root.single-label;
             description: root.single-desc;
             ToggleSwitch {
+                accessible-label: parent.label;
+                accessible-description: parent.description;
                 checked <=> UndoSettings.single-items;
                 toggled(v) => { UndoSettings.single-items-changed(v); }
             }
@@ -100,6 +99,8 @@ export component UndoSection inherits Rectangle {
             label: root.playlists-label;
             description: root.playlists-desc;
             ToggleSwitch {
+                accessible-label: parent.label;
+                accessible-description: parent.description;
                 checked <=> UndoSettings.playlists;
                 toggled(v) => { UndoSettings.kind-changed(UndoKind.playlists, v); }
             }
@@ -110,6 +111,8 @@ export component UndoSection inherits Rectangle {
             label: root.queue-label;
             description: root.queue-desc;
             ToggleSwitch {
+                accessible-label: parent.label;
+                accessible-description: parent.description;
                 checked <=> UndoSettings.queue;
                 toggled(v) => { UndoSettings.kind-changed(UndoKind.queue, v); }
             }
@@ -120,6 +123,8 @@ export component UndoSection inherits Rectangle {
             label: root.favorites-label;
             description: root.favorites-desc;
             ToggleSwitch {
+                accessible-label: parent.label;
+                accessible-description: parent.description;
                 checked <=> UndoSettings.favorites;
                 toggled(v) => { UndoSettings.kind-changed(UndoKind.favorites, v); }
             }
@@ -130,6 +135,8 @@ export component UndoSection inherits Rectangle {
             label: root.radio-label;
             description: root.radio-desc;
             ToggleSwitch {
+                accessible-label: parent.label;
+                accessible-description: parent.description;
                 checked <=> UndoSettings.radio;
                 toggled(v) => { UndoSettings.kind-changed(UndoKind.radio, v); }
             }
@@ -140,6 +147,8 @@ export component UndoSection inherits Rectangle {
             label: root.equalizer-label;
             description: root.equalizer-desc;
             ToggleSwitch {
+                accessible-label: parent.label;
+                accessible-description: parent.description;
                 checked <=> UndoSettings.equalizer;
                 toggled(v) => { UndoSettings.kind-changed(UndoKind.equalizer, v); }
             }
@@ -150,6 +159,8 @@ export component UndoSection inherits Rectangle {
             label: root.correction-label;
             description: root.correction-desc;
             ToggleSwitch {
+                accessible-label: parent.label;
+                accessible-description: parent.description;
                 checked <=> UndoSettings.correction;
                 toggled(v) => { UndoSettings.kind-changed(UndoKind.correction, v); }
             }
@@ -160,6 +171,8 @@ export component UndoSection inherits Rectangle {
             label: root.recent-label;
             description: root.recent-desc;
             ToggleSwitch {
+                accessible-label: parent.label;
+                accessible-description: parent.description;
                 checked <=> UndoSettings.recent-searches;
                 toggled(v) => { UndoSettings.kind-changed(UndoKind.recent-searches, v); }
             }
@@ -170,6 +183,8 @@ export component UndoSection inherits Rectangle {
             label: root.timing-label;
             description: root.timing-desc;
             ToggleSwitch {
+                accessible-label: parent.label;
+                accessible-description: parent.description;
                 checked <=> UndoSettings.lyrics-timing;
                 toggled(v) => { UndoSettings.kind-changed(UndoKind.lyrics-timing, v); }
             }
@@ -182,12 +197,15 @@ export component UndoSection inherits Rectangle {
             label: root.notice-label;
             description: root.notice-desc;
             SettingSlider {
-                value: (UndoSettings.notice-secs - UndoSettings.min-secs)
-                    / (UndoSettings.max-secs - UndoSettings.min-secs);
+                accessible-label: parent.label;
+                accessible-description: parent.description;
+                value: UndoSettings.notice-secs;
+                minimum: UndoSettings.min-secs;
+                maximum: UndoSettings.max-secs;
                 readout: @tr("{} s", UndoSettings.notice-secs);
                 readout-width: 48px;
-                changed(v) => { UndoSettings.notice-secs = root.secs-step(v); }
-                committed(v) => { UndoSettings.notice-secs-committed(root.secs-step(v)); }
+                changed(secs) => { UndoSettings.notice-secs = round(secs); }
+                committed(secs) => { UndoSettings.notice-secs-committed(round(secs)); }
             }
         }
     }

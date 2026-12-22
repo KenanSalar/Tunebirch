@@ -469,6 +469,23 @@ there, never in the `.slint`.
   while it syncs its cursor with the focus. `screen-reader-focus.slint` says what happens to one
   nothing takes.
 
+- **A slider's `accessible-value` is parsed as a number with a point, and dropped when it isn't
+  one**, a readout with a unit and a comma locale's decimals alike. So it goes through
+  `.to-string-unlocalized()`. The minimum, maximum and step are floats Slint writes with the
+  locale's separator before the same parse, so a bound has to be whole. `accessible-action-set-value`
+  hands over a point too, which `to-float()` can't read in a comma locale (`SpokenSlider`).
+
+- **A combo box's `accessible-value` never reaches Orca**, AT-SPI carrying no text for one: Orca
+  reads its one selected child. `Dropdown` makes the trigger's text that child, so nothing else
+  inside may be `accessible-item-selected`.
+
+- **An element with a role and children can leave visible ones unreachable on Linux as its page
+  closes.** The winit backend hands a dropped component's id to the next one built
+  (`free_component_ids`, `accesskit.rs`), and `remove_subtree` (`accesskit_atspi_common`'s
+  `adapter.rs`) unregisters the old children of a container going hidden by id, one a visible
+  element now holds included. That element stays listed and answers "Unknown object", which no
+  screenshot or MCP query shows: walk the AT-SPI tree after a page change.
+
 ## Filter boxes
 
 - **A filter box binds `text <=> SomeGlobal.filter` and `blur-trigger: SomeGlobal.blur-search-tick`,

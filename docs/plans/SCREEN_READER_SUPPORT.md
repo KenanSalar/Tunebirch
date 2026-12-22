@@ -1,11 +1,12 @@
 # Plan: screen reader support (#36)
 
-Status: Phase 1 is done, its Windows checks passed through UI Automation and Narrator; Phase 2 is
-next. Each phase is ticked here in its own change. Windows checks use Narrator, which ships with
-Windows; NVDA isn't checked.
+Status: Phase 1 is done, its Windows checks passed through UI Automation and Narrator. Phase 2 is
+built and its Linux checks passed; its Windows checks are open, and Phase 3 is next. Each phase is
+ticked here in its own change. Windows checks use Narrator, which ships with Windows; NVDA isn't
+checked.
 
 - [x] Phase 1: buttons and icons
-- [ ] Phase 2: switches, choices, sliders and fields
+- [x] Phase 2: switches, choices, sliders and fields
 - [ ] Phase 3: track lists, the queue, card grids, the sidebar and tabs
 - [ ] Phase 4: regions, pictures, menus and dialogs
 - [ ] Phase 5: announcements
@@ -22,7 +23,7 @@ title is announced when it appears.
 After this lands:
 - Every button, switch, chip, slider, dropdown, tab, menu entry, card and row is read by name and
   kind: "Next, button", "Gapless Playback, switch, on" (on Linux "toggle button, pressed"),
-  "Crossfade duration, slider, 2.5 s".
+  "Crossfade duration, slider, 2.5".
 - An icon-only button's name is its tooltip's words. One without a tooltip gets a name and still
   no tooltip.
 - A toggle in the bar is a button that says whether it's pressed: "Shuffle, toggle button,
@@ -80,14 +81,21 @@ What keeps working:
   `accessible-action-default` to the callback its click runs, and every slider increment,
   decrement and set-value to its commit path. Slint offers the action only when one is bound
   (`accesskit.rs:929-932`).
+- **A slider speaks a bare number in its setting's unit.** Slint's bridge parses the value as a
+  number and AT-SPI carries nothing else, so the unit stays in the readout beside it, a text of its
+  own. The number is written with a point whatever the locale, or the bridge can't parse it. The
+  seek slider holds its value while a screen reader is on it, Orca speaking every change.
+- **A dropdown's value is its trigger's text**, a selected `list-item`, AT-SPI carrying no text for
+  a combo box and Orca reading its one selected child. So its options are radio buttons, checked
+  and never selected.
 - **A control a screen reader can focus holds that focus itself.** Slint offers focus by role
   (`accesskit.rs:824-839`), and a request on an element that doesn't take focus walks on, through
   its children first, to the next item that does (`move_focus`, `i-slint-core/window.rs`): from the
   sidebar, My Library's filter. Narrator sends one at each move while it syncs its cursor with the
   focus. So the element carrying the role takes a zero-size `ScreenReaderFocus` as its first child,
   off Tab's walk, its keys bubbling on to `ShortcutScope`, which holds the dialog, the welcome card
-  and the notifications too. Phase 2's checkbox, combobox and sliders, Phase 3's list items and
-  tabs and Phase 4's menu entries take it too; a switch joins with the Slint that fixes
+  and the notifications too. The checkboxes, dropdowns and sliders take it as well, as Phase 3's
+  list items and tabs and Phase 4's menu entries will; a switch joins with the Slint that fixes
   slint#15340. Slint leaves the focus on a destroyed item and drops it from one a clip other than
   a scroller's hides, so a control that unmounts or is clipped away while focused (a pressed Clear,
   the docked queue's Close, a row scrolled away) leaves the keys nowhere until focus moves again.
@@ -142,7 +150,10 @@ Paths are under `crates/tunebirch-ui/ui/` unless they start with a crate.
 | `components/settings/{chip-group,choice-list,color-dot-grid}.slint` | radio group and radio buttons |
 | `components/dialog/toolbar-chip.slint`, `views/radio/{facet-chip,suggestion-pill}.slint` | the `FilledChip`s that are buttons |
 | `components/settings/dropdown.slint` | combobox, its options |
-| `components/slider-track.slint`, `settings/{setting,preamp,eq-band}-slider.slint`, `now-playing/{seek-row,volume-popup,volume-popup-horizontal,volume-trigger}.slint` | sliders: value, range, actions; the volume button's name |
+| `components/spoken-slider.slint` (new) | a slider's role, value, range, step, actions and focus target, under every slider |
+| `components/settings/{setting,preamp,eq-band}-slider.slint`, `components/now-playing/seek-row.slint` | each slider's unit, and the mapping to the track it draws |
+| `components/now-playing/volume-slider.slint` (new) | "Volume", its once-per-step emit and its commit, for both volume popups |
+| `components/now-playing/volume-trigger.slint` | the volume button's name |
 | `components/{single-line,multiline,labeled}-input.slint`, `now-playing/timing-editor/inline-field.slint` | a field's name and placeholder |
 | `globals/track-speech.slint` (new) | how a track is spoken |
 | `components/track-list/{track-list,track-list-row,track-list-cell,track-title}.slint` | the list's count, a row as a list item |
@@ -162,9 +173,8 @@ Paths are under `crates/tunebirch-ui/ui/` unless they start with a crate.
 | `tunebirch-views/src/ui/settings/library_settings.rs` | a requested scan's finish counted |
 
 Lines now (`wc -l`): `app-window.slint` 754, which grows by the `main` role, its label and the
-announcer's mount, about 5. The next largest are `track-list-row.slint` 393, `queue-panel.slint`
-403, `output-section.slint` 453 (about 2 lines per control mount) and `scan/mod.rs` 438. Nothing
-else comes near 800.
+announcer's mount, about 5. The next largest are `output-section.slint` 475, `scan/mod.rs` 438,
+`queue-panel.slint` 403 and `track-list-row.slint` 393. Nothing else comes near 800.
 
 Duplication collapsed first:
 - **The ligature reading**, silenced once in `MaterialIcon` rather than at 69 mounts.
@@ -176,6 +186,9 @@ Duplication collapsed first:
   the track rows, queue rows and the announcer can't drift apart.
 - **A Settings control's name**: the row's label and description pair, already declared once
   (`ui-patterns.md`), names its control. Nothing is re-spelled.
+- **A slider's arithmetic**: `SettingSlider` maps its setting's unit to the track once, rather than
+  each section with a slider doing it.
+- **The volume's emit and commit**, once in `VolumeSlider` rather than in each volume popup.
 
 ## Prior art
 
@@ -269,46 +282,55 @@ Duplication collapsed first:
    default action. The role goes on `ChipGroup`'s own `Chip` and not on `FilledChip`, whose other
    hosts (`ToolbarChip`, `FacetChip`, Radio's `SuggestionPill`) are buttons and take that role here.
 3. **`dropdown.slint`**: `combobox`, its value the current label, expandable, expanded while the
-   popup is open, `accessible-action-expand` opening it. Each option is a radio button, checked
-   when it is the current one.
-4. **Sliders**: `slider`, `accessible-value` the readout the row already shows, a range and step,
-   and increment, decrement and set-value through the commit a drag release makes:
-   - `SettingSlider`, `PreampSlider`, the EQ bands (named for their frequency);
-   - the seek slider, "Position", its value elapsed and length;
+   popup is open, `accessible-action-expand` opening it. The trigger's text is a selected
+   `list-item`, and each option a radio button, checked when it is the current one.
+4. **Sliders**: all through `SpokenSlider`, `accessible-value` a number in the setting's unit, with a
+   range and step, and increment, decrement and set-value through the commit a drag release makes:
+   - `SettingSlider`, `PreampSlider`, the crossfeed strength, the EQ bands (named for their
+     frequency);
+   - the seek slider, "Position", its value the elapsed whole seconds;
    - the volume popup's bar and the miniplayer's, "Volume", its value the percentage;
    - the `IconButton` inside `VolumeTrigger`: "Volume", the percentage as its description.
-5. **Settings mounts**: every control under a `SettingRow` or `SettingRowStacked` (110 mounts of
-   `ToggleSwitch`, `ChipGroup`, `ChoiceList`, `Dropdown`, `SettingSlider`, `PreampSlider`) takes
-   `accessible-label` and `accessible-description` from the row's declared pair. A control outside
-   a row, in the EQ or correction dialogs, takes its own. A row that binds `disabled` (12 mounts,
-   Find lyrics' done in Phase 1) hands the same condition to its control's `accessible-enabled` and
-   actions: the row's overlay stops the pointer and not a screen reader's press.
+5. **Settings mounts**: every control under a `SettingRow` or `SettingRowStacked`, and under the
+   welcome card's rows, takes `accessible-label` and `accessible-description` from the row's
+   declared pair, through `parent`. A control outside a row, in the EQ or correction dialogs, takes
+   its own. A row that binds `disabled` (12 mounts, Find lyrics' done in Phase 1) hands the same
+   condition to its control's `enabled`, the row's overlay stopping the pointer and not a screen
+   reader's press; the three chip rows among them unmount their chips instead.
 6. **Fields**:
-   - the `TextInput` inside `SingleLineInput` and `MultilineInput` takes
-     `accessible-placeholder-text` from `placeholder`, and the faked hint `Text` goes silent;
+   - `SingleLineInput` and `MultilineInput` take a `spoken-label` and hand it, with `placeholder`,
+     to their `TextInput`, and the faked hint `Text` goes silent;
    - `LabeledInput` hands its caption to the input as its name;
-   - the timing editor's `InlineField` is named for the line or time it edits;
-   - `SearchBar` is named "Search".
+   - the timing editor's `InlineField` is named for the line or time it edits, a button until it
+     is opened;
+   - `SearchBar` is named "Search";
+   - the fields and dropdowns with no caption of their own (a smart playlist's rules and limit, a
+     parametric band, a credit, the lyrics box, a pasted profile) are named where they sit.
 7. **`Checkbox`** is drawn only. A host where it stands alone (`column-toggle-popup.slint`,
    `overflow-menu-section.slint`, `duplicate-row.slint`) is a `checkbox` named for its line. In a
    track row or card it mirrors the row's selection, so it is silent there and the row says
    selected (Phase 3).
 8. **Translations**, as Phase 1.
-9. **Docs**: `ui-patterns.md`'s Settings section, that a row's declared pair also names its
-   control.
+9. **Docs**: `ui-patterns.md`, that a row's declared pair also names its control, a slider goes
+   through `SpokenSlider` and a field through `spoken-label`; `slint-pitfalls.md`'s Accessibility,
+   what a slider's value and a combo box's have to be.
 
 **Hand checks on Linux:**
 - MCP: a sample switch per Settings category reads role `Switch` with its row's label, and
   `Default_` flips it and persists across a relaunch. `Increment` on Crossfade duration moves and
   persists it, and `Expand` opens a dropdown.
-- Orca: "Gapless Playback, toggle button, pressed", "Crossfade duration, slider, 2.5 s", a chip
-  group read as radio buttons with the picked one checked.
-- The seek slider, under Orca's review cursor for half a minute of playback: if it speaks every
-  second, its value is coarsened before this phase closes.
-- A German catalog: the names and readouts translated, the decimal separator German.
+- Orca: "Gapless Playback, toggle button, pressed", "Crossfade duration, slider, 2.5", a chip
+  group read as radio buttons with the picked one checked, a dropdown with its current value.
+- The seek slider, focused by Orca for half a minute of playback, stays quiet, and speaks where an
+  increment lands.
+- A switch in an unavailable row reads as unavailable, and `Default_` doesn't flip it.
+- A German catalog: the names and readouts translated, and Crossfade duration still says its number
+  and moves.
+- By eye, unchanged: the sliders on the Settings cards and in the equalizer dialog, both volume
+  popups, the seek bar.
 
 **Hand checks on Windows 11** (Narrator): a switch says on or off, a slider moves and says
-its value, a dropdown opens, and a chip group says which chip is picked.
+its value, a dropdown opens and reads its value once, and a chip group says which chip is picked.
 
 ## Phase 3: track lists, the queue, card grids, the sidebar and tabs
 
@@ -370,6 +392,8 @@ its value, a dropdown opens, and a chip group says which chip is picked.
   - an album card's index is `row * columns + column`, and the grid's count is the filtered total.
 - Orca on Songs at 50k tracks: arrowing through rows reads "Hey Jude, The Beatles, 12 of 50,000".
   The collapsed sidebar reads its names, a tab bar reads "Albums, tab, 2 of 4, selected".
+- AT-SPI: no row, card or tab answers "Unknown object" after moving between pages, lists nesting as
+  the chip groups do (Out of scope).
 - Memory, release builds of this branch and `main`, `/usr/bin/time -v`:
   - peak RSS with no screen reader running, which shouldn't move;
   - then, with Orca running, Songs scrolled end to end at 50k, which should stay flat.
@@ -474,7 +498,11 @@ pair. A flyout's opener reports expanded and opens on Expand.
 - **Scrolling cost while a screen reader runs**: Slint rebuilds the tree as a list scrolls
   (slint#3867).
 - **Focusing a Settings switch from the screen reader**: slint#15340, fixed after 1.19.1, arrives
-  with the next Slint.
+  with the next Slint. Until then Orca flips one from its navigator without saying the new state,
+  which it reads on the way back.
+- **Chips a screen reader can't open on Linux**: going from Appearance to Window in Settings leaves
+  the three Decoration Button Style chips listed and unreachable until the page is entered another
+  way. `slint-pitfalls.md`'s Accessibility has the cause; it wants an upstream issue.
 - **VoiceOver**: no macOS build ships.
 - **Reduced motion, larger text, higher contrast**: Settings ▸ Accessibility holds undo only, and
   these wait for someone to ask.

@@ -48,6 +48,8 @@ export component DiscordSection inherits Rectangle {
             label: root.enable-label;
             description: root.enable-desc;
             ToggleSwitch {
+                accessible-label: parent.label;
+                accessible-description: parent.description;
                 checked <=> Settings.discord-rpc-enabled;
                 toggled(v) => { Settings.discord-rpc-enabled-changed(v); }
             }
@@ -68,6 +70,8 @@ export component DiscordSection inherits Rectangle {
             label: root.artwork-label;
             description: root.artwork-desc;
             ToggleSwitch {
+                accessible-label: parent.label;
+                accessible-description: parent.description;
                 checked <=> Settings.discord-rpc-artwork;
                 toggled(v) => { Settings.discord-rpc-artwork-changed(v); }
             }
@@ -78,6 +82,8 @@ export component DiscordSection inherits Rectangle {
             label: root.paused-label;
             description: root.paused-desc;
             ToggleSwitch {
+                accessible-label: parent.label;
+                accessible-description: parent.description;
                 checked <=> Settings.discord-rpc-hide-when-paused;
                 toggled(v) => { Settings.discord-rpc-hide-when-paused-changed(v); }
             }

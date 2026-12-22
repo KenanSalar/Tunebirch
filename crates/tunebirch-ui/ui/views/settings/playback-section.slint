@@ -25,17 +25,6 @@ export component PlaybackSection inherits Rectangle {
                                         SettingsPage.search-query);
     }
 
-    // Seconds ↔ 0..1 track fraction. The bounds are seeded onto `Settings` from
-    // the player's own constants, so this is the only copy of the mapping.
-    pure function secs-to-frac(s: float) -> float {
-        return (s - Settings.crossfade-min-secs)
-            / (Settings.crossfade-max-secs - Settings.crossfade-min-secs);
-    }
-    pure function frac-to-secs(f: float) -> float {
-        return Settings.crossfade-min-secs
-            + f * (Settings.crossfade-max-secs - Settings.crossfade-min-secs);
-    }
-
     // Each row's pair, declared once and read by both the visibility term and the row. The
     // predicate is fed `label + " " + desc`, so a copy at either site can drift out of what
     // search matches on.
@@ -81,6 +70,8 @@ export component PlaybackSection inherits Rectangle {
             label: root.gapless-label;
             description: root.gapless-desc;
             ToggleSwitch {
+                accessible-label: parent.label;
+                accessible-description: parent.description;
                 checked <=> Settings.gapless-playback;
                 toggled(v) => { Settings.gapless-playback-changed(v); }
             }
@@ -93,6 +84,8 @@ export component PlaybackSection inherits Rectangle {
             label: root.crossfade-label;
             description: Settings.rate-follows ? root.crossfade-format-desc : root.crossfade-desc;
             ToggleSwitch {
+                accessible-label: parent.label;
+                accessible-description: parent.description;
                 checked <=> Settings.crossfade-enabled;
                 toggled(v) => { Settings.crossfade-enabled-changed(v); }
             }
@@ -103,13 +96,19 @@ export component PlaybackSection inherits Rectangle {
             label: root.xf-duration-label;
             description: root.xf-duration-desc;
             SettingSlider {
-                value: root.secs-to-frac(Settings.crossfade-duration-secs);
+                accessible-label: parent.label;
+                accessible-description: parent.description;
+                value: Settings.crossfade-duration-secs;
+                minimum: Settings.crossfade-min-secs;
+                maximum: Settings.crossfade-max-secs;
+                step: 0.5;
+                reading: round(self.value * 10) / 10;
                 // Translators: `{}` is a duration in seconds, such as 2.5
-                readout: @tr("{} s", round(Settings.crossfade-duration-secs * 10) / 10);
+                readout: @tr("{} s", self.reading);
                 readout-width: 48px;
                 // Live during the drag, persist on release.
-                changed(v) => { Settings.crossfade-duration-changed(root.frac-to-secs(v)); }
-                committed(v) => { Settings.crossfade-duration-committed(root.frac-to-secs(v)); }
+                changed(secs) => { Settings.crossfade-duration-changed(secs); }
+                committed(secs) => { Settings.crossfade-duration-committed(secs); }
             }
         }
 
@@ -118,6 +117,8 @@ export component PlaybackSection inherits Rectangle {
             label: root.xf-album-label;
             description: root.xf-album-desc;
             ToggleSwitch {
+                accessible-label: parent.label;
+                accessible-description: parent.description;
                 checked <=> Settings.crossfade-skip-same-album;
                 toggled(v) => { Settings.crossfade-skip-same-album-changed(v); }
             }
@@ -128,6 +129,8 @@ export component PlaybackSection inherits Rectangle {
             label: root.xf-silence-label;
             description: root.xf-silence-desc;
             ToggleSwitch {
+                accessible-label: parent.label;
+                accessible-description: parent.description;
                 checked <=> Settings.crossfade-skip-silence;
                 toggled(v) => { Settings.crossfade-skip-silence-changed(v); }
             }
@@ -138,6 +141,8 @@ export component PlaybackSection inherits Rectangle {
             label: root.xf-manual-label;
             description: root.xf-manual-desc;
             ToggleSwitch {
+                accessible-label: parent.label;
+                accessible-description: parent.description;
                 checked <=> Settings.crossfade-manual;
                 toggled(v) => { Settings.crossfade-manual-changed(v); }
             }
@@ -148,6 +153,8 @@ export component PlaybackSection inherits Rectangle {
             label: root.xf-pause-label;
             description: root.xf-pause-desc;
             ToggleSwitch {
+                accessible-label: parent.label;
+                accessible-description: parent.description;
                 checked <=> Settings.crossfade-fade-on-pause;
                 toggled(v) => { Settings.crossfade-fade-on-pause-changed(v); }
             }
@@ -159,6 +166,8 @@ export component PlaybackSection inherits Rectangle {
             label: StartupText.resume-label;
             description: StartupText.resume-desc;
             ToggleSwitch {
+                accessible-label: parent.label;
+                accessible-description: parent.description;
                 checked <=> Settings.resume-on-startup;
                 toggled(v) => { Settings.resume-on-startup-changed(v); }
             }

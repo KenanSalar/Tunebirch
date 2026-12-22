@@ -127,6 +127,7 @@ export component TimingRowView inherits Rectangle {
             // Each keystroke is an edit of its own, so the panel follows the typing and every stamp
             // a keystroke leaves alone keeps its word.
             if !root.ends-line: InlineField {
+                spoken-label: @tr("Lyrics");
                 horizontal-stretch: 1;
                 height: root.control-h;
                 text: root.data.text;

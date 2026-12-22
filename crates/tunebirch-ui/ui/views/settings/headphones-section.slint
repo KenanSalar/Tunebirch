@@ -49,6 +49,8 @@ export component HeadphonesSection inherits Rectangle {
             label: CorrectionText.enable-label;
             description: CorrectionText.enable-desc;
             ToggleSwitch {
+                accessible-label: parent.label;
+                accessible-description: parent.description;
                 checked <=> HeadphoneCorrection.enabled;
                 toggled(v) => { HeadphoneCorrection.set-enabled(v); }
             }
@@ -101,6 +103,8 @@ export component HeadphonesSection inherits Rectangle {
             label: CorrectionText.online-label;
             description: CorrectionText.online-desc;
             ToggleSwitch {
+                accessible-label: parent.label;
+                accessible-description: parent.description;
                 checked <=> HeadphoneCorrection.online;
                 toggled(v) => { HeadphoneCorrection.set-online(v); }
             }
@@ -112,6 +116,9 @@ export component HeadphonesSection inherits Rectangle {
             description: CrossfeedText.enable-desc;
             disabled: !HeardDeviceUi.named;
             ToggleSwitch {
+                accessible-label: parent.label;
+                accessible-description: parent.description;
+                enabled: !parent.disabled;
                 checked <=> Crossfeed.enabled;
                 toggled(v) => { Crossfeed.set-enabled(v); }
             }

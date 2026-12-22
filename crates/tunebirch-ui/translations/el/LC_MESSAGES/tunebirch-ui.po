@@ -11,7 +11,7 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
-#: ui/app-window.slint ui/layout/sidebar.slint
+#: ui/app-window.slint ui/components/search-bar.slint ui/layout/sidebar.slint
 #: ui/views/settings/settings-nav.slint
 msgid "Search"
 msgstr "Αναζήτηση"
@@ -144,6 +144,11 @@ msgstr "Το όνομα και η ροή αυτού του σταθμού ανή
 #: ui/components/dialog/add-station-body.slint
 msgid "Checking the stream…"
 msgstr "Έλεγχος της ροής…"
+
+#. Translators: what goes between two credited artists, such as & or feat.
+#: ui/components/dialog/credit-editor.slint
+msgid "Joining phrase"
+msgstr "Συνδετικό κείμενο"
 
 #: ui/components/dialog/credit-editor.slint
 #: ui/components/dialog/name-list-editor.slint ui/globals/dialog.slint
@@ -598,6 +603,11 @@ msgstr "Επικολλήστε ένα προφίλ παραμετρικού EQ, 
 msgid "Choose File…"
 msgstr "Επιλογή αρχείου…"
 
+#. Translators: the box a parametric EQ profile is pasted into
+#: ui/components/dialog/parametric-import-body.slint
+msgid "Profile"
+msgstr "Προφίλ"
+
 #: ui/components/dialog/parametric-import-body.slint
 msgid "The file couldn't be read."
 msgstr "Δεν ήταν δυνατή η ανάγνωση του αρχείου."
@@ -713,6 +723,21 @@ msgstr "Επιλογή όλων"
 #: ui/components/dialog/selectable-picker.slint
 msgid "{} selected"
 msgstr "{} επιλεγμένα"
+
+#. Translators: what a smart playlist rule compares with
+#: ui/components/dialog/smart-playlist-editor-body.slint
+msgid "Value"
+msgstr "Τιμή"
+
+#. Translators: what a smart playlist rule looks at, such as Artist or Year
+#: ui/components/dialog/smart-playlist-editor-body.slint
+msgid "Field"
+msgstr "Πεδίο"
+
+#. Translators: how a smart playlist rule compares, such as contains
+#: ui/components/dialog/smart-playlist-editor-body.slint
+msgid "Condition"
+msgstr "Συνθήκη"
 
 #: ui/components/dialog/smart-playlist-editor-body.slint
 msgid "value"
@@ -967,12 +992,21 @@ msgid "Limit to"
 msgstr "Περιορισμός σε"
 
 #: ui/components/dialog/smart-playlist-editor-body.slint
+msgid "Number of tracks"
+msgstr "Αριθμός κομματιών"
+
+#: ui/components/dialog/smart-playlist-editor-body.slint
 msgid "N"
 msgstr "N"
 
 #: ui/components/dialog/smart-playlist-editor-body.slint
 msgid "tracks by"
 msgstr "κομμάτια κατά"
+
+#. Translators: a smart playlist's sort order, such as most played
+#: ui/components/dialog/smart-playlist-editor-body.slint
+msgid "Order"
+msgstr "Σειρά"
 
 #: ui/components/dialog/tag-editor-body.slint ui/settings.slint
 msgid "Arranger"
@@ -1030,12 +1064,18 @@ msgstr "Το αρχείο CUE αυτού του κομματιού είναι η
 msgid "Changes are saved to the cue sheet, where album, album artist, disc and barcode apply to every track it lists. Fields a cue sheet can't hold are read-only."
 msgstr "Οι αλλαγές αποθηκεύονται στο αρχείο CUE, όπου το άλμπουμ, ο καλλιτέχνης άλμπουμ, ο δίσκος και ο γραμμωτός κώδικας ισχύουν για κάθε κομμάτι που περιέχει. Τα πεδία που δεν μπορεί να κρατήσει ένα αρχείο CUE είναι μόνο για ανάγνωση."
 
+#. Translators: a part of the tag editor, such as Credits or Lyrics
+#: ui/components/dialog/tag-editor-body.slint
+msgid "Section"
+msgstr "Ενότητα"
+
 #: ui/components/dialog/tag-editor-body.slint ui/settings.slint
 msgid "Details"
 msgstr "Λεπτομέρειες"
 
 #: ui/components/dialog/tag-editor-body.slint
-#: ui/components/now-playing/lyrics-menu.slint ui/settings.slint
+#: ui/components/now-playing/lyrics-menu.slint
+#: ui/components/now-playing/timing-editor/timing-row.slint ui/settings.slint
 #: ui/views/now-playing-view.slint ui/views/settings-view.slint
 #: ui/views/settings/lyrics-section.slint
 #: ui/views/settings/pages/lyrics-page.slint
@@ -1618,6 +1658,11 @@ msgstr "Παύση (κράτα πατημένο για διακοπή)"
 msgid "Play (hold to stop)"
 msgstr "Αναπαραγωγή (κράτα πατημένο για διακοπή)"
 
+#. Translators: the playing track's seek bar, as a screen reader names it
+#: ui/components/now-playing/seek-row.slint
+msgid "Position"
+msgstr "Θέση"
+
 #: ui/components/now-playing/sleep-timer-flyout.slint
 msgid "Start"
 msgstr "Έναρξη"
@@ -1629,6 +1674,11 @@ msgstr "Νωρίτερα"
 #: ui/components/now-playing/timing-editor/step-button.slint
 msgid "Later"
 msgstr "Αργότερα"
+
+#. Translators: the field for when a lyrics line or word starts
+#: ui/components/now-playing/timing-editor/time-field.slint
+msgid "Time"
+msgstr "Χρόνος"
 
 #. Translators: lines of a lyrics sheet that have no time yet.
 #: ui/components/now-playing/timing-editor/timing-editor.slint
@@ -1699,6 +1749,12 @@ msgstr "Δεν υπάρχουν επόμενα κομμάτια"
 #: ui/views/settings/animations-section.slint
 msgid "Visualizer"
 msgstr "Οπτικοποίηση"
+
+#: ui/components/now-playing/volume-slider.slint
+#: ui/components/now-playing/volume-trigger.slint
+#: ui/views/settings/output-section.slint
+msgid "Volume"
+msgstr "Ένταση"
 
 #: ui/components/onboarding/appearance-panel.slint ui/views/settings-view.slint
 #: ui/views/settings/appearance-section.slint
@@ -1952,6 +2008,11 @@ msgstr "Προενίσχυση"
 msgid "Mode"
 msgstr "Λειτουργία"
 
+#. Translators: an equalizer preset, such as Rock or Jazz
+#: ui/components/settings/equalizer-controls.slint
+msgid "Preset"
+msgstr "Προεπιλογή"
+
 #: ui/components/settings/equalizer-controls.slint
 msgid "Parametric"
 msgstr "Παραμετρική"
@@ -2043,6 +2104,20 @@ msgstr "Ράφι χαμηλών"
 #: ui/components/settings/parametric-bands.slint
 msgid "Peak"
 msgstr "Κορυφή"
+
+#. Translators: a parametric equalizer band's kind, such as Peak or Low shelf
+#: ui/components/settings/parametric-bands.slint
+msgid "Filter type"
+msgstr "Τύπος φίλτρου"
+
+#: ui/components/settings/parametric-bands.slint
+msgid "Frequency"
+msgstr "Συχνότητα"
+
+#. Translators: how far an equalizer band raises or lowers the sound
+#: ui/components/settings/parametric-bands.slint
+msgid "Gain"
+msgstr "Απολαβή"
 
 #: ui/components/settings/parametric-bands.slint
 msgid "No bands yet. Add one, or import a parametric EQ file."
@@ -3352,7 +3427,8 @@ msgstr "Η ουρά είναι άδεια"
 msgid "Drop to add to queue"
 msgstr "Αφήστε για προσθήκη στην ουρά"
 
-#: ui/views/radio-view.slint ui/views/radio/suggestion-pill.slint
+#: ui/views/radio-view.slint ui/views/radio/facet-chip.slint
+#: ui/views/radio/suggestion-pill.slint
 msgid "{n} station"
 msgid_plural "{n} stations"
 msgstr[0] "{n} σταθμός"
@@ -3775,11 +3851,6 @@ msgstr "Αρχεία εκτός βιβλιοθήκης"
 msgid "Copies you removed as duplicates. Their files stay where they are, and scans leave them out until you bring them back."
 msgstr "Αντίγραφα που αφαιρέσατε ως διπλότυπα. Τα αρχεία τους μένουν εκεί που είναι και οι σαρώσεις τα παραλείπουν μέχρι να τα επαναφέρετε."
 
-#. Translators: an equalizer preset, such as Rock or Jazz
-#: ui/views/settings/equalizer-section.slint
-msgid "Preset"
-msgstr "Προεπιλογή"
-
 #. Translators: the equalizer's frequency bands
 #: ui/views/settings/equalizer-section.slint
 msgid "Bands"
@@ -4089,10 +4160,6 @@ msgstr "{}, στρογγυλεμένο σε float 32 bit"
 #: ui/views/settings/output-section.slint
 msgid "Normal"
 msgstr "Κανονική"
-
-#: ui/views/settings/output-section.slint
-msgid "Volume"
-msgstr "Ένταση"
 
 #: ui/views/settings/output-section.slint
 msgid "Muted"

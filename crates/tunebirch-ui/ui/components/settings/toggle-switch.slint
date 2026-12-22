@@ -27,6 +27,25 @@ export component ToggleSwitch inherits Rectangle {
     width: self.height * 1.625;
     property <length> thumb-inset: root.height / 8;
 
+    accessible-role: switch;
+    accessible-checkable: true;
+    accessible-checked: root.checked;
+    accessible-enabled: root.enabled;
+    accessible-action-default => { root.toggle(); }
+
+    function toggle() {
+        if (!root.enabled) {
+            return;
+        }
+        if (root.manual) {
+            // Report the requested value; the parent decides.
+            root.toggled(!root.checked);
+        } else {
+            root.checked = !root.checked;
+            root.toggled(root.checked);
+        }
+    }
+
     track := Rectangle {
         background: root.checked ? root.track-on : root.track-off;
         border-radius: root.height / 2;
@@ -48,14 +67,6 @@ export component ToggleSwitch inherits Rectangle {
 
     touch := TouchArea {
         mouse-cursor: pointer;
-        clicked => {
-            if (root.manual) {
-                // Report the requested value; the parent decides.
-                root.toggled(!root.checked);
-            } else {
-                root.checked = !root.checked;
-                root.toggled(root.checked);
-            }
-        }
+        clicked => { root.toggle(); }
     }
 }

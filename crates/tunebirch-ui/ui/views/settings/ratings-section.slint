@@ -37,6 +37,8 @@ export component RatingsSection inherits Rectangle {
             label: root.write-tags-label;
             description: root.write-tags-desc;
             ToggleSwitch {
+                accessible-label: parent.label;
+                accessible-description: parent.description;
                 checked <=> Settings.write-ratings-to-tags;
                 toggled(v) => { Settings.write-ratings-to-tags-changed(v); }
             }

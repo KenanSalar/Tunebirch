@@ -19,6 +19,12 @@ component ColorDot inherits Rectangle {
     border-radius: self.width / 2;
     background: root.swatch;
 
+    accessible-role: radio-button;
+    accessible-label: root.label;
+    accessible-checkable: true;
+    accessible-checked: root.selected;
+    accessible-action-default => { root.clicked(); }
+
     if root.selected: MaterialIcon {
         x: (parent.width - self.width) / 2;
         y: (parent.height - self.height) / 2;
@@ -66,6 +72,7 @@ export component ColorDotGrid inherits Rectangle {
     // -1 checks no swatch, for a host whose colour is following something rather than picked: the
     // follow is a switch above the grid, never a swatch in it.
     in-out property <int> selected-index;
+    in property <bool> enabled: true;
 
     callback selected(int);
 
@@ -76,6 +83,18 @@ export component ColorDotGrid inherits Rectangle {
     min-width: 0px;
     height: flow.preferred-height;
 
+    accessible-role: radio-group;
+    accessible-enabled: root.enabled;
+    accessible-item-count: root.colors.length;
+
+    function pick(index: int) {
+        if (!root.enabled) {
+            return;
+        }
+        root.selected-index = index;
+        root.selected(index);
+    }
+
     flow := FlexboxLayout {
         spacing: Theme.pad-sm;
 
@@ -83,16 +102,15 @@ export component ColorDotGrid inherits Rectangle {
             height: root.cell-h;
             alignment: center;
             ColorDot {
+                accessible-enabled: root.enabled;
+                accessible-item-index: i;
                 swatch: color;
                 selected: i == root.selected-index;
                 label: i < root.labels.length ? root.labels[i] : "";
                 // Off the laid-out position rather than a count of what fits, so the side can't
                 // disagree with where the flex actually broke the line.
                 tip-side: cell.y < root.cell-h ? TooltipSide.above : TooltipSide.below;
-                clicked => {
-                    root.selected-index = i;
-                    root.selected(i);
-                }
+                clicked => { root.pick(i); }
             }
         }
     }

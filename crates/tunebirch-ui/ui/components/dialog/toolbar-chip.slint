@@ -1,6 +1,7 @@
 import { Theme } from "../../theme.slint";
 import { FilledChip } from "../filled-chip.slint";
 import { MaterialIcon } from "../material-icon.slint";
+import { ScreenReaderFocus } from "../screen-reader-focus.slint";
 
 // An action over a dialog's list, resting on the card.
 export component ToolbarChip inherits FilledChip {
@@ -11,6 +12,12 @@ export component ToolbarChip inherits FilledChip {
     horizontal-stretch: 0;
     idle-fill: Theme.card-control;
     hover-fill: Theme.card-control-hover;
+
+    accessible-role: button;
+    accessible-label: root.label;
+    accessible-action-default => { root.clicked(); }
+
+    ScreenReaderFocus {}
 
     HorizontalLayout {
         padding-left: Theme.pad-sm;
@@ -26,6 +33,7 @@ export component ToolbarChip inherits FilledChip {
             }
         }
         Text {
+            accessible-role: none;
             text: root.label;
             color: root.ink;
             font-size: Theme.font-size-sm;
