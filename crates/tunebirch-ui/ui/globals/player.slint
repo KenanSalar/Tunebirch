@@ -50,6 +50,8 @@ export global Player {
 
     // Held until the position lands within ±2 s, so the slider's thumb doesn't snap back.
     in-out property <int> seek_pending_ms: -1;
+    // What the seek slider says while a screen reader is on it, which playback alone doesn't move.
+    in-out property <float> spoken-secs;
 
     // -1 between runs. Here rather than beside `ShortcutScope`'s timer so `seek-to` can cancel a
     // run whose trailing edge would land on the target an absolute seek abandoned.

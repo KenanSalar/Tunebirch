@@ -101,7 +101,6 @@ export component PlaybackSection inherits Rectangle {
                 value: Settings.crossfade-duration-secs;
                 minimum: Settings.crossfade-min-secs;
                 maximum: Settings.crossfade-max-secs;
-                step: 0.5;
                 reading: round(self.value * 10) / 10;
                 // Translators: `{}` is a duration in seconds, such as 2.5
                 readout: @tr("{} s", self.reading);

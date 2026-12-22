@@ -1756,6 +1756,11 @@ msgstr "Οπτικοποίηση"
 msgid "Volume"
 msgstr "Ένταση"
 
+#: ui/components/now-playing/volume-trigger.slint
+#: ui/views/settings/output-section.slint
+msgid "Muted"
+msgstr "Σε σίγαση"
+
 #: ui/components/onboarding/appearance-panel.slint ui/views/settings-view.slint
 #: ui/views/settings/appearance-section.slint
 #: ui/views/settings/pages/appearance-page.slint
@@ -4160,10 +4165,6 @@ msgstr "{}, στρογγυλεμένο σε float 32 bit"
 #: ui/views/settings/output-section.slint
 msgid "Normal"
 msgstr "Κανονική"
-
-#: ui/views/settings/output-section.slint
-msgid "Muted"
-msgstr "Σε σίγαση"
 
 #: ui/views/settings/output-section.slint
 msgid "{}% (the device muted)"

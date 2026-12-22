@@ -6,7 +6,7 @@ ticked here in its own change. Windows checks use Narrator, which ships with Win
 checked.
 
 - [x] Phase 1: buttons and icons
-- [x] Phase 2: switches, choices, sliders and fields
+- [ ] Phase 2: switches, choices, sliders and fields
 - [ ] Phase 3: track lists, the queue, card grids, the sidebar and tabs
 - [ ] Phase 4: regions, pictures, menus and dialogs
 - [ ] Phase 5: announcements
@@ -83,8 +83,10 @@ What keeps working:
   (`accesskit.rs:929-932`).
 - **A slider speaks a bare number in its setting's unit.** Slint's bridge parses the value as a
   number and AT-SPI carries nothing else, so the unit stays in the readout beside it, a text of its
-  own. The number is written with a point whatever the locale, or the bridge can't parse it. The
-  seek slider holds its value while a screen reader is on it, Orca speaking every change.
+  own. The number is written with a point whatever the locale, or the bridge can't parse it, and a
+  step is whole for the same reason. While a screen reader is on the seek slider its value holds
+  until a seek, a restart or a new track moves it, Orca speaking every change. A step arrives as a
+  number worked out from that held value, so the slider applies it to the live position instead.
 - **A dropdown's value is its trigger's text**, a selected `list-item`, AT-SPI carrying no text for
   a combo box and Orca reading its one selected child. So its options are radio buttons, checked
   and never selected.
@@ -153,6 +155,7 @@ Paths are under `crates/tunebirch-ui/ui/` unless they start with a crate.
 | `components/spoken-slider.slint` (new) | a slider's role, value, range, step, actions and focus target, under every slider |
 | `components/settings/{setting,preamp,eq-band}-slider.slint`, `components/now-playing/seek-row.slint` | each slider's unit, and the mapping to the track it draws |
 | `components/now-playing/volume-slider.slint` (new) | "Volume", its once-per-step emit and its commit, for both volume popups |
+| `globals/player.slint`, `tunebirch-views/src/ui/shell/bridge.rs` | what the seek slider says while held, and which moves are spoken |
 | `components/now-playing/volume-trigger.slint` | the volume button's name |
 | `components/{single-line,multiline,labeled}-input.slint`, `now-playing/timing-editor/inline-field.slint` | a field's name and placeholder |
 | `globals/track-speech.slint` (new) | how a track is spoken |
@@ -172,9 +175,9 @@ Paths are under `crates/tunebirch-ui/ui/` unless they start with a crate.
 | `tunebirch-app/src/state/scan.rs`, `library/scan/{run,mod,reconcile}.rs` | `ScanOrigin`, set where each run starts |
 | `tunebirch-views/src/ui/settings/library_settings.rs` | a requested scan's finish counted |
 
-Lines now (`wc -l`): `app-window.slint` 754, which grows by the `main` role, its label and the
+Lines now (`wc -l`): `app-window.slint` 755, which grows by the `main` role, its label and the
 announcer's mount, about 5. The next largest are `output-section.slint` 475, `scan/mod.rs` 438,
-`queue-panel.slint` 403 and `track-list-row.slint` 393. Nothing else comes near 800.
+`queue-panel.slint` 404 and `track-list-row.slint` 393. Nothing else comes near 800.
 
 Duplication collapsed first:
 - **The ligature reading**, silenced once in `MaterialIcon` rather than at 69 mounts.
@@ -290,7 +293,7 @@ Duplication collapsed first:
      frequency);
    - the seek slider, "Position", its value the elapsed whole seconds;
    - the volume popup's bar and the miniplayer's, "Volume", its value the percentage;
-   - the `IconButton` inside `VolumeTrigger`: "Volume", the percentage as its description.
+   - the `IconButton` inside `VolumeTrigger`: "Volume", its description the percentage, or "Muted".
 5. **Settings mounts**: every control under a `SettingRow` or `SettingRowStacked`, and under the
    welcome card's rows, takes `accessible-label` and `accessible-description` from the row's
    declared pair, through `parent`. A control outside a row, in the EQ or correction dialogs, takes
@@ -322,15 +325,23 @@ Duplication collapsed first:
 - Orca: "Gapless Playback, toggle button, pressed", "Crossfade duration, slider, 2.5", a chip
   group read as radio buttons with the picked one checked, a dropdown with its current value.
 - The seek slider, focused by Orca for half a minute of playback, stays quiet, and speaks where an
-  increment lands.
+  increment lands. A Right arrow there speaks the new position once, and so do Previous restarting
+  the song, Repeat One starting it again and a seek from the desktop's media controls.
+- Position set over AT-SPI to the value it reads plus 5, after that half minute, moves the song 5 s
+  on from where it is.
+- The volume button's description is "Muted" while muted.
 - A switch in an unavailable row reads as unavailable, and `Default_` doesn't flip it.
 - A German catalog: the names and readouts translated, and Crossfade duration still says its number
-  and moves.
+  and moves, its AT-SPI minimum increment 1.
 - By eye, unchanged: the sliders on the Settings cards and in the equalizer dialog, both volume
   popups, the seek bar.
 
 **Hand checks on Windows 11** (Narrator): a switch says on or off, a slider moves and says
-its value, a dropdown opens and reads its value once, and a chip group says which chip is picked.
+its value, a dropdown opens and reads its value once, and a chip group says which chip is picked. A
+step on Position after half a minute of playback moves on from where the song is, and Crossfade
+duration steps in German. A step back on Position, half a minute into a track that started while it
+had the focus, goes back 5 s rather than to the start: its value reads 0 there, and a step back
+stopped at that minimum would arrive as 0.
 
 ## Phase 3: track lists, the queue, card grids, the sidebar and tabs
 

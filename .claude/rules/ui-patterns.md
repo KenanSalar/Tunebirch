@@ -85,7 +85,7 @@ Paths are under `crates/tunebirch-ui/ui/components/` unless stated.
   Slint offers focus on takes a `ScreenReaderFocus` as its first child
   (`screen-reader-focus.slint`).
 - **A text field is named through `spoken-label`**, on `SingleLineInput`, `MultilineInput` and what
-  wraps them, `LabeledInput` passing its caption. A caption beside a field names nothing.
+  wraps them, `LabeledInput` passing its caption.
 - **Whatever a click does is bound to `accessible-action-default` too**, behind the same enabled
   test. A `SettingRow`'s `disabled` stops only the pointer, so the control in it tests that
   condition itself.

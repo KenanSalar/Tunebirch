@@ -1741,6 +1741,11 @@ msgstr "Sóng nhạc"
 msgid "Volume"
 msgstr "Âm lượng"
 
+#: ui/components/now-playing/volume-trigger.slint
+#: ui/views/settings/output-section.slint
+msgid "Muted"
+msgstr "Đã tắt tiếng"
+
 #: ui/components/onboarding/appearance-panel.slint ui/views/settings-view.slint
 #: ui/views/settings/appearance-section.slint
 #: ui/views/settings/pages/appearance-page.slint
@@ -4096,10 +4101,6 @@ msgstr "{}, làm tròn cho vừa số thực 32-bit"
 #: ui/views/settings/output-section.slint
 msgid "Normal"
 msgstr "Bình thường"
-
-#: ui/views/settings/output-section.slint
-msgid "Muted"
-msgstr "Đã tắt tiếng"
 
 #: ui/views/settings/output-section.slint
 msgid "{}% (the device muted)"

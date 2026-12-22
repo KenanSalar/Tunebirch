@@ -1769,6 +1769,11 @@ msgstr "Візуалізатор"
 msgid "Volume"
 msgstr "Гучність"
 
+#: ui/components/now-playing/volume-trigger.slint
+#: ui/views/settings/output-section.slint
+msgid "Muted"
+msgstr "Без звуку"
+
 #: ui/components/onboarding/appearance-panel.slint ui/views/settings-view.slint
 #: ui/views/settings/appearance-section.slint
 #: ui/views/settings/pages/appearance-page.slint
@@ -4216,10 +4221,6 @@ msgstr "{}, округлено до 32-бітного float"
 #: ui/views/settings/output-section.slint
 msgid "Normal"
 msgstr "Звичайна"
-
-#: ui/views/settings/output-section.slint
-msgid "Muted"
-msgstr "Без звуку"
 
 #: ui/views/settings/output-section.slint
 msgid "{}% (the device muted)"

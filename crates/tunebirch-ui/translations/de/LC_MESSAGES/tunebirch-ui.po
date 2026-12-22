@@ -1755,6 +1755,11 @@ msgstr "Visualisierung"
 msgid "Volume"
 msgstr "Lautstärke"
 
+#: ui/components/now-playing/volume-trigger.slint
+#: ui/views/settings/output-section.slint
+msgid "Muted"
+msgstr "Stummgeschaltet"
+
 #: ui/components/onboarding/appearance-panel.slint ui/views/settings-view.slint
 #: ui/views/settings/appearance-section.slint
 #: ui/views/settings/pages/appearance-page.slint
@@ -4157,10 +4162,6 @@ msgstr "{}, auf 32-Bit-Gleitkomma gerundet"
 #: ui/views/settings/output-section.slint
 msgid "Normal"
 msgstr "Normal"
-
-#: ui/views/settings/output-section.slint
-msgid "Muted"
-msgstr "Stummgeschaltet"
 
 #: ui/views/settings/output-section.slint
 msgid "{}% (the device muted)"

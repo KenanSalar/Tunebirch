@@ -1,7 +1,7 @@
 import { SettingSlider } from "setting-slider.slint";
 
 // The preamp both effects mount, in dB, on their Settings cards and in their dialogs. The host seeds
-// the bounds from its own DSP constants and splits what it emits into live and persist.
+// the bounds from its own DSP constants.
 export component PreampSlider inherits SettingSlider {
     // A unit symbol, so untranslated.
     readout: (root.value > 0 ? "+" : "") + round(root.value) + " dB";

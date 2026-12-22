@@ -1755,6 +1755,11 @@ msgstr "Visualisatie"
 msgid "Volume"
 msgstr "Volume"
 
+#: ui/components/now-playing/volume-trigger.slint
+#: ui/views/settings/output-section.slint
+msgid "Muted"
+msgstr "Gedempt"
+
 #: ui/components/onboarding/appearance-panel.slint ui/views/settings-view.slint
 #: ui/views/settings/appearance-section.slint
 #: ui/views/settings/pages/appearance-page.slint
@@ -4156,10 +4161,6 @@ msgstr "{}, afgerond naar 32-bits float"
 #: ui/views/settings/output-section.slint
 msgid "Normal"
 msgstr "Normaal"
-
-#: ui/views/settings/output-section.slint
-msgid "Muted"
-msgstr "Gedempt"
 
 #: ui/views/settings/output-section.slint
 msgid "{}% (the device muted)"

@@ -1755,6 +1755,11 @@ msgstr "Visualizador"
 msgid "Volume"
 msgstr "Volumen"
 
+#: ui/components/now-playing/volume-trigger.slint
+#: ui/views/settings/output-section.slint
+msgid "Muted"
+msgstr "Silenciado"
+
 #: ui/components/onboarding/appearance-panel.slint ui/views/settings-view.slint
 #: ui/views/settings/appearance-section.slint
 #: ui/views/settings/pages/appearance-page.slint
@@ -4156,10 +4161,6 @@ msgstr "{}, redondeado a coma flotante de 32 bits"
 #: ui/views/settings/output-section.slint
 msgid "Normal"
 msgstr "Normal"
-
-#: ui/views/settings/output-section.slint
-msgid "Muted"
-msgstr "Silenciado"
 
 #: ui/views/settings/output-section.slint
 msgid "{}% (the device muted)"

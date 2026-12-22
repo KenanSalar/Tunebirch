@@ -1759,6 +1759,11 @@ msgstr "Görselleştirici"
 msgid "Volume"
 msgstr "Ses Düzeyi"
 
+#: ui/components/now-playing/volume-trigger.slint
+#: ui/views/settings/output-section.slint
+msgid "Muted"
+msgstr "Sessiz"
+
 #: ui/components/onboarding/appearance-panel.slint ui/views/settings-view.slint
 #: ui/views/settings/appearance-section.slint
 #: ui/views/settings/pages/appearance-page.slint
@@ -4169,10 +4174,6 @@ msgstr "{}, 32 bit kayan noktaya yuvarlanır"
 #: ui/views/settings/output-section.slint
 msgid "Normal"
 msgstr "Normal"
-
-#: ui/views/settings/output-section.slint
-msgid "Muted"
-msgstr "Sessiz"
 
 #: ui/views/settings/output-section.slint
 msgid "{}% (the device muted)"

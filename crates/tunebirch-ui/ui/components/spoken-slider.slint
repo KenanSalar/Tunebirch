@@ -3,8 +3,8 @@ import { ScreenReaderFocus } from "screen-reader-focus.slint";
 // What a screen reader hears of a slider and can do to it, the host drawing the slider itself.
 //
 // `reading` is a bare number in the setting's own unit, since AT-SPI carries a slider's value only
-// as one and drops a readout like "2.5 s". The bounds have to be whole: Slint writes them with the
-// locale's decimal separator, and its winit backend parses them with a point.
+// as one and drops a readout like "2.5 s". The bounds and the step have to be whole: Slint writes
+// them with the locale's decimal separator, and its winit backend parses them with a point.
 export component SpokenSlider inherits Rectangle {
     in property <float> reading;
     in property <float> minimum;
@@ -13,10 +13,11 @@ export component SpokenSlider inherits Rectangle {
     in property <bool> is-disabled: false;
     // For a value that moves by itself: a screen reader speaks every change of the slider it is on.
     in property <bool> holds-while-focused: false;
+    // The value it says while held. The host sets it too, so a move made elsewhere is heard.
+    in-out property <float> held-reading;
 
     callback moved-to(float);
 
-    property <float> held-reading;
     property <float> spoken-reading:
         root.holds-while-focused && reader-focus.has-focus ? root.held-reading : root.reading;
 
@@ -34,8 +35,15 @@ export component SpokenSlider inherits Rectangle {
     function move-to-written(number: string) {
         let localized = number.is-float() ? number : number.replace-all(".", ",");
         if (localized.is-float()) {
-            root.move-to(localized.to-float());
+            root.move-to-asked(localized.to-float());
         }
+    }
+
+    // AccessKit's Linux and Windows layers send no increment: a step arrives as the value last
+    // spoken plus or minus `step`, and a held one lags the live value.
+    function move-to-asked(asked: float) {
+        let travel = asked - root.spoken-reading;
+        root.move-to(abs(travel) == root.step ? root.reading + travel : asked);
     }
 
     accessible-role: slider;

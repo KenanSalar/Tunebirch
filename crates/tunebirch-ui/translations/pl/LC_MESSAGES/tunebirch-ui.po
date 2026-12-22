@@ -1769,6 +1769,11 @@ msgstr "Wizualizacja"
 msgid "Volume"
 msgstr "Głośność"
 
+#: ui/components/now-playing/volume-trigger.slint
+#: ui/views/settings/output-section.slint
+msgid "Muted"
+msgstr "Wyciszono"
+
 #: ui/components/onboarding/appearance-panel.slint ui/views/settings-view.slint
 #: ui/views/settings/appearance-section.slint
 #: ui/views/settings/pages/appearance-page.slint
@@ -4216,10 +4221,6 @@ msgstr "{}, zaokrąglono do 32-bitowego formatu zmiennoprzecinkowego"
 #: ui/views/settings/output-section.slint
 msgid "Normal"
 msgstr "Normalna"
-
-#: ui/views/settings/output-section.slint
-msgid "Muted"
-msgstr "Wyciszono"
 
 #: ui/views/settings/output-section.slint
 msgid "{}% (the device muted)"

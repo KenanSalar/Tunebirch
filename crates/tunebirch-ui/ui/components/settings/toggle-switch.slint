@@ -38,7 +38,6 @@ export component ToggleSwitch inherits Rectangle {
             return;
         }
         if (root.manual) {
-            // Report the requested value; the parent decides.
             root.toggled(!root.checked);
         } else {
             root.checked = !root.checked;

@@ -43,11 +43,11 @@ export component SeekRow inherits HorizontalLayout {
         horizontal-stretch: 1;
         // Translators: the playing track's seek bar, as a screen reader names it
         accessible-label: @tr("Position");
-        // In seconds. Held, or it would be spoken every second of playback.
         reading: floor(root.settled-ms / 1000);
         maximum: floor(Player.duration-ms / 1000);
         step: 5;
         holds-while-focused: true;
+        held-reading <=> Player.spoken-secs;
         is-disabled: !Player.vm.has_track || Player.duration-ms <= 0;
         moved-to(seconds) => { Player.seek-to(round(seconds * 1000)); }
 
