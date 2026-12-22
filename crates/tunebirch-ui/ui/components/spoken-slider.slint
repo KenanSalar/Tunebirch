@@ -40,10 +40,17 @@ export component SpokenSlider inherits Rectangle {
     }
 
     // AccessKit's Linux and Windows layers send no increment: a step arrives as the value last
-    // spoken plus or minus `step`, and a held one lags the live value.
+    // spoken plus or minus `step`, stopped at a bound, and a held one lags the live value.
     function move-to-asked(asked: float) {
-        let travel = asked - root.spoken-reading;
-        root.move-to(abs(travel) == root.step ? root.reading + travel : asked);
+        let step-back = max(root.minimum, root.spoken-reading - root.step);
+        let step-on = min(root.maximum, root.spoken-reading + root.step);
+        if (asked == step-back) {
+            root.move-to(root.reading - root.step);
+        } else if (asked == step-on) {
+            root.move-to(root.reading + root.step);
+        } else {
+            root.move-to(asked);
+        }
     }
 
     accessible-role: slider;
@@ -56,8 +63,23 @@ export component SpokenSlider inherits Rectangle {
     accessible-action-decrement => { root.move-to(root.reading - root.step); }
     accessible-action-set-value(number) => { root.move-to-written(number); }
 
+    // A UI Automation client refocuses the slider before each value it sets, and Slint sends a loss
+    // and a gain at once. The step asked for starts from the held value, which must survive both.
+    property <bool> focus-just-left: false;
+
     reader-focus := ScreenReaderFocus {
-        focus-gained(reason) => { root.held-reading = root.reading; }
+        focus-lost(reason) => { root.focus-just-left = true; }
+        focus-gained(reason) => {
+            if (!root.focus-just-left) {
+                root.held-reading = root.reading;
+            }
+        }
+    }
+
+    Timer {
+        interval: 1ms;
+        running: root.focus-just-left;
+        triggered => { root.focus-just-left = false; }
     }
 
     @children

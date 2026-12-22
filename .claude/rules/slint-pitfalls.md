@@ -467,7 +467,8 @@ there, never in the `.slint`.
   button, checkbox, combobox, list item, slider, spin box, tab and text input
   (`build_node_without_children`, `accesskit.rs`), and Narrator sends such a request at each move
   while it syncs its cursor with the focus. `screen-reader-focus.slint` says what happens to one
-  nothing takes.
+  nothing takes. On a control already focused it still runs `focus-lost` then `focus-gained`, so
+  state a `focus-gained` resets is gone before the action behind it lands (`spoken-slider.slint`).
 
 - **A slider goes through `SpokenSlider`, its bounds and step whole**, as its header argues.
 

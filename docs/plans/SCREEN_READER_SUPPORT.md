@@ -1,12 +1,11 @@
 # Plan: screen reader support (#36)
 
-Status: Phase 1 is done, its Windows checks passed through UI Automation and Narrator. Phase 2 is
-built and its Linux checks passed; its Windows checks are open, and Phase 3 is next. Each phase is
-ticked here in its own change. Windows checks use Narrator, which ships with Windows; NVDA isn't
-checked.
+Status: Phases 1 and 2 are done, their Windows checks passed through UI Automation and Narrator.
+Phase 3 is next. Each phase is ticked here in its own change. Windows checks use Narrator, which
+ships with Windows; NVDA isn't checked.
 
 - [x] Phase 1: buttons and icons
-- [ ] Phase 2: switches, choices, sliders and fields
+- [x] Phase 2: switches, choices, sliders and fields
 - [ ] Phase 3: track lists, the queue, card grids, the sidebar and tabs
 - [ ] Phase 4: regions, pictures, menus and dialogs
 - [ ] Phase 5: announcements
@@ -86,10 +85,15 @@ What keeps working:
   own. The number is written with a point whatever the locale, or the bridge can't parse it, and a
   step is whole for the same reason. While a screen reader is on the seek slider its value holds
   until a seek, a restart or a new track moves it, Orca speaking every change. A step arrives as a
-  number worked out from that held value, so the slider applies it to the live position instead.
+  number worked out from that held value and stopped at the bounds, so the slider applies it to the
+  live position instead. Asking for exactly 0:00 while the held value is within a step of it counts
+  as a step back. A UI Automation client focuses the slider again before each value it sets, so the
+  held value outlasts that too.
 - **A dropdown's value is its trigger's text**, a selected `list-item`, AT-SPI carrying no text for
   a combo box and Orca reading its one selected child. So its options are radio buttons, checked
-  and never selected.
+  and never selected. Narrator reads the value once on landing, and the selected item after it when
+  a pick changes it. AccessKit drops a UI Automation Select on the option already picked, so the
+  list stays open there until Escape.
 - **A control a screen reader can focus holds that focus itself.** Slint offers focus by role
   (`accesskit.rs:824-839`), and a request on an element that doesn't take focus walks on, through
   its children first, to the next item that does (`move_focus`, `i-slint-core/window.rs`): from the
