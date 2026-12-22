@@ -27,6 +27,7 @@ Paths are under `crates/tunebirch-ui/ui/components/` unless stated.
 - **Pills and chips.** `ActionPill` holding `PillButton`s and `PillDivider`s, `IconButton` outside
   a chip, `SortPillRow` for a row of sort pills. `MetaChip`/`MetaChipStrip` state a fact,
   `FilledChip` is the clickable pill, `QualityChip` the bar's verdict over `GradeDot`.
+  `HoverButton` stands in, for a screen reader, for a button drawn only under the pointer.
 - **Inputs.** `FieldFrame` under `LabeledInput`, `ControlledInput` and `MultilineInput`, and
   `NumberInput` for a number sent on Enter or focus loss, never per keystroke;
   `RemoveRowButton` closes an editor's row; `dialog/selectable-picker.slint` is the toolkit both
@@ -85,7 +86,21 @@ Paths are under `crates/tunebirch-ui/ui/components/` unless stated.
   Slint offers focus on takes a `ScreenReaderFocus` as its first child
   (`screen-reader-focus.slint`).
 - **A text field is named through `spoken-label`**, on `SingleLineInput`, `MultilineInput` and what
-  wraps them, `LabeledInput` passing its caption.
+  wraps them, `LabeledInput` passing its caption. So is a `TrackList`, an `EntityCardGrid` and a
+  `StationGrid`, by its tab's title or its detail's name.
+- **A row is a `list-item` on its own root and says everything in it**: a label, a description, its
+  `accessible-item-index` and its press, every `Text` inside silent. Its list says the count
+  (`accessible-item-count`), `ListView` being a `list` already and a plain layout taking the role. A
+  list mixing headers with rows gives no places. A track is worded by `TrackSpeech`, any other pair
+  by `SpokenText.joined`.
+- **A row is selectable only while it is selected**, a tab always (`slint-pitfalls.md`'s
+  Accessibility). A row whose click ticks it is a `checkbox` instead.
+- **A card's place is `EntityCard`'s own**, off the `row-index`, `column-index` and `columns` every
+  grid passes, and the grid's count is `GridPlaces.card-count`.
+- **A button mounted only under the pointer owes an always-mounted `HoverButton`** carrying its name,
+  state and press, hidden through `visible`, the drawn one then being `accessible-role: none`.
+- **What is playing is spoken through `Player.spoken-source`**, never the drawn `source-*` strings,
+  which carry direction marks and "Unknown artist".
 - **Whatever a click does is bound to `accessible-action-default` too**, behind the same enabled
   test. A `SettingRow`'s `disabled` stops only the pointer, so the control in it tests that
   condition itself.
@@ -96,7 +111,8 @@ Paths are under `crates/tunebirch-ui/ui/components/` unless stated.
   Pause, the sidebar's Expand and Collapse) is named for it and carries no state.
 - **Sorting** goes through `next_sort`, `persist_view_sort` and `persisted_sort`, and a view whose
   natural order is a synthetic field (`"position"`) through `next_sort_with_natural`. Where the
-  order *is* the page, `sortable: false` instead.
+  order *is* the page, `sortable: false` instead. A sorted control's arrow and its spoken
+  description are `SortDirection`'s.
 - **Anything painting on a hero reads `HeroBackdrop`, never `Theme.*`.**
 - **`ActionPill` and `SearchBar` inside a hero keep `Theme.floating-chrome-bg`**, safe only because
   the backdrop is pinned; a translucent placeholder's fill has to be a hero token.

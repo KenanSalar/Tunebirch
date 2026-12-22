@@ -1,0 +1,20 @@
+import { ScreenReaderFocus } from "screen-reader-focus.slint";
+
+// A screen reader's stand-in for a button its host mounts only under the pointer, which until then
+// is no element to find. It paints nothing and takes no press, so the host keeps the drawn button
+// beside it and gives that one no role. A host hides it through `visible`, never an `if`: a branch
+// has an id of its own, which a page change can swap with its row's, and Orca then climbs from one
+// to the other without end.
+export component HoverButton inherits Rectangle {
+    in property <bool> button-enabled: true;
+
+    callback clicked();
+
+    accessible-role: button;
+    accessible-enabled: root.button-enabled;
+    accessible-action-default => {
+        if (root.button-enabled) { root.clicked(); }
+    }
+
+    ScreenReaderFocus {}
+}

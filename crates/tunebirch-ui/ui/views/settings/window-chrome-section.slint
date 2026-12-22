@@ -178,18 +178,21 @@ export component WindowChromeSection inherits Rectangle {
             description: root.os-managed-when-native;
             disabled: root.native-titlebar;
 
-            if !root.native-titlebar: ChipGroup {
-                accessible-label: parent.label;
-                // "Square" is a generic UI label and takes `@tr()`; the rest are
-                // brand names and never do.
-                options: [@tr("Square"), "KDE", "Windows 11", "macOS", "GNOME"];
-                // `manual: true` — `selected-index` is a derived expression, and
-                // a self-write on click would orphan the px-to-preset binding.
-                manual: true;
-                selected-index: px-to-preset(Settings.corner-radius);
-                selected(i) => {
-                    Settings.corner-radius = preset-to-px(i);
-                    Settings.corner-radius-changed(Settings.corner-radius);
+            // Inside the branch here and below, for the reason a `HoverButton` is never one.
+            if !root.native-titlebar: VerticalLayout {
+                ChipGroup {
+                    accessible-label: root.corner-radius-label;
+                    // "Square" is a generic UI label and takes `@tr()`; the rest are
+                    // brand names and never do.
+                    options: [@tr("Square"), "KDE", "Windows 11", "macOS", "GNOME"];
+                    // `manual: true`: `selected-index` is a derived expression, and
+                    // a self-write on click would orphan the px-to-preset binding.
+                    manual: true;
+                    selected-index: px-to-preset(Settings.corner-radius);
+                    selected(i) => {
+                        Settings.corner-radius = preset-to-px(i);
+                        Settings.corner-radius-changed(Settings.corner-radius);
+                    }
                 }
             }
         }
@@ -273,14 +276,16 @@ export component WindowChromeSection inherits Rectangle {
             description: root.os-managed-when-native;
             disabled: root.native-titlebar;
 
-            if !root.native-titlebar: ChipGroup {
-                accessible-label: parent.label;
-                // All three name a desktop, so none takes `@tr()`; the corner-radius chips above
-                // carry the rule.
-                options: ["Windows", "macOS", "KDE"];
-                selected-index <=> Settings.titlebar-button-style;
-                selected(i) => {
-                    Settings.titlebar-button-style-changed(i);
+            if !root.native-titlebar: VerticalLayout {
+                ChipGroup {
+                    accessible-label: root.tb-style-label;
+                    // All three name a desktop, so none takes `@tr()`; the corner-radius chips
+                    // above carry the rule.
+                    options: ["Windows", "macOS", "KDE"];
+                    selected-index <=> Settings.titlebar-button-style;
+                    selected(i) => {
+                        Settings.titlebar-button-style-changed(i);
+                    }
                 }
             }
         }
@@ -295,12 +300,14 @@ export component WindowChromeSection inherits Rectangle {
             description: root.os-managed-when-native;
             disabled: root.native-titlebar;
 
-            if !root.native-titlebar: ChipGroup {
-                accessible-label: parent.label;
-                options: [@tr("Right"), @tr("Left")];
-                selected-index <=> Settings.titlebar-button-side;
-                selected(i) => {
-                    Settings.titlebar-button-side-changed(i);
+            if !root.native-titlebar: VerticalLayout {
+                ChipGroup {
+                    accessible-label: root.tb-side-label;
+                    options: [@tr("Right"), @tr("Left")];
+                    selected-index <=> Settings.titlebar-button-side;
+                    selected(i) => {
+                        Settings.titlebar-button-side-changed(i);
+                    }
                 }
             }
         }

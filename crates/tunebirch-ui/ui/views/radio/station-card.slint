@@ -30,6 +30,10 @@ export component StationCard inherits Rectangle {
     in property <bool> selected;
     in property <bool> selection-live;
     in property <bool> menu-open;
+    // `EntityCard`'s three.
+    in property <int> row-index;
+    in property <int> column-index;
+    in property <int> columns;
 
     in property <length> card-width: 180px;
     // The square tile plus three text lines, where an entity card of the same width carries two.
@@ -68,6 +72,9 @@ export component StationCard inherits Rectangle {
         subtitle: root.meta;
         subtitle2: root.tags;
         play-count: root.play-count;
+        row-index: root.row-index;
+        column-index: root.column-index;
+        columns: root.columns;
 
         // A favicon too small to cross the tile floats at a sharp size over the no-logo gradient.
         native-size: root.logo-native-size;

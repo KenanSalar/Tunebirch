@@ -23,6 +23,8 @@ import { DropLabel } from "../drop-label.slint";
 // padding (`TrackListScrollbars`).
 export component TrackList inherits Rectangle {
     in property <[TrackListRow]> rows;
+    // What a screen reader calls the list. A detail passes the album, artist, genre or playlist.
+    in property <string> spoken-label: @tr("Songs");
 
     // `in-out`, so a divider drag or the column popup writes host state synchronously.
     in-out property <TrackColumns> columns;
@@ -131,6 +133,10 @@ export component TrackList inherits Rectangle {
                 horizontal-scrollbar-policy: always-off;
                 // A drag and a drag-pan are one gesture.
                 mouse-drag-pan-enabled: false;
+
+                accessible-label: root.spoken-label;
+                accessible-item-count: root.rows.length;
+
                 for r[idx] in root.rows: TrackListRowItem {
                     row-data: r;
                     row-index: idx;

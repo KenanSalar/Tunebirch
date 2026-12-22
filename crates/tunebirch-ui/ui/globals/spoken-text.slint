@@ -1,0 +1,7 @@
+export global SpokenText {
+    // Two parts of what a screen reader says. An empty one is left out with its comma.
+    public pure function joined(first: string, second: string) -> string {
+        // Translators: joins two parts a screen reader says, as a title and an artist
+        return first == "" || second == "" ? first + second : @tr("{0}, {1}", first, second);
+    }
+}

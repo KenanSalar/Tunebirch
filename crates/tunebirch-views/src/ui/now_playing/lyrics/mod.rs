@@ -429,6 +429,16 @@ fn wire_panel_input(ui: &AppWindow, ly: &Rc<LyricsUi>) {
             follow::seek_at(&ui, &ly, y);
         });
     }
+
+    {
+        let weak = ui.as_weak();
+        let ly = ly.clone();
+        global.on_seek_to_row(move |index| {
+            let Some(ui) = weak.upgrade() else { return };
+            let Ok(index) = usize::try_from(index) else { return };
+            follow::seek_to_row(&ui, &ly, index);
+        });
+    }
 }
 
 /// The menu's timing stepper.

@@ -26,6 +26,7 @@ export component PlaylistDetailBody inherits Rectangle {
             height: 100%;
 
             rows: PlaylistDetail.tracks;
+            spoken-label: PlaylistDetail.playlist.name;
             origin: DragOrigin.playlist;
             // Only in ascending insertion order: another sort is ambiguous, a reversed one lands
             // every drop at the mirrored slot, a filter breaks the index-to-position mapping, and

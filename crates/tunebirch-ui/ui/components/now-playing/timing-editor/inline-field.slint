@@ -43,7 +43,9 @@ export component InlineField inherits Rectangle {
         }
     }
 
-    if !root.editing: Rectangle {
+    // Hidden rather than unmounted, for the reason a `HoverButton` is.
+    Rectangle {
+        visible: !root.editing;
         x: Theme.pad-xs;
         width: parent.width - 2 * Theme.pad-xs;
         height: parent.height;

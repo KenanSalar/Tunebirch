@@ -176,6 +176,11 @@ export component SettingsNav inherits Rectangle {
                         visible: root.compact;
                         icon: "search";
                         label: @tr("Search");
+                        // It opens and closes the field, so it is no entry of the list below.
+                        accessible-role: button;
+                        accessible-checkable: true;
+                        accessible-checked: root.search-active;
+                        accessible-item-selectable: false;
                         show-label: false;
                         selected: root.search-active;
                         pad-left: root.rail-inset;
@@ -193,7 +198,12 @@ export component SettingsNav inherits Rectangle {
                     list := VerticalLayout {
                         spacing: root.row-gap;
 
+                        accessible-role: AccessibleRole.list;
+                        accessible-label: @tr("Settings");
+                        accessible-item-count: root.labels.length;
+
                         for label[i] in root.labels: NavRow {
+                            place: i;
                             height: root.row-h;
                             icon: root.icons[i];
                             label: label;

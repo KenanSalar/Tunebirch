@@ -151,8 +151,12 @@ export component BrowseView inherits Rectangle {
                                 // card does; argument on `views/radio/station-grid.slint`.
                                 mouse-drag-pan-enabled: false;
 
-                                for folder in Browse.folders : BrowseFolderRowItem {
+                                accessible-label: @tr("Folders");
+                                accessible-item-count: Browse.folders.length;
+
+                                for folder[i] in Browse.folders : BrowseFolderRowItem {
                                     name: folder.name;
+                                    row-index: i;
                                     clicked => { Browse.open-folder(folder.path); }
                                 }
                             }

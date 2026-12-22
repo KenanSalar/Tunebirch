@@ -6,6 +6,7 @@ import { ArtworkImage } from "../artwork-image.slint";
 import { CoverMosaic } from "../grid/cover-mosaic.slint";
 import { EdgeOutline } from "../edge-outline.slint";
 import { OverlayScrollbar } from "../overlay-scrollbar.slint";
+import { ScreenReaderFocus } from "../screen-reader-focus.slint";
 import { SectionButton } from "../settings/section-button.slint";
 
 // The Edit Artwork dialog's body. The candidate tiles take the row tier, a near-exact fit at
@@ -185,7 +186,7 @@ export component PlaylistMosaicPicker inherits Rectangle {
                         // A flex stretches its lines over a viewport taller than the tiles.
                         cross-axis-line-alignment: start;
 
-                        for path in Dialog.mosaic-candidates: cand := Rectangle {
+                        for path[i] in Dialog.mosaic-candidates: cand := Rectangle {
                             width: root.cand-tile;
                             height: root.cand-tile;
                             // The curve's only antialiased pass, everything inside being square or
@@ -210,6 +211,18 @@ export component PlaylistMosaicPicker inherits Rectangle {
                             animate hover-t { duration: Theme.dur-fast; easing: ease-out; }
                             property <float> ring-t: cand.slot >= 0 ? 1.0 : 0.0;
                             animate ring-t { duration: Theme.dur-fast; easing: ease-out; }
+
+                            // By number, a candidate being a path with no track to name it by.
+                            accessible-role: checkbox;
+                            // Translators: {} counts the covers a playlist's artwork is picked from
+                            accessible-label: @tr("Cover {}", i + 1);
+                            accessible-checkable: true;
+                            accessible-checked: cand.slot >= 0;
+                            accessible-action-default => {
+                                Playlists.toggle-mosaic-candidate(path);
+                            }
+
+                            ScreenReaderFocus {}
 
                             ArtworkImage {
                                 artwork-path: path;
@@ -264,6 +277,7 @@ export component PlaylistMosaicPicker inherits Rectangle {
                                         font-weight: 700;
                                         horizontal-alignment: center;
                                         vertical-alignment: center;
+                                        accessible-role: none;
                                     }
                                 }
                             }

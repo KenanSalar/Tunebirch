@@ -1,31 +1,45 @@
 import { PlayerVm, QueueVm, TrackMetaRow } from "../models.slint";
 import { Settings } from "../settings.slint";
+import { TrackSpeech } from "track-speech.slint";
 
 export global Player {
     in-out property <PlayerVm> vm;
     in-out property <QueueVm> queue;
 
     // `player::now_playing::SourceSummary`'s ladder, spelled again because only `@tr` at a literal
-    // reaches the catalogues. The LRM forces an LTR base so `elide` puts its `…` on the right for
-    // RTL scripts too (`track-title.slint`).
-    out property <string> source-title: root.vm.has_station
-        ? "‎" + (root.vm.radio.live_title == "" ? root.vm.radio.name : root.vm.radio.live_title)
-        : (root.vm.has_track ? "‎" + root.vm.track.title : @tr("No track playing"));
-
-    out property <string> source-subtitle: root.vm.has_station
-        ? "‎" + (root.vm.radio.live_title == ""
+    // reaches the catalogues. Each is empty where there is nothing to say.
+    property <string> plain-title: root.vm.has_station
+        ? (root.vm.radio.live_title == "" ? root.vm.radio.name : root.vm.radio.live_title)
+        : root.vm.track.title;
+    property <string> plain-subtitle: root.vm.has_station
+        ? (root.vm.radio.live_title == ""
             ? root.vm.radio.tags
             : (root.vm.radio.live_artist == "" ? root.vm.radio.name : root.vm.radio.live_artist))
+        : root.vm.track.artist;
+    out property <string> plain-tertiary: root.vm.has_station
+        ? (root.vm.radio.live_artist != "" ? root.vm.radio.name : root.vm.radio.country)
+        : (root.vm.has_track ? root.vm.track.album : "");
+
+    // What a screen reader says for the source on the deck, off the plain strings: an LRM would
+    // read as a part that isn't empty.
+    out property <string> spoken-source: TrackSpeech.label(root.plain-title, root.plain-subtitle);
+
+    // What is drawn. The LRM forces an LTR base so `elide` puts its `…` on the right for RTL
+    // scripts too (`track-title.slint`).
+    out property <string> source-title: root.vm.has_station || root.vm.has_track
+        ? "‎" + root.plain-title
+        : @tr("No track playing");
+
+    out property <string> source-subtitle: root.vm.has_station
+        ? "‎" + root.plain-subtitle
         : (root.vm.has_track
-            ? "‎" + (root.vm.track.artist == "" ? @tr("Unknown artist") : root.vm.track.artist)
+            ? "‎" + (root.plain-subtitle == "" ? @tr("Unknown artist") : root.plain-subtitle)
             : "—");
 
     // **Empty rather than LRM-prefixed when there is nothing**, so a host can gate on `!= ""`.
-    out property <string> source-tertiary: root.vm.has_station
-        ? (root.vm.radio.live_artist != ""
-            ? "‎" + root.vm.radio.name
-            : (root.vm.radio.country == "" ? "" : "‎" + root.vm.radio.country))
-        : (root.vm.has_track && root.vm.track.album != "" ? "‎" + root.vm.track.album : "");
+    out property <string> source-tertiary: root.plain-tertiary == ""
+        ? ""
+        : "‎" + root.plain-tertiary;
 
     // `loading` is also the re-open a play on a paused station is, so that never reads as a resume;
     // `buffering` is a starved ring under a still-`playing` status, so a dip never reads as a stop.

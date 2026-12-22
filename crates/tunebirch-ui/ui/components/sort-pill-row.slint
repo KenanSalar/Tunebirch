@@ -1,5 +1,6 @@
 import { Theme } from "../theme.slint";
 import { ActionPill, PillButton, PillDivider } from "action-pill.slint";
+import { SortDirection } from "../globals/sort-direction.slint";
 
 // A row of sort pills, **the `TabBar` shape**: the sortable globals are distinct generated types,
 // so no component can be parameterised over which one it sorts. It makes the per-pill arrow slot
@@ -28,6 +29,7 @@ export component SortPillRow inherits ActionPill {
             reserve-sort-slot: true;
             sort-direction: root.sort-field == root.fields[i] ? root.sort-dir : "";
             active: root.sort-field == root.fields[i];
+            accessible-description: SortDirection.spoken(self.sort-direction);
             clicked => { root.request-sort(root.fields[i]); }
         }
     }

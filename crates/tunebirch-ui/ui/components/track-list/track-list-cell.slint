@@ -18,6 +18,7 @@ export component DataCell inherits Rectangle {
             color: root.ink;
             font-size: Theme.font-size-row;
             overflow: elide;
+            accessible-role: none;
         }
         if root.pending: SkeletonBar {
             ink: root.ink;

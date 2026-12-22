@@ -3,6 +3,7 @@ import { Player } from "../../../globals/player.slint";
 import { LyricsTiming } from "../../../globals/lyrics-timing.slint";
 import { TimingRow } from "../../../models.slint";
 import { MaterialIcon } from "../../material-icon.slint";
+import { ScreenReaderFocus } from "../../screen-reader-focus.slint";
 import { TooltipSide } from "../../tooltip.slint";
 import { AccentGlyphButton } from "../accent-glyph-button.slint";
 import { InlineField } from "inline-field.slint";
@@ -24,6 +25,22 @@ export component TimingRowView inherits Rectangle {
     background: root.selected ? Player.np-accent-pill
         : touch.has-hover ? Player.np-accent-pill.transparentize(0.5)
         : transparent;
+
+    property <bool> has-text: root.data.text != "";
+
+    accessible-role: list-item;
+    accessible-label: root.has-text ? root.data.text : root.data.time;
+    accessible-description: root.has-text ? root.data.time : "";
+    accessible-item-index: root.index;
+    // Only on the selected one, or each of the others is read as "not selected".
+    accessible-item-selectable: root.selected;
+    accessible-item-selected: root.selected;
+    accessible-action-default => {
+        LyricsTiming.end-typing();
+        LyricsTiming.select(root.index);
+    }
+
+    ScreenReaderFocus {}
 
     // Every control is this tall, the padding centring them in the row.
     property <length> control-h: 28px;
@@ -177,7 +194,9 @@ export component TimingRowView inherits Rectangle {
             background: Player.np-accent-bright.transparentize(0.55);
         }
 
-        if root.data.expandable: AccentGlyphButton {
+        // Hidden rather than unmounted, for the reason a `HoverButton` is.
+        AccentGlyphButton {
+            visible: root.data.expandable;
             x: root.inset;
             y: (root.height - self.height) / 2;
             diameter: root.slot-w;

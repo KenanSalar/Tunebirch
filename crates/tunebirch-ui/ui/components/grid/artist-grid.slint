@@ -3,6 +3,7 @@ import { ArtistGridRow } from "../../models.slint";
 import { EntityCard } from "entity-card.slint";
 import { CardCell } from "card-cell.slint";
 import { DragSource } from "../drag-source.slint";
+import { GridPlaces } from "../grid-geometry.slint";
 
 // The virtualized artist grid, `AlbumGrid`'s shape with circular cards.
 export component ArtistGrid inherits Rectangle {
@@ -11,6 +12,7 @@ export component ArtistGrid inherits Rectangle {
     in property <length> card-height: 226px;
     in property <length> row-height: 246px;
     in property <length> gap: 20px;
+    property <int> columns: root.rows[0].artists.length;
 
     // The repaint token: bumped as decodes land, so the `pure` cover lookup re-runs.
     in property <int> covers-generation: 0;
@@ -39,6 +41,10 @@ export component ArtistGrid inherits Rectangle {
             horizontal-scrollbar-policy: always-off;
             // The style's default too, pinned: a drag-pan takes any press that drifts.
             mouse-drag-pan-enabled: false;
+
+            accessible-label: @tr("Artists");
+            accessible-item-count: GridPlaces.card-count(root.rows.length, root.columns,
+                root.rows[root.rows.length - 1].artists.length);
 
             for grid-row[row-idx] in root.rows: Rectangle {
                 min-height: root.row-height;
@@ -74,6 +80,7 @@ export component ArtistGrid inherits Rectangle {
                             pending: artist.pending;
                             row-index: row-idx;
                             column-index: col-idx;
+                            columns: root.columns;
 
                             selectable: true;
                             selected: cell.selected;

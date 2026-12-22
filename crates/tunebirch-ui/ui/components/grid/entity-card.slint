@@ -5,6 +5,8 @@ import { MaterialIcon } from "../material-icon.slint";
 import { PlayCountBadge } from "play-count-badge.slint";
 import { ContextClick } from "../context-menu.slint";
 import { SkeletonBar, SkeletonTile } from "../skeleton.slint";
+import { ScreenReaderFocus } from "../screen-reader-focus.slint";
+import { SpokenText } from "../../globals/spoken-text.slint";
 
 // The card every grid and strip draws. Its slot is a fixed size the host derives from the
 // available width, so the grid stays stable.
@@ -52,9 +54,12 @@ export component EntityCard inherits Rectangle {
     in property <bool> selection-live: false;
 
     in property <bool> pending: false;
-    // The card's place in its grid, which picks its skeleton's bar widths.
+    // The card's place in its grid, which a screen reader counts and which picks its skeleton's bar
+    // widths. A strip is one row, so it passes the column alone.
     in property <int> row-index;
     in property <int> column-index;
+    // The cards in a full row, not in this one.
+    in property <int> columns;
 
     callback clicked();
     callback select-clicked(bool /*shift*/, bool /*ctrl*/);
@@ -105,6 +110,29 @@ export component EntityCard inherits Rectangle {
 
     width: card-width;
     height: card-height;
+
+    accessible-role: list-item;
+    accessible-label: root.pending ? @tr("Loading…") : root.title;
+    accessible-description: SpokenText.joined(SpokenText.joined(root.subtitle, root.subtitle2),
+        root.play-count > 0 ? @tr("{n} play" | "{n} plays" % root.play-count) : "");
+    accessible-enabled: root.enabled;
+    accessible-item-index: root.row-index * root.columns + root.column-index;
+    // Only while picked, or each unpicked card is read as "not selected".
+    accessible-item-selectable: root.selected;
+    accessible-item-selected: root.selected;
+    accessible-action-default => {
+        if (!root.enabled) {
+            return;
+        }
+        if (root.picking) {
+            // No modifiers here, and `press-shift` is still the last mouse press's.
+            root.pick(false);
+        } else {
+            root.clicked();
+        }
+    }
+
+    ScreenReaderFocus {}
 
     inner := Rectangle {
         width: 100%;
@@ -161,6 +189,7 @@ export component EntityCard inherits Rectangle {
                     font-size: Theme.font-size-md;
                     font-weight: 600;
                     overflow: elide;
+                    accessible-role: none;
                 }
                 Text {
                     text: "‎" + root.subtitle;
@@ -168,6 +197,7 @@ export component EntityCard inherits Rectangle {
                     font-size: Theme.font-size-sm;
                     overflow: elide;
                     visible: root.subtitle != "";
+                    accessible-role: none;
                 }
                 Text {
                     text: "‎" + root.subtitle2;
@@ -175,6 +205,7 @@ export component EntityCard inherits Rectangle {
                     font-size: Theme.font-size-sm;
                     overflow: elide;
                     visible: root.subtitle2 != "";
+                    accessible-role: none;
                 }
             }
             if root.pending: VerticalLayout {

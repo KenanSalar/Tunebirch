@@ -1,12 +1,13 @@
 # Plan: screen reader support (#36)
 
-Status: Phases 1 and 2 are done, their Windows checks passed through UI Automation and Narrator.
-Phase 3 is next. Each phase is ticked here in its own change. Windows checks use Narrator, which
-ships with Windows; NVDA isn't checked.
+Status: Phases 1 to 3 are done. The Windows checks of 1 and 2 passed through UI Automation and
+Narrator, and Phase 3's Linux checks passed; its Windows ones are still to run. Phase 4 is next.
+Each phase is ticked here in its own change. Windows checks use Narrator, which ships with Windows;
+NVDA isn't checked.
 
 - [x] Phase 1: buttons and icons
 - [x] Phase 2: switches, choices, sliders and fields
-- [ ] Phase 3: track lists, the queue, card grids, the sidebar and tabs
+- [x] Phase 3: track lists, the queue, card grids, the sidebar and tabs
 - [ ] Phase 4: regions, pictures, menus and dialogs
 - [ ] Phase 5: announcements
 - [ ] Phase 6: Tests
@@ -100,20 +101,39 @@ What keeps working:
   sidebar, My Library's filter. Narrator sends one at each move while it syncs its cursor with the
   focus. So the element carrying the role takes a zero-size `ScreenReaderFocus` as its first child,
   off Tab's walk, its keys bubbling on to `ShortcutScope`, which holds the dialog, the welcome card
-  and the notifications too. The checkboxes, dropdowns and sliders take it as well, as Phase 3's
-  list items and tabs and Phase 4's menu entries will; a switch joins with the Slint that fixes
-  slint#15340. Slint leaves the focus on a destroyed item and drops it from one a clip other than
+  and the notifications too. The checkboxes, dropdowns, sliders, list items and tabs take it as
+  well, as Phase 4's menu entries will; a switch joins with the Slint that fixes slint#15340. Slint leaves the focus on a destroyed item and drops it from one a clip other than
   a scroller's hides, so a control that unmounts or is clipped away while focused (a pressed Clear,
   the docked queue's Close, a row scrolled away) leaves the keys nowhere until focus moves again.
   One whose top-left corner a clip cuts off, where `ScreenReaderFocus` sits, can't take the request
   at all, which walks on to the next control.
 - **A row's position is `accessible-item-index` and `accessible-item-count`, never a string.** The
   screen reader says "12 of 4,302" in its own language (`accesskit_atspi_common/node.rs:395-402`).
+  Orca says it only with its "speak position in set" option on, which starts off, and its "List with
+  9 items" counts the rows on screen, AccessKit giving the list itself no count.
 - **A track is spoken one way.** `TrackSpeech` holds `label(title, artist)` and `details(album,
-  length, playing)`. Rows, queue rows, the bar and the announcer call it.
-- **A card's place is computed where the grid chunks it.** `EntityCardGrid` sets each card's index
-  from row and column, and its count from the model: whole rows times the columns, plus the last
-  row's cards. No Rust, and every grid, built or paged, gets it.
+  length, playing)`. Rows, queue rows, the bar and the announcer call it. A missing artist is left
+  out rather than read as unknown. `SpokenText.joined` under it holds the one joining string, which
+  cards and lyrics use too. What is playing goes through `Player.spoken-source`, the drawn
+  `source-*` strings carrying direction marks and "Unknown artist".
+- **A button inside a row is read with it**: Orca adds "Favorite, toggle button, not pressed" to each
+  track row and "Remove from Queue, button" to each queue row. Beside the row instead, the button
+  would double the stops down a list.
+- **A card works out its own place.** Seven grids each hold a `ListView` and share only
+  `EntityCard`, so the card takes its row, its column and the columns of a full row, and
+  `GridPlaces.card-count` gives the list's count: whole rows times the columns, plus the last row's
+  cards. No Rust, and every grid, built or paged, gets it. Reading the first and last row moves no
+  fetch.
+- **A row is selectable only while it is selected.** Orca says "not selected" on every selectable
+  list item that isn't (`speech_generator.py:1873`), so a flat `true` would add it to each row of a
+  library. On Windows it would also cost each row its plain press
+  (`accesskit_consumer/node.rs:674-689`). Left over: a picked row can't be played from Narrator
+  until it is unpicked, AccessKit dropping a Select on an item already selected
+  (`accesskit_windows/node.rs`, `set_selected`). Tabs stay selectable, Orca saying nothing there.
+- **A row whose click ticks it is a checkbox**: the two playlist pickers, their Select all, and the
+  mosaic picker's covers. It is Phase 2's rule, and it presses both ways on Windows.
+- **The duplicate finder's rows give no place**, its list counting headers and copies alike. The Top
+  Result is a button, being one card and no list.
 - **Regions:** the sidebar is `navigation`, the content panel `main` (named with the page's sidebar
   name), the queue panel `complementary` ("Queue"), the player bar and the miniplayer `region`
   ("Player"), the title bar `window-title-bar`.
@@ -127,7 +147,7 @@ What keeps working:
   announces a string, and an AT-SPI announcement fires when a live node's name changes
   (`accesskit_atspi_common/node.rs:619-634`). A zero-size or hidden node won't do: a hidden one is
   dropped on Linux (`accesskit_consumer/filters.rs:18-24`).
-  - It speaks the track whenever `TrackSpeech.label` changes while `Player.vm-is-playing`. So a
+  - It speaks the track whenever `Player.spoken-source` changes while `Player.vm-is-playing`. So a
     restored queue at startup, pause and resume stay silent, and a station's next song is spoken.
   - It speaks a scan ending only for a scan that was asked for and finished. A short `Timer`
     clears its text afterwards, so the same words can be spoken twice.
@@ -162,13 +182,17 @@ Paths are under `crates/tunebirch-ui/ui/` unless they start with a crate.
 | `globals/player.slint`, `tunebirch-views/src/ui/shell/bridge.rs` | what the seek slider says while held, and which moves are spoken |
 | `components/now-playing/volume-trigger.slint` | the volume button's name |
 | `components/{single-line,multiline,labeled}-input.slint`, `now-playing/timing-editor/inline-field.slint` | a field's name and placeholder |
-| `globals/track-speech.slint` (new) | how a track is spoken |
-| `components/track-list/{track-list,track-list-row,track-list-cell,track-title}.slint` | the list's count, a row as a list item |
+| `globals/{spoken-text,track-speech}.slint` (new) | how two parts are joined, and how a track is spoken |
+| `components/hover-button.slint` (new) | the stand-in for a button drawn only under the pointer |
+| `components/track-list/{track-list,track-list-row,track-list-cell,track-title}.slint` | the list's name and count, a row as a list item |
 | `views/queue-panel/{queue-row,queue-panel}.slint` | the queue as a list, the panel as a landmark |
-| `components/grid/{entity-card-grid,entity-card,horizontal-card-strip}.slint` | a card's place and count, a card as a list item |
+| `components/grid/entity-card.slint` | a card as a list item, and its place |
+| `components/grid-geometry.slint`, the seven grids, `components/grid/horizontal-card-strip.slint` | the count (`GridPlaces`), the list's name |
+| `globals/sort-direction.slint` (new) | a sort's arrow and its words |
 | `components/track-list/track-list-header.slint`, `components/{sort-pill-row,sort-menu-popup}.slint` | which field sorts, and which way |
 | `components/tab-bar.slint` | tab list and tabs |
-| `layout/sidebar.slint`, `components/nav-row.slint` | the navigation landmark and its entries |
+| `layout/sidebar.slint`, `components/nav-row.slint`, `views/settings/settings-nav.slint` | the navigation landmark and its entries, Settings' categories |
+| `components/now-playing/lyrics-panel.slint`, `tunebirch-views/src/ui/now_playing/lyrics/follow.rs` | a lyric line as a list item, the seek by row |
 | `app-window.slint` | `ShortcutScope` round the overlays too, so a control focused in one passes its keys there; the content panel as `main`; the announcer's mount |
 | `layout/now-playing-bar.slint`, `views/mini-player.slint`, `components/custom-titlebar.slint` | player regions, title bar |
 | `components/artwork-image.slint`, `now-playing/now-playing-cover.slint`, the backdrop stacks | pictures |
@@ -181,7 +205,7 @@ Paths are under `crates/tunebirch-ui/ui/` unless they start with a crate.
 
 Lines now (`wc -l`): `app-window.slint` 755, which grows by the `main` role, its label and the
 announcer's mount, about 5. The next largest are `output-section.slint` 475, `scan/mod.rs` 438,
-`queue-panel.slint` 404 and `track-list-row.slint` 393. Nothing else comes near 800.
+`track-list-row.slint` 432 and `queue-panel.slint` 408. Nothing else comes near 800.
 
 Duplication collapsed first:
 - **The ligature reading**, silenced once in `MaterialIcon` rather than at 69 mounts.
@@ -349,72 +373,74 @@ stopped at that minimum would arrive as 0.
 
 ## Phase 3: track lists, the queue, card grids, the sidebar and tabs
 
-1. **`globals/track-speech.slint`** (new): `label(title, artist)` and `details(album, length,
-   playing)`, the joiners and "Playing" as `@tr` with `// Translators:` lines.
-2. **`track-list.slint`**: the `ListView` takes `accessible-item-count: root.rows.length` and a
-   name its host passes (the page's or tab's title).
+1. **The shared pieces** (new): `globals/spoken-text.slint`, `globals/track-speech.slint`,
+   `globals/sort-direction.slint` and `components/hover-button.slint`, with `// Translators:` lines.
+2. **`track-list.slint`**: the `ListView` takes its count from the model and its name from
+   `spoken-label`, "Songs" unless a detail passes its album, artist, genre or playlist.
 3. **`track-list-row.slint`**: the root is a `list-item`.
-   - `accessible-label` is `TrackSpeech.label`, or "Loading" while `pending`;
+   - `accessible-label` is `TrackSpeech.label`, or "Loading…" while `pending`;
      `accessible-description` is `TrackSpeech.details`.
-   - `accessible-item-index: row-index`, selectable, `accessible-item-selected:
-     row-data.selected`, and a default action playing it as a double-click does.
-   - The cell texts (`track-list-cell.slint`, `track-title.slint`) and the checkbox go silent. The
-     hand-rolled heart becomes a checkable "Favorite" button.
-   - The heart (`:346`) is mounted only under the pointer, so nothing is there to find without one.
-     An unpainted element that is always mounted carries the role, name, state and action, and the
-     drawn heart goes silent.
+   - Its index, its selection, and a default action playing it as a double-click does.
+   - The cell texts (`track-list-cell.slint`, `track-title.slint`) go silent. The drawn heart is
+     mounted only under the pointer, so a `HoverButton` carries "Favorite", its state and its press.
+     It is hidden through `visible`, an `if` having let Orca hang (`slint-pitfalls.md`).
+   - A file with no database row has the id "nothing playing" has, so `playing` tests for it.
 4. **`queue-row.slint`** and **`queue-panel.slint`**: the same, with the queue's index, its count,
-   and playing as `row-index == Queue.current-index`. The remove button (`queue-row.slint:222`) is
-   mounted only under the pointer too, and takes the heart's shape.
+   and playing as `row-index == Queue.current-index`. A `HoverButton` carries "Remove from Queue".
 5. **Grids**:
-   - `entity-card-grid.slint` sets each card's index (`row-idx * columns + col-idx`), and its
-     list's count from the model, as under Decisions.
    - `entity-card.slint` is a `list-item`: named by its title, the raw property rather than the
-     drawn one with its leading U+200E, described by its subtitle, with selection and a default
-     action opening it. Its cover and title texts go silent.
-   - `horizontal-card-strip.slint` likewise, indexed within the strip.
-6. **Sidebar**: each `NavRow` is a `list-item` named from the nav map, so the collapsed rail keeps
-   its names, the `show-label` text being under an `if`. It is selected on the current page, with
-   a default action. The entries' column carries the count. `settings-nav.slint` mounts the same
-   rows and gives them the same.
-7. **`tab-bar.slint`**:
-   - the bar is a `tab-list` with the count; each `TabBarCell` a `tab` with its label, index,
-     selection and default action;
-   - its two glyphs and two texts go silent;
-   - the measuring ruler (`:234-241`) is `visible: false`, so it is marked hidden. The hand checks
-     confirm no screen reader lists it.
-8. **Every other list**, with the same three bindings (`list-item`, index, selected):
-   `now-playing/up-next-list.slint`, the pickers (`dialog/selectable-picker.slint`,
-   `dialog/pick-list.slint`, the covers in `dialog/playlist-mosaic-picker.slint`),
-   `dialog/duplicate-row.slint`, `dialog/kept-out-body.slint`, the timing editor's
-   `timing-row.slint`, Browse's folder rows (`views/browse/folder-row.slint`), and the search
-   results, the top result included. A synced lyric line takes a default action that seeks to it;
-   the click finds its line by position (`lyrics-panel.slint`), so this one needs a callback by row.
-9. **The bar's track info** (`now-playing-bar.slint`): a button named through `TrackSpeech`, opening
-   what its click opens.
-10. **Sorting**: `track-list-header.slint`'s `HeaderCell`, `SortPillRow` and `SortMenuPopup` say
-    which field sorts and which way. The direction is a new string, so the three land together.
+     drawn one with its leading U+200E, described by its subtitles and its play count. Its press
+     picks while a selection is live and opens otherwise, as its click does.
+   - `artwork-image.slint`'s images are silent, the card or row carrying the name.
+   - each grid passes the card its row, column and columns, and gives its list a name and a count.
+   - `horizontal-card-strip.slint` is a list named by its heading, indexed within the strip.
+6. **Sidebar**: each `NavRow` is a `list-item` named by its label, which stays bound while the
+   collapsed rail unmounts its text. The entries' column is the list, and each entry is given its
+   place, its nav index not being its order. `settings-nav.slint` mounts the same rows; the button
+   its rail has for Search is a toggle and overrides the role.
+7. **`tab-bar.slint`**: the bar is a `tab-list` with the count, each `TabBarCell` a `tab`, its two
+   texts silent. The measuring ruler's cells are overridden to no role.
+8. **Every other list**:
+   - list items: `now-playing/up-next-list.slint`, `dialog/pick-list.slint`,
+     `dialog/kept-out-body.slint` (no press, having no click), `dialog/duplicate-row.slint`'s
+     headers, the timing editor's `timing-row.slint`, `views/browse/folder-row.slint`;
+   - checkboxes: `dialog/selectable-picker.slint`'s rows and Select all, and the covers in
+     `dialog/playlist-mosaic-picker.slint`, named "Cover 1" and on, a candidate being only a path;
+   - lyric lines: list items described by their romanization and translation. A synced one seeks
+     through `Lyrics.seek-to-row`, the click finding its line by position.
+   - The dialogs' lists carry a count and no name, Phase 4's region naming the card.
+9. **The bar's track info** (`now-playing-bar.slint`): a button named by `Player.spoken-source`,
+   checked while Now Playing is open.
+10. **Sorting**: `track-list-header.slint`'s `HeaderCell`, `SortPillRow` and `SortMenuPopup` are
+    described by `SortDirection.spoken`.
 11. **Translations**, as Phase 1.
-12. **Docs**: `ui-patterns.md`'s Lists and Grids entries: a row is a `list-item` that speaks
-    through `TrackSpeech`, a card's place comes from `EntityCardGrid`.
+12. **Docs**: `ui-patterns.md`, the contract of a row, a card and a button under the pointer;
+    `slint-pitfalls.md`'s Accessibility, what `accessible-item-selectable` costs.
 
 **Hand checks on Linux:**
 - MCP:
   - Songs' list reports the library's track count;
   - a row reads "title, artist" with its absolute index after a scroll to the middle;
-  - the playing row's description says Playing;
-  - a picked row is `accessible_item_selected`;
-  - an album card's index is `row * columns + column`, and the grid's count is the filtered total.
-- Orca on Songs at 50k tracks: arrowing through rows reads "Hey Jude, The Beatles, 12 of 50,000".
-  The collapsed sidebar reads its names, a tab bar reads "Albums, tab, 2 of 4, selected".
+  - the playing row's description starts with "Playing";
+  - a picked row is `accessible_item_selected`, and only a picked one is selectable;
+  - an album card's index is `row * columns + column`, and the grid's count is the filtered total, a
+    short last row included;
+  - `Default_` plays a row, opens a card, picks a tab and seeks from a synced lyric line;
+  - "Favorite" and "Remove from Queue" work with the pointer elsewhere.
+- Orca on Songs at 50k tracks, its "speak position in set" option on: arrowing through rows reads
+  "Hey Jude, The Beatles, 12 of 50,000", with no "not selected". The collapsed sidebar reads its
+  names, a tab bar reads "Albums, tab, 2 of 4", and a sorted header which way it sorts.
+- By eye, unchanged: a track row's heart, the queue's remove button, the sort arrows, the tab bar's
+  compact flip, the collapsed sidebar.
 - AT-SPI: no row, card or tab answers "Unknown object" after moving between pages, lists nesting as
-  the chip groups do (Out of scope).
+  the chip groups do (Out of scope), and none ends up its own ancestor in libatspi, which hangs Orca.
 - Memory, release builds of this branch and `main`, `/usr/bin/time -v`:
   - peak RSS with no screen reader running, which shouldn't move;
   - then, with Orca running, Songs scrolled end to end at 50k, which should stay flat.
 
 **Hand checks on Windows 11** (Narrator, after the pull): a track row, a card, the
-sidebar and a tab bar read as on Linux, positions included.
+sidebar and a tab bar read as on Linux, positions included, and an unpicked row plays from
+Narrator's own press.
 
 ## Phase 4: regions, pictures, menus and dialogs
 
@@ -425,14 +451,13 @@ sidebar and a tab bar read as on Linux, positions included.
    - `now-playing-bar.slint` and `mini-player.slint` are a `region`, "Player";
    - `custom-titlebar.slint` is `window-title-bar`.
 2. **Pictures**:
-   - `artwork-image.slint`'s images go silent, its host naming the card or row;
    - `now-playing-cover.slint` is an `image` named for the album;
    - silent: the backdrops (`hero-blur-backdrop.slint`, `aurora-backdrop.slint`),
      `mosaic-hero-tile.slint`, `playlist-mosaic-picker.slint`'s preview, the title bar's logo, and
      the glyph images in `setting-row.slint` and `dialog-header.slint`;
    - an `Image` left at Slint's default role is read as an unnamed image
-     (`passes/lower_accessibility.rs:136-143`), so each of the tree's 20 `Image` elements, in 10
-     files, gets one or the other. `SectionButton`'s is silent since Phase 1.
+     (`passes/lower_accessibility.rs:136-143`), so each of the 10 `Image` elements left at it, in 8
+     files, gets one or the other.
 3. **Menus** (`context-menu.slint`, `track-context-menu.slint`, and the bar's under
    `components/now-playing/`):
    - `MenuItem` is a `button` named by its label (the `Text` silent), enabled, its default action
@@ -478,8 +503,8 @@ pair. A flyout's opener reports expanded and opens on Expand.
    `in-out property <int>`; a cancelled scan adds nothing.
 3. **`components/live-announcer.slint`** (new):
    - the 1 px transparent live `Text`;
-   - mirrors of `TrackSpeech.label(Player.source-title, Player.source-subtitle)` and of
-     `LibrarySettings.scans-finished`, a `changed` handler on each, since a global path takes none;
+   - mirrors of `Player.spoken-source` and of `LibrarySettings.scans-finished`, a `changed` handler on
+     each, since a global path takes none;
    - a one-shot `Timer` clearing the text.
 4. **`app-window.slint`**: the mount, beside `NotificationStack` (`:719`), after both branches.
 5. **Translations**: "Library scan finished", as Phase 1.

@@ -2,6 +2,7 @@ import { Theme } from "../theme.slint";
 import { MaterialIcon } from "material-icon.slint";
 import { Tooltip } from "tooltip.slint";
 import { ScreenReaderFocus } from "screen-reader-focus.slint";
+import { SortDirection } from "../globals/sort-direction.slint";
 
 // The near-opaque chip hosting a row of `PillButton`s and `PillDivider`s. Each of those is a 32 px
 // root over shorter, unplaced chrome, a plain parent centring a sized child.
@@ -129,9 +130,7 @@ export component PillButton inherits Rectangle {
             }
             // Mounted while reserved, so the width doesn't follow `active`.
             if root.reserve-sort-slot: MaterialIcon {
-                name: root.sort-direction == "asc"
-                    ? "arrow_drop_up"
-                    : "arrow_drop_down";
+                name: SortDirection.arrow(root.sort-direction);
                 icon-size: 16px;
                 icon-color: root.sort-direction != ""
                     ? Theme.accent

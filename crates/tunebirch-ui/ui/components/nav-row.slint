@@ -1,5 +1,6 @@
 import { Theme } from "../theme.slint";
 import { MaterialIcon } from "material-icon.slint";
+import { ScreenReaderFocus } from "screen-reader-focus.slint";
 
 // An icon + label navigation row, in the main sidebar's look. What the row selects and where its
 // hover is published stay the host's; so do the fills, which follow the ground the row sits on.
@@ -7,6 +8,8 @@ export component NavRow inherits Rectangle {
     in property <string> icon;
     in property <string> label;
     in property <bool> selected;
+    // Where the row stands in its list, from 0.
+    in property <int> place;
     // Popped through an `if` rather than faded, so a collapsed rail is icons only.
     in property <bool> show-label: true;
     in property <length> pad-left: Theme.pad-md;
@@ -20,6 +23,16 @@ export component NavRow inherits Rectangle {
     callback clicked();
 
     height: 36px;
+
+    accessible-role: list-item;
+    accessible-label: root.label;
+    accessible-item-index: root.place;
+    // Only on the current one, or each of the others is read as "not selected".
+    accessible-item-selectable: root.selected;
+    accessible-item-selected: root.selected;
+    accessible-action-default => { root.clicked(); }
+
+    ScreenReaderFocus {}
 
     // Gentler than the bar buttons' shrink, a full-width row's wobble reading much stronger. **Only
     // the factor is animated**: the sizes derived from it also move as the host collapses, and
@@ -66,6 +79,7 @@ export component NavRow inherits Rectangle {
                 font-weight: root.selected ? 600 : 500;
                 vertical-alignment: center;
                 overflow: elide;
+                accessible-role: none;
             }
         }
     }

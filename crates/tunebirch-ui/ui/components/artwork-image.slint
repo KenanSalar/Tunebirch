@@ -81,6 +81,7 @@ export component ArtworkImage inherits Rectangle {
             image-fit: ImageFit.cover;
             transform-scale: root.anim-scale;
             opacity: root.fade;
+            accessible-role: none;
         }
     }
 
@@ -101,6 +102,7 @@ export component ArtworkImage inherits Rectangle {
             source: root.cover;
             image-fit: ImageFit.cover;
             opacity: root.fade;
+            accessible-role: none;
         }
     }
 
@@ -113,6 +115,7 @@ export component ArtworkImage inherits Rectangle {
         font-size: round(parent.height * 0.3 / Theme.text-size-step) * Theme.text-size-step;
         font-weight: 700;
         opacity: root.fade;
+        accessible-role: none;
     }
 
     // One `if` per name: an `@image-url` resolves at codegen, so the source can't be computed.
@@ -126,6 +129,7 @@ export component ArtworkImage inherits Rectangle {
         y: (parent.height - self.height) / 2;
         transform-scale: root.anim-scale;
         opacity: root.fade;
+        accessible-role: none;
     }
     if root.shows-glyph && root.fallback-icon == "person": Image {
         source: @image-url("../assets/icons/person.svg");
@@ -137,6 +141,7 @@ export component ArtworkImage inherits Rectangle {
         y: (parent.height - self.height) / 2;
         transform-scale: root.anim-scale;
         opacity: root.fade;
+        accessible-role: none;
     }
     if root.shows-glyph && root.fallback-icon == "playlist": Image {
         source: @image-url("../assets/icons/playlist.svg");
@@ -148,6 +153,7 @@ export component ArtworkImage inherits Rectangle {
         y: (parent.height - self.height) / 2;
         transform-scale: root.anim-scale;
         opacity: root.fade;
+        accessible-role: none;
     }
     if root.shows-glyph && root.fallback-icon == "theater_comedy": Image {
         source: @image-url("../assets/icons/theater-comedy.svg");
@@ -159,6 +165,7 @@ export component ArtworkImage inherits Rectangle {
         y: (parent.height - self.height) / 2;
         transform-scale: root.anim-scale;
         opacity: root.fade;
+        accessible-role: none;
     }
     if root.shows-glyph && root.fallback-icon == "album": Image {
         source: @image-url("../assets/icons/album.svg");
@@ -170,6 +177,7 @@ export component ArtworkImage inherits Rectangle {
         y: (parent.height - self.height) / 2;
         transform-scale: root.anim-scale;
         opacity: root.fade;
+        accessible-role: none;
     }
     // A station whose logo is absent, or too small for `media::image::logo_tile` to store.
     if root.shows-glyph && root.fallback-icon == "radio": Image {
@@ -182,6 +190,7 @@ export component ArtworkImage inherits Rectangle {
         y: (parent.height - self.height) / 2;
         transform-scale: root.anim-scale;
         opacity: root.fade;
+        accessible-role: none;
     }
     // Browse's folder cards, which have no cover to have: their resting state, not a missing one.
     if root.shows-glyph && root.fallback-icon == "folder": Image {
@@ -194,5 +203,6 @@ export component ArtworkImage inherits Rectangle {
         y: (parent.height - self.height) / 2;
         transform-scale: root.anim-scale;
         opacity: root.fade;
+        accessible-role: none;
     }
 }

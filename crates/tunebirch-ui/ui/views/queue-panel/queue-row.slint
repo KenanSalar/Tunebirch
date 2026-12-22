@@ -11,6 +11,9 @@ import { ContextClick } from "../../components/context-menu.slint";
 import { SelectionPill } from "../../components/track-list/selection-pill.slint";
 import { TrackTitle } from "../../components/track-list/track-title.slint";
 import { SkeletonBar, SkeletonTile } from "../../components/skeleton.slint";
+import { HoverButton } from "../../components/hover-button.slint";
+import { ScreenReaderFocus } from "../../components/screen-reader-focus.slint";
+import { TrackSpeech } from "../../globals/track-speech.slint";
 
 // Favourite and rating are the row menu's, so the title keeps the room a heart and stars would
 // take. The checkbox starts a selection and the row body extends one, a body click otherwise
@@ -52,7 +55,8 @@ export component QueueRowItem inherits Rectangle {
     property <bool> selecting: Queue.selected-count > 0;
     // The ✕ removes this row alone, so it hides while two or more rows are picked: beside them it
     // reads as acting on the set, which the menu and Delete are for.
-    property <bool> shows-remove: root.hovered && Queue.selected-count < 2;
+    property <bool> removal-offered: Queue.selected-count < 2;
+    property <bool> shows-remove: root.hovered && root.removal-offered;
     // Modifiers as they stood on the press the pick is about to complete; see `touch.clicked`.
     property <bool> press-ctrl;
     property <bool> press-shift;
@@ -76,6 +80,21 @@ export component QueueRowItem inherits Rectangle {
     }
 
     height: root.row-height;
+
+    accessible-role: list-item;
+    accessible-label: root.pending
+        ? @tr("Loading…")
+        : TrackSpeech.label(root.row-data.title, root.row-data.artist);
+    accessible-description: root.pending
+        ? ""
+        : TrackSpeech.details("", root.row-data.display_duration, root.playing);
+    accessible-item-index: root.row-index;
+    // Only while picked, or each unpicked row is read as "not selected".
+    accessible-item-selectable: root.selected;
+    accessible-item-selected: root.selected;
+    accessible-action-default => { Queue.skip-to(root.row-index); }
+
+    ScreenReaderFocus {}
 
     // The whole-row `TouchArea` wraps the cells, as in `track-list-row.slint`, so the checkbox and
     // the remove button are its descendants and take their clicks first; as siblings, the row
@@ -133,6 +152,7 @@ export component QueueRowItem inherits Rectangle {
                         color: root.ink;
                         font-size: Theme.font-size-row;
                         horizontal-alignment: center;
+                        accessible-role: none;
                     }
                     if root.show-checkbox: Rectangle {
                         width: 16px;
@@ -212,6 +232,7 @@ export component QueueRowItem inherits Rectangle {
                             color: root.duration-ink;
                             font-size: Theme.font-size-sm;
                             horizontal-alignment: right;
+                            accessible-role: none;
                         }
                         if !root.shows-remove && root.pending: SkeletonBar {
                             ink: root.duration-ink;
@@ -225,9 +246,19 @@ export component QueueRowItem inherits Rectangle {
                             icon: "close";
                             hover-fg: Theme.danger;
                             fade: root.fade;
-                            accessible-label: @tr("Remove from Queue");
+                            accessible-role: none;
                             clicked => { Queue.remove(root.row-index); }
                         }
+                    }
+
+                    HoverButton {
+                        visible: root.removal-offered;
+                        x: parent.width - self.width;
+                        y: 0px;
+                        width: 26px;
+                        height: 100%;
+                        accessible-label: @tr("Remove from Queue");
+                        clicked => { Queue.remove(root.row-index); }
                     }
                 }
             }

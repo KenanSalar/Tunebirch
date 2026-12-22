@@ -58,9 +58,16 @@ export component Sidebar inherits Rectangle {
 
     background: WindowChrome.mantle;
 
+    property <int> entry-count: Settings.radio-enabled ? 7 : 6;
+
+    // The list encloses the collapse button too, Settings sitting outside the scroller the other
+    // entries share.
     VerticalLayout {
         padding: Theme.pad-sm;
         spacing: Theme.pad-xs;
+
+        accessible-role: list;
+        accessible-item-count: root.entry-count;
 
         // Collapse / expand toggle
         Rectangle {
@@ -156,28 +163,33 @@ export component Sidebar inherits Rectangle {
 
                 Divider {}
 
-                SidebarItem { index: 0; label: @tr("Search"); icon: "search"; }
-                SidebarItem { index: 1; label: @tr("Browse"); icon: "folder"; }
+                SidebarItem { index: 0; place: 0; label: @tr("Search"); icon: "search"; }
+                SidebarItem { index: 1; place: 1; label: @tr("Browse"); icon: "folder"; }
 
                 Divider {}
 
                 // **Recently Played keeps index 8 and renders here**: the order follows the
                 // source, so no persisted index moves.
-                SidebarItem { index: 2;  label: @tr("Favorites");       icon: "favorite";       }
-                SidebarItem { index: 8;  label: @tr("Recently Played"); icon: "history";        }
-                SidebarItem { index: 3;  label: @tr("My Library");      icon: "library_music";  }
+                SidebarItem { index: 2; place: 2; label: @tr("Favorites");       icon: "favorite";      }
+                SidebarItem { index: 8; place: 3; label: @tr("Recently Played"); icon: "history";       }
+                SidebarItem { index: 3; place: 4; label: @tr("My Library");      icon: "library_music"; }
 
                 // Past a divider, the one row that reaches the network. **The divider is gated
                 // too**, or it doubles against the one above Settings. Two `if`s, since a wrapper
                 // would still claim the column's spacing.
                 if Settings.radio-enabled: Divider {}
-                if Settings.radio-enabled: SidebarItem { index: 10; label: @tr("Radio"); icon: "radio"; }
+                if Settings.radio-enabled: SidebarItem { index: 10; place: 5; label: @tr("Radio"); icon: "radio"; }
             }
         }
 
         Divider {}
 
-        SidebarItem { index: 9; label: @tr("Settings"); icon: "settings"; }
+        SidebarItem {
+            index: 9;
+            place: root.entry-count - 1;
+            label: @tr("Settings");
+            icon: "settings";
+        }
     }
 
     // Only meaningful when expanded.

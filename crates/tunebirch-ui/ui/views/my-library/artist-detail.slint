@@ -73,6 +73,7 @@ export component ArtistDetailBody inherits Rectangle {
                         height: min(self.content-height, below-sv.visible-height);
 
                         rows: ArtistDetail.tracks;
+                        spoken-label: ArtistDetail.artist.name;
                         columns <=> ArtistDetail.track-columns;
 
                         sort-field: ArtistDetail.sort-field;

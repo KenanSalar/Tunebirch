@@ -19,6 +19,10 @@ export component MetaChip inherits Rectangle {
     border-radius: self.height / 2;
     background: root.fill;
 
+    // Here rather than on the `Text`, so a host that says the chip itself can override it.
+    accessible-role: AccessibleRole.text;
+    accessible-label: root.text;
+
     HorizontalLayout {
         // The glyph's own side bearing already reads as padding.
         padding-left: root.icon != "" ? Theme.pad-sm : Theme.pad-md;
@@ -41,6 +45,7 @@ export component MetaChip inherits Rectangle {
             // **About ink, not elision**: a chip sizes to its label, but the default `clip` cuts a
             // `Text` at its line box, and these labels carry names whose marks leave it.
             overflow: elide;
+            accessible-role: none;
         }
     }
 }

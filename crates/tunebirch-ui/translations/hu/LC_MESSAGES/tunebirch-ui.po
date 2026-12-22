@@ -16,12 +16,15 @@ msgstr ""
 msgid "Search"
 msgstr "Keresés"
 
-#: ui/app-window.slint ui/layout/sidebar.slint ui/views/radio-view.slint
+#: ui/app-window.slint ui/components/grid/browse-card-grid.slint
+#: ui/layout/sidebar.slint ui/views/radio-view.slint
+#: ui/views/radio/browse-tab.slint
 msgid "Browse"
 msgstr "Böngészés"
 
 #: ui/app-window.slint ui/layout/sidebar.slint ui/views/favorites-view.slint
-#: ui/views/radio-view.slint ui/views/settings/undo-section.slint
+#: ui/views/radio-view.slint ui/views/radio/kept-stations-tab.slint
+#: ui/views/settings/undo-section.slint
 msgid "Favorites"
 msgstr "Kedvencek"
 
@@ -30,11 +33,12 @@ msgid "My Library"
 msgstr "Könyvtáram"
 
 #: ui/app-window.slint ui/layout/sidebar.slint ui/views/radio-view.slint
-#: ui/views/recently-played-view.slint
+#: ui/views/radio/kept-stations-tab.slint ui/views/recently-played-view.slint
 msgid "Recently Played"
 msgstr "Nemrég lejátszottak"
 
 #: ui/app-window.slint ui/layout/sidebar.slint
+#: ui/views/settings/settings-nav.slint
 msgid "Settings"
 msgstr "Beállítások"
 
@@ -284,8 +288,18 @@ msgid_plural "{n} copies"
 msgstr[0] "{n} példány"
 msgstr[1] "{n} példány"
 
-#. Translators: on the copy that is the current track, playing or paused.
 #: ui/components/dialog/duplicate-row.slint
+#: ui/components/dialog/headphone-picker-body.slint
+#: ui/components/dialog/kept-out-body.slint
+#: ui/components/grid/entity-card.slint
+#: ui/components/track-list/track-list-row.slint
+#: ui/views/queue-panel/queue-row.slint ui/views/radio/browse-tab.slint
+#: ui/views/radio/facet-chip.slint
+msgid "Loading…"
+msgstr "Betöltés…"
+
+#. Translators: on the copy that is the current track, playing or paused.
+#: ui/components/dialog/duplicate-row.slint ui/layout/now-playing-bar.slint
 msgid "Now Playing"
 msgstr "Most szól"
 
@@ -412,12 +426,6 @@ msgstr "Több lejátszási lista egyetlen .zip fájlba kerül, amelyet kicsomago
 #: ui/components/dialog/headphone-picker-body.slint
 msgid "Find a model…"
 msgstr "Modell keresése…"
-
-#: ui/components/dialog/headphone-picker-body.slint
-#: ui/components/dialog/kept-out-body.slint ui/views/radio/browse-tab.slint
-#: ui/views/radio/facet-chip.slint
-msgid "Loading…"
-msgstr "Betöltés…"
 
 #: ui/components/dialog/headphone-picker-body.slint
 msgid "Couldn't reach AutoEq"
@@ -679,6 +687,11 @@ msgstr "Borító választásához adj számokat ehhez a lejátszási listához."
 msgid "Select up to 4 tracks"
 msgstr "Jelölj ki legfeljebb 4 számot"
 
+#. Translators: {} counts the covers a playlist's artwork is picked from
+#: ui/components/dialog/playlist-mosaic-picker.slint
+msgid "Cover {}"
+msgstr "{}. borító"
+
 #: ui/components/dialog/playlist-picker.slint
 msgid "Already added"
 msgstr "Már hozzáadva"
@@ -714,16 +727,16 @@ msgid "Find your token on your ListenBrainz profile settings page."
 msgstr "A tokenedet a ListenBrainz-profilod beállításainál találod."
 
 #: ui/components/dialog/selectable-picker.slint
+msgid "{} selected"
+msgstr "{} kijelölve"
+
+#: ui/components/dialog/selectable-picker.slint
 #: ui/components/grid/card-context-menu.slint
 #: ui/components/grid/station-context-menu.slint
 #: ui/components/text-edit-menu.slint
 #: ui/components/track-list/track-context-menu.slint
 msgid "Select all"
 msgstr "Összes kijelölése"
-
-#: ui/components/dialog/selectable-picker.slint
-msgid "{} selected"
-msgstr "{} kijelölve"
 
 #. Translators: what a smart playlist rule compares with
 #: ui/components/dialog/smart-playlist-editor-body.slint
@@ -854,6 +867,7 @@ msgstr "Hozzáadás dátuma"
 #: ui/components/grid/card-favorite-button.slint
 #: ui/components/mini-player/mini-controls.slint
 #: ui/components/now-playing/overflow-menu.slint
+#: ui/components/track-list/track-list-row.slint
 #: ui/layout/now-playing-bar.slint ui/views/now-playing-view.slint
 #: ui/views/settings/overflow-menu-section.slint
 msgid "Favorite"
@@ -1076,6 +1090,8 @@ msgstr "Részletek"
 
 #: ui/components/dialog/tag-editor-body.slint
 #: ui/components/now-playing/lyrics-menu.slint
+#: ui/components/now-playing/lyrics-panel.slint
+#: ui/components/now-playing/timing-editor/timing-editor.slint
 #: ui/components/now-playing/timing-editor/timing-row.slint ui/settings.slint
 #: ui/views/now-playing-view.slint ui/views/settings-view.slint
 #: ui/views/settings/lyrics-section.slint
@@ -1226,10 +1242,21 @@ msgstr "Módosítva"
 msgid "BLAKE3"
 msgstr "BLAKE3"
 
+#: ui/components/grid/album-grid.slint ui/views/my-library-view.slint
+#: ui/views/my-library/artist-detail.slint ui/views/my-library/tab-pills.slint
+#: ui/views/search-view.slint
+msgid "Albums"
+msgstr "Albumok"
+
 #: ui/components/grid/album-grid.slint
 #: ui/components/track-list/track-list-row.slint ui/globals/player.slint
 msgid "Unknown artist"
 msgstr "Ismeretlen előadó"
+
+#: ui/components/grid/artist-grid.slint ui/views/my-library-view.slint
+#: ui/views/search-view.slint ui/views/settings/artists-section.slint
+msgid "Artists"
+msgstr "Előadók"
 
 #: ui/components/grid/artist-grid.slint ui/globals/hero-chips.slint
 #: ui/globals/search.slint ui/views/my-library-view.slint
@@ -1371,6 +1398,22 @@ msgstr "{} lejátszási lista törlése"
 #: ui/components/grid/card-context-menu.slint
 msgid "Delete Playlist"
 msgstr "Lejátszási lista törlése"
+
+#: ui/components/grid/entity-card.slint ui/components/station-facts.slint
+#: ui/globals/hero-chips.slint
+msgid "{n} play"
+msgid_plural "{n} plays"
+msgstr[0] "{n} lejátszás"
+msgstr[1] "{n} lejátszás"
+
+#: ui/components/grid/genre-grid.slint ui/views/my-library-view.slint
+msgid "Genres"
+msgstr "Műfajok"
+
+#: ui/components/grid/playlist-grid.slint ui/views/my-library-view.slint
+#: ui/views/settings/undo-section.slint
+msgid "Playlists"
+msgstr "Lejátszási listák"
 
 #: ui/components/grid/playlist-grid.slint
 msgid "0 tracks"
@@ -1578,6 +1621,11 @@ msgstr "Dalszöveg szerkesztése…"
 msgid "Edit timing"
 msgstr "Időzítés szerkesztése"
 
+#. Translators: a stretch with no singing, between two lines of lyrics
+#: ui/components/now-playing/lyrics-panel.slint
+msgid "Instrumental break"
+msgstr "Instrumentális rész"
+
 #: ui/components/now-playing/lyrics-panel.slint
 msgid "Looking for lyrics…"
 msgstr "Dalszöveg keresése…"
@@ -1741,6 +1789,10 @@ msgstr "Szavak elrejtése"
 #: ui/components/now-playing/timing-editor/timing-row.slint
 msgid "Show words"
 msgstr "Szavak megjelenítése"
+
+#: ui/components/now-playing/up-next-list.slint ui/views/now-playing-view.slint
+msgid "Up Next"
+msgstr "Következik"
 
 #: ui/components/now-playing/up-next-list.slint
 msgid "No tracks up next"
@@ -2299,12 +2351,6 @@ msgid_plural "{n} votes"
 msgstr[0] "{n} szavazat"
 msgstr[1] "{n} szavazat"
 
-#: ui/components/station-facts.slint ui/globals/hero-chips.slint
-msgid "{n} play"
-msgid_plural "{n} plays"
-msgstr[0] "{n} lejátszás"
-msgstr[1] "{n} lejátszás"
-
 #: ui/components/station-facts.slint
 msgid "Recently played on this station"
 msgstr "Nemrég szólt ezen az állomáson"
@@ -2396,6 +2442,12 @@ msgstr "Eltávolítás a lejátszási sorból"
 #: ui/components/track-list/track-list-row.slint
 msgid "Unknown album"
 msgstr "Ismeretlen album"
+
+#: ui/components/track-list/track-list.slint ui/views/favorites-view.slint
+#: ui/views/my-library-view.slint ui/views/recently-played-view.slint
+#: ui/views/search/songs-section.slint
+msgid "Songs"
+msgstr "Dalok"
 
 #: ui/globals/artist-images-text.slint
 msgid "Look up artist pictures online"
@@ -2725,6 +2777,24 @@ msgstr "Veszteséges"
 #: ui/globals/signal-path.slint
 msgid "Converted"
 msgstr "Átalakított"
+
+#: ui/globals/sort-direction.slint
+msgid "Sorted ascending"
+msgstr "Növekvő sorrendben"
+
+#: ui/globals/sort-direction.slint
+msgid "Sorted descending"
+msgstr "Csökkenő sorrendben"
+
+#. Translators: joins two parts a screen reader says, as a title and an artist
+#: ui/globals/spoken-text.slint
+msgid "{0}, {1}"
+msgstr "{0}, {1}"
+
+#. Translators: read out for the row of the track that is playing
+#: ui/globals/track-speech.slint
+msgid "Playing"
+msgstr "Lejátszás alatt"
 
 #: ui/globals/undo-text.slint ui/views/settings/undo-section.slint
 msgid "Undo"
@@ -3158,6 +3228,10 @@ msgid "List view"
 msgstr "Listanézet"
 
 #: ui/views/browse-view.slint
+msgid "Folders"
+msgstr "Mappák"
+
+#: ui/views/browse-view.slint
 msgid "No library folders configured"
 msgstr "Nincs beállított könyvtármappa"
 
@@ -3189,18 +3263,15 @@ msgstr "Előadók szűrése…"
 msgid "Filter favorites…"
 msgstr "Kedvencek szűrése…"
 
-#: ui/views/favorites-view.slint
+#: ui/views/favorites-view.slint ui/views/favorites/artists-tab.slint
 msgid "Favorite Artists"
 msgstr "Kedvenc előadók"
 
-#: ui/views/favorites-view.slint ui/views/recently-played-view.slint
+#: ui/views/favorites-view.slint ui/views/favorites/most-played-tab.slint
+#: ui/views/recently-played-view.slint
+#: ui/views/recently-played/most-played-tab.slint
 msgid "Most Played"
 msgstr "Legtöbbet játszottak"
-
-#: ui/views/favorites-view.slint ui/views/my-library-view.slint
-#: ui/views/recently-played-view.slint ui/views/search/songs-section.slint
-msgid "Songs"
-msgstr "Dalok"
 
 #: ui/views/favorites-view.slint
 msgid "No favorites yet"
@@ -3240,24 +3311,6 @@ msgid "{n} playlist"
 msgid_plural "{n} playlists"
 msgstr[0] "{n} lejátszási lista"
 msgstr[1] "{n} lejátszási lista"
-
-#: ui/views/my-library-view.slint ui/views/my-library/artist-detail.slint
-#: ui/views/my-library/tab-pills.slint ui/views/search-view.slint
-msgid "Albums"
-msgstr "Albumok"
-
-#: ui/views/my-library-view.slint ui/views/search-view.slint
-#: ui/views/settings/artists-section.slint
-msgid "Artists"
-msgstr "Előadók"
-
-#: ui/views/my-library-view.slint
-msgid "Genres"
-msgstr "Műfajok"
-
-#: ui/views/my-library-view.slint ui/views/settings/undo-section.slint
-msgid "Playlists"
-msgstr "Lejátszási listák"
 
 #: ui/views/my-library-view.slint
 msgid "Filter tracks & albums…"
@@ -3363,10 +3416,6 @@ msgstr "Szavazás"
 #: ui/views/now-playing-view.slint
 msgid "Station"
 msgstr "Állomás"
-
-#: ui/views/now-playing-view.slint
-msgid "Up Next"
-msgstr "Következik"
 
 #: ui/views/placeholder-view.slint
 msgid "Coming soon"

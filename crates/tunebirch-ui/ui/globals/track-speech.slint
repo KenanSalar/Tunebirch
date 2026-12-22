@@ -1,0 +1,14 @@
+import { SpokenText } from "spoken-text.slint";
+
+// How a screen reader hears a track, the same from every list and from the bar.
+export global TrackSpeech {
+    public pure function label(title: string, artist: string) -> string {
+        return SpokenText.joined(title, artist);
+    }
+
+    // `length` as the row draws it.
+    public pure function details(album: string, length: string, playing: bool) -> string {
+        // Translators: read out for the row of the track that is playing
+        return SpokenText.joined(playing ? @tr("Playing") : "", SpokenText.joined(album, length));
+    }
+}

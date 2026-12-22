@@ -1,6 +1,8 @@
 import { Theme } from "../../theme.slint";
 import { DuplicatesUi } from "../../globals/duplicates.slint";
 import { Player } from "../../globals/player.slint";
+import { SpokenText } from "../../globals/spoken-text.slint";
+import { TrackSpeech } from "../../globals/track-speech.slint";
 import { DuplicateMatch, DuplicateRow } from "../../models.slint";
 import { Checkbox } from "../checkbox.slint";
 import { ContextClick } from "../context-menu.slint";
@@ -36,7 +38,8 @@ component CarriedFact inherits HorizontalLayout {
     }
 }
 
-// A chip centred in its row through the main axis, which keeps the row on the plain box solve.
+// A chip centred in its row through the main axis, which keeps the row on the plain box solve. The
+// header says its words.
 component RowChip inherits VerticalLayout {
     in property <string> icon;
     in property <string> text;
@@ -47,6 +50,7 @@ component RowChip inherits VerticalLayout {
     alignment: center;
 
     MetaChip {
+        accessible-role: none;
         icon: root.icon;
         icon-color: root.icon-color;
         text: root.text;
@@ -73,6 +77,20 @@ component GroupHeaderRow inherits Rectangle {
         : root.row-data.match_kind == DuplicateMatch.other-recording ? @tr("Review: different recordings")
         : root.row-data.match_kind == DuplicateMatch.other-release ? @tr("Review: different releases")
         : @tr("Review: different track numbers");
+    property <string> dismissed-label: root.row-data.dismissed ? @tr("Dismissed") : "";
+    property <string> count-label: @tr("{n} copy" | "{n} copies" % root.row-data.copy_count);
+
+    // No `accessible-item-index`: the list's rows are headers and copies alike.
+    accessible-role: list-item;
+    accessible-label: root.pending
+        ? @tr("Loading…")
+        : TrackSpeech.label(root.row-data.title, root.row-data.artist);
+    accessible-description: root.pending
+        ? ""
+        : SpokenText.joined(root.match-label,
+            SpokenText.joined(root.dismissed-label, root.count-label));
+
+    ScreenReaderFocus {}
 
     background: Theme.surface0;
     border-top-left-radius: Theme.radius-md;
@@ -94,12 +112,14 @@ component GroupHeaderRow inherits Rectangle {
                 font-size: Theme.font-size-md;
                 font-weight: 600;
                 overflow: elide;
+                accessible-role: none;
             }
             if root.row-data.artist != "": Text {
                 text: root.row-data.artist;
                 color: Theme.subtext0;
                 font-size: Theme.font-size-sm;
                 overflow: elide;
+                accessible-role: none;
             }
         }
         if root.pending: SkeletonLines {
@@ -116,15 +136,16 @@ component GroupHeaderRow inherits Rectangle {
         }
         if !root.pending && root.row-data.dismissed: RowChip {
             icon: "visibility_off";
-            text: @tr("Dismissed");
+            text: root.dismissed-label;
             fill: Theme.card-control;
             label-color: Theme.subtext0;
         }
         if !root.pending: Text {
-            text: @tr("{n} copy" | "{n} copies" % root.row-data.copy_count);
+            text: root.count-label;
             color: Theme.subtext0;
             font-size: Theme.font-size-sm;
             vertical-alignment: center;
+            accessible-role: none;
         }
     }
 

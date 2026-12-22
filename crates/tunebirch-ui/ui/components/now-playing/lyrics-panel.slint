@@ -2,9 +2,11 @@ import { ScrollView } from "std-widgets.slint";
 import { Theme } from "../../theme.slint";
 import { Player } from "../../globals/player.slint";
 import { Lyrics, LyricsState } from "../../globals/lyrics.slint";
+import { SpokenText } from "../../globals/spoken-text.slint";
 import { NpOverlayScrollbar } from "np-overlay-scrollbar.slint";
 import { NpEmptyState } from "np-empty-state.slint";
 import { MaterialIcon } from "../material-icon.slint";
+import { ScreenReaderFocus } from "../screen-reader-focus.slint";
 
 // The lyrics arm of a now-playing column, in the full view and the miniplayer. The scroller, bar
 // and palette are the station panel's, so the two sit into the backdrop alike.
@@ -60,6 +62,10 @@ export component LyricsPanel inherits Rectangle {
             spacing: Lyrics.row-gap;
             alignment: start;
 
+            accessible-role: list;
+            accessible-label: @tr("Lyrics");
+            accessible-item-count: Lyrics.rows.length;
+
             for row[i] in Lyrics.rows: line := Rectangle {
                 // Rust's heights, matching its offset table; a `for` can't read drawn ones back.
                 property <length> sung-h: row.line_count * Lyrics.line-height;
@@ -87,8 +93,23 @@ export component LyricsPanel inherits Rectangle {
                     : transparent;
                 border-radius: Theme.radius-md;
 
+                accessible-role: list-item;
+                // Translators: a stretch with no singing, between two lines of lyrics
+                accessible-label: row.is_interlude ? @tr("Instrumental break") : row.text;
+                accessible-description: SpokenText.joined(row.romanization, row.translation);
+                accessible-item-index: i;
+                accessible-action-default => {
+                    if (Lyrics.synced) {
+                        Lyrics.seek-to-row(i);
+                        root.settled = false;
+                    }
+                }
+
+                ScreenReaderFocus {}
+
                 // Every part spells its own `y`: one with none is centred.
                 Text {
+                    accessible-role: none;
                     x: Lyrics.row-pad-x;
                     y: Lyrics.row-pad-y;
                     width: parent.width - 2 * Lyrics.row-pad-x;
@@ -108,6 +129,7 @@ export component LyricsPanel inherits Rectangle {
                 // Pinned like the `Text` it stands in for, which keeps it out of the row's size.
                 // Only the template is markup: what it splices in draws as plain text.
                 if line.lit-by-word: StyledText {
+                    accessible-role: none;
                     x: Lyrics.row-pad-x;
                     y: Lyrics.row-pad-y;
                     width: parent.width - 2 * Lyrics.row-pad-x;
@@ -121,6 +143,7 @@ export component LyricsPanel inherits Rectangle {
 
                 // Collapses on a zero line count. Anchored under the words, being the middle part.
                 Text {
+                    accessible-role: none;
                     x: Lyrics.row-pad-x;
                     y: Lyrics.row-pad-y + parent.sung-h + Lyrics.romanization-gap;
                     width: parent.width - 2 * Lyrics.row-pad-x;
@@ -138,6 +161,7 @@ export component LyricsPanel inherits Rectangle {
 
                 // Bottom-anchored, which keeps the gap spelled in one place.
                 Text {
+                    accessible-role: none;
                     x: Lyrics.row-pad-x;
                     y: parent.height - Lyrics.row-pad-y - parent.gloss-h;
                     width: parent.width - 2 * Lyrics.row-pad-x;

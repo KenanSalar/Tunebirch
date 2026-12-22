@@ -180,6 +180,9 @@ export component TimingEditor inherits Rectangle {
                 // editor rather than the scroller.
                 height: min(parent.height, LyricsTiming.rows.length * root.row-h);
 
+                accessible-label: @tr("Lyrics");
+                accessible-item-count: LyricsTiming.rows.length;
+
                 for row[i] in LyricsTiming.rows: TimingRowView {
                     height: root.row-h;
                     index: i;

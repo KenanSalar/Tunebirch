@@ -1,11 +1,13 @@
 import { Theme } from "../theme.slint";
 import { MaterialIcon } from "material-icon.slint";
+import { ScreenReaderFocus } from "screen-reader-focus.slint";
 
 // **No fill marks the selected tab**, per Material 3: the accent label, the FILL=1 icon and the
 // underline carry it. The settings ChipGroups fill because they configure.
 component TabBarCell inherits Rectangle {
     in property <string> label;
     in property <string> icon;
+    in property <int>    index;
     in property <bool>   selected;
     // Defaulted at the bar, so the two can't disagree about "unset".
     in property <brush>  label-color-idle;
@@ -16,6 +18,15 @@ component TabBarCell inherits Rectangle {
 
     callback clicked();
     callback hover-changed(bool);
+
+    accessible-role: tab;
+    accessible-label: root.label;
+    accessible-item-index: root.index;
+    accessible-item-selectable: true;
+    accessible-item-selected: root.selected;
+    accessible-action-default => { root.clicked(); }
+
+    ScreenReaderFocus {}
 
     property <float> open: 1.0 - root.compact-t;
     // A no-wrap Text's width is intrinsic to its string, so this is a derivation, not a cycle.
@@ -107,6 +118,7 @@ component TabBarCell inherits Rectangle {
                     font-weight: 500;
                     horizontal-alignment: left;
                     vertical-alignment: center;
+                    accessible-role: none;
                 }
 
                 Text {
@@ -118,6 +130,7 @@ component TabBarCell inherits Rectangle {
                     font-weight: 500;
                     horizontal-alignment: left;
                     vertical-alignment: center;
+                    accessible-role: none;
                 }
             }
         }
@@ -223,6 +236,9 @@ export component TabBar inherits Rectangle {
     height: 48px;
     horizontal-stretch: 0;
 
+    accessible-role: tab-list;
+    accessible-item-count: root.labels.length;
+
     // **Three constraints, never a bound `width`**, which would put the bar's minimum on `tab-w`
     // and ease the window's own along with it.
     min-width: root.compact-w;
@@ -234,6 +250,7 @@ export component TabBar inherits Rectangle {
     measure := VerticalLayout {
         visible: false;
         for tab-label[i] in root.labels: TabBarCell {
+            accessible-role: none;
             label: tab-label;
             icon: root.icons[i];
             compact-t: 0.0;
@@ -249,6 +266,7 @@ export component TabBar inherits Rectangle {
             width: root.tab-w;
             label: tab-label;
             icon: root.icons[i];
+            index: i;
             selected: i == root.selected-index;
             compact-t: root.compact-t;
             label-color-idle: root.label-color;

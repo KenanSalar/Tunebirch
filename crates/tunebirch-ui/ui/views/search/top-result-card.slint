@@ -1,6 +1,8 @@
 import { Theme } from "../../theme.slint";
 import { Search } from "../../globals/search.slint";
+import { SpokenText } from "../../globals/spoken-text.slint";
 import { ArtworkImage } from "../../components/artwork-image.slint";
+import { ScreenReaderFocus } from "../../components/screen-reader-focus.slint";
 
 // The single best match over the albums, artists and genres a query reached.
 export component TopResultCard inherits VerticalLayout {
@@ -32,6 +34,25 @@ export component TopResultCard inherits VerticalLayout {
         border-color: Theme.surface2;
         animate background { duration: Theme.dur-fast; easing: ease-in-out; enabled: !Theme.recoloring; }
 
+        // Inline literals, a Rust-pushed string being untranslatable.
+        property <string> kind-label: Search.top-kind == "album"
+            ? @tr("Album")
+            : Search.top-kind == "artist"
+                ? @tr("Artist")
+                : @tr("Genre");
+
+        function open() {
+            Search.blur-search-tick += 1;
+            Search.open-top-result();
+        }
+
+        accessible-role: button;
+        accessible-label: Search.top-title;
+        accessible-description: SpokenText.joined(self.kind-label, Search.top-subtitle);
+        accessible-action-default => { self.open(); }
+
+        ScreenReaderFocus {}
+
         VerticalLayout {
             padding: Theme.pad-md;
             spacing: Theme.pad-sm;
@@ -61,17 +82,13 @@ export component TopResultCard inherits VerticalLayout {
                     : Theme.accent;
             }
 
-            // Inline literals, a Rust-pushed string being untranslatable.
             Text {
-                text: Search.top-kind == "album"
-                    ? @tr("Album")
-                    : Search.top-kind == "artist"
-                        ? @tr("Artist")
-                        : @tr("Genre");
+                text: top-card.kind-label;
                 color: Theme.accent;
                 font-size: Theme.font-size-sm;
                 font-weight: 600;
                 letter-spacing: 0.4px;
+                accessible-role: none;
             }
             Text {
                 text: Search.top-title;
@@ -79,21 +96,20 @@ export component TopResultCard inherits VerticalLayout {
                 font-size: Theme.font-size-md;
                 font-weight: 700;
                 overflow: elide;
+                accessible-role: none;
             }
             Text {
                 text: Search.top-subtitle;
                 color: Theme.subtext0;
                 font-size: Theme.font-size-sm;
                 overflow: elide;
+                accessible-role: none;
             }
         }
 
         top-touch := TouchArea {
             mouse-cursor: pointer;
-            clicked => {
-                Search.blur-search-tick += 1;
-                Search.open-top-result();
-            }
+            clicked => { top-card.open(); }
         }
     }
 }

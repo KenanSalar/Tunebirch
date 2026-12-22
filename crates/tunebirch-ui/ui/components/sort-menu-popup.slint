@@ -3,6 +3,8 @@ import { PillButton } from "action-pill.slint";
 import { MaterialIcon } from "material-icon.slint";
 import { PopupSurface } from "popup-surface.slint";
 import { FocusLossWatcher } from "focus-loss-watcher.slint";
+import { ScreenReaderFocus } from "screen-reader-focus.slint";
+import { SortDirection } from "../globals/sort-direction.slint";
 
 // `direction` carries whether the row is the sorted field as well as the arrow, as
 // `PillButton.sort-direction` does, so the two can't disagree.
@@ -19,6 +21,13 @@ component SortMenuRow inherits Rectangle {
     background: touch.has-hover ? Theme.surface2 : transparent;
     animate background { duration: 100ms; easing: ease-in-out; enabled: !Theme.recoloring; }
 
+    accessible-role: button;
+    accessible-label: root.label;
+    accessible-description: SortDirection.spoken(root.direction);
+    accessible-action-default => { root.clicked(); }
+
+    ScreenReaderFocus {}
+
     HorizontalLayout {
         padding-left: Theme.pad-sm;
         padding-right: Theme.pad-sm;
@@ -31,12 +40,13 @@ component SortMenuRow inherits Rectangle {
             color: root.active ? Theme.accent : Theme.text;
             font-size: Theme.font-size-md;
             overflow: elide;
+            accessible-role: none;
         }
 
         // Always rendered, so a pick shifts no row; never an arrow in the label (`PillButton`).
         MaterialIcon {
             horizontal-stretch: 0;
-            name: root.direction == "asc" ? "arrow_drop_up" : "arrow_drop_down";
+            name: SortDirection.arrow(root.direction);
             icon-size: 16px;
             icon-color: root.active ? Theme.accent : transparent;
         }
