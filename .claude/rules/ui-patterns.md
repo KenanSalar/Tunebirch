@@ -82,8 +82,8 @@ Paths are under `crates/tunebirch-ui/ui/components/` unless stated.
   `Image` inside a named control is `accessible-role: none`, as `MaterialIcon` and `Tooltip` already
   are.
 - **A control a screen reader can focus holds that focus itself**: the element carrying a role
-  Slint offers focus on takes a `ScreenReaderFocus` as its first child (`slint-pitfalls.md`'s
-  Accessibility).
+  Slint offers focus on takes a `ScreenReaderFocus` as its first child
+  (`screen-reader-focus.slint`).
 - **Whatever a click does is bound to `accessible-action-default` too**, behind the same enabled
   test. A `SettingRow`'s `disabled` stops only the pointer, so the control in it tests that
   condition itself.

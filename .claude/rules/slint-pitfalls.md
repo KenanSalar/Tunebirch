@@ -463,12 +463,11 @@ there, never in the `.slint`.
   `handle_request` answers only Expand. An element that carries it anyway owes an
   `accessible-action-expand`.
 
-- **A screen reader can focus a role, not an element, and a request nothing takes walks on.** The
-  winit backend offers focus on every button, checkbox, combobox, list item, slider, spin box, tab
-  and text input (`build_node_without_children`, `accesskit.rs`). On an element no `FocusScope`
-  holds, `set_focus_item` walks on to the next item that takes focus (`move_focus`,
-  `i-slint-core/window.rs`), a search field as readily as any. Narrator sends one at each move
-  while it syncs its cursor with the focus, hence `ScreenReaderFocus`.
+- **A screen reader can focus a role, not an element.** The winit backend offers focus on every
+  button, checkbox, combobox, list item, slider, spin box, tab and text input
+  (`build_node_without_children`, `accesskit.rs`), and Narrator sends such a request at each move
+  while it syncs its cursor with the focus. `screen-reader-focus.slint` says what happens to one
+  nothing takes.
 
 ## Filter boxes
 

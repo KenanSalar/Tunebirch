@@ -477,7 +477,6 @@ export component AppWindow inherits Window {
             }
         }
 
-        // The only FocusScope that handles keys, round the whole layout.
         shortcut-scope := ShortcutScope {
             width: 100%;
             height: 100%;
@@ -697,10 +696,10 @@ export component AppWindow inherits Window {
             background: WindowChrome.mantle.transparentize(mini-switch.fade-opacity);
             visible: mini-switch.fade-opacity < 1.0;
         }
-        }
 
-        // The overlays share the shell's clip, so a dialog's backdrop takes the window's corners
-        // and nothing paints into the margins the native miniplayer leaves transparent.
+        // The overlays sit inside `shortcut-scope`, so keys a focused control in one leaves alone
+        // reach the shortcuts, and inside the shell's clip, so a dialog's backdrop takes the
+        // window's corners and nothing paints into the native miniplayer's transparent margins.
 
         // **Below `DialogOverlay`**: the folder picker can raise a real `Dialog`, which has to
         // paint over the card and take Esc first. Rust holds the unmount past `Onboarding.open`
@@ -720,6 +719,7 @@ export component AppWindow inherits Window {
         NotificationStack {
             width: 100%;
             height: 100%;
+        }
         }
 
         // `Drag` keeps the pointer in window coordinates, which the shell sits inside its margins

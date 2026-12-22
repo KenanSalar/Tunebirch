@@ -81,14 +81,18 @@ What keeps working:
   decrement and set-value to its commit path. Slint offers the action only when one is bound
   (`accesskit.rs:929-932`).
 - **A control a screen reader can focus holds that focus itself.** Slint offers focus by role
-  (`accesskit.rs:824-839`), and a request on an element no `FocusScope` holds walks on to the next
-  item that takes focus (`move_focus`, `i-slint-core/window.rs`): from the sidebar, My Library's
-  filter. Narrator sends one at each move while it syncs its cursor with the focus. So the element
-  carrying the role takes a zero-size `ScreenReaderFocus` as its first child, off Tab's walk, its
-  keys bubbling on to `ShortcutScope`. Phase 2's checkbox, combobox and sliders, Phase 3's list
-  items and tabs and Phase 4's menu entries take it too; a switch joins with the Slint that fixes
-  slint#15340. Slint leaves the focus on a destroyed item, so one that unmounts while focused, a
-  pressed Clear or a row scrolled away, leaves the keys nowhere until focus moves again.
+  (`accesskit.rs:824-839`), and a request on an element that doesn't take focus walks on, through
+  its children first, to the next item that does (`move_focus`, `i-slint-core/window.rs`): from the
+  sidebar, My Library's filter. Narrator sends one at each move while it syncs its cursor with the
+  focus. So the element carrying the role takes a zero-size `ScreenReaderFocus` as its first child,
+  off Tab's walk, its keys bubbling on to `ShortcutScope`, which holds the dialog, the welcome card
+  and the notifications too. Phase 2's checkbox, combobox and sliders, Phase 3's list items and
+  tabs and Phase 4's menu entries take it too; a switch joins with the Slint that fixes
+  slint#15340. Slint leaves the focus on a destroyed item and drops it from one a clip other than
+  a scroller's hides, so a control that unmounts or is clipped away while focused (a pressed Clear,
+  the docked queue's Close, a row scrolled away) leaves the keys nowhere until focus moves again.
+  One whose top-left corner a clip cuts off, where `ScreenReaderFocus` sits, can't take the request
+  at all, which walks on to the next control.
 - **A row's position is `accessible-item-index` and `accessible-item-count`, never a string.** The
   screen reader says "12 of 4,302" in its own language (`accesskit_atspi_common/node.rs:395-402`).
 - **A track is spoken one way.** `TrackSpeech` holds `label(title, artist)` and `details(album,
@@ -103,10 +107,10 @@ What keeps working:
   has no menu roles (slint#14989).
 - **A dialog's card is a `region` named for its title, and the title is a polite live region**, so
   opening announces it. Keeping the screen reader inside isn't possible here (Out of scope).
-- **What happens on its own is spoken by one `LiveAnnouncer`**, mounted once outside
-  `ShortcutScope` so the main window and the miniplayer share it. It is a 1 px `Text` with
-  transparent ink and `accessible-live-region: polite`. Slint has no call that announces a string,
-  and an AT-SPI announcement fires when a live node's name changes
+- **What happens on its own is spoken by one `LiveAnnouncer`**, mounted once beside
+  `NotificationStack`, after both branches, so the main window and the miniplayer share it. It is a
+  1 px `Text` with transparent ink and `accessible-live-region: polite`. Slint has no call that
+  announces a string, and an AT-SPI announcement fires when a live node's name changes
   (`accesskit_atspi_common/node.rs:619-634`). A zero-size or hidden node won't do: a hidden one is
   dropped on Linux (`accesskit_consumer/filters.rs:18-24`).
   - It speaks the track whenever `TrackSpeech.label` changes while `Player.vm-is-playing`. So a
@@ -147,7 +151,7 @@ Paths are under `crates/tunebirch-ui/ui/` unless they start with a crate.
 | `components/track-list/track-list-header.slint`, `components/{sort-pill-row,sort-menu-popup}.slint` | which field sorts, and which way |
 | `components/tab-bar.slint` | tab list and tabs |
 | `layout/sidebar.slint`, `components/nav-row.slint` | the navigation landmark and its entries |
-| `app-window.slint` | the content panel as `main`, the announcer's mount |
+| `app-window.slint` | `ShortcutScope` round the overlays too, so a control focused in one passes its keys there; the content panel as `main`; the announcer's mount |
 | `layout/now-playing-bar.slint`, `views/mini-player.slint`, `components/custom-titlebar.slint` | player regions, title bar |
 | `components/artwork-image.slint`, `now-playing/now-playing-cover.slint`, the backdrop stacks | pictures |
 | `components/context-menu.slint`, `track-list/track-context-menu.slint`, `rating-menu-row.slint`, `star-rating.slint`, `now-playing/{overflow-row,flyout-option,flyout-stepper,sleep-timer-flyout}.slint` | menu entries, the rating |
@@ -221,7 +225,8 @@ Duplication collapsed first:
    - Every toggle (shuffle, repeat, favorite, pin, the queue button and the like) takes a stable
      name, `accessible-checkable: true` and `accessible-checked`. Repeat's name carries its mode.
 6. **`screen-reader-focus.slint`** (new): `ScreenReaderFocus`, mounted first in each of the 16
-   elements carrying the button role, as Decisions says.
+   elements carrying the button role, as Decisions says; `app-window.slint` mounts the dialog, the
+   welcome card and the notifications inside `ShortcutScope`.
 7. **Translations**: `scripts/update-translations.py`, then every catalog finished: no empty
    `msgstr`, no `#, fuzzy`.
 8. **Docs**:
@@ -236,7 +241,7 @@ Duplication collapsed first:
      - alpha or `opacity` 0 stays exposed;
      - a `Text` takes its role and label by itself (`passes/lower_accessibility.rs:66-77`);
      - `accessible-expanded` is silent on Linux and can't be collapsed from Windows;
-     - a screen reader can focus a role, and a request nothing takes walks on.
+     - a screen reader can focus a role, not an element.
 
 **Hand checks on Linux** (KDE Plasma, `cargo mcp`, and Orca):
 - Through the MCP server, `query_element_descendants` with `matchElementAccessibleRole: Button`
@@ -376,7 +381,7 @@ sidebar and a tab bar read as on Linux, positions included.
 
 1. **Landmarks**:
    - `sidebar.slint`'s root is `navigation`;
-   - `app-window.slint`'s content panel (`:507`) is `main`, named with the page's sidebar name;
+   - `app-window.slint`'s content panel (`:506`) is `main`, named with the page's sidebar name;
    - `queue-panel.slint` is `complementary`, "Queue" (already a string);
    - `now-playing-bar.slint` and `mini-player.slint` are a `region`, "Player";
    - `custom-titlebar.slint` is `window-title-bar`.
@@ -437,7 +442,7 @@ pair. A flyout's opener reports expanded and opens on Expand.
    - mirrors of `TrackSpeech.label(Player.source-title, Player.source-subtitle)` and of
      `LibrarySettings.scans-finished`, a `changed` handler on each, since a global path takes none;
    - a one-shot `Timer` clearing the text.
-4. **`app-window.slint`**: the mount, beside `NotificationStack` (`:720`), outside `ShortcutScope`.
+4. **`app-window.slint`**: the mount, beside `NotificationStack` (`:719`), after both branches.
 5. **Translations**: "Library scan finished", as Phase 1.
 6. **Docs**:
    - `ui-patterns.md`: a new announcement goes through `LiveAnnouncer`, never a second live region;
