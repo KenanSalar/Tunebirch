@@ -13,6 +13,7 @@ component SidebarItem inherits NavRow {
     in property <int> index;
 
     selected: Nav.selected-index == root.index;
+    spoken-selected: root.selected && !Nav.now-playing-open;
     show-label: !Nav.sidebar-rail;
     // Expanded, a fraction of the width, so the icons drift outward as the sidebar is dragged.
     pad-left: Nav.sidebar-rail ? 4px : Nav.sidebar-expanded-w * 10%;

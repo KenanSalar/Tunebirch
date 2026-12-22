@@ -334,7 +334,7 @@ export component NowPlayingBar inherits Rectangle {
                     filled: Player.vm.track.is_favorite;
                     button-enabled: Player.vm.has_track;
                     tooltip-text: Player.vm.track.is_favorite ? @tr("Unfavorite") : @tr("Favorite");
-                    accessible-label: @tr("Favorite");
+                    accessible-label: @tr("In Favorites");
                     accessible-checkable: true;
                     accessible-checked: self.active;
                     clicked => { Player.toggle-favorite(); }

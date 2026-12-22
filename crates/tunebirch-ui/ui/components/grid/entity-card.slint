@@ -113,8 +113,10 @@ export component EntityCard inherits Rectangle {
 
     accessible-role: list-item;
     accessible-label: root.pending ? @tr("Loading…") : root.title;
-    accessible-description: SpokenText.joined(SpokenText.joined(root.subtitle, root.subtitle2),
-        root.play-count > 0 ? @tr("{n} play" | "{n} plays" % root.play-count) : "");
+    accessible-description: root.pending
+        ? ""
+        : SpokenText.joined(SpokenText.joined(root.subtitle, root.subtitle2),
+            root.play-count > 0 ? @tr("{n} play" | "{n} plays" % root.play-count) : "");
     accessible-enabled: root.enabled;
     accessible-item-index: root.row-index * root.columns + root.column-index;
     // Only while picked, or each unpicked card is read as "not selected".

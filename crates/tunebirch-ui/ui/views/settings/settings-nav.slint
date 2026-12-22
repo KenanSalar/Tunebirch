@@ -208,6 +208,7 @@ export component SettingsNav inherits Rectangle {
                             icon: root.icons[i];
                             label: label;
                             selected: i == root.selected-index;
+                            spoken-selected: self.selected && root.filter == "";
                             show-label: !root.compact;
                             pad-left: root.compact ? root.rail-inset : root.row-pad;
                             pad-right: root.compact ? root.rail-inset : root.row-pad;

@@ -99,16 +99,17 @@ Paths are under `crates/tunebirch-ui/ui/components/` unless stated.
   grid passes, and the grid's count is `GridPlaces.card-count`.
 - **A button mounted only under the pointer owes an always-mounted `HoverButton`** carrying its name,
   state and press, hidden through `visible`, the drawn one then being `accessible-role: none`.
-- **What is playing is spoken through `Player.spoken-source`**, never the drawn `source-*` strings,
-  which carry direction marks and "Unknown artist".
+- **A control named for what is playing takes `Player.spoken-source`**, never the drawn `source-*`
+  strings, which carry direction marks and "Unknown artist".
 - **Whatever a click does is bound to `accessible-action-default` too**, behind the same enabled
   test. A `SettingRow`'s `disabled` stops only the pointer, so the control in it tests that
   condition itself.
 - **A toggle keeps one name and says its state through `accessible-checkable` and
   `accessible-checked`**, and so does what one click opens and the next closes, never
   `accessible-expanded` (`slint-pitfalls.md`'s Accessibility). Repeat has a mode to say as well, so
-  its tooltip stays its name and it is checked while on. A button drawn as its next action (Play and
-  Pause, the sidebar's Expand and Collapse) is named for it and carries no state.
+  its tooltip stays its name and it is checked while on. A heart's name is "In Favorites", several
+  catalogs translating "Favorite" as the action. A button drawn as its next action (Play and Pause,
+  the sidebar's Expand and Collapse) is named for it and carries no state.
 - **Sorting** goes through `next_sort`, `persist_view_sort` and `persisted_sort`, and a view whose
   natural order is a synthetic field (`"position"`) through `next_sort_with_natural`. Where the
   order *is* the page, `sortable: false` instead. A sorted control's arrow and its spoken

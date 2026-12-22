@@ -313,6 +313,39 @@ msgstr "CUE dosyasından"
 msgid "Added {}"
 msgstr "Eklenme: {}"
 
+# Turkish doesn't pluralize a noun after a numeral, so both forms are the same.
+#: ui/components/dialog/duplicate-row.slint
+#: ui/components/grid/entity-card.slint ui/components/station-facts.slint
+#: ui/globals/hero-chips.slint
+msgid "{n} play"
+msgid_plural "{n} plays"
+msgstr[0] "{n} dinlenme"
+msgstr[1] "{n} dinlenme"
+
+# Turkish doesn't pluralize a noun after a numeral, so both forms are the same.
+#. Translators: a copy's rating, as a screen reader says it
+#: ui/components/dialog/duplicate-row.slint
+msgid "{n} star"
+msgid_plural "{n} stars"
+msgstr[0] "{n} yıldız"
+msgstr[1] "{n} yıldız"
+
+#. Translators: a state, not an action
+#: ui/components/dialog/duplicate-row.slint
+#: ui/components/dialog/smart-playlist-editor-body.slint
+#: ui/components/grid/card-favorite-button.slint
+#: ui/components/mini-player/mini-controls.slint
+#: ui/components/track-list/track-list-row.slint
+#: ui/layout/now-playing-bar.slint ui/views/now-playing-view.slint
+msgid "In Favorites"
+msgstr "Favorilerde"
+
+#: ui/components/dialog/duplicate-row.slint ui/views/my-library-view.slint
+msgid "{n} playlist"
+msgid_plural "{n} playlists"
+msgstr[0] "{n} çalma listesi"
+msgstr[1] "{n} çalma listesi"
+
 #: ui/components/dialog/duplicate-row.slint
 #: ui/components/dialog/kept-out-body.slint
 #: ui/components/now-playing/overflow-menu.slint
@@ -689,7 +722,7 @@ msgstr "Görsel seçmek için bu çalma listesine parça ekle."
 msgid "Select up to 4 tracks"
 msgstr "En fazla 4 parça seç"
 
-#. Translators: {} counts the covers a playlist's artwork is picked from
+#. Translators: {} numbers a cover offered as a playlist's artwork
 #: ui/components/dialog/playlist-mosaic-picker.slint
 msgid "Cover {}"
 msgstr "Kapak {}"
@@ -864,16 +897,6 @@ msgstr "Atlanan"
 #: ui/components/dialog/smart-playlist-editor-body.slint
 msgid "Date added"
 msgstr "Eklenme tarihi"
-
-#: ui/components/dialog/smart-playlist-editor-body.slint
-#: ui/components/grid/card-favorite-button.slint
-#: ui/components/mini-player/mini-controls.slint
-#: ui/components/now-playing/overflow-menu.slint
-#: ui/components/track-list/track-list-row.slint
-#: ui/layout/now-playing-bar.slint ui/views/now-playing-view.slint
-#: ui/views/settings/overflow-menu-section.slint
-msgid "Favorite"
-msgstr "Favoriye Ekle"
 
 #: ui/components/dialog/smart-playlist-editor-body.slint
 msgid "File size (bytes)"
@@ -1401,14 +1424,6 @@ msgstr "{} çalma listesini sil"
 msgid "Delete Playlist"
 msgstr "Çalma listesini sil"
 
-# Turkish doesn't pluralize a noun after a numeral, so both forms are the same.
-#: ui/components/grid/entity-card.slint ui/components/station-facts.slint
-#: ui/globals/hero-chips.slint
-msgid "{n} play"
-msgid_plural "{n} plays"
-msgstr[0] "{n} dinlenme"
-msgstr[1] "{n} dinlenme"
-
 #: ui/components/grid/genre-grid.slint ui/views/my-library-view.slint
 msgid "Genres"
 msgstr "Türler"
@@ -1501,6 +1516,13 @@ msgstr "Albüm arka planı: açık"
 #: ui/views/settings/mini-player-section.slint
 msgid "Album Backdrop"
 msgstr "Albüm arka planı"
+
+#: ui/components/mini-player/mini-controls.slint
+#: ui/components/now-playing/overflow-menu.slint
+#: ui/layout/now-playing-bar.slint
+#: ui/views/settings/overflow-menu-section.slint
+msgid "Favorite"
+msgstr "Favoriye Ekle"
 
 #: ui/components/mini-player/mini-controls.slint
 #: ui/components/now-playing/overflow-menu.slint
@@ -3315,12 +3337,6 @@ msgid "{n} genre"
 msgid_plural "{n} genres"
 msgstr[0] "{n} tür"
 msgstr[1] "{n} tür"
-
-#: ui/views/my-library-view.slint
-msgid "{n} playlist"
-msgid_plural "{n} playlists"
-msgstr[0] "{n} çalma listesi"
-msgstr[1] "{n} çalma listesi"
 
 #: ui/views/my-library-view.slint
 msgid "Filter tracks & albums…"

@@ -312,6 +312,37 @@ msgid "Added {}"
 msgstr "Προστέθηκε στις {}"
 
 #: ui/components/dialog/duplicate-row.slint
+#: ui/components/grid/entity-card.slint ui/components/station-facts.slint
+#: ui/globals/hero-chips.slint
+msgid "{n} play"
+msgid_plural "{n} plays"
+msgstr[0] "{n} αναπαραγωγή"
+msgstr[1] "{n} αναπαραγωγές"
+
+#. Translators: a copy's rating, as a screen reader says it
+#: ui/components/dialog/duplicate-row.slint
+msgid "{n} star"
+msgid_plural "{n} stars"
+msgstr[0] "{n} αστέρι"
+msgstr[1] "{n} αστέρια"
+
+#. Translators: a state, not an action
+#: ui/components/dialog/duplicate-row.slint
+#: ui/components/dialog/smart-playlist-editor-body.slint
+#: ui/components/grid/card-favorite-button.slint
+#: ui/components/mini-player/mini-controls.slint
+#: ui/components/track-list/track-list-row.slint
+#: ui/layout/now-playing-bar.slint ui/views/now-playing-view.slint
+msgid "In Favorites"
+msgstr "Στα αγαπημένα"
+
+#: ui/components/dialog/duplicate-row.slint ui/views/my-library-view.slint
+msgid "{n} playlist"
+msgid_plural "{n} playlists"
+msgstr[0] "{n} λίστα"
+msgstr[1] "{n} λίστες"
+
+#: ui/components/dialog/duplicate-row.slint
 #: ui/components/dialog/kept-out-body.slint
 #: ui/components/now-playing/overflow-menu.slint
 msgid "More"
@@ -686,7 +717,7 @@ msgstr "Προσθέστε κομμάτια στη λίστα για να επι
 msgid "Select up to 4 tracks"
 msgstr "Επιλέξτε έως 4 κομμάτια"
 
-#. Translators: {} counts the covers a playlist's artwork is picked from
+#. Translators: {} numbers a cover offered as a playlist's artwork
 #: ui/components/dialog/playlist-mosaic-picker.slint
 msgid "Cover {}"
 msgstr "Εξώφυλλο {}"
@@ -861,16 +892,6 @@ msgstr "Παραλείψεις"
 #: ui/components/dialog/smart-playlist-editor-body.slint
 msgid "Date added"
 msgstr "Ημερομηνία προσθήκης"
-
-#: ui/components/dialog/smart-playlist-editor-body.slint
-#: ui/components/grid/card-favorite-button.slint
-#: ui/components/mini-player/mini-controls.slint
-#: ui/components/now-playing/overflow-menu.slint
-#: ui/components/track-list/track-list-row.slint
-#: ui/layout/now-playing-bar.slint ui/views/now-playing-view.slint
-#: ui/views/settings/overflow-menu-section.slint
-msgid "Favorite"
-msgstr "Προσθήκη στα αγαπημένα"
 
 #: ui/components/dialog/smart-playlist-editor-body.slint
 msgid "File size (bytes)"
@@ -1398,13 +1419,6 @@ msgstr "Διαγραφή {} λιστών"
 msgid "Delete Playlist"
 msgstr "Διαγραφή λίστας"
 
-#: ui/components/grid/entity-card.slint ui/components/station-facts.slint
-#: ui/globals/hero-chips.slint
-msgid "{n} play"
-msgid_plural "{n} plays"
-msgstr[0] "{n} αναπαραγωγή"
-msgstr[1] "{n} αναπαραγωγές"
-
 #: ui/components/grid/genre-grid.slint ui/views/my-library-view.slint
 msgid "Genres"
 msgstr "Είδη"
@@ -1497,6 +1511,13 @@ msgstr "Φόντο άλμπουμ: ενεργό"
 #: ui/views/settings/mini-player-section.slint
 msgid "Album Backdrop"
 msgstr "Φόντο άλμπουμ"
+
+#: ui/components/mini-player/mini-controls.slint
+#: ui/components/now-playing/overflow-menu.slint
+#: ui/layout/now-playing-bar.slint
+#: ui/views/settings/overflow-menu-section.slint
+msgid "Favorite"
+msgstr "Προσθήκη στα αγαπημένα"
 
 #: ui/components/mini-player/mini-controls.slint
 #: ui/components/now-playing/overflow-menu.slint
@@ -3305,12 +3326,6 @@ msgid "{n} genre"
 msgid_plural "{n} genres"
 msgstr[0] "{n} είδος"
 msgstr[1] "{n} είδη"
-
-#: ui/views/my-library-view.slint
-msgid "{n} playlist"
-msgid_plural "{n} playlists"
-msgstr[0] "{n} λίστα"
-msgstr[1] "{n} λίστες"
 
 #: ui/views/my-library-view.slint
 msgid "Filter tracks & albums…"

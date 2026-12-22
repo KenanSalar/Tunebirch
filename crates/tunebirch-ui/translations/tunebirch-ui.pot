@@ -311,6 +311,37 @@ msgid "Added {}"
 msgstr ""
 
 #: ui/components/dialog/duplicate-row.slint
+#: ui/components/grid/entity-card.slint ui/components/station-facts.slint
+#: ui/globals/hero-chips.slint
+msgid "{n} play"
+msgid_plural "{n} plays"
+msgstr[0] ""
+msgstr[1] ""
+
+#. Translators: a copy's rating, as a screen reader says it
+#: ui/components/dialog/duplicate-row.slint
+msgid "{n} star"
+msgid_plural "{n} stars"
+msgstr[0] ""
+msgstr[1] ""
+
+#. Translators: a state, not an action
+#: ui/components/dialog/duplicate-row.slint
+#: ui/components/dialog/smart-playlist-editor-body.slint
+#: ui/components/grid/card-favorite-button.slint
+#: ui/components/mini-player/mini-controls.slint
+#: ui/components/track-list/track-list-row.slint
+#: ui/layout/now-playing-bar.slint ui/views/now-playing-view.slint
+msgid "In Favorites"
+msgstr ""
+
+#: ui/components/dialog/duplicate-row.slint ui/views/my-library-view.slint
+msgid "{n} playlist"
+msgid_plural "{n} playlists"
+msgstr[0] ""
+msgstr[1] ""
+
+#: ui/components/dialog/duplicate-row.slint
 #: ui/components/dialog/kept-out-body.slint
 #: ui/components/now-playing/overflow-menu.slint
 msgid "More"
@@ -685,7 +716,7 @@ msgstr ""
 msgid "Select up to 4 tracks"
 msgstr ""
 
-#. Translators: {} counts the covers a playlist's artwork is picked from
+#. Translators: {} numbers a cover offered as a playlist's artwork
 #: ui/components/dialog/playlist-mosaic-picker.slint
 msgid "Cover {}"
 msgstr ""
@@ -859,16 +890,6 @@ msgstr ""
 
 #: ui/components/dialog/smart-playlist-editor-body.slint
 msgid "Date added"
-msgstr ""
-
-#: ui/components/dialog/smart-playlist-editor-body.slint
-#: ui/components/grid/card-favorite-button.slint
-#: ui/components/mini-player/mini-controls.slint
-#: ui/components/now-playing/overflow-menu.slint
-#: ui/components/track-list/track-list-row.slint
-#: ui/layout/now-playing-bar.slint ui/views/now-playing-view.slint
-#: ui/views/settings/overflow-menu-section.slint
-msgid "Favorite"
 msgstr ""
 
 #: ui/components/dialog/smart-playlist-editor-body.slint
@@ -1397,13 +1418,6 @@ msgstr ""
 msgid "Delete Playlist"
 msgstr ""
 
-#: ui/components/grid/entity-card.slint ui/components/station-facts.slint
-#: ui/globals/hero-chips.slint
-msgid "{n} play"
-msgid_plural "{n} plays"
-msgstr[0] ""
-msgstr[1] ""
-
 #: ui/components/grid/genre-grid.slint ui/views/my-library-view.slint
 msgid "Genres"
 msgstr ""
@@ -1495,6 +1509,13 @@ msgstr ""
 #: ui/components/mini-player/mini-controls.slint
 #: ui/views/settings/mini-player-section.slint
 msgid "Album Backdrop"
+msgstr ""
+
+#: ui/components/mini-player/mini-controls.slint
+#: ui/components/now-playing/overflow-menu.slint
+#: ui/layout/now-playing-bar.slint
+#: ui/views/settings/overflow-menu-section.slint
+msgid "Favorite"
 msgstr ""
 
 #: ui/components/mini-player/mini-controls.slint
@@ -3301,12 +3322,6 @@ msgstr[1] ""
 #: ui/views/my-library-view.slint
 msgid "{n} genre"
 msgid_plural "{n} genres"
-msgstr[0] ""
-msgstr[1] ""
-
-#: ui/views/my-library-view.slint
-msgid "{n} playlist"
-msgid_plural "{n} playlists"
 msgstr[0] ""
 msgstr[1] ""
 

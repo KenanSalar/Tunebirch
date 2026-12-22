@@ -26,7 +26,7 @@ export component CardFavoriteButton inherits IconButton {
     fade: root.has-hover || root.card-hovered || (root.is-favorite && root.marks-kept) ? 1.0 : 0.0;
     animate fade { duration: Theme.dur-fast; easing: ease-in-out; }
 
-    accessible-label: @tr("Favorite");
+    accessible-label: @tr("In Favorites");
     accessible-checkable: true;
     accessible-checked: root.is-favorite;
 }

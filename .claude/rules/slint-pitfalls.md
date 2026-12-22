@@ -468,7 +468,8 @@ there, never in the `.slint`.
   Windows takes the plain press away for a Select (`is_invocable`, `accesskit_consumer`). So a row
   binds it to the condition `accessible-item-selected` reads. A selected row still can't be pressed
   from Narrator: AccessKit drops a Select on an item already selected (`set_selected`,
-  `accesskit_windows`).
+  `accesskit_windows`). So a nav row whose press still does something isn't selected to a screen
+  reader (`NavRow.spoken-selected`).
 
 - **A screen reader can focus a role, not an element.** The winit backend offers focus on every
   button, checkbox, combobox, list item, slider, spin box, tab and text input
@@ -487,11 +488,10 @@ there, never in the `.slint`.
   `adapter.rs`) unregisters the old children of a container going hidden by id, one a visible
   element now holds included. That element stays listed and answers "Unknown object", which no
   screenshot or MCP query shows: walk the AT-SPI tree after a page change.
-- **Inside a row or a list, nothing with a role is the root of an `if`, and a list behind an `if`
-  puts its role on a child of the branch** (`hover-button.slint`, `horizontal-card-strip.slint`). A
-  branch, like a repeated row, is a component whose root takes item index 0, so the same id reuse can
-  swap the two. libatspi then holds each as the other's parent, and Orca climbs them without end.
-  Hide the inner one with `visible`.
+- **The root of an `if` takes no role when the nearest role above it is on the root of a row or of
+  another branch**, the same id reuse swapping the two (`hover-button.slint` argues it): hide the
+  inner one with `visible`, or silence it. A list behind an `if` puts its role on a child of the
+  branch, its rows being roots too (`horizontal-card-strip.slint`).
 
 ## Filter boxes
 

@@ -1,6 +1,6 @@
 import { SpokenText } from "spoken-text.slint";
 
-// How a screen reader hears a track, the same from every list and from the bar.
+// How a screen reader hears a track.
 export global TrackSpeech {
     public pure function label(title: string, artist: string) -> string {
         return SpokenText.joined(title, artist);

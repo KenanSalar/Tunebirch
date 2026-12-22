@@ -396,7 +396,7 @@ export component TrackListRowItem inherits Rectangle {
                     width: 26px;
                     height: 100%;
                     button-enabled: root.enabled;
-                    accessible-label: @tr("Favorite");
+                    accessible-label: @tr("In Favorites");
                     accessible-checkable: true;
                     accessible-checked: root.row-data.is_favorite;
                     clicked => { root.toggle-favorite(); }

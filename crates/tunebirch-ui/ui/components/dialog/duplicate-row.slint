@@ -14,7 +14,7 @@ import { SkeletonLines } from "../skeleton.slint";
 import { TooltipSide } from "../tooltip.slint";
 import { DuplicateRowMenu } from "duplicates-menus.slint";
 
-// One thing a copy carries, as an icon and a figure.
+// One thing a copy carries, as an icon and a figure. The copy says it in words.
 component CarriedFact inherits HorizontalLayout {
     in property <string> icon;
     in property <string> label;
@@ -35,6 +35,7 @@ component CarriedFact inherits HorizontalLayout {
         color: Theme.subtext0;
         font-size: Theme.font-size-sm;
         vertical-alignment: center;
+        accessible-role: none;
     }
 }
 
@@ -169,10 +170,57 @@ component CopyRow inherits Rectangle {
     in property <length> trailing-room;
 
     property <bool> pending: root.row-data.pending;
+    property <bool> can-pick: !root.row-data.dismissed && root.row-data.removable;
     property <length> checkbox-w: 16px;
     // Where the text column starts, which the divider above it starts at too.
     property <length> text-x: Theme.pad-md + root.checkbox-w + Theme.pad-md;
     property <length> text-w: root.width - root.text-x - root.trailing-room;
+
+    property <bool> is-current: Player.vm.has_track && Player.vm.track.id == root.row-data.id;
+    // Translators: on the copy that is the current track, playing or paused.
+    property <string> current-label: root.is-current ? @tr("Now Playing") : "";
+    property <string> cue-sheet-label: root.row-data.removable ? "" : @tr("From a cue sheet");
+    property <string> added-label: root.row-data.added == ""
+        ? ""
+        // Translators: {} is the day the copy joined the library, as 2026-11-02.
+        : @tr("Added {}", root.row-data.added);
+
+    property <string> spoken-identity: SpokenText.joined(
+        SpokenText.joined(root.current-label, root.cue-sheet-label),
+        SpokenText.joined(root.row-data.format, root.row-data.release));
+    property <string> spoken-plays: root.row-data.plays > 0
+        ? @tr("{n} play" | "{n} plays" % root.row-data.plays)
+        : "";
+    property <string> spoken-rating: root.row-data.rating > 0
+        // Translators: a copy's rating, as a screen reader says it
+        ? @tr("{n} star" | "{n} stars" % root.row-data.rating)
+        : "";
+    // Translators: a state, not an action
+    property <string> spoken-favorite: root.row-data.favorite ? @tr("In Favorites") : "";
+    property <string> spoken-playlists: root.row-data.playlists > 0
+        ? @tr("{n} playlist" | "{n} playlists" % root.row-data.playlists)
+        : "";
+    property <string> spoken-carried: SpokenText.joined(
+        SpokenText.joined(
+            SpokenText.joined(root.spoken-plays, root.spoken-rating),
+            SpokenText.joined(root.spoken-favorite, root.spoken-playlists)),
+        SpokenText.joined(root.row-data.folder, root.added-label));
+
+    accessible-role: checkbox;
+    accessible-label: root.pending ? @tr("Loading…") : root.row-data.file_name;
+    accessible-description: root.pending
+        ? ""
+        : SpokenText.joined(root.spoken-identity, root.spoken-carried);
+    accessible-enabled: root.can-pick;
+    accessible-checkable: true;
+    accessible-checked: root.row-data.selected;
+    accessible-action-default => {
+        if (root.can-pick) {
+            DuplicatesUi.toggle(root.row-data.id);
+        }
+    }
+
+    ScreenReaderFocus {}
 
     background: Theme.surface0;
     border-bottom-left-radius: root.last-copy ? Theme.radius-md : 0px;
@@ -208,21 +256,11 @@ component CopyRow inherits Rectangle {
             Rectangle {
                 width: root.checkbox-w;
                 height: root.checkbox-w;
-                if !root.row-data.dismissed && root.row-data.removable: Rectangle {
-                    accessible-role: checkbox;
-                    accessible-label: root.row-data.file_name;
-                    accessible-checkable: true;
-                    accessible-checked: root.row-data.selected;
-                    accessible-action-default => { DuplicatesUi.toggle(root.row-data.id); }
-
-                    ScreenReaderFocus {}
-
-                    Checkbox {
-                        checked: root.row-data.selected;
-                        // The default border is the hover fill's own colour, so the box would
-                        // vanish under the pointer.
-                        unchecked-border: Theme.subtext0;
-                    }
+                if root.can-pick: Checkbox {
+                    checked: root.row-data.selected;
+                    // The default border is the hover fill's own colour, so the box would vanish
+                    // under the pointer.
+                    unchecked-border: Theme.subtext0;
                 }
             }
         }
@@ -241,23 +279,26 @@ component CopyRow inherits Rectangle {
                     font-size: Theme.font-size-row;
                     vertical-alignment: center;
                     overflow: elide;
+                    accessible-role: none;
                 }
                 // Remove holds back the player's track, paused too, so the list says which it is.
-                if Player.vm.has_track && Player.vm.track.id == root.row-data.id: MetaChip {
+                if root.is-current: MetaChip {
+                    accessible-role: none;
                     icon: "play_arrow";
-                    // Translators: on the copy that is the current track, playing or paused.
-                    text: @tr("Now Playing");
+                    text: root.current-label;
                     fill: Theme.card-control;
                     label-color: Theme.text;
                 }
                 // Says why the copy has no checkbox.
                 if !root.row-data.removable: MetaChip {
-                    text: @tr("From a cue sheet");
+                    accessible-role: none;
+                    text: root.cue-sheet-label;
                     fill: Theme.card-control;
                     label-color: Theme.text;
                 }
                 // Lossless first in the keeper order, so it is the format worth spotting.
                 if root.row-data.format != "": MetaChip {
+                    accessible-role: none;
                     text: root.row-data.format;
                     fill: root.row-data.lossless ? Theme.accent.with-alpha(0.18) : Theme.card-control;
                     label-color: root.row-data.lossless ? Theme.accent : Theme.text;
@@ -271,6 +312,7 @@ component CopyRow inherits Rectangle {
                     color: Theme.subtext0;
                     font-size: Theme.font-size-sm;
                     overflow: elide;
+                    accessible-role: none;
                 }
                 if root.row-data.plays > 0: CarriedFact {
                     icon: "play_arrow";
@@ -308,13 +350,14 @@ component CopyRow inherits Rectangle {
                         color: Theme.subtext0;
                         font-size: Theme.font-size-sm;
                         overflow: elide;
+                        accessible-role: none;
                     }
                 }
-                if root.row-data.added != "": Text {
-                    // Translators: {} is the day the copy joined the library, as 2026-11-02.
-                    text: @tr("Added {}", root.row-data.added);
+                if root.added-label != "": Text {
+                    text: root.added-label;
                     color: Theme.subtext0;
                     font-size: Theme.font-size-sm;
+                    accessible-role: none;
                 }
             }
         }

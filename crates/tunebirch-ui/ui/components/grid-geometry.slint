@@ -32,8 +32,7 @@ export component GridGeometry {
 }
 
 export global GridPlaces {
-    // The cards in a chunked grid, for its list's `accessible-item-count`: every row is full but
-    // the last. An empty grid is 0, its rows reading as empty ones.
+    // A chunked grid's cards, for its list's `accessible-item-count`, every row but the last full.
     public pure function card-count(rows: int, columns: int, last-row-cards: int) -> int {
         return rows > 0 ? (rows - 1) * columns + last-row-cards : 0;
     }

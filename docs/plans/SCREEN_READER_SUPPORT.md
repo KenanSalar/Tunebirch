@@ -1,7 +1,8 @@
 # Plan: screen reader support (#36)
 
 Status: Phases 1 to 3 are done. The Windows checks of 1 and 2 passed through UI Automation and
-Narrator, and Phase 3's Linux checks passed; its Windows ones are still to run. Phase 4 is next.
+Narrator. Phase 3's Linux checks passed, except the ones marked "still to run" below, which cover
+what changed after them; its Windows ones are still to run. Phase 4 is next.
 Each phase is ticked here in its own change. Windows checks use Narrator, which ships with Windows;
 NVDA isn't checked.
 
@@ -102,11 +103,12 @@ What keeps working:
   focus. So the element carrying the role takes a zero-size `ScreenReaderFocus` as its first child,
   off Tab's walk, its keys bubbling on to `ShortcutScope`, which holds the dialog, the welcome card
   and the notifications too. The checkboxes, dropdowns, sliders, list items and tabs take it as
-  well, as Phase 4's menu entries will; a switch joins with the Slint that fixes slint#15340. Slint leaves the focus on a destroyed item and drops it from one a clip other than
-  a scroller's hides, so a control that unmounts or is clipped away while focused (a pressed Clear,
-  the docked queue's Close, a row scrolled away) leaves the keys nowhere until focus moves again.
-  One whose top-left corner a clip cuts off, where `ScreenReaderFocus` sits, can't take the request
-  at all, which walks on to the next control.
+  well, as Phase 4's menu entries will; a switch joins with the Slint that fixes slint#15340. Slint
+  leaves the focus on a destroyed item and drops it from one a clip other than a scroller's hides,
+  so a control that unmounts or is clipped away while focused (a pressed Clear, the docked queue's
+  Close, a row scrolled away) leaves the keys nowhere until focus moves again. One whose top-left
+  corner a clip cuts off, where `ScreenReaderFocus` sits, can't take the request at all, which walks
+  on to the next control.
 - **A row's position is `accessible-item-index` and `accessible-item-count`, never a string.** The
   screen reader says "12 of 4,302" in its own language (`accesskit_atspi_common/node.rs:395-402`).
   Orca says it only with its "speak position in set" option on, which starts off, and its "List with
@@ -116,9 +118,12 @@ What keeps working:
   out rather than read as unknown. `SpokenText.joined` under it holds the one joining string, which
   cards and lyrics use too. What is playing goes through `Player.spoken-source`, the drawn
   `source-*` strings carrying direction marks and "Unknown artist".
-- **A button inside a row is read with it**: Orca adds "Favorite, toggle button, not pressed" to each
-  track row and "Remove from Queue, button" to each queue row. Beside the row instead, the button
-  would double the stops down a list.
+- **A button inside a row is read with it**: Orca adds "In Favorites, toggle button, not pressed" to
+  each track row and "Remove from Queue, button" to each queue row. Beside the row instead, the
+  button would double the stops down a list.
+- **A heart is named "In Favorites"**, and so are that fact about a duplicate copy and the smart
+  playlist editor's field. Greek, Spanish, Italian, Brazilian Portuguese and Turkish translate the
+  heart's tooltip, "Favorite", as "Add to favorites", which is wrong for a state.
 - **A card works out its own place.** Seven grids each hold a `ListView` and share only
   `EntityCard`, so the card takes its row, its column and the columns of a full row, and
   `GridPlaces.card-count` gives the list's count: whole rows times the columns, plus the last row's
@@ -129,9 +134,13 @@ What keeps working:
   library. On Windows it would also cost each row its plain press
   (`accesskit_consumer/node.rs:674-689`). Left over: a picked row can't be played from Narrator
   until it is unpicked, AccessKit dropping a Select on an item already selected
-  (`accesskit_windows/node.rs`, `set_selected`). Tabs stay selectable, Orca saying nothing there.
-- **A row whose click ticks it is a checkbox**: the two playlist pickers, their Select all, and the
-  mosaic picker's covers. It is Phase 2's rule, and it presses both ways on Windows.
+  (`accesskit_windows/node.rs`, `set_selected`). The current sidebar and Settings entries aren't
+  selected while a press on them still does something, closing Now Playing or ending a search. Tabs
+  stay selectable, Orca saying nothing there. So Narrator's press on the current tab doesn't clear
+  its filter as a click does; the search box's Clear button does.
+- **A row whose click ticks it is a checkbox**: the two playlist pickers, their Select all, the
+  mosaic picker's covers and the duplicate finder's copies. It is Phase 2's rule, and it presses
+  both ways on Windows.
 - **The duplicate finder's rows give no place**, its list counting headers and copies alike. The Top
   Result is a button, being one card and no list.
 - **Regions:** the sidebar is `navigation`, the content panel `main` (named with the page's sidebar
@@ -382,8 +391,8 @@ stopped at that minimum would arrive as 0.
      `accessible-description` is `TrackSpeech.details`.
    - Its index, its selection, and a default action playing it as a double-click does.
    - The cell texts (`track-list-cell.slint`, `track-title.slint`) go silent. The drawn heart is
-     mounted only under the pointer, so a `HoverButton` carries "Favorite", its state and its press.
-     It is hidden through `visible`, an `if` having let Orca hang (`slint-pitfalls.md`).
+     mounted only under the pointer, so a `HoverButton` carries "In Favorites", its state and its
+     press. It is hidden through `visible`, an `if` having let Orca hang (`slint-pitfalls.md`).
    - A file with no database row has the id "nothing playing" has, so `playing` tests for it.
 4. **`queue-row.slint`** and **`queue-panel.slint`**: the same, with the queue's index, its count,
    and playing as `row-index == Queue.current-index`. A `HoverButton` carries "Remove from Queue".
@@ -404,7 +413,8 @@ stopped at that minimum would arrive as 0.
    - list items: `now-playing/up-next-list.slint`, `dialog/pick-list.slint`,
      `dialog/kept-out-body.slint` (no press, having no click), `dialog/duplicate-row.slint`'s
      headers, the timing editor's `timing-row.slint`, `views/browse/folder-row.slint`;
-   - checkboxes: `dialog/selectable-picker.slint`'s rows and Select all, and the covers in
+   - checkboxes: `dialog/selectable-picker.slint`'s rows and Select all, the copies in
+     `dialog/duplicate-row.slint`, unavailable where one can't be picked, and the covers in
      `dialog/playlist-mosaic-picker.slint`, named "Cover 1" and on, a candidate being only a path;
    - lyric lines: list items described by their romanization and translation. A synced one seeks
      through `Lyrics.seek-to-row`, the click finding its line by position.
@@ -426,12 +436,17 @@ stopped at that minimum would arrive as 0.
   - an album card's index is `row * columns + column`, and the grid's count is the filtered total, a
     short last row included;
   - `Default_` plays a row, opens a card, picks a tab and seeks from a synced lyric line;
-  - "Favorite" and "Remove from Queue" work with the pointer elsewhere.
+  - "In Favorites" and "Remove from Queue" work with the pointer elsewhere.
 - Orca on Songs at 50k tracks, its "speak position in set" option on: arrowing through rows reads
   "Hey Jude, The Beatles, 12 of 50,000", with no "not selected". The collapsed sidebar reads its
   names, a tab bar reads "Albums, tab, 2 of 4", and a sorted header which way it sorts.
+- Orca, still to run: a duplicate copy is a checkbox reading its file name and what its row draws,
+  and moving through the finder doesn't hang. A favorite's heart reads "In Favorites, toggle button,
+  pressed". The current sidebar entry isn't selected while Now Playing is open, nor the current
+  Settings category during a search.
 - By eye, unchanged: a track row's heart, the queue's remove button, the sort arrows, the tab bar's
-  compact flip, the collapsed sidebar.
+  compact flip and the collapsed sidebar. Still to run: the duplicate finder's copies, and the three
+  chip groups in Settings ▸ Window.
 - AT-SPI: no row, card or tab answers "Unknown object" after moving between pages, lists nesting as
   the chip groups do (Out of scope), and none ends up its own ancestor in libatspi, which hangs Orca.
 - Memory, release builds of this branch and `main`, `/usr/bin/time -v`:
@@ -440,7 +455,8 @@ stopped at that minimum would arrive as 0.
 
 **Hand checks on Windows 11** (Narrator, after the pull): a track row, a card, the
 sidebar and a tab bar read as on Linux, positions included, and an unpicked row plays from
-Narrator's own press.
+Narrator's own press. That press on the current sidebar entry closes Now Playing, and on the current
+Settings category it ends a search.
 
 ## Phase 4: regions, pictures, menus and dialogs
 
