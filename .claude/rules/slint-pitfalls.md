@@ -492,10 +492,10 @@ there, never in the `.slint`.
   (`WindowInner`, `i-slint-core/window.rs`), so a popup entry leaning on it acts and leaves its menu
   up. The entry closes the popup itself, a second `close()` doing nothing.
 
-- **Orca speaks every change of the focused control's `accessible-description` and Narrator none**, so
-  a countdown bound there is read out each second. Freeze one that moves by itself
-  (`OverflowMenu.sleep-left-at-open`). What a press should be heard to change is bound there and is
-  a live region on Windows only, or Orca says it twice (`FlyoutStepper`).
+- **Orca speaks every change of the focused control's `accessible-description` and Narrator none.**
+  So Orca reads a countdown bound there each second: freeze one that moves by itself
+  (`OverflowMenu.sleep-left-at-open`). Bind there what a press should be heard to change, and show it
+  in a `Text` that is a live region on Windows only, or Orca says it twice (`FlyoutStepper`).
 
 - **Narrator says a slider's value as a percentage of its range**, 3 of 5 stars as "60%", whatever
   the unit.

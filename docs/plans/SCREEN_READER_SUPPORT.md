@@ -24,7 +24,7 @@ title is announced when it appears.
 After this lands:
 - Every button, switch, chip, slider, dropdown, tab, menu entry, card and row is read by name and
   kind: "Next, button", "Gapless Playback, switch, on" (on Linux "toggle button, pressed"),
-  "Crossfade duration, slider, 2.5".
+  "Crossfade duration, slider, 2.5" on Linux (Narrator says a percentage).
 - An icon-only button's name is its tooltip's words. One without a tooltip gets a name and still
   no tooltip.
 - A toggle in the bar is a button that says whether it's pressed: "Shuffle, toggle button,
@@ -86,13 +86,13 @@ What keeps working:
   (`accesskit.rs:929-932`).
 - **A slider speaks a bare number in its setting's unit.** Slint's bridge parses the value as a
   number and AT-SPI carries nothing else, so the unit stays in the readout beside it, a text of its
-  own. The number is written with a point whatever the locale, or the bridge can't parse it, and a
-  step is whole for the same reason. While a screen reader is on the seek slider its value holds
-  until a seek, a restart or a new track moves it, Orca speaking every change. A step arrives as a
-  number worked out from that held value and stopped at the bounds, so the slider applies it to the
-  live position instead. Asking for exactly 0:00 while the held value is within a step of it counts
-  as a step back. A UI Automation client focuses the slider again before each value it sets, so the
-  held value outlasts that too.
+  own. Narrator says the number as a percentage of the slider's range. The number is written
+  with a point whatever the locale, or the bridge can't parse it, and a step is whole for the same
+  reason. While a screen reader is on the seek slider its value holds until a seek, a restart or a
+  new track moves it, Orca speaking every change. A step arrives as a number worked out from that
+  held value and stopped at the bounds, so the slider applies it to the live position instead. Asking
+  for exactly 0:00 while the held value is within a step of it counts as a step back. A UI Automation
+  client focuses the slider again before each value it sets, so the held value outlasts that too.
 - **A dropdown's value is its trigger's text**, a selected `list-item`, AT-SPI carrying no text for
   a combo box and Orca reading its one selected child. So its options are radio buttons, checked
   and never selected. Narrator reads the value once on landing, and the selected item after it when
@@ -583,7 +583,8 @@ buttons having become readable after the checks above.
 4. **`app-window.slint`**: the mount, beside `NotificationStack` (`:719`), after both branches.
 5. **Translations**: "Library scan finished", as Phase 1.
 6. **Docs**:
-   - `ui-patterns.md`: a new announcement goes through `LiveAnnouncer`, never a second live region;
+   - `ui-patterns.md`: what happens on its own is announced through `LiveAnnouncer`, never a live
+     region of its own, a notice and a dialog's title excepted;
    - `README.md`'s features gain screen reader support, its reach today and the two upstream gaps;
    - the `//!` of `state/scan.rs` gains the origin.
 
