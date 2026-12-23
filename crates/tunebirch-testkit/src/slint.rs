@@ -82,23 +82,16 @@ pub fn element_head(src: &str, open: usize) -> Option<ElementHead<'_>> {
 /// The value a block's `body` binds `name` to itself, by `:`, `<=>` or `=>`, up to its `;`. A
 /// child's own binding doesn't answer for the block, nor does a declaration with no default.
 pub fn own_binding<'a>(body: &'a str, name: &str) -> Option<&'a str> {
-    let bytes = body.as_bytes();
-    let mut depth = 0usize;
-    for (at, byte) in outside_strings(bytes) {
-        match byte {
-            b'{' => depth += 1,
-            b'}' => depth = depth.saturating_sub(1),
-            _ if depth == 0 && bytes[at..].starts_with(name.as_bytes()) => {
-                let continues_a_name = body[..at]
-                    .ends_with(|c: char| c.is_ascii_alphanumeric() || matches!(c, '-' | '_' | '.'));
-                if !continues_a_name && let Some(value) = bound_value(&body[at + name.len()..]) {
-                    return Some(value);
-                }
-            }
-            _ => {}
-        }
-    }
-    None
+    outside_strings(body.as_bytes())
+        .filter(|&(at, _)| name_starts_at(body, name, at))
+        .filter(|&(at, _)| at_own_depth(body, at))
+        .find_map(|(at, _)| bound_value(&body[at + name.len()..]))
+}
+
+/// Whether `name` is spelled at byte `at` of `src`, and not as the tail of a longer name or a path.
+fn name_starts_at(src: &str, name: &str, at: usize) -> bool {
+    src.as_bytes()[at..].starts_with(name.as_bytes())
+        && !src[..at].ends_with(|c: char| c.is_ascii_alphanumeric() || matches!(c, '-' | '_' | '.'))
 }
 
 /// The value after a binding's name, `None` where what follows binds nothing.

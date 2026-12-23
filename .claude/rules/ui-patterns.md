@@ -56,13 +56,14 @@ Paths are under `crates/tunebirch-ui/ui/components/` unless stated.
 - **Rounded edges.** `EdgeOutline` strokes inside a rounded clip; `RoundedFrame` rounds a panel
   without one, only over an opaque fill of exactly its `ground`; `TuckedFill` fills under a host's
   own rounded stroke.
-- **Settings.** `SectionCard`, `SettingRow`, `ChipGroup` for a short preset set and `ChoiceList`
-  for a long one, `ColorDotGrid`, `SettingSlider`, `PreampSlider`, `JobProgress` for a background
-  job's bar, status and one action (`ScanProgress` and `RgMeasureProgress` bind it),
-  `HeardDeviceRow` heading a card whose settings each device keeps (`HeardDeviceText` for a
-  dialog's own row), and per effect a `settings/*-controls.slint` plus a `*Text` global shared by
-  its card and its dialog. `ParametricBands` is the equalizer's band list, card and dialog alike,
-  and `Dialog.open-parametric-import` the one import of a parametric file, its destination the
+- **Settings.** `SectionCard`, `SettingRow`, `SettingToggleRow` for a row whose control is a switch,
+  `ChipGroup` for a short preset set and `ChoiceList` for a long one, `ColorDotGrid`,
+  `SettingSlider`, `PreampSlider`, `JobProgress` for a background job's bar, status and one action
+  (`ScanProgress` and `RgMeasureProgress` bind it), `HeardDeviceRow` heading a card whose settings
+  each device keeps (`HeardDeviceText` for a dialog's own row), and per effect a
+  `settings/*-controls.slint` plus a `*Text` global shared by its card and its dialog.
+  `ParametricBands` is the equalizer's band list, card and dialog alike, and
+  `Dialog.open-parametric-import` the one import of a parametric file, its destination the
   headphone correction or those bands.
 
 ## Contracts
@@ -211,8 +212,9 @@ tests pin its own copy, so a fourth tabbed page owes the same tests.
 - **A row's label and description are declared once**, read by both the row and `row-visible`, or a
   reworded description stops matching its own row; a toggle whose sub-rows hang off it owes each
   sub-row's pair. Nothing enforces this.
-- **The same pair names the row's control**, `accessible-label: parent.label` and
-  `accessible-description: parent.description` in the control's mount, and a row binding `disabled`
-  gives it `enabled: !parent.disabled`. The welcome card's rows work the same way.
+- **The same pair names the row's control.** `SettingToggleRow` wires its switch to the row. Any
+  other control's mount spells `accessible-label: parent.label` and `accessible-description:
+  parent.description`, plus `enabled: !parent.disabled` where the row binds `disabled`, and the
+  welcome card's rows spell theirs too, switches included.
 - **Geometry is `SettingsPage`'s and nothing in a card measures**: the view publishes `body-avail`,
   the global derives `card-w`, and controls wrap at their drawn width.

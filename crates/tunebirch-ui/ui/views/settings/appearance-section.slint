@@ -4,9 +4,8 @@ import { Dialog, DialogKind } from "../../globals/dialog.slint";
 import { SettingsPage } from "../../globals/settings-page.slint";
 import { SectionCard } from "../../components/settings/section-card.slint";
 import { SectionDivider } from "../../components/settings/section-divider.slint";
-import { SettingRow } from "../../components/settings/setting-row.slint";
 import { SettingRowStacked } from "../../components/settings/setting-row-stacked.slint";
-import { ToggleSwitch } from "../../components/settings/toggle-switch.slint";
+import { SettingToggleRow } from "../../components/settings/setting-toggle-row.slint";
 import { ChipGroup } from "../../components/settings/chip-group.slint";
 import { ColorDotGrid } from "../../components/settings/color-dot-grid.slint";
 
@@ -105,16 +104,12 @@ export component AppearanceSection inherits Rectangle {
 
         // On, no swatch is checked; picking one turns it off, so a colour is one click either way.
         if root.any-above-follow-artwork && root.show-follow-artwork: SectionDivider {}
-        if root.show-follow-artwork: SettingRow {
+        if root.show-follow-artwork: SettingToggleRow {
             icon: "image";
             label: root.follow-artwork-label;
             description: root.follow-artwork-desc;
-            ToggleSwitch {
-                accessible-label: parent.label;
-                accessible-description: parent.description;
-                checked <=> Settings.accent-follows-artwork;
-                toggled(v) => { Settings.accent-follows-artwork-changed(v); }
-            }
+            checked <=> Settings.accent-follows-artwork;
+            toggled(v) => { Settings.accent-follows-artwork-changed(v); }
         }
 
         // Swatches are per-(theme, variant); Rust computes the brush list.
@@ -164,25 +159,21 @@ export component AppearanceSection inherits Rectangle {
         // stack painting the other's colours. Raising the flag at boot is also what lets the blur
         // half go unbuilt — the cost the setting is for.
         if root.any-above-backdrop && root.show-backdrop: SectionDivider {}
-        if root.show-backdrop: SettingRow {
+        if root.show-backdrop: SettingToggleRow {
             icon: "tonality";
             label: root.backdrop-label;
             description: root.backdrop-desc;
-            ToggleSwitch {
-                accessible-label: parent.label;
-                accessible-description: parent.description;
-                checked: root.aurora-backdrop;
-                manual: true;
-                toggled(new-value) => {
-                    Dialog.kind = DialogKind.restart-backdrop;
-                    Dialog.target-id = new-value ? 1 : 0;
-                    Dialog.title = @tr("Restart Required");
-                    Dialog.message = @tr("Changing the backdrop style requires restarting Tunebirch. Restart now?");
-                    Dialog.confirm-label = @tr("Restart");
-                    Dialog.cancel-label = @tr("Cancel");
-                    Dialog.destructive = false;
-                    Dialog.open = true;
-                }
+            checked: root.aurora-backdrop;
+            manual: true;
+            toggled(new-value) => {
+                Dialog.kind = DialogKind.restart-backdrop;
+                Dialog.target-id = new-value ? 1 : 0;
+                Dialog.title = @tr("Restart Required");
+                Dialog.message = @tr("Changing the backdrop style requires restarting Tunebirch. Restart now?");
+                Dialog.confirm-label = @tr("Restart");
+                Dialog.cancel-label = @tr("Cancel");
+                Dialog.destructive = false;
+                Dialog.open = true;
             }
         }
     }

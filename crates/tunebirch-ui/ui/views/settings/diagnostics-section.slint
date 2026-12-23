@@ -3,8 +3,8 @@ import { SettingsPage } from "../../globals/settings-page.slint";
 import { SectionCard } from "../../components/settings/section-card.slint";
 import { SectionDivider } from "../../components/settings/section-divider.slint";
 import { SettingRow } from "../../components/settings/setting-row.slint";
+import { SettingToggleRow } from "../../components/settings/setting-toggle-row.slint";
 import { SectionButton } from "../../components/settings/section-button.slint";
-import { ToggleSwitch } from "../../components/settings/toggle-switch.slint";
 
 // What to hand over when something goes wrong, and the switch that decides how
 // much of it there is. The first two rows reach the same folder — log files and
@@ -72,16 +72,12 @@ export component DiagnosticsSection inherits Rectangle {
         }
 
         if (root.show-logs || root.show-report) && root.show-verbose: SectionDivider {}
-        if root.show-verbose: SettingRow {
+        if root.show-verbose: SettingToggleRow {
             icon: "tune";
             label: root.verbose-label;
             description: root.verbose-desc;
-            ToggleSwitch {
-                accessible-label: parent.label;
-                accessible-description: parent.description;
-                checked <=> Settings.verbose-logging;
-                toggled(v) => { Settings.verbose-logging-changed(v); }
-            }
+            checked <=> Settings.verbose-logging;
+            toggled(v) => { Settings.verbose-logging-changed(v); }
         }
     }
 }

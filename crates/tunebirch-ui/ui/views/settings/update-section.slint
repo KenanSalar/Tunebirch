@@ -4,9 +4,9 @@ import { UpdaterUi } from "../../globals/updater.slint";
 import { SectionCard } from "../../components/settings/section-card.slint";
 import { SectionDivider } from "../../components/settings/section-divider.slint";
 import { SettingRow } from "../../components/settings/setting-row.slint";
+import { SettingToggleRow } from "../../components/settings/setting-toggle-row.slint";
 import { SectionButton } from "../../components/settings/section-button.slint";
 import { ProgressBar } from "../../components/settings/progress-bar.slint";
-import { ToggleSwitch } from "../../components/settings/toggle-switch.slint";
 
 // The Software Updates row is always drawn; the rest stack under it on exclusive conditions read
 // straight off `UpdaterUi`. Search visibility follows `language-section.slint`, each row
@@ -82,16 +82,12 @@ export component UpdateSection inherits Rectangle {
         // The one control for a task that otherwise runs unannounced from the first launch. The
         // welcome card discloses it too, but a setting needs a permanent home.
         if root.show-software && root.show-auto-check: SectionDivider {}
-        if root.show-auto-check: SettingRow {
+        if root.show-auto-check: SettingToggleRow {
             icon: "update";
             label: root.auto-check-label;
             description: root.auto-check-desc;
-            ToggleSwitch {
-                accessible-label: parent.label;
-                accessible-description: parent.description;
-                checked <=> UpdaterUi.auto-check-enabled;
-                toggled(v) => { UpdaterUi.auto-check-changed(v); }
-            }
+            checked <=> UpdaterUi.auto-check-enabled;
+            toggled(v) => { UpdaterUi.auto-check-changed(v); }
         }
 
         // Directly under the software row, so it's clear at once why the action

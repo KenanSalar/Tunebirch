@@ -4,9 +4,8 @@ import { SettingsPage } from "../../globals/settings-page.slint";
 import { MiniPlayer } from "../../globals/shell.slint";
 import { SectionCard } from "../../components/settings/section-card.slint";
 import { SectionDivider } from "../../components/settings/section-divider.slint";
-import { SettingRow } from "../../components/settings/setting-row.slint";
 import { SettingRowStacked } from "../../components/settings/setting-row-stacked.slint";
-import { ToggleSwitch } from "../../components/settings/toggle-switch.slint";
+import { SettingToggleRow } from "../../components/settings/setting-toggle-row.slint";
 import { ChipGroup } from "../../components/settings/chip-group.slint";
 
 // What the compact player shows once the window shrinks into it. Its own card rather than rows in
@@ -64,16 +63,12 @@ export component MiniPlayerSection inherits Rectangle {
 
         // The same switch as the miniplayer's own button, both writing the global and handing
         // Rust the one callback that mirrors, seeds or releases the artwork, and persists.
-        if root.show-backdrop: SettingRow {
+        if root.show-backdrop: SettingToggleRow {
             icon: "tonality";
             label: root.backdrop-label;
             description: root.backdrop-desc;
-            ToggleSwitch {
-                accessible-label: parent.label;
-                accessible-description: parent.description;
-                checked <=> MiniPlayer.backdrop-shown;
-                toggled(on) => { MiniPlayer.set-backdrop-shown(on); }
-            }
+            checked <=> MiniPlayer.backdrop-shown;
+            toggled(on) => { MiniPlayer.set-backdrop-shown(on); }
         }
     }
 }

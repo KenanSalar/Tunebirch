@@ -1,9 +1,8 @@
 import { SettingsPage } from "../../globals/settings-page.slint";
 import { Equalizer, EqualizerMode } from "../../globals/audio.slint";
 import { SectionCard } from "../../components/settings/section-card.slint";
-import { SettingRow } from "../../components/settings/setting-row.slint";
 import { SettingRowStacked } from "../../components/settings/setting-row-stacked.slint";
-import { ToggleSwitch } from "../../components/settings/toggle-switch.slint";
+import { SettingToggleRow } from "../../components/settings/setting-toggle-row.slint";
 import { EqualizerText, EqModeChips, EqPresetPicker, EqPreampSlider, EqBandStrip } from "../../components/settings/equalizer-controls.slint";
 import { ParametricBands } from "../../components/settings/parametric-bands.slint";
 import { HeardDeviceRow, HeardDeviceText } from "../../components/settings/heard-device-row.slint";
@@ -42,16 +41,12 @@ export component EqualizerSection inherits Rectangle {
 
         HeardDeviceRow { }
 
-        SettingRow {
+        SettingToggleRow {
             icon: "graphic_eq";
             label: EqualizerText.enable-label;
             description: EqualizerText.enable-desc;
-            ToggleSwitch {
-                accessible-label: parent.label;
-                accessible-description: parent.description;
-                checked <=> Equalizer.enabled;
-                toggled(v) => { Equalizer.set-enabled(v); }
-            }
+            checked <=> Equalizer.enabled;
+            toggled(v) => { Equalizer.set-enabled(v); }
         }
 
         if root.show-details: SettingRowStacked {

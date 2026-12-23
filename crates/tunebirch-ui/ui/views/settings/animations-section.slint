@@ -3,9 +3,8 @@ import { SettingsPage } from "../../globals/settings-page.slint";
 import { Visualizer } from "../../globals/audio.slint";
 import { SectionCard } from "../../components/settings/section-card.slint";
 import { SectionDivider } from "../../components/settings/section-divider.slint";
-import { SettingRow } from "../../components/settings/setting-row.slint";
 import { SettingRowStacked } from "../../components/settings/setting-row-stacked.slint";
-import { ToggleSwitch } from "../../components/settings/toggle-switch.slint";
+import { SettingToggleRow } from "../../components/settings/setting-toggle-row.slint";
 import { ChipGroup } from "../../components/settings/chip-group.slint";
 import { VizStylePresets } from "../../components/now-playing/flyout-presets.slint";
 
@@ -66,16 +65,12 @@ export component AnimationsSection inherits Rectangle {
         // Binds `Visualizer` directly rather than mirroring its flags onto `Settings`, since it
         // owns its own state and callbacks, as `Equalizer` does. Both two-way bindings have
         // landed the value by the time the callback fires, so the callbacks only persist.
-        if root.show-visualizer: SettingRow {
+        if root.show-visualizer: SettingToggleRow {
             icon: "bar_chart";
             label: root.visualizer-label;
             description: root.visualizer-desc;
-            ToggleSwitch {
-                accessible-label: parent.label;
-                accessible-description: parent.description;
-                checked <=> Visualizer.enabled;
-                toggled(v) => { Visualizer.set-enabled(v); }
-            }
+            checked <=> Visualizer.enabled;
+            toggled(v) => { Visualizer.set-enabled(v); }
         }
         if root.show-visualizer && root.show-viz-style: SectionDivider {}
 

@@ -3,7 +3,7 @@ import { SettingsPage } from "../../globals/settings-page.slint";
 import { SectionCard } from "../../components/settings/section-card.slint";
 import { SectionDivider } from "../../components/settings/section-divider.slint";
 import { SettingRow } from "../../components/settings/setting-row.slint";
-import { ToggleSwitch } from "../../components/settings/toggle-switch.slint";
+import { SettingToggleRow } from "../../components/settings/setting-toggle-row.slint";
 
 // Rich Presence: a master toggle, a live status line, and two sub-options once
 // enabled. Simpler than the scrobbling section because Discord needs no
@@ -43,16 +43,12 @@ export component DiscordSection inherits Rectangle {
     if has-matches: SectionCard {
         title: root.card-title;
 
-        if root.show-discord: SettingRow {
+        if root.show-discord: SettingToggleRow {
             icon: "chat";
             label: root.enable-label;
             description: root.enable-desc;
-            ToggleSwitch {
-                accessible-label: parent.label;
-                accessible-description: parent.description;
-                checked <=> Settings.discord-rpc-enabled;
-                toggled(v) => { Settings.discord-rpc-enabled-changed(v); }
-            }
+            checked <=> Settings.discord-rpc-enabled;
+            toggled(v) => { Settings.discord-rpc-enabled-changed(v); }
         }
 
         if root.show-discord: SettingRow {
@@ -65,28 +61,20 @@ export component DiscordSection inherits Rectangle {
 
         if root.show-discord && Settings.discord-rpc-enabled: SectionDivider {}
 
-        if root.show-discord && Settings.discord-rpc-enabled: SettingRow {
+        if root.show-discord && Settings.discord-rpc-enabled: SettingToggleRow {
             icon: "image";
             label: root.artwork-label;
             description: root.artwork-desc;
-            ToggleSwitch {
-                accessible-label: parent.label;
-                accessible-description: parent.description;
-                checked <=> Settings.discord-rpc-artwork;
-                toggled(v) => { Settings.discord-rpc-artwork-changed(v); }
-            }
+            checked <=> Settings.discord-rpc-artwork;
+            toggled(v) => { Settings.discord-rpc-artwork-changed(v); }
         }
 
-        if root.show-discord && Settings.discord-rpc-enabled: SettingRow {
+        if root.show-discord && Settings.discord-rpc-enabled: SettingToggleRow {
             icon: "pause";
             label: root.paused-label;
             description: root.paused-desc;
-            ToggleSwitch {
-                accessible-label: parent.label;
-                accessible-description: parent.description;
-                checked <=> Settings.discord-rpc-hide-when-paused;
-                toggled(v) => { Settings.discord-rpc-hide-when-paused-changed(v); }
-            }
+            checked <=> Settings.discord-rpc-hide-when-paused;
+            toggled(v) => { Settings.discord-rpc-hide-when-paused-changed(v); }
         }
     }
 }

@@ -1,8 +1,7 @@
 import { Settings } from "../../settings.slint";
 import { SettingsPage } from "../../globals/settings-page.slint";
 import { SectionCard } from "../../components/settings/section-card.slint";
-import { SettingRow } from "../../components/settings/setting-row.slint";
-import { ToggleSwitch } from "../../components/settings/toggle-switch.slint";
+import { SettingToggleRow } from "../../components/settings/setting-toggle-row.slint";
 
 // One toggle row. Search visibility follows `language-section.slint`.
 export component FileWatchingSection inherits Rectangle {
@@ -30,16 +29,12 @@ export component FileWatchingSection inherits Rectangle {
     if has-matches: SectionCard {
         title: root.card-title;
 
-        if root.show-watch: SettingRow {
+        if root.show-watch: SettingToggleRow {
             icon: "visibility";
             label: root.watch-label;
             description: root.watch-desc;
-            ToggleSwitch {
-                accessible-label: parent.label;
-                accessible-description: parent.description;
-                checked <=> Settings.watch-for-file-changes;
-                toggled(v) => { Settings.watch-for-file-changes-changed(v); }
-            }
+            checked <=> Settings.watch-for-file-changes;
+            toggled(v) => { Settings.watch-for-file-changes-changed(v); }
         }
     }
 }

@@ -6,9 +6,8 @@ import { ImportDestination } from "../../globals/parametric-import.slint";
 import { Dialog, DialogKind } from "../../globals/dialog.slint";
 import { SectionButton } from "../../components/settings/section-button.slint";
 import { SectionCard } from "../../components/settings/section-card.slint";
-import { SettingRow } from "../../components/settings/setting-row.slint";
 import { SettingRowStacked } from "../../components/settings/setting-row-stacked.slint";
-import { ToggleSwitch } from "../../components/settings/toggle-switch.slint";
+import { SettingToggleRow } from "../../components/settings/setting-toggle-row.slint";
 import { HeadphonesText } from "../../components/settings/headphones-controls.slint";
 import { HeardDeviceRow, HeardDeviceText } from "../../components/settings/heard-device-row.slint";
 import { CorrectionText } from "../../components/settings/correction-controls.slint";
@@ -44,16 +43,12 @@ export component HeadphonesSection inherits Rectangle {
 
         HeardDeviceRow { }
 
-        SettingRow {
+        SettingToggleRow {
             icon: "headphones";
             label: CorrectionText.enable-label;
             description: CorrectionText.enable-desc;
-            ToggleSwitch {
-                accessible-label: parent.label;
-                accessible-description: parent.description;
-                checked <=> HeadphoneCorrection.enabled;
-                toggled(v) => { HeadphoneCorrection.set-enabled(v); }
-            }
+            checked <=> HeadphoneCorrection.enabled;
+            toggled(v) => { HeadphoneCorrection.set-enabled(v); }
         }
 
         // Stacked so the three buttons never contend with the correction's name for the width.
@@ -98,30 +93,21 @@ export component HeadphonesSection inherits Rectangle {
             }
         }
 
-        if root.show-correction: SettingRow {
+        if root.show-correction: SettingToggleRow {
             icon: "travel_explore";
             label: CorrectionText.online-label;
             description: CorrectionText.online-desc;
-            ToggleSwitch {
-                accessible-label: parent.label;
-                accessible-description: parent.description;
-                checked <=> HeadphoneCorrection.online;
-                toggled(v) => { HeadphoneCorrection.set-online(v); }
-            }
+            checked <=> HeadphoneCorrection.online;
+            toggled(v) => { HeadphoneCorrection.set-online(v); }
         }
 
-        SettingRow {
+        SettingToggleRow {
             icon: "swap_horiz";
             label: CrossfeedText.enable-label;
             description: CrossfeedText.enable-desc;
             disabled: !HeardDeviceUi.named;
-            ToggleSwitch {
-                accessible-label: parent.label;
-                accessible-description: parent.description;
-                enabled: !parent.disabled;
-                checked <=> Crossfeed.enabled;
-                toggled(v) => { Crossfeed.set-enabled(v); }
-            }
+            checked <=> Crossfeed.enabled;
+            toggled(v) => { Crossfeed.set-enabled(v); }
         }
 
         if root.show-strength: SettingRowStacked {

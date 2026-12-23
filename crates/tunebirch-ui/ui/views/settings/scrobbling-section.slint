@@ -6,7 +6,7 @@ import { Dialog, DialogKind } from "../../globals/dialog.slint";
 import { SectionCard } from "../../components/settings/section-card.slint";
 import { SectionDivider } from "../../components/settings/section-divider.slint";
 import { SettingRow } from "../../components/settings/setting-row.slint";
-import { ToggleSwitch } from "../../components/settings/toggle-switch.slint";
+import { SettingToggleRow } from "../../components/settings/setting-toggle-row.slint";
 import { SectionButton } from "../../components/settings/section-button.slint";
 
 // Connect fills its login dialog inline rather than through a callback, so the `@tr` chrome stays
@@ -98,28 +98,20 @@ export component ScrobblingSection inherits Rectangle {
             }
         }
 
-        if root.show-lastfm && Settings.scrobble-lastfm-connected: SettingRow {
+        if root.show-lastfm && Settings.scrobble-lastfm-connected: SettingToggleRow {
             icon: "upload";
             label: root.lastfm-scrobble-label;
             description: root.lastfm-scrobble-desc;
-            ToggleSwitch {
-                accessible-label: parent.label;
-                accessible-description: parent.description;
-                checked <=> Settings.scrobble-lastfm-enabled;
-                toggled(v) => { Settings.scrobble-lastfm-enabled-changed(v); }
-            }
+            checked <=> Settings.scrobble-lastfm-enabled;
+            toggled(v) => { Settings.scrobble-lastfm-enabled-changed(v); }
         }
 
-        if root.show-lastfm && Settings.scrobble-lastfm-connected: SettingRow {
+        if root.show-lastfm && Settings.scrobble-lastfm-connected: SettingToggleRow {
             icon: "favorite";
             label: root.lastfm-loves-label;
             description: root.lastfm-loves-desc;
-            ToggleSwitch {
-                accessible-label: parent.label;
-                accessible-description: parent.description;
-                checked <=> Settings.scrobble-lastfm-love;
-                toggled(v) => { Settings.scrobble-lastfm-love-changed(v); }
-            }
+            checked <=> Settings.scrobble-lastfm-love;
+            toggled(v) => { Settings.scrobble-lastfm-love-changed(v); }
         }
 
         if root.show-lastfm && root.show-listenbrainz: SectionDivider {}
@@ -157,28 +149,20 @@ export component ScrobblingSection inherits Rectangle {
             }
         }
 
-        if root.show-listenbrainz && Settings.scrobble-listenbrainz-connected: SettingRow {
+        if root.show-listenbrainz && Settings.scrobble-listenbrainz-connected: SettingToggleRow {
             icon: "upload";
             label: root.lb-scrobble-label;
             description: root.lb-scrobble-desc;
-            ToggleSwitch {
-                accessible-label: parent.label;
-                accessible-description: parent.description;
-                checked <=> Settings.scrobble-listenbrainz-enabled;
-                toggled(v) => { Settings.scrobble-listenbrainz-enabled-changed(v); }
-            }
+            checked <=> Settings.scrobble-listenbrainz-enabled;
+            toggled(v) => { Settings.scrobble-listenbrainz-enabled-changed(v); }
         }
 
-        if root.show-listenbrainz && Settings.scrobble-listenbrainz-connected: SettingRow {
+        if root.show-listenbrainz && Settings.scrobble-listenbrainz-connected: SettingToggleRow {
             icon: "favorite";
             label: root.lb-loves-label;
             description: root.lb-loves-desc;
-            ToggleSwitch {
-                accessible-label: parent.label;
-                accessible-description: parent.description;
-                checked <=> Settings.scrobble-listenbrainz-love;
-                toggled(v) => { Settings.scrobble-listenbrainz-love-changed(v); }
-            }
+            checked <=> Settings.scrobble-listenbrainz-love;
+            toggled(v) => { Settings.scrobble-listenbrainz-love-changed(v); }
         }
         // The app doesn't look these IDs up, so the loves above reach only as far as the tags
         // already do; this says where the rest come from. The `max-width` keeps the copy to a
@@ -200,20 +184,15 @@ export component ScrobblingSection inherits Rectangle {
 
         // Greyed rather than hidden with no service on, so the switch is findable and says why
         // it can't be used yet.
-        if root.show-radio: SettingRow {
+        if root.show-radio: SettingToggleRow {
             icon: "radio";
             label: root.radio-label;
             description: root.any-service-on
                 ? root.radio-desc
                 : @tr("Turn on Last.fm or ListenBrainz above first");
             disabled: !root.any-service-on;
-            ToggleSwitch {
-                accessible-label: parent.label;
-                accessible-description: parent.description;
-                enabled: !parent.disabled;
-                checked <=> Settings.radio-scrobble;
-                toggled(v) => { Settings.radio-scrobble-changed(v); }
-            }
+            checked <=> Settings.radio-scrobble;
+            toggled(v) => { Settings.radio-scrobble-changed(v); }
         }
     }
 }
