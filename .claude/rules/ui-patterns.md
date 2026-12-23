@@ -212,9 +212,10 @@ tests pin its own copy, so a fourth tabbed page owes the same tests.
 - **A row's label and description are declared once**, read by both the row and `row-visible`, or a
   reworded description stops matching its own row; a toggle whose sub-rows hang off it owes each
   sub-row's pair. Nothing enforces this.
-- **The same pair names the row's control.** `SettingToggleRow` wires its switch to the row. Any
-  other control's mount spells `accessible-label: parent.label` and `accessible-description:
-  parent.description`, plus `enabled: !parent.disabled` where the row binds `disabled`, and the
-  welcome card's rows spell theirs too, switches included.
+- **The same pair names the row's control.** `SettingToggleRow` wires its switch to the row. A
+  picker or a slider takes `accessible-label` and any `accessible-description` from the pair, at
+  its mount or, as `EqPresetPicker` does, in its own component, plus `enabled: !parent.disabled`
+  where it stays mounted while the row is `disabled`. A button keeps its own label. The welcome
+  card's rows spell theirs too, switches included.
 - **Geometry is `SettingsPage`'s and nothing in a card measures**: the view publishes `body-avail`,
   the global derives `card-w`, and controls wrap at their drawn width.
