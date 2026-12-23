@@ -1,8 +1,8 @@
 # Plan: screen reader support (#36)
 
-Status: Phases 1 to 3 are done. The Windows checks of 1 and 2 passed through UI Automation and
-Narrator. Phase 3's Linux checks passed, except the ones marked "still to run" below, which cover
-what changed after them; its Windows ones are still to run. Phase 4 is next.
+Status: Phases 1 to 3 are done, their Windows checks passed through UI Automation and Narrator.
+Phase 3's Linux checks passed, except the ones marked "still to run" below, which cover what
+changed after them. Phase 4 is next.
 Each phase is ticked here in its own change. Windows checks use Narrator, which ships with Windows;
 NVDA isn't checked.
 
@@ -113,8 +113,10 @@ What keeps working:
   screen reader says "12 of 4,302" in its own language (`accesskit_atspi_common/node.rs:395-402`).
   Orca says it only with its "speak position in set" option on, which starts off, and its "List with
   9 items" counts the rows on screen, AccessKit giving the list itself no count.
-- **A track is spoken one way.** `TrackSpeech` holds `label(title, artist)` and `details(album,
-  length, playing)`. Rows, queue rows, the bar and the announcer call it. A missing artist is left
+- **A track is spoken one way.** `TrackSpeech` holds `label(title, artist)`, which rows, the bar and
+  the announcer call, and `row-label(title, artist, playing)` for the rows that can be playing.
+  "Playing" is in the name because Narrator reads a list item's description only on Insert+0, at
+  every verbosity level; the album and length stay there. A missing artist is left
   out rather than read as unknown. `SpokenText.joined` under it holds the one joining string, which
   cards and lyrics use too. What is playing goes through `Player.spoken-source`, the drawn
   `source-*` strings carrying direction marks and "Unknown artist".
@@ -132,12 +134,12 @@ What keeps working:
 - **A row is selectable only while it is selected.** Orca says "not selected" on every selectable
   list item that isn't (`speech_generator.py:1873`), so a flat `true` would add it to each row of a
   library. On Windows it would also cost each row its plain press
-  (`accesskit_consumer/node.rs:674-689`). Left over: a picked row can't be played from Narrator
-  until it is unpicked, AccessKit dropping a Select on an item already selected
-  (`accesskit_windows/node.rs`, `set_selected`). The current sidebar and Settings entries aren't
-  selected while a press on them still does something, closing Now Playing or ending a search. Tabs
-  stay selectable, Orca saying nothing there. So Narrator's press on the current tab doesn't clear
-  its filter as a click does; the search box's Clear button does.
+  (`accesskit_consumer/node.rs:674-689`). A selected item still answers Narrator: AccessKit drops a
+  Select on it (`accesskit_windows/node.rs`, `set_selected`), but Narrator asks to remove it from
+  the selection instead, which arrives as the plain press. So a picked row plays, a picked card is
+  unpicked and the current tab clears its filter. The current sidebar and Settings entries aren't
+  selected while a press on them still does something, closing Now Playing or ending a search, for
+  a client that only sends Select. Tabs stay selectable, Orca saying nothing there.
 - **A row whose click ticks it is a checkbox**: the two playlist pickers, their Select all, the
   mosaic picker's covers and the duplicate finder's copies. It is Phase 2's rule, and it presses
   both ways on Windows.
@@ -387,8 +389,8 @@ stopped at that minimum would arrive as 0.
 2. **`track-list.slint`**: the `ListView` takes its count from the model and its name from
    `spoken-label`, "Songs" unless a detail passes its album, artist, genre or playlist.
 3. **`track-list-row.slint`**: the root is a `list-item`.
-   - `accessible-label` is `TrackSpeech.label`, or "Loading…" while `pending`;
-     `accessible-description` is `TrackSpeech.details`.
+   - `accessible-label` is `TrackSpeech.row-label`, or "Loading…" while `pending`;
+     `accessible-description` is the album and length.
    - Its index, its selection, and a default action playing it as a double-click does.
    - The cell texts (`track-list-cell.slint`, `track-title.slint`) go silent. The drawn heart is
      mounted only under the pointer, so a `HoverButton` carries "In Favorites", its state and its
@@ -408,7 +410,7 @@ stopped at that minimum would arrive as 0.
    place, its nav index not being its order. `settings-nav.slint` mounts the same rows; the button
    its rail has for Search is a toggle and overrides the role.
 7. **`tab-bar.slint`**: the bar is a `tab-list` with the count, each `TabBarCell` a `tab`, its two
-   texts silent. The measuring ruler's cells are overridden to no role.
+   texts silent. The measuring ruler is hidden, so its cells aren't read.
 8. **Every other list**:
    - list items: `now-playing/up-next-list.slint`, `dialog/pick-list.slint`,
      `dialog/kept-out-body.slint` (no press, having no click), `dialog/duplicate-row.slint`'s
@@ -419,6 +421,8 @@ stopped at that minimum would arrive as 0.
    - lyric lines: list items described by their romanization and translation. A synced one seeks
      through `Lyrics.seek-to-row`, the click finding its line by position.
    - The dialogs' lists carry a count and no name, Phase 4's region naming the card.
+   - `meta-chip.slint` has no role of its own, a mount being unable to take one off, so a chip
+     standing alone (a hero's, the station's live label) takes `text` at its mount.
 9. **The bar's track info** (`now-playing-bar.slint`): a button named by `Player.spoken-source`,
    checked while Now Playing is open.
 10. **Sorting**: `track-list-header.slint`'s `HeaderCell`, `SortPillRow` and `SortMenuPopup` are
@@ -431,7 +435,7 @@ stopped at that minimum would arrive as 0.
 - MCP:
   - Songs' list reports the library's track count;
   - a row reads "title, artist" with its absolute index after a scroll to the middle;
-  - the playing row's description starts with "Playing";
+  - the playing row's name ends with "Playing" (still to run, it was in the description);
   - a picked row is `accessible_item_selected`, and only a picked one is selectable;
   - an album card's index is `row * columns + column`, and the grid's count is the filtered total, a
     short last row included;
@@ -443,7 +447,9 @@ stopped at that minimum would arrive as 0.
 - Orca, still to run: a duplicate copy is a checkbox reading its file name and what its row draws,
   and moving through the finder doesn't hang. A favorite's heart reads "In Favorites, toggle button,
   pressed". The current sidebar entry isn't selected while Now Playing is open, nor the current
-  Settings category during a search.
+  Settings category during a search. The playing row says "Playing" with its name. A finder row's
+  chips and a hovered queue row's remove button aren't read as extra elements, while a hero's chips
+  and a station's live label still are read.
 - By eye, unchanged: a track row's heart, the queue's remove button, the sort arrows, the tab bar's
   compact flip and the collapsed sidebar. Still to run: the duplicate finder's copies, and the three
   chip groups in Settings ▸ Window.
@@ -453,10 +459,11 @@ stopped at that minimum would arrive as 0.
   - peak RSS with no screen reader running, which shouldn't move;
   - then, with Orca running, Songs scrolled end to end at 50k, which should stay flat.
 
-**Hand checks on Windows 11** (Narrator, after the pull): a track row, a card, the
-sidebar and a tab bar read as on Linux, positions included, and an unpicked row plays from
-Narrator's own press. That press on the current sidebar entry closes Now Playing, and on the current
-Settings category it ends a search.
+**Hand checks on Windows 11** (Narrator), passed: a track row, a card, the
+sidebar and a tab bar read as on Linux, positions included, and a row plays from Narrator's own
+press, picked or not. That press on the current sidebar entry closes Now Playing, and on the current
+Settings category it ends a search. The playing row says "Playing" with its name. Not checked: a
+finder copy that can't be picked, the test library having none.
 
 ## Phase 4: regions, pictures, menus and dialogs
 

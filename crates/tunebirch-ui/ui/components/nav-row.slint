@@ -9,7 +9,7 @@ export component NavRow inherits Rectangle {
     in property <string> label;
     in property <bool> selected;
     // What a screen reader hears as selected. A host turns it off while pressing the current row
-    // still does something, Windows dropping a press on a selected one.
+    // still does something, a select of a selected row being dropped on Windows.
     in property <bool> spoken-selected: root.selected;
     // Where the row stands in its list, from 0.
     in property <int> place;

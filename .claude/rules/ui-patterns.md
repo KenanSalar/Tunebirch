@@ -98,7 +98,8 @@ Paths are under `crates/tunebirch-ui/ui/components/` unless stated.
 - **A card's place is `EntityCard`'s own**, off the `row-index`, `column-index` and `columns` every
   grid passes, and the grid's count is `GridPlaces.card-count`.
 - **A button mounted only under the pointer owes an always-mounted `HoverButton`** carrying its name,
-  state and press, hidden through `visible`, the drawn one then being `accessible-role: none`.
+  state and press, hidden through `visible`, the drawn one then being built of parts with no role,
+  never an `IconButton` (`slint-pitfalls.md`'s Accessibility).
 - **A control named for what is playing takes `Player.spoken-source`**, never the drawn `source-*`
   strings, which carry direction marks and "Unknown artist".
 - **Whatever a click does is bound to `accessible-action-default` too**, behind the same enabled

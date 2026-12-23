@@ -85,10 +85,7 @@ component PickRowItem inherits Rectangle {
             }
             if root.badge != "": VerticalLayout {
                 alignment: center;
-                MetaChip {
-                    text: root.badge;
-                    accessible-role: none;
-                }
+                MetaChip { text: root.badge; }
             }
             VerticalLayout {
                 alignment: center;

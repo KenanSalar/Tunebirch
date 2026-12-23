@@ -51,7 +51,6 @@ component RowChip inherits VerticalLayout {
     alignment: center;
 
     MetaChip {
-        accessible-role: none;
         icon: root.icon;
         icon-color: root.icon-color;
         text: root.text;
@@ -283,7 +282,6 @@ component CopyRow inherits Rectangle {
                 }
                 // Remove holds back the player's track, paused too, so the list says which it is.
                 if root.is-current: MetaChip {
-                    accessible-role: none;
                     icon: "play_arrow";
                     text: root.current-label;
                     fill: Theme.card-control;
@@ -291,14 +289,12 @@ component CopyRow inherits Rectangle {
                 }
                 // Says why the copy has no checkbox.
                 if !root.row-data.removable: MetaChip {
-                    accessible-role: none;
                     text: root.cue-sheet-label;
                     fill: Theme.card-control;
                     label-color: Theme.text;
                 }
                 // Lossless first in the keeper order, so it is the format worth spotting.
                 if root.row-data.format != "": MetaChip {
-                    accessible-role: none;
                     text: root.row-data.format;
                     fill: root.row-data.lossless ? Theme.accent.with-alpha(0.18) : Theme.card-control;
                     label-color: root.row-data.lossless ? Theme.accent : Theme.text;

@@ -4,7 +4,7 @@ import { Selection } from "../../globals/selection.slint";
 import { DragItems } from "../../globals/drag.slint";
 import { QueueRow } from "../../models.slint";
 import { ArtworkImage } from "../../components/artwork-image.slint";
-import { IconButton } from "../../components/icon-button.slint";
+import { MaterialIcon } from "../../components/material-icon.slint";
 import { Checkbox } from "../../components/checkbox.slint";
 import { TrackContextMenu } from "../../components/track-list/track-context-menu.slint";
 import { ContextClick } from "../../components/context-menu.slint";
@@ -84,10 +84,8 @@ export component QueueRowItem inherits Rectangle {
     accessible-role: list-item;
     accessible-label: root.pending
         ? @tr("Loading…")
-        : TrackSpeech.label(root.row-data.title, root.row-data.artist);
-    accessible-description: root.pending
-        ? ""
-        : TrackSpeech.details("", root.row-data.display_duration, root.playing);
+        : TrackSpeech.row-label(root.row-data.title, root.row-data.artist, root.playing);
+    accessible-description: root.pending ? "" : root.row-data.display_duration;
     accessible-item-index: root.row-index;
     // Only while picked, or each unpicked row is read as "not selected".
     accessible-item-selectable: root.selected;
@@ -240,14 +238,28 @@ export component QueueRowItem inherits Rectangle {
                             span: root.duration-w;
                             font-size: Theme.font-size-sm;
                         }
-                        if root.shows-remove: IconButton {
-                            diameter: 26px;
-                            icon-size: 18px;
-                            icon: "close";
-                            hover-fg: Theme.danger;
-                            fade: root.fade;
-                            accessible-role: none;
-                            clicked => { Queue.remove(root.row-index); }
+                        // Not an `IconButton`, whose role would put a second, nameless button
+                        // beside the `HoverButton`.
+                        if root.shows-remove: Rectangle {
+                            width: 26px;
+                            height: 26px;
+                            border-radius: self.height / 2;
+                            background: remove-touch.has-hover
+                                ? Theme.surface0.transparentize(1.0 - root.fade)
+                                : transparent;
+                            animate background { duration: Theme.dur-fast; easing: ease-in-out; enabled: !Theme.recoloring; }
+                            MaterialIcon {
+                                x: (parent.width - self.width) / 2;
+                                y: (parent.height - self.height) / 2;
+                                name: "close";
+                                icon-size: 18px;
+                                icon-color: remove-touch.has-hover ? Theme.danger : Theme.text;
+                                fade: root.fade;
+                            }
+                            remove-touch := TouchArea {
+                                mouse-cursor: pointer;
+                                clicked => { Queue.remove(root.row-index); }
+                            }
                         }
                     }
 

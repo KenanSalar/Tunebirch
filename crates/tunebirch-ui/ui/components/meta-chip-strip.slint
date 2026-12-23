@@ -41,6 +41,8 @@ export component MetaChipStrip inherits Rectangle {
             text: t;
             fill: root.chip-fill;
             label-color: root.chip-label-color;
+            accessible-role: text;
+            accessible-label: self.text;
         }
     }
 }

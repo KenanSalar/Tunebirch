@@ -6,9 +6,9 @@ export global TrackSpeech {
         return SpokenText.joined(title, artist);
     }
 
-    // `length` as the row draws it.
-    public pure function details(album: string, length: string, playing: bool) -> string {
+    // Playing goes in the name: Narrator reads a list item's description only when asked for it.
+    public pure function row-label(title: string, artist: string, playing: bool) -> string {
         // Translators: read out for the row of the track that is playing
-        return SpokenText.joined(playing ? @tr("Playing") : "", SpokenText.joined(album, length));
+        return SpokenText.joined(self.label(title, artist), playing ? @tr("Playing") : "");
     }
 }

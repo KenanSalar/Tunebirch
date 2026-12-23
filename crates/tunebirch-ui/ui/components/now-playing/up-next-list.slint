@@ -28,25 +28,18 @@ component UpNextRow inherits Rectangle {
     in property <length> row-height;
     // -1 on the outgoing row, whose place it can no longer skip to, so nothing on it acts.
     in property <int> play-index: -1;
-    in property <int> row-index;
     in property <bool> menu-enabled;
     in property <bool> lifted;
 
     callback pressed();
 
-    function play() {
+    public function play() {
         if (root.play-index >= 0) {
             Queue.skip-to(root.play-index);
         }
     }
 
     height: row-height;
-
-    accessible-role: list-item;
-    accessible-label: TrackSpeech.label(root.data.title, root.data.artist);
-    accessible-description: root.data.display_duration;
-    accessible-item-index: root.row-index;
-    accessible-action-default => { root.play(); }
 
     ScreenReaderFocus {}
 
@@ -210,8 +203,14 @@ export component UpNextList inherits Rectangle {
             accessible-item-count: NowPlaying.up-next-rows.length;
 
             for row[idx] in NowPlaying.up-next-rows: UpNextRow {
+                // Here rather than in the row, where the outgoing one would be read out too: a mount
+                // can't take a component's role off.
+                accessible-role: list-item;
+                accessible-label: TrackSpeech.label(row.title, row.artist);
+                accessible-description: row.display_duration;
+                accessible-item-index: idx;
+                accessible-action-default => { self.play(); }
                 data: row;
-                row-index: idx;
                 compact: root.compact;
                 ink: root.ink;
                 ink-muted: root.ink-muted;
@@ -228,7 +227,6 @@ export component UpNextList inherits Rectangle {
 
     // The row that just left: off the top going forward, off the bottom going back.
     UpNextRow {
-        accessible-role: none;
         visible: NowPlaying.outgoing-visible
                  && NowPlaying.slide-phase < root.slide-frames;
         x: 0;

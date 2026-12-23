@@ -14,6 +14,7 @@ import { SelectionPill } from "selection-pill.slint";
 import { SkeletonBar, SkeletonTile } from "../skeleton.slint";
 import { HoverButton } from "../hover-button.slint";
 import { ScreenReaderFocus } from "../screen-reader-focus.slint";
+import { SpokenText } from "../../globals/spoken-text.slint";
 import { TrackSpeech } from "../../globals/track-speech.slint";
 
 // One body row in a track table. The outer slot is what the ListView measures, `row-gap` of
@@ -117,10 +118,10 @@ export component TrackListRowItem inherits Rectangle {
     accessible-role: list-item;
     accessible-label: root.pending
         ? @tr("Loading…")
-        : TrackSpeech.label(root.row-data.title, root.row-data.artist);
+        : TrackSpeech.row-label(root.row-data.title, root.row-data.artist, root.playing);
     accessible-description: root.pending
         ? ""
-        : TrackSpeech.details(root.row-data.album, root.row-data.display_duration, root.playing);
+        : SpokenText.joined(root.row-data.album, root.row-data.display_duration);
     accessible-enabled: root.enabled;
     accessible-item-index: root.row-index;
     // Only while picked, or each unpicked row is read as "not selected".

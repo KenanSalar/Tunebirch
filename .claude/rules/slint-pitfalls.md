@@ -451,6 +451,12 @@ there, never in the `.slint`.
   (`i-slint-core/accessibility.rs`) walks on through it. The role is a constant expression, so it
   can't switch on a property.
 
+- **`accessible-role: none` at a mount doesn't silence a component that sets its own role.** The
+  compiler ORs the two (`is_accessible |=`, `llr/lower_to_item_tree.rs`), so the element stays,
+  with its label and press and no role: "Custom" on Windows. Another role does override. So a
+  component read at some mounts and silent at others takes its role at the mount (`MetaChip`,
+  `UpNextRow`), and `none` goes only on a builtin.
+
 - **A clip hides an element from a screen reader and transparency doesn't.** The winit backend marks
   hidden what `is_visible` (`i-slint-core/item_tree.rs`) finds outside the clips above it,
   `visible: false` being one such clip. Alpha, `fade` and `opacity` at 0 all stay exposed, which is
@@ -466,10 +472,14 @@ there, never in the `.slint`.
 - **`accessible-item-selectable` costs a list item something on each platform while it isn't
   selected.** Orca says "not selected" on every one (`speech_generator.py`), a tab excepted, and
   Windows takes the plain press away for a Select (`is_invocable`, `accesskit_consumer`). So a row
-  binds it to the condition `accessible-item-selected` reads. A selected row still can't be pressed
-  from Narrator: AccessKit drops a Select on an item already selected (`set_selected`,
-  `accesskit_windows`). So a nav row whose press still does something isn't selected to a screen
-  reader (`NavRow.spoken-selected`).
+  binds it to the condition `accessible-item-selected` reads. On a selected one AccessKit drops a
+  Select (`set_selected`, `accesskit_windows`), but Narrator sends RemoveFromSelection, which
+  arrives as the plain press. For a client that sends only Select, a nav row whose press still does
+  something isn't selected to a screen reader (`NavRow.spoken-selected`).
+
+- **Narrator reads a list item's `accessible-description` only on Insert+0**, at every verbosity
+  level, and a checkbox's or button's on landing. State a list item must be heard to have goes in
+  its label (`TrackSpeech.row-label`).
 
 - **A screen reader can focus a role, not an element.** The winit backend offers focus on every
   button, checkbox, combobox, list item, slider, spin box, tab and text input

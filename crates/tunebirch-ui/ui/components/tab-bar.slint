@@ -250,7 +250,6 @@ export component TabBar inherits Rectangle {
     measure := VerticalLayout {
         visible: false;
         for tab-label[i] in root.labels: TabBarCell {
-            accessible-role: none;
             label: tab-label;
             icon: root.icons[i];
             compact-t: 0.0;
