@@ -107,6 +107,8 @@ Paths are under `crates/tunebirch-ui/ui/components/` unless stated.
   `window-title-bar` has none.
 - **A modal is announced by its `DialogHeader`'s title**, a live region, and a notice by its card's
   title, which says the message too. One live region each (`slint-pitfalls.md`'s Accessibility).
+- **What happens on its own and raises no card is announced through `LiveAnnouncer`**, which spaces
+  it from the notices, never through a live region of its own.
 - **A menu entry is a button, and one that ends its menu closes it from its own handler**, acting
   first, whatever the popup's close policy (`slint-pitfalls.md`'s Accessibility). A ticked entry and
   one opening a flyout are toggles. One worded as its next action is a toggle only under an

@@ -27,7 +27,7 @@ use super::hydrate::{
 use super::subscribers::{
     install_artwork_restore_subscriber, install_audio_device_lost_subscriber,
     install_library_changed_refresher, install_rescan_notice_subscriber, install_rss_sampler,
-    install_toast_bridge,
+    install_scan_finished_subscriber, install_toast_bridge,
 };
 use super::views::{UiHandles, install_library_settings_and_friends, install_views};
 use crate::boot::tasks::{quit_on_console_interrupt, serve_file_opens};
@@ -189,6 +189,7 @@ fn install_notices(
     let weak = app.as_weak();
     install_library_changed_refresher(state, &views.tracks_ui, weak.clone())?;
     install_rescan_notice_subscriber(state, weak.clone(), notifications.clone())?;
+    install_scan_finished_subscriber(state, weak.clone())?;
     install_audio_device_lost_subscriber(state, weak.clone(), notifications.clone())?;
     install_artwork_restore_subscriber(state, weak.clone(), notifications.clone())?;
 

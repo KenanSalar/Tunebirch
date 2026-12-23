@@ -1449,6 +1449,11 @@ msgstr "Xóa {} đài khỏi Đã phát gần đây"
 msgid "Remove from Recently Played"
 msgstr "Xóa khỏi Đã phát gần đây"
 
+#. Translators: read out for a scan the user started, for screen readers
+#: ui/components/live-announcer.slint
+msgid "Library scan finished"
+msgstr "Đã quét xong thư viện"
+
 #: ui/components/mini-player/mini-captions.slint
 msgid "Full Player"
 msgstr "Trình phát đầy đủ"

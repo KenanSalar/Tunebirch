@@ -1465,6 +1465,11 @@ msgstr "{} verwijderen uit Recent afgespeeld"
 msgid "Remove from Recently Played"
 msgstr "Verwijderen uit Recent afgespeeld"
 
+#. Translators: read out for a scan the user started, for screen readers
+#: ui/components/live-announcer.slint
+msgid "Library scan finished"
+msgstr "Bibliotheekscan voltooid"
+
 #: ui/components/mini-player/mini-captions.slint
 msgid "Full Player"
 msgstr "Volledige speler"

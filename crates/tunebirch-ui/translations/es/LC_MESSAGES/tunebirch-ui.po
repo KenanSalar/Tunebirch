@@ -1465,6 +1465,11 @@ msgstr "Quitar {} de Reproducido recientemente"
 msgid "Remove from Recently Played"
 msgstr "Quitar de Reproducido recientemente"
 
+#. Translators: read out for a scan the user started, for screen readers
+#: ui/components/live-announcer.slint
+msgid "Library scan finished"
+msgstr "Análisis de la biblioteca terminado"
+
 #: ui/components/mini-player/mini-captions.slint
 msgid "Full Player"
 msgstr "Reproductor completo"

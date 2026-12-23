@@ -128,15 +128,19 @@ async fn forget_missing_artwork(state: &AppState) -> Option<Hold> {
     })
 }
 
-/// Scans one folder in the background, tracked so shutdown waits for its last write. A failure
-/// is logged and toasted, there being nobody left to hand it to.
+/// Scans one folder in the background at the user's request, tracked so shutdown waits for its
+/// last write. How it ended is told from here, there being nobody left to hand it to.
 pub fn start(state: &AppState, folder_id: i64, on_stop: OnStop) {
     let spawner = TaskSpawner::from_state(state);
     let state = state.clone();
     spawner.spawn(async move {
-        if let Err(e) = scan_folder(&state, folder_id, on_stop).await {
-            log::warn!("Scan of folder {folder_id} failed: {}", describe(&e));
-            toast::notify(ToastKind::OperationFailed, describe(&e));
+        match scan_folder(&state, folder_id, on_stop).await {
+            Ok(ScanOutcome::Completed { .. }) => state.requested_scan_finished.bump(),
+            Ok(ScanOutcome::Stopped { .. } | ScanOutcome::Withdrawn) => {}
+            Err(e) => {
+                log::warn!("Scan of folder {folder_id} failed: {}", describe(&e));
+                toast::notify(ToastKind::OperationFailed, describe(&e));
+            }
         }
     });
 }

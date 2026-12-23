@@ -1,16 +1,15 @@
 # Plan: screen reader support (#36)
 
-Status: Phases 1 to 3 are done, their Windows checks passed through UI Automation and Narrator.
-Phase 3's Linux checks passed, except the ones marked "still to run" below, which cover what
-changed after them. Phase 4's checks passed on both, one Linux recheck still to run. Phase 5 is next.
-Each phase is ticked here in its own change. Windows checks use Narrator, which ships with Windows;
-NVDA isn't checked.
+Status: Phases 1 to 4 are done, their checks passed on Linux and Windows. Phase 5 is built and its
+Linux checks passed, its Windows ones still to run. Phase 6 is next, once they pass. Each phase is
+ticked here in its own change. Windows checks use UI Automation and Narrator, which ships with
+Windows; NVDA isn't checked.
 
 - [x] Phase 1: buttons and icons
 - [x] Phase 2: switches, choices, sliders and fields
 - [x] Phase 3: track lists, the queue, card grids, the sidebar and tabs
 - [x] Phase 4: regions, pictures, menus and dialogs
-- [ ] Phase 5: announcements
+- [x] Phase 5: announcements
 - [ ] Phase 6: Tests
 
 ## What changes for the user
@@ -169,18 +168,27 @@ What keeps working:
   opening announces it. Keeping the screen reader inside isn't possible here (Out of scope).
 - **What happens on its own is spoken by one `LiveAnnouncer`**, mounted once beside
   `NotificationStack`, after both branches, so the main window and the miniplayer share it. It is a
-  1 px `Text` with transparent ink and `accessible-live-region: polite`. Slint has no call that
-  announces a string, and an AT-SPI announcement fires when a live node's name changes
-  (`accesskit_atspi_common/node.rs:619-634`). A zero-size or hidden node won't do: a hidden one is
-  dropped on Linux (`accesskit_consumer/filters.rs:18-24`).
+  1 px `Rectangle` with a text role, so it draws nothing. Slint has no call that announces a string,
+  and an AT-SPI announcement fires when a live node's name changes
+  (`accesskit_atspi_common/node.rs:619-634`) or a named one appears (`adapter.rs`' `add_node`).
   - It speaks the track whenever `Player.spoken-source` changes while `Player.vm-is-playing`. So a
     restored queue at startup, pause and resume stay silent, and a station's next song is spoken.
-  - It speaks a scan ending only for a scan that was asked for and finished. A short `Timer`
-    clears its text afterwards, so the same words can be spoken twice.
-  - A notice keeps its own live title, which says the message too: Orca drops an announcement that
-    comes within 0.1 s of another, so two live texts in one card would lose the second.
-- **A scan's origin is a type.** `ScanProgressTick` gains `origin: ScanOrigin { Requested,
-  Reconcile }`, so the boot reconcile never speaks and a Settings rescan or a folder add does.
+  - Resuming a station reconnects it, which clears its song and sets it again. So a station with only
+    its name says nothing, and a station's song that was the last one spoken isn't said again.
+  - It speaks a scan ending only for a scan that was asked for and finished.
+  - It waits half a second first. Orca drops an announcement that comes within 0.1 s of another, and
+    a track often starts as a notice goes up: the undo notice when an album replaces a built queue,
+    the failure notice when a file won't play. Several presses of Next speak only the last track.
+  - It empties its words before the next ones and a few seconds after, so the same words can be
+    spoken twice and no stale ones are found. It is hidden while empty: Orca stops on a nameless
+    element at the end of the window, and hears an emptied region as an announcement.
+  - A notice keeps its own live title, which says the message too, two live texts in one card losing
+    the second the same way.
+- **A scan says it finished; the progress ticks can't.** `library::scan::start`, the one way in for
+  a scan that was asked for, bumps `AppState.requested_scan_finished` on `ScanOutcome::Completed`.
+  Reading it off a last tick in `Finishing` would miss an empty folder, which never publishes one,
+  announce a scan whose last write failed, and lose a tick the `watch` channel overwrote. The
+  reconcile has its own path, so it stays silent.
 - **Lyrics are readable on request and never announced; the visualizer stays silent.** A sung line
   spoken would talk over the music, and the visualizer's `Path`s have no role already.
 - **A picture that decorates is silent; a cover that stands alone is named for its album**, or for
@@ -229,14 +237,14 @@ Paths are under `crates/tunebirch-ui/ui/` unless they start with a crate.
 | `components/now-playing/{overflow-menu,lyrics-menu}.slint` | which entries toggle, and their names |
 | `components/{pill-overflow-menu,text-edit-menu,station-facts}.slint`, the two `tab-pills.slint` | entries closing their own menu |
 | `components/dialog/{modal-card,dialog-header,notification-card}.slint` | the dialog region and title, the notice's message |
-| `components/live-announcer.slint` (new) | the one live region for what happens on its own |
-| `globals/library-settings.slint` | `scans-finished`, the count the announcer watches |
-| `tunebirch-app/src/state/scan.rs`, `library/scan/{run,mod,reconcile}.rs` | `ScanOrigin`, set where each run starts |
-| `tunebirch-views/src/ui/settings/library_settings.rs` | a requested scan's finish counted |
+| `components/live-announcer.slint` (new) | the one live region for what happens on its own, and when it speaks |
+| `globals/library-settings.slint` | `scan-finished-tick`, which the announcer watches |
+| `tunebirch-app/src/state/mod.rs`, `library/scan/mod.rs` | `requested_scan_finished`, bumped by `start` |
+| `tunebirch/src/boot/ui_setup/{subscribers,install}.rs` | the signal carried to the tick |
 
-Lines now (`wc -l`): `app-window.slint` 759, which grows by the announcer's mount, about 2. The next
-largest are `output-section.slint` 475, `scan/mod.rs` 438, `track-list-row.slint` 433 and
-`queue-panel.slint` 412. Nothing else comes near 800.
+Lines now (`wc -l`): `app-window.slint` 762, the announcer's mount included. The next largest are
+`output-section.slint` 475, `scan/mod.rs` 442, `track-list-row.slint` 433 and `queue-panel.slint`
+412. Nothing else comes near 800.
 
 Duplication collapsed first:
 - **The ligature reading**, silenced once in `MaterialIcon` rather than at 69 mounts.
@@ -457,7 +465,7 @@ stopped at that minimum would arrive as 0.
 - MCP:
   - Songs' list reports the library's track count;
   - a row reads "title, artist" with its absolute index after a scroll to the middle;
-  - the playing row's name ends with "Playing" (still to run, it was in the description);
+  - the playing row's name ends with "Playing";
   - a picked row is `accessible_item_selected`, and only a picked one is selectable;
   - an album card's index is `row * columns + column`, and the grid's count is the filtered total, a
     short last row included;
@@ -466,15 +474,15 @@ stopped at that minimum would arrive as 0.
 - Orca on Songs at 50k tracks, its "speak position in set" option on: arrowing through rows reads
   "Hey Jude, The Beatles, 12 of 50,000", with no "not selected". The collapsed sidebar reads its
   names, a tab bar reads "Albums, tab, 2 of 4", and a sorted header which way it sorts.
-- Orca, still to run: a duplicate copy is a checkbox reading its file name and what its row draws,
+- Orca: a duplicate copy is a checkbox reading its file name and what its row draws,
   and moving through the finder doesn't hang. A favorite's heart reads "In Favorites, toggle button,
   pressed". The current sidebar entry isn't selected while Now Playing is open, nor the current
   Settings category during a search. The playing row says "Playing" with its name. A finder row's
   chips and a hovered queue row's remove button aren't read as extra elements, while a hero's chips
   and a station's live label still are read.
 - By eye, unchanged: a track row's heart, the queue's remove button, the sort arrows, the tab bar's
-  compact flip and the collapsed sidebar. Still to run: the duplicate finder's copies, and the three
-  chip groups in Settings ▸ Window.
+  compact flip, the collapsed sidebar, the duplicate finder's copies, and the chip groups in
+  Settings ▸ Window.
 - AT-SPI: no row, card or tab answers "Unknown object" after moving between pages, lists nesting as
   the chip groups do (Out of scope), and none ends up its own ancestor in libatspi, which hangs Orca.
 - Memory, release builds of this branch and `main`, `/usr/bin/time -v`:
@@ -545,9 +553,7 @@ finder copy that can't be picked, the test library having none.
 - AT-SPI: nothing answers "Unknown object" and nothing ends up its own ancestor after closing a
   dialog, closing the queue over an album grid, and right-clicking a second row with a menu open.
 - By eye, unchanged: the stars in the menus and on Now Playing.
-
-**Still to run on Linux**: a stepper's Increase says the new value once, the value between the
-buttons having become readable after the checks above.
+- A stepper's Increase says the new value once, with the value between the buttons readable.
 
 **Hand checks on Windows 11** (UI Automation and Narrator), passed:
 - The sidebar, the page, Now Playing, the queue, the bar and the miniplayer are each a named area. A
@@ -567,37 +573,40 @@ buttons having become readable after the checks above.
 
 ## Phase 5: announcements
 
-1. **`ScanOrigin`**:
-   - in `tunebirch-app/src/state/scan.rs`, carried on `ScanProgressTick`;
-   - `ScanRun::start` takes it (`run.rs`);
-   - `scan_folder` starts `Requested` (`mod.rs:90`) and the reconcile `Reconcile`
-     (`reconcile.rs:236`).
-2. **`settings/library_settings.rs`**: the loop that paints the bar keeps the last tick. A `None`
-   after a `Requested` tick in `Finishing` adds one to `LibrarySettings.scans-finished`, a new
-   `in-out property <int>`; a cancelled scan adds nothing.
-3. **`components/live-announcer.slint`** (new):
-   - the 1 px transparent live `Text`;
-   - mirrors of `Player.spoken-source` and of `LibrarySettings.scans-finished`, a `changed` handler on
-     each, since a global path takes none;
-   - a one-shot `Timer` clearing the text.
-4. **`app-window.slint`**: the mount, beside `NotificationStack` (`:719`), after both branches.
-5. **Translations**: "Library scan finished", as Phase 1.
-6. **Docs**:
-   - `ui-patterns.md`: what happens on its own is announced through `LiveAnnouncer`, never a live
-     region of its own, a notice and a dialog's title excepted;
-   - `README.md`'s features gain screen reader support, its reach today and the two upstream gaps;
-   - the `//!` of `state/scan.rs` gains the origin.
+1. **`AppState.requested_scan_finished`**, a `Signal` that `library::scan::start` bumps when its scan
+   completes. `install_scan_finished_subscriber` (`boot/ui_setup/subscribers.rs`) moves
+   `LibrarySettings.scan-finished-tick` on it.
+2. **`components/live-announcer.slint`** (new):
+   - the 1 px live region, hidden while it has nothing to say;
+   - a mirror of `Player.spoken-source`, empty for a station with only its name, and one of
+     `LibrarySettings.scan-finished-tick`, a `changed` handler on each, since a global path takes
+     none;
+   - one `Timer`, for the wait and for emptying the words.
+3. **`app-window.slint`**: the mount, right after `NotificationStack`, after both branches.
+4. **Translations**: "Library scan finished", as Phase 1.
+5. **Docs**:
+   - `ui-patterns.md`: what happens on its own and raises no card goes through `LiveAnnouncer`;
+   - `slint-pitfalls.md`: the wait beside a notice, and the region that is hidden while empty;
+   - `README.md`'s features gain screen reader support, its reach today and the two upstream gaps.
 
-**Hand checks on Linux** (Orca):
-- While playing, the next track is announced once, and a station's next song too.
-- At startup with a restored queue, nothing is announced; pause and resume say nothing; the seek
-  position says nothing.
-- A Settings rescan and a folder add announce "Library scan finished". A cancel says nothing, and
-  so does the boot reconcile, relaunched with a changed folder.
-- The undo notice and a failure notice still announce, and don't cut off a track announcement.
-- In the miniplayer, the next track is announced too.
+**Hand checks on Linux** (Orca), passed:
+- While playing, the next track is announced once, and a station's next song too. In the miniplayer
+  as well, checked there with tracks.
+- Next pressed three times quickly announces only the last track.
+- An album played over a built queue announces the undo notice, then the track. A file that won't
+  play announces its failure, then the next track.
+- At startup with a restored queue, nothing is announced; pause and resume say nothing, a station's
+  resume on the same song included; the seek position says nothing.
+- A Settings rescan and the welcome card's folder announce "Library scan finished", an empty folder
+  too, and a second rescan right after says it again. A cancel says nothing, and so does the boot
+  reconcile, relaunched with a changed folder.
+- Orca finds no nameless element at the end of the window.
+- With Orca's focus on the bar's track button, the next track is said once. Playing the row that has
+  the focus says it twice, Orca re-reading the row whose name changed before the announcement. Left
+  as it is.
 
-**Hand checks on Windows 11** (Narrator): a track change and a finished scan.
+**Still to run on Windows 11** (Narrator): a track change, a finished scan, an album played over a
+built queue, and that Narrator doesn't stop on an empty element at the end of the window.
 
 ## Phase 6: Tests
 

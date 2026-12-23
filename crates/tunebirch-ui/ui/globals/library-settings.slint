@@ -11,6 +11,8 @@ export global LibrarySettings {
     in-out property <int> scanned-count;
     in-out property <int> total-count;
     in-out property <string> scanning-file;
+    // Bumped as a scan the user asked for completes, for `LiveAnnouncer`.
+    in-out property <int> scan-finished-tick;
 
     out property <bool> scanning: root.scan-phase != ScanPhase.idle;
     out property <bool> scan-cancellable: root.scan-phase == ScanPhase.discovering

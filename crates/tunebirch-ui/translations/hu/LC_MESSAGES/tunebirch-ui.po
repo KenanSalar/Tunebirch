@@ -1467,6 +1467,11 @@ msgstr "{} állomás eltávolítása a Nemrég lejátszottak közül"
 msgid "Remove from Recently Played"
 msgstr "Eltávolítás a Nemrég lejátszottak közül"
 
+#. Translators: read out for a scan the user started, for screen readers
+#: ui/components/live-announcer.slint
+msgid "Library scan finished"
+msgstr "A könyvtár átvizsgálása befejeződött"
+
 #: ui/components/mini-player/mini-captions.slint
 msgid "Full Player"
 msgstr "Teljes lejátszó"

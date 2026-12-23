@@ -1466,6 +1466,11 @@ msgstr "Αφαίρεση {} από τα πρόσφατα αναπαραγόμε�
 msgid "Remove from Recently Played"
 msgstr "Αφαίρεση από τα πρόσφατα αναπαραγόμενα"
 
+#. Translators: read out for a scan the user started, for screen readers
+#: ui/components/live-announcer.slint
+msgid "Library scan finished"
+msgstr "Η σάρωση της βιβλιοθήκης ολοκληρώθηκε"
+
 #: ui/components/mini-player/mini-captions.slint
 msgid "Full Player"
 msgstr "Πλήρης αναπαραγωγέας"

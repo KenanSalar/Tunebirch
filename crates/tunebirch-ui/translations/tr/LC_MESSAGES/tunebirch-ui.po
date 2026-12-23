@@ -1471,6 +1471,11 @@ msgstr "{} Son Çalınanlardan Çıkar"
 msgid "Remove from Recently Played"
 msgstr "Son Çalınanlardan Kaldır"
 
+#. Translators: read out for a scan the user started, for screen readers
+#: ui/components/live-announcer.slint
+msgid "Library scan finished"
+msgstr "Kitaplık taraması tamamlandı"
+
 #: ui/components/mini-player/mini-captions.slint
 msgid "Full Player"
 msgstr "Tam oynatıcı"

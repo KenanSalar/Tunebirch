@@ -1,0 +1,66 @@
+import { LibrarySettings } from "../globals/library-settings.slint";
+import { Player } from "../globals/player.slint";
+
+// Tells a screen reader what happens on its own and raises no card: the next track while music
+// plays, and a scan the user asked for finishing. It draws nothing.
+export component LiveAnnouncer inherits Rectangle {
+    // Orca drops an announcement on the heels of another, and a track often starts as a notice goes
+    // up, so the words wait until the notice has spoken. A run of skips says only the last track.
+    property <duration> settle: 500ms;
+    // How long the words stay up, so a reader moving through the window finds no stale ones.
+    property <duration> linger: 5s;
+
+    property <string> pending;
+    property <string> spoken;
+
+    // Empty for a station that has only its name, as each has until its first title.
+    property <string> song: Player.vm.has_station && Player.vm.radio.live_title == ""
+        ? ""
+        : Player.spoken-source;
+    property <string> last-song;
+    changed song => {
+        if (self.song == "") {
+            return;
+        }
+        // Resuming a station reconnects it, so the song it was on goes and comes back.
+        if (Player.vm-is-playing && !(Player.vm.has_station && self.song == root.last-song)) {
+            root.say(self.song);
+        }
+        root.last-song = self.song;
+    }
+
+    property <int> watched-scan-finished: LibrarySettings.scan-finished-tick;
+    changed watched-scan-finished => {
+        // Translators: read out for a scan the user started, for screen readers
+        root.say(@tr("Library scan finished"));
+    }
+
+    // Emptied first, since only a change is announced and the words can be the last ones again.
+    function say(words: string) {
+        root.spoken = "";
+        root.pending = words;
+        clock.restart();
+    }
+
+    x: 0px;
+    y: 0px;
+    width: 1px;
+    height: 1px;
+
+    // Gone while it has nothing to say: a reader stops on a nameless element, and emptying a live
+    // region is announced too, which swallows a notice right after.
+    visible: root.spoken != "";
+
+    accessible-role: text;
+    accessible-label: root.spoken;
+    accessible-live-region: polite;
+
+    clock := Timer {
+        interval: root.pending != "" ? root.settle : root.linger;
+        running: root.pending != "" || root.spoken != "";
+        triggered => {
+            root.spoken = root.pending;
+            root.pending = "";
+        }
+    }
+}

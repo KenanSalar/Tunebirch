@@ -502,9 +502,12 @@ there, never in the `.slint`.
 
 - **An announcement is lost when it comes too close to another, or too early.** Orca drops one within
   0.1 s of the app's last (`_ignore_by_spam_filter`, `event_manager.py`), so what is said together is
-  one live region's label (`notification-card.slint`). And AccessKit announces nothing in the first
-  tree a reader is handed (`register_tree`, `accesskit_atspi_common`'s `adapter.rs`), so what is up
-  at launch changes its label later (`onboarding-overlay.slint`).
+  one live region's label (`notification-card.slint`), and what can land beside a notice waits it out
+  (`live-announcer.slint`). Emptying a live region's label counts as one too, and leaves a
+  nameless element to stop on, so a region that empties is hidden while it is, one that appears with
+  its words being announced. And AccessKit announces nothing in the first tree a reader is handed
+  (`register_tree`, `accesskit_atspi_common`'s `adapter.rs`), so what is up at launch changes its
+  label later (`onboarding-overlay.slint`).
 
 - **A slider goes through `SpokenSlider`, its bounds and step whole**, as its header argues.
 

@@ -1449,6 +1449,11 @@ msgstr "Hapus {} dari Terakhir Diputar"
 msgid "Remove from Recently Played"
 msgstr "Hapus dari Terakhir Diputar"
 
+#. Translators: read out for a scan the user started, for screen readers
+#: ui/components/live-announcer.slint
+msgid "Library scan finished"
+msgstr "Pemindaian pustaka selesai"
+
 #: ui/components/mini-player/mini-captions.slint
 msgid "Full Player"
 msgstr "Pemutar Penuh"

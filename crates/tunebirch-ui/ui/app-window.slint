@@ -73,6 +73,7 @@ import { CustomTitleBar } from "components/custom-titlebar.slint";
 import { EdgeOutline } from "components/edge-outline.slint";
 import { RoundedFrame } from "components/rounded-frame.slint";
 import { NotificationStack } from "components/dialog/notification-stack.slint";
+import { LiveAnnouncer } from "components/live-announcer.slint";
 import { DragGhost } from "components/drag-ghost.slint";
 import { WindowRectReport } from "components/window-rect-report.slint";
 import { MiniPlayerSwitch } from "components/mini-player-switch.slint";
@@ -725,6 +726,8 @@ export component AppWindow inherits Window {
             width: 100%;
             height: 100%;
         }
+
+        LiveAnnouncer { }
         }
 
         // `Drag` keeps the pointer in window coordinates, which the shell sits inside its margins

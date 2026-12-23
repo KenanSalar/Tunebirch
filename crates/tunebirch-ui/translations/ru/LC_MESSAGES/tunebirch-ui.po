@@ -1481,6 +1481,11 @@ msgstr "Удалить из недавно прослушанного ({})"
 msgid "Remove from Recently Played"
 msgstr "Удалить из недавно прослушанного"
 
+#. Translators: read out for a scan the user started, for screen readers
+#: ui/components/live-announcer.slint
+msgid "Library scan finished"
+msgstr "Сканирование медиатеки завершено"
+
 #: ui/components/mini-player/mini-captions.slint
 msgid "Full Player"
 msgstr "Полный плеер"

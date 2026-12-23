@@ -52,6 +52,17 @@ pub fn install_rescan_notice_subscriber(
     })
 }
 
+/// Has a screen reader told that a scan the user asked for finished.
+pub fn install_scan_finished_subscriber(
+    state: &AppState,
+    weak: slint::Weak<AppWindow>,
+) -> Result<(), tunebirch_core::error::AppError> {
+    ui::signal::on_signal(&state.requested_scan_finished, weak, "scan-finished", |ui| {
+        let g = ui.global::<tunebirch_ui::LibrarySettings>();
+        g.set_scan_finished_tick(g.get_scan_finished_tick().wrapping_add(1));
+    })
+}
+
 /// Raises a sticky warning when the output device goes away: nothing else reports it, and
 /// playback carries on regardless.
 pub fn install_audio_device_lost_subscriber(

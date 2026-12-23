@@ -1465,6 +1465,11 @@ msgstr "Remover {} de Tocadas recentemente"
 msgid "Remove from Recently Played"
 msgstr "Remover de Tocadas recentemente"
 
+#. Translators: read out for a scan the user started, for screen readers
+#: ui/components/live-announcer.slint
+msgid "Library scan finished"
+msgstr "Verificação da biblioteca concluída"
+
 #: ui/components/mini-player/mini-captions.slint
 msgid "Full Player"
 msgstr "Player completo"
