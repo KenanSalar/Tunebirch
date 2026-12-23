@@ -85,7 +85,7 @@ Paths are under `crates/tunebirch-ui/ui/components/` unless stated.
   are.
 - **A control a screen reader can focus holds that focus itself**: the element carrying a role
   Slint offers focus on takes a `ScreenReaderFocus` as its first child
-  (`screen-reader-focus.slint`).
+  (`screen-reader-focus.slint`, `screen_reader.rs`).
 - **A text field is named through `spoken-label`**, on `SingleLineInput`, `MultilineInput` and what
   wraps them, `LabeledInput` passing its caption. So is a `TrackList`, an `EntityCardGrid` and a
   `StationGrid`, by its tab's title or its detail's name.

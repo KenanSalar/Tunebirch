@@ -60,6 +60,55 @@ pub fn mounted_type(src: &str, open: usize) -> Option<&str> {
     words.last().copied().filter(|word| word.starts_with(|c: char| c.is_ascii_uppercase()))
 }
 
+/// What the head of an element's block declares: the root of a component, or a mount of a type.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum ElementHead<'a> {
+    Root { name: &'a str, base: Option<&'a str> },
+    Mount(&'a str),
+}
+
+/// The [`ElementHead`] of the block opening at `open`, `None` where it opens no element. Pair it
+/// with [`strip_line_comments`] for [`block_body`]'s reason.
+pub fn element_head(src: &str, open: usize) -> Option<ElementHead<'_>> {
+    let words = head_words(src, open);
+    let Some(at) = words.iter().position(|word| *word == "component") else {
+        return mounted_type(src, open).map(ElementHead::Mount);
+    };
+    let name = words.get(at + 1).copied()?;
+    let base = words.iter().position(|word| *word == "inherits");
+    Some(ElementHead::Root { name, base: base.and_then(|at| words.get(at + 1)).copied() })
+}
+
+/// The value a block's `body` binds `name` to itself, by `:`, `<=>` or `=>`, up to its `;`. A
+/// child's own binding doesn't answer for the block, nor does a declaration with no default.
+pub fn own_binding<'a>(body: &'a str, name: &str) -> Option<&'a str> {
+    let bytes = body.as_bytes();
+    let mut depth = 0usize;
+    for (at, byte) in outside_strings(bytes) {
+        match byte {
+            b'{' => depth += 1,
+            b'}' => depth = depth.saturating_sub(1),
+            _ if depth == 0 && bytes[at..].starts_with(name.as_bytes()) => {
+                let continues_a_name = body[..at]
+                    .ends_with(|c: char| c.is_ascii_alphanumeric() || matches!(c, '-' | '_' | '.'));
+                if !continues_a_name && let Some(value) = bound_value(&body[at + name.len()..]) {
+                    return Some(value);
+                }
+            }
+            _ => {}
+        }
+    }
+    None
+}
+
+/// The value after a binding's name, `None` where what follows binds nothing.
+fn bound_value(after_name: &str) -> Option<&str> {
+    let rest = after_name.trim_start();
+    let value = ["<=>", "=>", ":"].iter().find_map(|sign| rest.strip_prefix(sign))?;
+    let end = outside_strings(value.as_bytes()).find(|&(_, byte)| byte == b';')?.0;
+    Some(value[..end].trim())
+}
+
 /// The `{` and [`mounted_type`] of every element a block's `body` mounts itself, its children's
 /// own mounts left out. Pair it with [`strip_line_comments`] for [`block_body`]'s reason.
 pub fn own_mounts(body: &str) -> impl Iterator<Item = (usize, &str)> {

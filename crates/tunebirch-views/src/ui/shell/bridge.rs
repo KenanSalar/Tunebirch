@@ -57,16 +57,35 @@ pub fn hold_seek(player: &Player<'_>, target_ms: i32) {
 /// caught up with. A jump nothing was held for is spoken, the window not having asked for it.
 pub fn show_position(player: &Player<'_>, position_ms: u64, duration_ms: u64) {
     let position_ms = clamp_to_i32(position_ms);
-    let travel_ms = position_ms - player.get_position_ms();
+    let report =
+        PositionReport::of(player.get_position_ms(), position_ms, player.get_seek_pending_ms());
     player.set_duration_ms(clamp_to_i32(duration_ms));
     player.set_position_ms(position_ms);
-    let pending = player.get_seek_pending_ms();
-    if pending < 0 {
-        if travel_ms.abs() >= POSITION_JUMP_MS {
-            speak_position(player, position_ms);
+    match report {
+        PositionReport::Jump => speak_position(player, position_ms),
+        PositionReport::SeekLanded => player.set_seek_pending_ms(-1),
+        PositionReport::Playback | PositionReport::SeekPending => {}
+    }
+}
+
+/// What a reported position is, next to the one on screen and any seek held over it.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum PositionReport {
+    Playback,
+    Jump,
+    SeekLanded,
+    SeekPending,
+}
+
+impl PositionReport {
+    /// `pending_ms` is the held seek's target, negative where none is held.
+    fn of(shown_ms: i32, reported_ms: i32, pending_ms: i32) -> Self {
+        if pending_ms >= 0 {
+            let landed = (reported_ms - pending_ms).abs() < SEEK_HOLD_SLACK_MS;
+            return if landed { Self::SeekLanded } else { Self::SeekPending };
         }
-    } else if (position_ms - pending).abs() < SEEK_HOLD_SLACK_MS {
-        player.set_seek_pending_ms(-1);
+        let jumped = (reported_ms - shown_ms).abs() >= POSITION_JUMP_MS;
+        if jumped { Self::Jump } else { Self::Playback }
     }
 }
 
