@@ -1,44 +1,54 @@
 import { LibrarySettings } from "../globals/library-settings.slint";
 import { Player } from "../globals/player.slint";
+import { SpokenText } from "../globals/spoken-text.slint";
 
 // Tells a screen reader what happens on its own and raises no card: the next track while music
 // plays, and a scan the user asked for finishing. It draws nothing.
 export component LiveAnnouncer inherits Rectangle {
     // Orca drops an announcement on the heels of another, and a track often starts as a notice goes
-    // up, so the words wait until the notice has spoken. A run of skips says only the last track.
+    // up, so the words wait to clear it. Quick skips say only the last track.
     property <duration> settle: 500ms;
     // How long the words stay up, so a reader moving through the window finds no stale ones.
     property <duration> linger: 5s;
 
-    property <string> pending;
+    // One each, so a track starting as a scan finishes is said with it rather than in its place.
+    property <string> pending-scan;
+    property <string> pending-source;
+    property <bool> waiting: root.pending-scan != "" || root.pending-source != "";
     property <string> spoken;
 
-    // Empty for a station that has only its name, as each has until its first title.
-    property <string> song: Player.vm.has_station && Player.vm.radio.live_title == ""
-        ? ""
-        : Player.spoken-source;
-    property <string> last-song;
-    changed song => {
-        if (self.song == "") {
+    // A track by its id, a retag of the one playing being no new track. A station by its address
+    // and song, since another can be playing the same one, and empty until its first title.
+    property <string> source: Player.vm.has_station
+        ? (Player.vm.radio.live_title == ""
+            ? ""
+            : "\{Player.vm.radio.stream_url} \{Player.spoken-source}")
+        : (Player.vm.has_track ? "\{Player.vm-track-id}" : "");
+    property <string> last-source;
+    changed source => {
+        if (self.source == "") {
+            // What was waiting to be said isn't playing any more.
+            root.pending-source = "";
             return;
         }
         // Resuming a station reconnects it, so the song it was on goes and comes back.
-        if (Player.vm-is-playing && !(Player.vm.has_station && self.song == root.last-song)) {
-            root.say(self.song);
+        if (Player.vm-is-playing && !(Player.vm.has_station && self.source == root.last-source)) {
+            root.pending-source = Player.spoken-source;
+            root.announce-soon();
         }
-        root.last-song = self.song;
+        root.last-source = self.source;
     }
 
     property <int> watched-scan-finished: LibrarySettings.scan-finished-tick;
     changed watched-scan-finished => {
         // Translators: read out for a scan the user started, for screen readers
-        root.say(@tr("Library scan finished"));
+        root.pending-scan = @tr("Library scan finished");
+        root.announce-soon();
     }
 
     // Emptied first, since only a change is announced and the words can be the last ones again.
-    function say(words: string) {
+    function announce-soon() {
         root.spoken = "";
-        root.pending = words;
         clock.restart();
     }
 
@@ -56,11 +66,12 @@ export component LiveAnnouncer inherits Rectangle {
     accessible-live-region: polite;
 
     clock := Timer {
-        interval: root.pending != "" ? root.settle : root.linger;
-        running: root.pending != "" || root.spoken != "";
+        interval: root.waiting ? root.settle : root.linger;
+        running: root.waiting || root.spoken != "";
         triggered => {
-            root.spoken = root.pending;
-            root.pending = "";
+            root.spoken = SpokenText.joined(root.pending-scan, root.pending-source);
+            root.pending-scan = "";
+            root.pending-source = "";
         }
     }
 }

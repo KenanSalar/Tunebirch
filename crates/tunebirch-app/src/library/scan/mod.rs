@@ -129,7 +129,7 @@ async fn forget_missing_artwork(state: &AppState) -> Option<Hold> {
 }
 
 /// Scans one folder in the background at the user's request, tracked so shutdown waits for its
-/// last write. How it ended is told from here, there being nobody left to hand it to.
+/// last write. A finish is signalled and a failure toasted, there being nobody to return them to.
 pub fn start(state: &AppState, folder_id: i64, on_stop: OnStop) {
     let spawner = TaskSpawner::from_state(state);
     let state = state.clone();

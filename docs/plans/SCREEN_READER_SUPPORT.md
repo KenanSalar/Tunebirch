@@ -171,11 +171,15 @@ What keeps working:
   1 px `Rectangle` with a text role, so it draws nothing. Slint has no call that announces a string,
   and an AT-SPI announcement fires when a live node's name changes
   (`accesskit_atspi_common/node.rs:619-634`) or a named one appears (`adapter.rs`' `add_node`).
-  - It speaks the track whenever `Player.spoken-source` changes while `Player.vm-is-playing`. So a
-    restored queue at startup, pause and resume stay silent, and a station's next song is spoken.
+  - It speaks `Player.spoken-source` whenever the source changes while `Player.vm-is-playing`: a
+    track by its id, a station by its address and song. So a restored queue at startup, pause, resume
+    and a retag of the playing track stay silent, and the next of two tracks with one name is spoken.
   - Resuming a station reconnects it, which clears its song and sets it again. So a station with only
-    its name says nothing, and a station's song that was the last one spoken isn't said again.
-  - It speaks a scan ending only for a scan that was asked for and finished.
+    its name says nothing, and its song isn't said again if it was the last one spoken. Another
+    station playing that song is spoken.
+  - A track still waiting to be said is dropped once it is off the deck, as when a station starts.
+  - It speaks a scan ending only for a scan that was asked for and finished. A track starting within
+    the same wait is said with it, in one announcement.
   - It waits half a second first. Orca drops an announcement that comes within 0.1 s of another, and
     a track often starts as a notice goes up: the undo notice when an album replaces a built queue,
     the failure notice when a file won't play. Several presses of Next speak only the last track.
@@ -578,9 +582,10 @@ finder copy that can't be picked, the test library having none.
    `LibrarySettings.scan-finished-tick` on it.
 2. **`components/live-announcer.slint`** (new):
    - the 1 px live region, hidden while it has nothing to say;
-   - a mirror of `Player.spoken-source`, empty for a station with only its name, and one of
-     `LibrarySettings.scan-finished-tick`, a `changed` handler on each, since a global path takes
-     none;
+   - `source`, the track's id or the station's address and song, empty for a station with only its
+     name, and a mirror of `LibrarySettings.scan-finished-tick`, a `changed` handler on each, since a
+     global path takes none;
+   - one pending text for each, joined by `SpokenText.joined` when the wait is over;
    - one `Timer`, for the wait and for emptying the words.
 3. **`app-window.slint`**: the mount, right after `NotificationStack`, after both branches.
 4. **Translations**: "Library scan finished", as Phase 1.
@@ -604,6 +609,11 @@ finder copy that can't be picked, the test library having none.
 - With Orca's focus on the bar's track button, the next track is said once. Playing the row that has
   the focus says it twice, Orca re-reading the row whose name changed before the announcement. Left
   as it is.
+- Saving a new title for the playing track says only the save's own notice, and the bar shows it.
+- Of two tracks in a row with the same title and artist, the second is announced.
+- An empty folder rescanned and Next pressed at once says both, in one announcement.
+- Switching to another station that plays the same song announces it.
+- Next pressed and a station started within half a second doesn't say the skipped track.
 
 **Still to run on Windows 11** (Narrator): a track change, a finished scan, an album played over a
 built queue, and that Narrator doesn't stop on an empty element at the end of the window.
