@@ -104,13 +104,13 @@ Paths are under `crates/tunebirch-ui/ui/components/` unless stated.
 - **Each part of the window is an area with a name**, Orca calling every kind a landmark: the sidebar
   `navigation`, the content panel `main` by its page, the queue panel `complementary`, the player bar
   and the miniplayer a `region`, a modal's card a `region` by its title. The title bar's
-  `window-title-bar` has none. Where a component's root is an `if`'s, the role goes on a child
-  (`slint-pitfalls.md`'s Accessibility).
+  `window-title-bar` has none.
 - **A modal is announced by its `DialogHeader`'s title**, a live region, and a notice by its card's
   title, which says the message too. One live region each (`slint-pitfalls.md`'s Accessibility).
-- **A menu entry is a button that closes its menu from its own handler**, acting first, whatever the
-  popup's close policy (`slint-pitfalls.md`'s Accessibility). A ticked entry and one opening a flyout
-  are toggles, and an entry worded as its next action is not.
+- **A menu entry is a button, and one that ends its menu closes it from its own handler**, acting
+  first, whatever the popup's close policy (`slint-pitfalls.md`'s Accessibility). A ticked entry and
+  one opening a flyout are toggles. One worded as its next action is a toggle only under an
+  `accessible-label` that names the state.
 - **A control named for what is playing takes `Player.spoken-source`**, never the drawn `source-*`
   strings, which carry direction marks and "Unknown artist".
 - **Whatever a click does is bound to `accessible-action-default` too**, behind the same enabled

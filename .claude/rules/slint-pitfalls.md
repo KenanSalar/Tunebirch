@@ -492,9 +492,10 @@ there, never in the `.slint`.
   (`WindowInner`, `i-slint-core/window.rs`), so a popup entry leaning on it acts and leaves its menu
   up. The entry closes the popup itself, a second `close()` doing nothing.
 
-- **Orca speaks every change of the focused control's `accessible-description`**, a countdown each
-  second. Freeze one that moves by itself (`OverflowMenu.sleep-left-at-open`), and bind there what a
-  press should be heard to change (`FlyoutStepper`).
+- **Orca speaks every change of the focused control's `accessible-description`**, so a countdown
+  bound there is read out each second. Freeze one that moves by itself
+  (`OverflowMenu.sleep-left-at-open`), and bind there what a press should be heard to change
+  (`FlyoutStepper`).
 
 - **An announcement is lost when it comes too close to another, or too early.** Orca drops one within
   0.1 s of the app's last (`_ignore_by_spam_filter`, `event_manager.py`), so what is said together is

@@ -55,7 +55,7 @@ export component DialogHeader inherits HorizontalLayout {
             font-size: Theme.font-size-lg;
             font-weight: 600;
             wrap: word-wrap;
-            // What says the card opened, nothing moving a screen reader into it.
+            // Announces the card: opening one moves no screen-reader focus into it.
             accessible-live-region: polite;
             accessible-label: root.spoken-title;
         }

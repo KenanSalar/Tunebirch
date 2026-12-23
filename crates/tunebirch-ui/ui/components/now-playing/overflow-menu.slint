@@ -196,8 +196,9 @@ export component OverflowMenu inherits Rectangle {
                     active: root.sleep-flyout-open
                         || Player.sleep-timer-total-seconds > 0
                         || Player.vm.sleep_at_track_end;
-                    accessible-description: Player.vm.sleep_at_track_end
-                        ? self.trailing-text : root.sleep-left-at-open;
+                    accessible-description:
+                        Player.vm.sleep_at_track_end || Player.sleep-timer-total-seconds == 0
+                            ? self.trailing-text : root.sleep-left-at-open;
                     accessible-checkable: true;
                     accessible-checked: root.sleep-flyout-open;
                     clicked => {

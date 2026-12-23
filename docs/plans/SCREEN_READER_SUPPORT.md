@@ -79,7 +79,7 @@ What keeps working:
   (`accesskit_atspi_common` 0.21.1) has no mapping for `accessible-expanded`, so Orca says nothing.
   On Windows it takes the plain press away (`accesskit_consumer/node.rs:674-689`), and Slint drops
   the collapse request sent instead (`accesskit.rs`, `handle_request`). It stays right for what
-  closes by itself, a dropdown or a flyout, with `accessible-action-expand` bound.
+  closes by itself, a dropdown, with `accessible-action-expand` bound.
 - **Whatever a click does, the screen reader can do.** Every activatable control binds
   `accessible-action-default` to the callback its click runs, and every slider increment,
   decrement and set-value to its commit path. Slint offers the action only when one is bound
@@ -233,8 +233,9 @@ Paths are under `crates/tunebirch-ui/ui/` unless they start with a crate.
 | `tunebirch-app/src/state/scan.rs`, `library/scan/{run,mod,reconcile}.rs` | `ScanOrigin`, set where each run starts |
 | `tunebirch-views/src/ui/settings/library_settings.rs` | a requested scan's finish counted |
 
-Lines now (`wc -l`): `app-window.slint` 759, which grows by the announcer's mount, about 2. The next largest are `output-section.slint` 475, `scan/mod.rs` 438,
-`track-list-row.slint` 432 and `queue-panel.slint` 408. Nothing else comes near 800.
+Lines now (`wc -l`): `app-window.slint` 759, which grows by the announcer's mount, about 2. The next
+largest are `output-section.slint` 475, `scan/mod.rs` 438, `track-list-row.slint` 433 and
+`queue-panel.slint` 412. Nothing else comes near 800.
 
 Duplication collapsed first:
 - **The ligature reading**, silenced once in `MaterialIcon` rather than at 69 mounts.
@@ -544,7 +545,8 @@ finder copy that can't be picked, the test library having none.
 - By eye, unchanged: the stars in the menus and on Now Playing.
 
 **Hand checks on Windows 11** (Narrator), still to run: a menu and a dialog, the issue's riskiest
-pair, a flyout opened and closed from its opener, a notice, and the rating.
+pair, a flyout opened and closed from its opener, an entry in a text field's menu, a notice, the
+rating, and the welcome card at first launch, whose title is spoken on a fixed delay.
 
 ## Phase 5: announcements
 

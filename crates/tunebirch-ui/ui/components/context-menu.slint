@@ -62,8 +62,8 @@ export global ContextMenuMetrics {
     }
 }
 
-// The host's handler closes the menu, whatever its popup's close policy: a screen reader's press is
-// no mouse event, so no policy sees it.
+// A row that acts closes its menu from the host's handler, whatever the popup's close policy: a
+// screen reader's press is no mouse event, so no policy sees it.
 export component MenuItem inherits Rectangle {
     in property <string> label;
     in property <string> icon;
