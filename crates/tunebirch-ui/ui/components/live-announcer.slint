@@ -66,11 +66,13 @@ export component LiveAnnouncer inherits Rectangle {
     accessible-label: root.spoken;
     accessible-live-region: polite;
 
+    // Runs for `said-by-focus` alone too, and cuts a linger short for it: one set while paused would
+    // silence that track later.
     clock := Timer {
-        interval: root.waiting ? root.settle : root.linger;
-        running: root.waiting || root.spoken != "";
+        interval: root.spoken != "" && TrackSpeech.said-by-focus == "" ? root.linger : root.settle;
+        running: root.waiting || root.spoken != "" || TrackSpeech.said-by-focus != "";
         triggered => {
-            // Orca doesn't read a focused button again when its name changes.
+            // Orca re-reads a focused row but not a button, and the words don't say which it was.
             if (Platform.os == OperatingSystemType.windows
                 && root.pending-source == TrackSpeech.said-by-focus) {
                 root.pending-source = "";

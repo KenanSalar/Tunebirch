@@ -2,8 +2,8 @@
 
 Status: Phases 1 to 4 are done, their checks passed on Linux and Windows. Phase 5 is built and its
 checks passed on both, except two on Linux that open a file dialog. Phase 6 is next, once those
-pass. Each phase is ticked here in its own change. Windows checks use UI
-Automation and Narrator, which ships with Windows; NVDA isn't checked.
+pass. Each phase is ticked here in its own change. Windows checks use UI Automation and Narrator,
+which ships with Windows; NVDA isn't checked.
 
 - [x] Phase 1: buttons and icons
 - [x] Phase 2: switches, choices, sliders and fields
@@ -189,7 +189,8 @@ What keeps working:
   - On Windows it leaves out what the focused control just said, Narrator reading that again when its
     name changes: the bar's track button, or the track or queue row that starts playing. Each writes
     the words to `TrackSpeech.said-by-focus` as its name changes, so one that is gone, or whose words
-    stay the same, silences nothing.
+    stay the same, silences nothing. The words are dropped after the wait even when nothing is
+    announced, as when Next is pressed while paused, and while an earlier announcement is still up.
   - A notice keeps its own live title, which says the message too, two live texts in one card losing
     the second the same way.
 - **A scan says it finished; the progress ticks can't.** `library::scan::start`, the one way in for
@@ -641,6 +642,9 @@ its dialog.
   track is said once, by that control. It is still announced where the words stay the same, and after
   the focused control went away, by a page left or the miniplayer. A failure notice arriving with the
   button focused is said in full, after the track.
+- Paused, with the focus on the bar's track button, Next goes to B. With the focus moved away, Next
+  goes to C, and after Play, going back to B announces it, also while an earlier announcement is
+  still up. Checked by the announcements sent, without Narrator.
 - Narrator's cursor goes from the last button out of the window. While an announcement is up it stops
   on its words.
 - Not checked: a station's songs, the welcome card's folder, a retag of the playing track, and the
