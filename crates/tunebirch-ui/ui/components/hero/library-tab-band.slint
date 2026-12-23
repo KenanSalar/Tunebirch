@@ -373,6 +373,8 @@ export component LibraryTabBand inherits Rectangle {
         height: root.pill-h;
         text: "\u{200e}" + root.count-text;
         color: Theme.text.with-alpha(1.0 - root.count-t);
+        // A screen reader reads transparent text too.
+        visible: root.count-t < 1.0;
         font-size: Theme.page-title-size;
         font-weight: Theme.page-title-weight;
         horizontal-alignment: left;

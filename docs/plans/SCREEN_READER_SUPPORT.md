@@ -1,9 +1,9 @@
 # Plan: screen reader support (#36)
 
 Status: Phases 1 to 4 are done, their checks passed on Linux and Windows. Phase 5 is built and its
-Linux checks passed, its Windows ones still to run. Phase 6 is next, once they pass. Each phase is
-ticked here in its own change. Windows checks use UI Automation and Narrator, which ships with
-Windows; NVDA isn't checked.
+Linux checks passed, except two that open a file dialog; its Windows ones are still to run. Phase 6
+is next, once they pass. Each phase is ticked here in its own change. Windows checks use UI
+Automation and Narrator, which ships with Windows; NVDA isn't checked.
 
 - [x] Phase 1: buttons and icons
 - [x] Phase 2: switches, choices, sliders and fields
@@ -332,14 +332,14 @@ Duplication collapsed first:
      - `accessible-expanded` is silent on Linux and can't be collapsed from Windows;
      - a screen reader can focus a role, not an element.
 
-**Hand checks on Linux** (KDE Plasma, `cargo mcp`, and Orca):
+**Hand checks on Linux** (KDE Plasma, `cargo mcp`, and Orca), passed:
 - Through the MCP server, `query_element_descendants` with `matchElementAccessibleRole: Button`
   across the main window, the miniplayer and Settings: no button has an empty label. No element is
   labelled with a ligature (`favorite`, `chevron_right`, `close`).
 - `invoke_accessibility_action` `Default_` on Next advances the track; on Shuffle it flips, and
   `accessible_checked` follows.
-- Orca's flat review over the bar: "Previous, button", "Shuffle, toggle button, not pressed".
-  Nothing reads twice, and a compact pill reads its name once.
+- Orca on a button in the bar: "Previous, button", "Shuffle, toggle button, not pressed". Its flat
+  review over the bar reads each control once, and a compact pill its name once.
 - A German catalog: the names come out in German.
 
 **Hand checks on Windows 11** (Narrator, after the pull), before Phase 2 starts:
@@ -391,7 +391,7 @@ Duplication collapsed first:
    through `SpokenSlider` and a field through `spoken-label`; `slint-pitfalls.md`'s Accessibility,
    what a slider's value and a combo box's have to be.
 
-**Hand checks on Linux:**
+**Hand checks on Linux**, passed:
 - MCP: a sample switch per Settings category reads role `Switch` with its row's label, and
   `Default_` flips it and persists across a relaunch. `Increment` on Crossfade duration moves and
   persists it, and `Expand` opens a dropdown.
@@ -401,7 +401,9 @@ Duplication collapsed first:
   increment lands. A Right arrow there speaks the new position once, and so do Previous restarting
   the song, Repeat One starting it again and a seek from the desktop's media controls.
 - Position set over AT-SPI to the value it reads plus 5, after that half minute, moves the song 5 s
-  on from where it is.
+  on from where it is, and so it does when the slider is focused again just before. A step back
+  that stops at 0, from a spoken 3 or in a track that started with the focus there, goes 5 s back
+  from where the song is, and a step on at the end plays the next track.
 - The volume button's description is "Muted" while muted.
 - A switch in an unavailable row reads as unavailable, and `Default_` doesn't flip it.
 - A German catalog: the names and readouts translated, and Crossfade duration still says its number
@@ -465,7 +467,7 @@ stopped at that minimum would arrive as 0.
 12. **Docs**: `ui-patterns.md`, the contract of a row, a card and a button under the pointer;
     `slint-pitfalls.md`'s Accessibility, what `accessible-item-selectable` costs.
 
-**Hand checks on Linux:**
+**Hand checks on Linux**, passed:
 - MCP:
   - Songs' list reports the library's track count;
   - a row reads "title, artist" with its absolute index after a scroll to the middle;
@@ -484,6 +486,10 @@ stopped at that minimum would arrive as 0.
   Settings category during a search. The playing row says "Playing" with its name. A finder row's
   chips and a hovered queue row's remove button aren't read as extra elements, while a hero's chips
   and a station's live label still are read.
+- Orca: Favorites' three lists read their rows and counts, and taking a song out says so. A file
+  kept out of the library reads its name, folder and date, and Bring Back and Copy All Paths act.
+- AT-SPI: text that has faded out isn't listed, the page's count with an album or a station open and
+  the export dialog's .zip hint with fewer than two playlists ticked.
 - By eye, unchanged: a track row's heart, the queue's remove button, the sort arrows, the tab bar's
   compact flip, the collapsed sidebar, the duplicate finder's copies, and the chip groups in
   Settings ▸ Window.
@@ -595,8 +601,8 @@ finder copy that can't be picked, the test library having none.
    - `README.md`'s features gain screen reader support, its reach today and the two upstream gaps.
 
 **Hand checks on Linux** (Orca), passed:
-- While playing, the next track is announced once, and a station's next song too. In the miniplayer
-  as well, checked there with tracks.
+- While playing, the next track is announced once, and a station's next song too, in the miniplayer
+  as well.
 - Next pressed three times quickly announces only the last track.
 - An album played over a built queue announces the undo notice, then the track. A file that won't
   play announces its failure, then the next track.
@@ -614,6 +620,10 @@ finder copy that can't be picked, the test library having none.
 - An empty folder rescanned and Next pressed at once says both, in one announcement.
 - Switching to another station that plays the same song announces it.
 - Next pressed and a station started within half a second doesn't say the skipped track.
+
+**Still to run on Linux**, each opening a system file dialog: a folder added in Settings ▸ Add
+Folder announces "Library scan finished", and Import on the Radio pills, pressed from Orca, shows
+its dialog.
 
 **Still to run on Windows 11** (Narrator): a track change, a finished scan, an album played over a
 built queue, and that Narrator doesn't stop on an empty element at the end of the window.
