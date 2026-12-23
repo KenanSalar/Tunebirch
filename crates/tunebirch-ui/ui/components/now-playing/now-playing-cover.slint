@@ -21,6 +21,11 @@ export component NowPlayingCover inherits Rectangle {
     border-radius: Theme.radius-lg;
     clip: true;
 
+    accessible-role: image;
+    accessible-label: !Player.np-cover-has-image
+        ? @tr("No artwork")
+        : (Player.plain-tertiary != "" ? Player.plain-tertiary : Player.spoken-source);
+
     // Backdrop-solved rather than a theme surface: this tile sits on the artwork
     // blur, where a light theme's surface reads as a white square through the
     // cross-fade. The low alpha keeps it a recess in the backdrop, not a slab
@@ -50,6 +55,7 @@ export component NowPlayingCover inherits Rectangle {
         height: 100%;
         source: Player.np-cover-a;
         image-fit: ImageFit.cover;
+        accessible-role: none;
         opacity: (Player.np-cover-has-image && Player.np-cover-use-a) ? 1.0 : 0.0;
         animate opacity { duration: Theme.dur-med; easing: ease-in-out; }
     }
@@ -60,6 +66,7 @@ export component NowPlayingCover inherits Rectangle {
         height: 100%;
         source: Player.np-cover-b;
         image-fit: ImageFit.cover;
+        accessible-role: none;
         opacity: (Player.np-cover-has-image && !Player.np-cover-use-a) ? 1.0 : 0.0;
         animate opacity { duration: Theme.dur-med; easing: ease-in-out; }
     }

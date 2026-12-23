@@ -35,7 +35,8 @@ Paths are under `crates/tunebirch-ui/ui/components/` unless stated.
   (Find Headphones, Find Lyrics), and `dialog/toolbar-chip.slint` an action over a dialog's list.
   `HoldTouchArea` for a press whose hold differs from its click, `ProgressTrace` for how far a hold
   or a countdown has got, traced round a circle or a pill, `SliderPointer` under every slider for
-  its drag and `SpokenSlider` round it for a screen reader, `EdgeResizeHandle` for a resizable edge.
+  its drag and `SpokenSlider` round it for a screen reader (`RatingSlider` round a `StarRating` that
+  is always mounted), `EdgeResizeHandle` for a resizable edge.
 - **Grids.** `EntityCard` inside `grid/card-cell.slint`'s `CardCell`, in a chunked `ListView` sized
   by `GridGeometry` and `GridColumnsSync`. `HorizontalCardStrip`, panel included, for every
   short set, `EntityCardGrid` otherwise. `CardFavoriteButton` is a card's heart,
@@ -100,6 +101,16 @@ Paths are under `crates/tunebirch-ui/ui/components/` unless stated.
 - **A button mounted only under the pointer owes an always-mounted `HoverButton`** carrying its name,
   state and press, hidden through `visible`, the drawn one then being built of parts with no role,
   never an `IconButton` (`slint-pitfalls.md`'s Accessibility).
+- **Each part of the window is an area with a name**, Orca calling every kind a landmark: the sidebar
+  `navigation`, the content panel `main` by its page, the queue panel `complementary`, the player bar
+  and the miniplayer a `region`, a modal's card a `region` by its title. The title bar's
+  `window-title-bar` has none. Where a component's root is an `if`'s, the role goes on a child
+  (`slint-pitfalls.md`'s Accessibility).
+- **A modal is announced by its `DialogHeader`'s title**, a live region, and a notice by its card's
+  title, which says the message too. One live region each (`slint-pitfalls.md`'s Accessibility).
+- **A menu entry is a button that closes its menu from its own handler**, acting first, whatever the
+  popup's close policy (`slint-pitfalls.md`'s Accessibility). A ticked entry and one opening a flyout
+  are toggles, and an entry worded as its next action is not.
 - **A control named for what is playing takes `Player.spoken-source`**, never the drawn `source-*`
   strings, which carry direction marks and "Unknown artist".
 - **Whatever a click does is bound to `accessible-action-default` too**, behind the same enabled

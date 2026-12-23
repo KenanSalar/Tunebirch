@@ -23,6 +23,15 @@ export component OnboardingOverlay inherits Rectangle {
     private property <float> t: Onboarding.open ? 1.0 : 0.0;
     animate t { duration: Theme.dur-fast; easing: ease-out; }
 
+    // Nothing in the tree a screen reader is first handed gets announced, and at launch this card is
+    // up before that, so its title is spoken once the reader has had time to connect.
+    private property <bool> title-spoken: false;
+    Timer {
+        interval: 2s;
+        running: !root.title-spoken;
+        triggered => { root.title-spoken = true; }
+    }
+
     // `DialogOverlay`'s eased step height, floor and transition, for its reasons. Rust resets the
     // step before the branch mounts, so the card opens at rest.
     property <length> eased-height: layout.preferred-height;
@@ -55,6 +64,8 @@ export component OnboardingOverlay inherits Rectangle {
 
     frame := ModalCard {
         t: root.t;
+        // Translators: Tunebirch is the product name and stays as is
+        title: @tr("Welcome to Tunebirch");
         interactive: Onboarding.open;
         // So the feature rows' copy doesn't wrap at every locale.
         max-card-width: 560px;
@@ -71,8 +82,8 @@ export component OnboardingOverlay inherits Rectangle {
 
             DialogHeader {
                 leading-image: @image-url("../../../../../assets/icons/logo.svg");
-                // Translators: Tunebirch is the product name and stays as is
-                title: @tr("Welcome to Tunebirch");
+                title: frame.title;
+                spoken-title: root.title-spoken ? frame.title : "";
                 message: @tr("Four quick steps to set Tunebirch up. You can change any of it later in Settings.");
             }
 

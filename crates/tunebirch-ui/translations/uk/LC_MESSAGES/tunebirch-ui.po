@@ -48,6 +48,12 @@ msgstr "Налаштування"
 msgid "Radio"
 msgstr "Радіо"
 
+#. Translators: on the copy that is the current track, playing or paused.
+#: ui/app-window.slint ui/components/dialog/duplicate-row.slint
+#: ui/layout/now-playing-bar.slint
+msgid "Now Playing"
+msgstr "Зараз грає"
+
 #: ui/components/caption-buttons.slint
 #: ui/components/macos-titlebar-cluster.slint
 msgid "Minimize"
@@ -299,11 +305,6 @@ msgstr[2] "{n} копій"
 msgid "Loading…"
 msgstr "Завантаження…"
 
-#. Translators: on the copy that is the current track, playing or paused.
-#: ui/components/dialog/duplicate-row.slint ui/layout/now-playing-bar.slint
-msgid "Now Playing"
-msgstr "Зараз грає"
-
 #: ui/components/dialog/duplicate-row.slint
 msgid "From a cue sheet"
 msgstr "З CUE-файлу"
@@ -335,6 +336,7 @@ msgstr[2] "{n} зірок"
 #: ui/components/dialog/smart-playlist-editor-body.slint
 #: ui/components/grid/card-favorite-button.slint
 #: ui/components/mini-player/mini-controls.slint
+#: ui/components/now-playing/overflow-menu.slint
 #: ui/components/track-list/track-list-row.slint
 #: ui/layout/now-playing-bar.slint ui/views/now-playing-view.slint
 msgid "In Favorites"
@@ -706,6 +708,7 @@ msgstr[1] "{n} рядки не буде використано:"
 msgstr[2] "{n} рядків не буде використано:"
 
 #: ui/components/dialog/playlist-mosaic-picker.slint
+#: ui/components/now-playing/now-playing-cover.slint
 msgid "No artwork"
 msgstr "Немає обкладинки"
 
@@ -891,7 +894,8 @@ msgid "Bitrate (kbps)"
 msgstr "Бітрейт (кбіт/с)"
 
 #: ui/components/dialog/smart-playlist-editor-body.slint
-#: ui/components/rating-menu-row.slint ui/settings.slint
+#: ui/components/rating-menu-row.slint ui/components/rating-slider.slint
+#: ui/settings.slint
 msgid "Rating"
 msgstr "Оцінка"
 
@@ -1550,21 +1554,6 @@ msgstr "Перемішування: вимк."
 msgid "Shuffle: on"
 msgstr "Перемішування: увімк."
 
-#: ui/components/mini-player/mini-controls.slint
-#: ui/layout/now-playing-bar.slint
-msgid "Repeat: off"
-msgstr "Повтор: вимк."
-
-#: ui/components/mini-player/mini-controls.slint
-#: ui/layout/now-playing-bar.slint
-msgid "Repeat: one"
-msgstr "Повтор: один трек"
-
-#: ui/components/mini-player/mini-controls.slint
-#: ui/layout/now-playing-bar.slint
-msgid "Repeat: all"
-msgstr "Повтор: усі"
-
 #: ui/components/now-playing/flyout-presets.slint
 #: ui/components/now-playing/overflow-menu.slint
 #: ui/components/now-playing/visualizer-flyout.slint
@@ -1608,6 +1597,16 @@ msgstr "Дзеркальний"
 msgid "Waveform"
 msgstr "Хвиля"
 
+#. Translators: a stepper's minus button, for the speed or the sleep timer
+#: ui/components/now-playing/flyout-stepper.slint
+msgid "Decrease"
+msgstr "Зменшити"
+
+#. Translators: a stepper's plus button, for the speed or the sleep timer
+#: ui/components/now-playing/flyout-stepper.slint
+msgid "Increase"
+msgstr "Збільшити"
+
 #. Translators: lyrics timing; {} is seconds, each line lit that much sooner.
 #: ui/components/now-playing/lyrics-menu.slint
 msgid "{} s earlier"
@@ -1627,6 +1626,16 @@ msgstr "Без зсуву"
 #: ui/views/settings/lyrics-section.slint
 msgid "Show romanization"
 msgstr "Показати транслітерацію"
+
+#: ui/components/now-playing/lyrics-menu.slint
+#: ui/components/now-playing/timing-editor/step-button.slint
+msgid "Earlier"
+msgstr "Раніше"
+
+#: ui/components/now-playing/lyrics-menu.slint
+#: ui/components/now-playing/timing-editor/step-button.slint
+msgid "Later"
+msgstr "Пізніше"
 
 #: ui/components/now-playing/lyrics-menu.slint
 #: ui/components/onboarding/features-panel.slint
@@ -1750,14 +1759,6 @@ msgstr "Позиція"
 #: ui/components/now-playing/sleep-timer-flyout.slint
 msgid "Start"
 msgstr "Запустити"
-
-#: ui/components/now-playing/timing-editor/step-button.slint
-msgid "Earlier"
-msgstr "Раніше"
-
-#: ui/components/now-playing/timing-editor/step-button.slint
-msgid "Later"
-msgstr "Пізніше"
 
 #. Translators: the field for when a lyrics line or word starts
 #: ui/components/now-playing/timing-editor/time-field.slint
@@ -2780,6 +2781,23 @@ msgid "LIVE"
 msgstr "ЕФІР"
 
 #: ui/globals/player.slint
+msgid "Repeat: off"
+msgstr "Повтор: вимк."
+
+#: ui/globals/player.slint
+msgid "Repeat: all"
+msgstr "Повтор: усі"
+
+#: ui/globals/player.slint
+msgid "Repeat: one"
+msgstr "Повтор: один трек"
+
+#. Translators: the area with the playback controls, for screen readers
+#: ui/globals/player.slint
+msgid "Player"
+msgstr "Плеєр"
+
+#: ui/globals/player.slint
 msgid "Previous (hold to rewind)"
 msgstr "Попередній (утримуйте, щоб перемотати назад)"
 
@@ -2951,6 +2969,11 @@ msgstr "Забагато, щоб скасувати"
 #: ui/globals/undo-text.slint
 msgid "Couldn't undo"
 msgstr "Не вдалося скасувати"
+
+#. Translators: the area with the sidebar, for screen readers
+#: ui/layout/sidebar.slint
+msgid "Navigation"
+msgstr "Навігація"
 
 #: ui/layout/sidebar.slint
 msgid "Collapse"

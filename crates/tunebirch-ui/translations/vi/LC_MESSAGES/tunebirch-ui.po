@@ -48,6 +48,12 @@ msgstr "Cài đặt"
 msgid "Radio"
 msgstr "Radio"
 
+#. Translators: on the copy that is the current track, playing or paused.
+#: ui/app-window.slint ui/components/dialog/duplicate-row.slint
+#: ui/layout/now-playing-bar.slint
+msgid "Now Playing"
+msgstr "Đang phát"
+
 #: ui/components/caption-buttons.slint
 #: ui/components/macos-titlebar-cluster.slint
 msgid "Minimize"
@@ -293,11 +299,6 @@ msgstr[0] "{n} bản sao"
 msgid "Loading…"
 msgstr "Đang tải…"
 
-#. Translators: on the copy that is the current track, playing or paused.
-#: ui/components/dialog/duplicate-row.slint ui/layout/now-playing-bar.slint
-msgid "Now Playing"
-msgstr "Đang phát"
-
 #: ui/components/dialog/duplicate-row.slint
 msgid "From a cue sheet"
 msgstr "Từ tệp CUE"
@@ -325,6 +326,7 @@ msgstr[0] "{n} sao"
 #: ui/components/dialog/smart-playlist-editor-body.slint
 #: ui/components/grid/card-favorite-button.slint
 #: ui/components/mini-player/mini-controls.slint
+#: ui/components/now-playing/overflow-menu.slint
 #: ui/components/track-list/track-list-row.slint
 #: ui/layout/now-playing-bar.slint ui/views/now-playing-view.slint
 msgid "In Favorites"
@@ -676,6 +678,7 @@ msgid_plural "{n} lines won't be used:"
 msgstr[0] "{n} dòng sẽ không được dùng:"
 
 #: ui/components/dialog/playlist-mosaic-picker.slint
+#: ui/components/now-playing/now-playing-cover.slint
 msgid "No artwork"
 msgstr "Không có ảnh bìa"
 
@@ -861,7 +864,8 @@ msgid "Bitrate (kbps)"
 msgstr "Tốc độ bit (kbps)"
 
 #: ui/components/dialog/smart-playlist-editor-body.slint
-#: ui/components/rating-menu-row.slint ui/settings.slint
+#: ui/components/rating-menu-row.slint ui/components/rating-slider.slint
+#: ui/settings.slint
 msgid "Rating"
 msgstr "Đánh giá"
 
@@ -1518,21 +1522,6 @@ msgstr "Trộn bài: tắt"
 msgid "Shuffle: on"
 msgstr "Trộn bài: bật"
 
-#: ui/components/mini-player/mini-controls.slint
-#: ui/layout/now-playing-bar.slint
-msgid "Repeat: off"
-msgstr "Lặp lại: tắt"
-
-#: ui/components/mini-player/mini-controls.slint
-#: ui/layout/now-playing-bar.slint
-msgid "Repeat: one"
-msgstr "Lặp lại: một bài"
-
-#: ui/components/mini-player/mini-controls.slint
-#: ui/layout/now-playing-bar.slint
-msgid "Repeat: all"
-msgstr "Lặp lại: tất cả"
-
 #: ui/components/now-playing/flyout-presets.slint
 #: ui/components/now-playing/overflow-menu.slint
 #: ui/components/now-playing/visualizer-flyout.slint
@@ -1576,6 +1565,16 @@ msgstr "Đối xứng"
 msgid "Waveform"
 msgstr "Dạng sóng"
 
+#. Translators: a stepper's minus button, for the speed or the sleep timer
+#: ui/components/now-playing/flyout-stepper.slint
+msgid "Decrease"
+msgstr "Giảm"
+
+#. Translators: a stepper's plus button, for the speed or the sleep timer
+#: ui/components/now-playing/flyout-stepper.slint
+msgid "Increase"
+msgstr "Tăng"
+
 #. Translators: lyrics timing; {} is seconds, each line lit that much sooner.
 #: ui/components/now-playing/lyrics-menu.slint
 msgid "{} s earlier"
@@ -1595,6 +1594,16 @@ msgstr "Như bản gốc"
 #: ui/views/settings/lyrics-section.slint
 msgid "Show romanization"
 msgstr "Hiện phiên âm Latin"
+
+#: ui/components/now-playing/lyrics-menu.slint
+#: ui/components/now-playing/timing-editor/step-button.slint
+msgid "Earlier"
+msgstr "Sớm hơn"
+
+#: ui/components/now-playing/lyrics-menu.slint
+#: ui/components/now-playing/timing-editor/step-button.slint
+msgid "Later"
+msgstr "Muộn hơn"
 
 #: ui/components/now-playing/lyrics-menu.slint
 #: ui/components/onboarding/features-panel.slint
@@ -1718,14 +1727,6 @@ msgstr "Vị trí"
 #: ui/components/now-playing/sleep-timer-flyout.slint
 msgid "Start"
 msgstr "Bắt đầu"
-
-#: ui/components/now-playing/timing-editor/step-button.slint
-msgid "Earlier"
-msgstr "Sớm hơn"
-
-#: ui/components/now-playing/timing-editor/step-button.slint
-msgid "Later"
-msgstr "Muộn hơn"
 
 #. Translators: the field for when a lyrics line or word starts
 #: ui/components/now-playing/timing-editor/time-field.slint
@@ -2712,6 +2713,23 @@ msgid "LIVE"
 msgstr "TRỰC TIẾP"
 
 #: ui/globals/player.slint
+msgid "Repeat: off"
+msgstr "Lặp lại: tắt"
+
+#: ui/globals/player.slint
+msgid "Repeat: all"
+msgstr "Lặp lại: tất cả"
+
+#: ui/globals/player.slint
+msgid "Repeat: one"
+msgstr "Lặp lại: một bài"
+
+#. Translators: the area with the playback controls, for screen readers
+#: ui/globals/player.slint
+msgid "Player"
+msgstr "Trình phát"
+
+#: ui/globals/player.slint
 msgid "Previous (hold to rewind)"
 msgstr "Bài trước (giữ để tua lại)"
 
@@ -2871,6 +2889,11 @@ msgstr "Quá nhiều để hoàn tác"
 #: ui/globals/undo-text.slint
 msgid "Couldn't undo"
 msgstr "Không thể hoàn tác"
+
+#. Translators: the area with the sidebar, for screen readers
+#: ui/layout/sidebar.slint
+msgid "Navigation"
+msgstr "Điều hướng"
 
 #: ui/layout/sidebar.slint
 msgid "Collapse"

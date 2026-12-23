@@ -8,6 +8,7 @@ import { ArtworkImage } from "../components/artwork-image.slint";
 import { AccentDiscButton } from "../components/now-playing/accent-disc-button.slint";
 import { AccentGlyphButton } from "../components/now-playing/accent-glyph-button.slint";
 import { MetaChipStrip } from "../components/meta-chip-strip.slint";
+import { RatingSlider } from "../components/rating-slider.slint";
 import { StarRating } from "../components/star-rating.slint";
 import { NowPlayingCover } from "../components/now-playing/now-playing-cover.slint";
 import { UpNextList } from "../components/now-playing/up-next-list.slint";
@@ -93,17 +94,22 @@ export component NowPlayingView inherits Rectangle {
 
             Rectangle { horizontal-stretch: 1; }
 
-            if Player.vm.has_track: StarRating {
+            if Player.vm.has_track: RatingSlider {
                 rating: Player.vm.track.rating;
-                star-size: 22px;
-                // Accent rather than the lists' yellow; `AccentGlyphButton` says why the row
-                // shares one colour.
-                filled-color: Player.np-accent-bright;
-                empty-color: Player.np-accent-dim;
-                on-backdrop: true;
-                // The glyphs beside it answer the pointer, so the stars do too.
-                hover-preview: true;
                 rated(n) => { Player.set-current-rating(n); }
+
+                StarRating {
+                    rating: Player.vm.track.rating;
+                    star-size: 22px;
+                    // Accent rather than the lists' yellow; `AccentGlyphButton` says why the row
+                    // shares one colour.
+                    filled-color: Player.np-accent-bright;
+                    empty-color: Player.np-accent-dim;
+                    on-backdrop: true;
+                    // The glyphs beside it answer the pointer, so the stars do too.
+                    hover-preview: true;
+                    rated(n) => { Player.set-current-rating(n); }
+                }
             }
 
             if !Player.vm.has_station: AccentGlyphButton {

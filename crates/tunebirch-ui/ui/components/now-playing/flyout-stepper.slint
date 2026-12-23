@@ -1,5 +1,6 @@
 import { Theme } from "../../theme.slint";
 import { MaterialIcon } from "../material-icon.slint";
+import { ScreenReaderFocus } from "../screen-reader-focus.slint";
 import { FlyoutMetrics } from "flyout-presets.slint";
 
 // It reports press *and* release rather than a click, so the row can repeat on hold, and stays
@@ -22,6 +23,17 @@ component StepperButton inherits Rectangle {
     background: (touch.has-hover && !root.at-bound ? Theme.surface0 : Theme.base)
         .transparentize(1.0 - root.fade);
     animate background { duration: Theme.dur-fast; easing: ease-in-out; enabled: !Theme.recoloring; }
+
+    accessible-role: button;
+    accessible-enabled: !root.at-bound;
+    accessible-action-default => {
+        if (!root.at-bound) {
+            root.pressed-changed(true);
+            root.pressed-changed(false);
+        }
+    }
+
+    ScreenReaderFocus {}
 
     MaterialIcon {
         name: root.icon;
@@ -54,6 +66,10 @@ export component FlyoutStepper inherits Rectangle {
     in property <bool> enabled: true;
     in property <string> decrease-icon: "remove";
     in property <string> increase-icon: "add";
+    // Translators: a stepper's minus button, for the speed or the sleep timer
+    in property <string> decrease-label: @tr("Decrease");
+    // Translators: a stepper's plus button, for the speed or the sleep timer
+    in property <string> increase-label: @tr("Increase");
 
     // `held-ticks` is 0 for the press itself, then the 90 ms ticks since it.
     callback stepped(int /*direction*/, int /*held-ticks*/);
@@ -100,6 +116,9 @@ export component FlyoutStepper inherits Rectangle {
         StepperButton {
             icon: root.decrease-icon;
             at-bound: root.at-min || !root.enabled;
+            accessible-label: root.decrease-label;
+            // A focused control's description is spoken as it changes, so each step is heard.
+            accessible-description: root.text;
             pressed-changed(down) => {
                 if (down) { root.press(-1); } else { root.release(); }
             }
@@ -110,10 +129,13 @@ export component FlyoutStepper inherits Rectangle {
             color: root.enabled ? Theme.text : Theme.text.transparentize(0.6);
             font-size: Theme.font-size-md;
             horizontal-alignment: center;
+            accessible-role: none;
         }
         StepperButton {
             icon: root.increase-icon;
             at-bound: root.at-max || !root.enabled;
+            accessible-label: root.increase-label;
+            accessible-description: root.text;
             pressed-changed(down) => {
                 if (down) { root.press(1); } else { root.release(); }
             }

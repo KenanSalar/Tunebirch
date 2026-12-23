@@ -140,12 +140,12 @@ export component RadioTabPills inherits Rectangle {
                     MenuItem {
                         label: @tr("Import");
                         icon: "download";
-                        clicked => { Radio.import-stations(); }
+                        clicked => { Radio.import-stations(); om.dismiss(); }
                     }
                     MenuItem {
                         label: @tr("Export");
                         icon: "upload";
-                        clicked => { Radio.export-stations(); }
+                        clicked => { Radio.export-stations(); om.dismiss(); }
                     }
                 }
             }

@@ -2,14 +2,14 @@
 
 Status: Phases 1 to 3 are done, their Windows checks passed through UI Automation and Narrator.
 Phase 3's Linux checks passed, except the ones marked "still to run" below, which cover what
-changed after them. Phase 4 is next.
+changed after them. Phase 4's Linux checks passed, its Windows ones are still to run. Phase 5 is next.
 Each phase is ticked here in its own change. Windows checks use Narrator, which ships with Windows;
 NVDA isn't checked.
 
 - [x] Phase 1: buttons and icons
 - [x] Phase 2: switches, choices, sliders and fields
 - [x] Phase 3: track lists, the queue, card grids, the sidebar and tabs
-- [ ] Phase 4: regions, pictures, menus and dialogs
+- [x] Phase 4: regions, pictures, menus and dialogs
 - [ ] Phase 5: announcements
 - [ ] Phase 6: Tests
 
@@ -32,8 +32,10 @@ After this lands:
 - A track row reads "Hey Jude, The Beatles", and the screen reader adds "12 of 4,302". The playing
   row says it's playing, a picked row that it's selected.
 - A card reads its title, and its place in the grid.
-- The sidebar, the page, the queue panel and the player bar are landmarks to jump between. The
-  page's is named for the page.
+- The sidebar, the page, the queue panel and the player bar are named areas, said as the screen
+  reader moves into one. The page's is named for the page.
+- A menu entry acts and closes its menu, and says On, Off or its value. The rating is a slider from
+  0 to 5.
 - A dialog's title is announced as it opens, and its card is a region named for it.
 - The next track is announced while music plays, and so is a scan you started finishing. Pause,
   resume and the seek position say nothing.
@@ -103,7 +105,7 @@ What keeps working:
   focus. So the element carrying the role takes a zero-size `ScreenReaderFocus` as its first child,
   off Tab's walk, its keys bubbling on to `ShortcutScope`, which holds the dialog, the welcome card
   and the notifications too. The checkboxes, dropdowns, sliders, list items and tabs take it as
-  well, as Phase 4's menu entries will; a switch joins with the Slint that fixes slint#15340. Slint
+  well, and so do the menu entries; a switch joins with the Slint that fixes slint#15340. Slint
   leaves the focus on a destroyed item and drops it from one a clip other than a scroller's hides,
   so a control that unmounts or is clipped away while focused (a pressed Clear, the docked queue's
   Close, a row scrolled away) leaves the keys nowhere until focus moves again. One whose top-left
@@ -145,11 +147,23 @@ What keeps working:
   both ways on Windows.
 - **The duplicate finder's rows give no place**, its list counting headers and copies alike. The Top
   Result is a button, being one card and no list.
-- **Regions:** the sidebar is `navigation`, the content panel `main` (named with the page's sidebar
-  name), the queue panel `complementary` ("Queue"), the player bar and the miniplayer `region`
-  ("Player"), the title bar `window-title-bar`.
-- **Menu entries are buttons.** A ticked entry is checkable, a flyout's opener expandable. Slint
-  has no menu roles (slint#14989).
+- **Regions:** the sidebar is `navigation` ("Navigation"), the content panel `main` (named with the
+  page's sidebar name, or "Now Playing" while that is open), the queue panel `complementary`
+  ("Queue"), the player bar and the miniplayer `region` ("Player"), the title bar
+  `window-title-bar`. Each needs its name, Orca calling all of them a landmark. The queue's role sits
+  inside the panel's clip, so a closed one isn't listed, and the miniplayer's and the title bar's on
+  a child, their roots being `if` branches' roots.
+- **Menu entries are buttons.** A ticked entry is a toggle, and so is a flyout's opener, checked
+  while its flyout is open, `accessible-expanded` being no use here (above). One worded as its next
+  action ("Remove from Favorites") is a plain button, and so are the Equalizer, ReplayGain and
+  quality rows, which open something else, their On, Off or rate being the description. Slint has no
+  menu roles (slint#14989).
+- **A menu entry closes its own menu after it acts.** A screen reader's press is no mouse event, so
+  it reaches no popup's close policy, which the pill menus, a text field's menu and a station's
+  history had left it to.
+- **What a menu says while a control in it is focused is what a press changed.** Orca speaks every
+  change of the focused control's description. So the sleep timer's row says the time left when the
+  menu opened, and a stepper's buttons are described by the value they step.
 - **A dialog's card is a `region` named for its title, and the title is a polite live region**, so
   opening announces it. Keeping the screen reader inside isn't possible here (Out of scope).
 - **What happens on its own is spoken by one `LiveAnnouncer`**, mounted once beside
@@ -162,13 +176,15 @@ What keeps working:
     restored queue at startup, pause and resume stay silent, and a station's next song is spoken.
   - It speaks a scan ending only for a scan that was asked for and finished. A short `Timer`
     clears its text afterwards, so the same words can be spoken twice.
-  - Notices keep their own live title, and their message joins it.
+  - A notice keeps its own live title, which says the message too: Orca drops an announcement that
+    comes within 0.1 s of another, so two live texts in one card would lose the second.
 - **A scan's origin is a type.** `ScanProgressTick` gains `origin: ScanOrigin { Requested,
   Reconcile }`, so the boot reconcile never speaks and a Settings rescan or a folder add does.
 - **Lyrics are readable on request and never announced; the visualizer stays silent.** A sung line
   spoken would talk over the music, and the visualizer's `Path`s have no role already.
-- **A picture that decorates is silent; a cover that stands alone is named for its album.** A
-  cover inside a card or row stays silent, the card or row carrying the name.
+- **A picture that decorates is silent; a cover that stands alone is named for its album**, or for
+  what is playing where there is no album. A cover inside a card or row stays silent, the card or row
+  carrying the name.
 - **Every word is an `@tr` in `.slint`**: a string Rust fills renders untranslated. A format joining
   title and artist takes positional `{0}`/`{1}` and a `// Translators:` line.
 
@@ -190,7 +206,8 @@ Paths are under `crates/tunebirch-ui/ui/` unless they start with a crate.
 | `components/spoken-slider.slint` (new) | a slider's role, value, range, step, actions and focus target, under every slider |
 | `components/settings/{setting,preamp,eq-band}-slider.slint`, `components/now-playing/seek-row.slint` | each slider's unit, and the mapping to the track it draws |
 | `components/now-playing/volume-slider.slint` (new) | "Volume", its once-per-step emit and its commit, for both volume popups |
-| `globals/player.slint`, `tunebirch-views/src/ui/shell/bridge.rs` | what the seek slider says while held, and which moves are spoken |
+| `components/rating-slider.slint` (new) | "Rating", 0 to 5, round the stars in a menu and on Now Playing |
+| `globals/player.slint`, `tunebirch-views/src/ui/shell/bridge.rs` | what the seek slider says while held, and which moves are spoken; Repeat's name and the player area's |
 | `components/now-playing/volume-trigger.slint` | the volume button's name |
 | `components/{single-line,multiline,labeled}-input.slint`, `now-playing/timing-editor/inline-field.slint` | a field's name and placeholder |
 | `globals/{spoken-text,track-speech}.slint` (new) | how two parts are joined, and how a track is spoken |
@@ -207,15 +224,16 @@ Paths are under `crates/tunebirch-ui/ui/` unless they start with a crate.
 | `app-window.slint` | `ShortcutScope` round the overlays too, so a control focused in one passes its keys there; the content panel as `main`; the announcer's mount |
 | `layout/now-playing-bar.slint`, `views/mini-player.slint`, `components/custom-titlebar.slint` | player regions, title bar |
 | `components/artwork-image.slint`, `now-playing/now-playing-cover.slint`, the backdrop stacks | pictures |
-| `components/context-menu.slint`, `track-list/track-context-menu.slint`, `rating-menu-row.slint`, `star-rating.slint`, `now-playing/{overflow-row,flyout-option,flyout-stepper,sleep-timer-flyout}.slint` | menu entries, the rating |
+| `components/{context-menu,rating-menu-row}.slint`, `components/now-playing/{overflow-row,flyout-option,flyout-stepper,sleep-timer-flyout}.slint` | menu entries, each one's role and press |
+| `components/now-playing/{overflow-menu,lyrics-menu}.slint` | which entries toggle, and their names |
+| `components/{pill-overflow-menu,text-edit-menu,station-facts}.slint`, the two `tab-pills.slint` | entries closing their own menu |
 | `components/dialog/{modal-card,dialog-header,notification-card}.slint` | the dialog region and title, the notice's message |
 | `components/live-announcer.slint` (new) | the one live region for what happens on its own |
 | `globals/library-settings.slint` | `scans-finished`, the count the announcer watches |
 | `tunebirch-app/src/state/scan.rs`, `library/scan/{run,mod,reconcile}.rs` | `ScanOrigin`, set where each run starts |
 | `tunebirch-views/src/ui/settings/library_settings.rs` | a requested scan's finish counted |
 
-Lines now (`wc -l`): `app-window.slint` 755, which grows by the `main` role, its label and the
-announcer's mount, about 5. The next largest are `output-section.slint` 475, `scan/mod.rs` 438,
+Lines now (`wc -l`): `app-window.slint` 759, which grows by the announcer's mount, about 2. The next largest are `output-section.slint` 475, `scan/mod.rs` 438,
 `track-list-row.slint` 432 and `queue-panel.slint` 408. Nothing else comes near 800.
 
 Duplication collapsed first:
@@ -231,6 +249,8 @@ Duplication collapsed first:
 - **A slider's arithmetic**: `SettingSlider` maps its setting's unit to the track once, rather than
   each section with a slider doing it.
 - **The volume's emit and commit**, once in `VolumeSlider` rather than in each volume popup.
+- **Repeat's name with its mode**, `Player.repeat-label` for the bar, the miniplayer and the overflow
+  menu.
 
 ## Prior art
 
@@ -467,52 +487,64 @@ finder copy that can't be picked, the test library having none.
 
 ## Phase 4: regions, pictures, menus and dialogs
 
-1. **Landmarks**:
-   - `sidebar.slint`'s root is `navigation`;
-   - `app-window.slint`'s content panel (`:506`) is `main`, named with the page's sidebar name;
-   - `queue-panel.slint` is `complementary`, "Queue" (already a string);
-   - `now-playing-bar.slint` and `mini-player.slint` are a `region`, "Player";
-   - `custom-titlebar.slint` is `window-title-bar`.
+1. **Areas**:
+   - `sidebar.slint`'s root is `navigation`, "Navigation";
+   - `app-window.slint`'s content panel is `main`, named with the page's sidebar name, or "Now
+     Playing";
+   - `queue-panel.slint`'s `hover-catch` is `complementary`, "Queue";
+   - `now-playing-bar.slint`'s root and `mini-player.slint`'s `stack` are a `region`, "Player";
+   - `custom-titlebar.slint`'s inner layout is `window-title-bar`.
 2. **Pictures**:
-   - `now-playing-cover.slint` is an `image` named for the album;
+   - `now-playing-cover.slint` is an `image` named for the album, for what is playing without one,
+     and "No artwork" without a cover;
    - silent: the backdrops (`hero-blur-backdrop.slint`, `aurora-backdrop.slint`),
      `mosaic-hero-tile.slint`, `playlist-mosaic-picker.slint`'s preview, the title bar's logo, and
      the glyph images in `setting-row.slint` and `dialog-header.slint`;
    - an `Image` left at Slint's default role is read as an unnamed image
      (`passes/lower_accessibility.rs:136-143`), so each of the 10 `Image` elements left at it, in 8
      files, gets one or the other.
-3. **Menus** (`context-menu.slint`, `track-context-menu.slint`, and the bar's under
-   `components/now-playing/`):
-   - `MenuItem` is a `button` named by its label (the `Text` silent), enabled, its default action
-     acting then dismissing as its click does;
-   - `FavoriteMenuItem` is checkable;
-   - `MenuFlyout`'s opener is expandable and expanded while open, `accessible-action-expand`
-     opening it;
-   - the bar's `OverflowRow` and `FlyoutOption`, `FlyoutStepper`'s two buttons and the sleep timer's
-     Start are buttons. An `OverflowRow` that switches something (Shuffle, Favorite, Equalizer) and
-     a `FlyoutOption` are checkable;
-   - `RatingMenuRow`'s `StarRating` is a `slider`, "Rating", 0 to 5, with set-value.
+3. **Menus** (`context-menu.slint` and the bar's under `components/now-playing/`):
+   - `MenuItem` is a `button` named by its label (the `Text` silent), a toggle where it opens a
+     flyout. `FavoriteMenuItem` inherits it unchanged;
+   - `PillOverflowMenu` gains `dismiss()` for its host's entries, and `TextEditMenu` and
+     `StationHistory` close their menu after acting;
+   - `OverflowRow` is a button described by its trailing text. Speed, Sleep timer, Favorite, Repeat,
+     Shuffle, Pin on Top, Queue and the lyrics menu's three switches are toggles;
+   - `FlyoutOption` is a toggle, and the sleep timer's Start a button;
+   - `FlyoutStepper`'s two buttons are "Decrease" and "Increase", or "Earlier" and "Later" for the
+     lyrics' timing. A press steps once and releases, which is what saves the value;
+   - `RatingSlider` goes round the stars in `RatingMenuRow`, named by the row's own label, and on Now
+     Playing. `StarRating` takes no role, track rows mounting it too.
 4. **Dialogs**:
    - `modal-card.slint`'s card is a `region` named with the title its host passes;
    - `dialog-header.slint`'s title `Text` is `accessible-live-region: polite`;
-   - the welcome card shares both, adding no `changed` handler under `components/onboarding/`.
-5. **`notification-card.slint`**: the message `Text` (`:293-298`) joins the title as a polite live
-   region.
+   - the welcome card shares both, adding no `changed` handler under `components/onboarding/`. It is
+     up before a screen reader connects at launch, so a `Timer` holds its spoken title back.
+5. **`notification-card.slint`**: the title, the card's one live region, says the message too, and
+   the message `Text` is silent.
 6. **Translations**, as Phase 1.
-7. **Docs**: `ui-patterns.md`'s Overlays and Navigation entries: the landmark each container is,
-   and a dialog announcing through `DialogHeader`.
+7. **Docs**: `ui-patterns.md`, the area each container is, a menu entry closing its own menu,
+   `RatingSlider`, and a dialog announcing through `DialogHeader`; `slint-pitfalls.md`'s
+   Accessibility, what a press never reaches and what a changing description costs.
 
-**Hand checks on Linux:**
-- Orca's landmark keys move sidebar, page, queue and player, and the page's landmark is named for
-  it.
-- A track's right-click menu reads its entries as buttons, Favorite with its state.
+**Hand checks on Linux** (Orca), passed:
+- Moving from the sidebar to the page, the queue and the bar names each area, the page's for its
+  page. A closed queue isn't listed.
+- A track's right-click menu reads its entries as buttons. Copy says pressed once its flyout is open,
+  and Go to Album acts and closes the menu.
+- Import on the Radio pills, Copy in a text field and Copy on a station's history each act and close
+  their menu when pressed from Orca. With the mouse they behave as before.
+- In the overflow menu, Shuffle and Repeat say their state, Sleep timer doesn't count down aloud,
+  Increase in the Speed flyout speaks the new speed, and the rating can be set.
 - Opening New Playlist, a confirm and the welcome card each announce the title. The same dialog
-  opened twice announces it both times; if the second is silent, the header's title clears on
-  close.
+  opened twice announces it both times.
 - A failure notice reads title and message.
+- AT-SPI: nothing answers "Unknown object" and nothing ends up its own ancestor after closing a
+  dialog, closing the queue over an album grid, and right-clicking a second row with a menu open.
+- By eye, unchanged: the stars in the menus and on Now Playing.
 
-**Hand checks on Windows 11** (Narrator): landmarks, a menu and a dialog, the issue's riskiest
-pair. A flyout's opener reports expanded and opens on Expand.
+**Hand checks on Windows 11** (Narrator), still to run: a menu and a dialog, the issue's riskiest
+pair, a flyout opened and closed from its opener, a notice, and the rating.
 
 ## Phase 5: announcements
 
@@ -555,6 +587,9 @@ pair. A flyout's opener reports expanded and opens on Expand.
   through its own navigation and the default actions above.
 - **Keeping the screen reader inside a dialog**: Slint 1.19.1 has no dialog role and no modal flag,
   and Slint never calls AccessKit's `set_modal`. It wants an upstream issue first.
+- **Keys that jump between the areas**: Orca finds landmarks only through AT-SPI's Collection
+  interface, which AccessKit doesn't offer (`accesskit_atspi_common/node.rs`, `interfaces`), and its
+  Windows adapter maps no landmark. Upstream `main` is the same on both.
 - **Menu roles**: an entry reads as a button until slint#14989 lands.
 - **Rows scrolled out of view**: Slint marks them hidden (slint#15532), so a screen reader walks
   only the rows on screen. The position still comes through.

@@ -48,6 +48,12 @@ msgstr "Ρυθμίσεις"
 msgid "Radio"
 msgstr "Ραδιόφωνο"
 
+#. Translators: on the copy that is the current track, playing or paused.
+#: ui/app-window.slint ui/components/dialog/duplicate-row.slint
+#: ui/layout/now-playing-bar.slint
+msgid "Now Playing"
+msgstr "Αναπαράγεται τώρα"
+
 #: ui/components/caption-buttons.slint
 #: ui/components/macos-titlebar-cluster.slint
 msgid "Minimize"
@@ -297,11 +303,6 @@ msgstr[1] "{n} αντίγραφα"
 msgid "Loading…"
 msgstr "Φόρτωση…"
 
-#. Translators: on the copy that is the current track, playing or paused.
-#: ui/components/dialog/duplicate-row.slint ui/layout/now-playing-bar.slint
-msgid "Now Playing"
-msgstr "Αναπαράγεται τώρα"
-
 #: ui/components/dialog/duplicate-row.slint
 msgid "From a cue sheet"
 msgstr "Από αρχείο CUE"
@@ -331,6 +332,7 @@ msgstr[1] "{n} αστέρια"
 #: ui/components/dialog/smart-playlist-editor-body.slint
 #: ui/components/grid/card-favorite-button.slint
 #: ui/components/mini-player/mini-controls.slint
+#: ui/components/now-playing/overflow-menu.slint
 #: ui/components/track-list/track-list-row.slint
 #: ui/layout/now-playing-bar.slint ui/views/now-playing-view.slint
 msgid "In Favorites"
@@ -692,6 +694,7 @@ msgstr[0] "{n} γραμμή δεν θα χρησιμοποιηθεί:"
 msgstr[1] "{n} γραμμές δεν θα χρησιμοποιηθούν:"
 
 #: ui/components/dialog/playlist-mosaic-picker.slint
+#: ui/components/now-playing/now-playing-cover.slint
 msgid "No artwork"
 msgstr "Χωρίς εικόνα"
 
@@ -877,7 +880,8 @@ msgid "Bitrate (kbps)"
 msgstr "Ρυθμός bit (kbps)"
 
 #: ui/components/dialog/smart-playlist-editor-body.slint
-#: ui/components/rating-menu-row.slint ui/settings.slint
+#: ui/components/rating-menu-row.slint ui/components/rating-slider.slint
+#: ui/settings.slint
 msgid "Rating"
 msgstr "Βαθμολογία"
 
@@ -1535,21 +1539,6 @@ msgstr "Τυχαία σειρά: ανενεργή"
 msgid "Shuffle: on"
 msgstr "Τυχαία σειρά: ενεργή"
 
-#: ui/components/mini-player/mini-controls.slint
-#: ui/layout/now-playing-bar.slint
-msgid "Repeat: off"
-msgstr "Επανάληψη: ανενεργή"
-
-#: ui/components/mini-player/mini-controls.slint
-#: ui/layout/now-playing-bar.slint
-msgid "Repeat: one"
-msgstr "Επανάληψη: ένα"
-
-#: ui/components/mini-player/mini-controls.slint
-#: ui/layout/now-playing-bar.slint
-msgid "Repeat: all"
-msgstr "Επανάληψη: όλα"
-
 #: ui/components/now-playing/flyout-presets.slint
 #: ui/components/now-playing/overflow-menu.slint
 #: ui/components/now-playing/visualizer-flyout.slint
@@ -1593,6 +1582,16 @@ msgstr "Κατοπτρικό"
 msgid "Waveform"
 msgstr "Κυματομορφή"
 
+#. Translators: a stepper's minus button, for the speed or the sleep timer
+#: ui/components/now-playing/flyout-stepper.slint
+msgid "Decrease"
+msgstr "Μείωση"
+
+#. Translators: a stepper's plus button, for the speed or the sleep timer
+#: ui/components/now-playing/flyout-stepper.slint
+msgid "Increase"
+msgstr "Αύξηση"
+
 #. Translators: lyrics timing; {} is seconds, each line lit that much sooner.
 #: ui/components/now-playing/lyrics-menu.slint
 msgid "{} s earlier"
@@ -1612,6 +1611,16 @@ msgstr "Όπως γράφτηκαν"
 #: ui/views/settings/lyrics-section.slint
 msgid "Show romanization"
 msgstr "Εμφάνιση λατινικής μεταγραφής"
+
+#: ui/components/now-playing/lyrics-menu.slint
+#: ui/components/now-playing/timing-editor/step-button.slint
+msgid "Earlier"
+msgstr "Νωρίτερα"
+
+#: ui/components/now-playing/lyrics-menu.slint
+#: ui/components/now-playing/timing-editor/step-button.slint
+msgid "Later"
+msgstr "Αργότερα"
 
 #: ui/components/now-playing/lyrics-menu.slint
 #: ui/components/onboarding/features-panel.slint
@@ -1735,14 +1744,6 @@ msgstr "Θέση"
 #: ui/components/now-playing/sleep-timer-flyout.slint
 msgid "Start"
 msgstr "Έναρξη"
-
-#: ui/components/now-playing/timing-editor/step-button.slint
-msgid "Earlier"
-msgstr "Νωρίτερα"
-
-#: ui/components/now-playing/timing-editor/step-button.slint
-msgid "Later"
-msgstr "Αργότερα"
 
 #. Translators: the field for when a lyrics line or word starts
 #: ui/components/now-playing/timing-editor/time-field.slint
@@ -2748,6 +2749,23 @@ msgid "LIVE"
 msgstr "ΖΩΝΤΑΝΑ"
 
 #: ui/globals/player.slint
+msgid "Repeat: off"
+msgstr "Επανάληψη: ανενεργή"
+
+#: ui/globals/player.slint
+msgid "Repeat: all"
+msgstr "Επανάληψη: όλα"
+
+#: ui/globals/player.slint
+msgid "Repeat: one"
+msgstr "Επανάληψη: ένα"
+
+#. Translators: the area with the playback controls, for screen readers
+#: ui/globals/player.slint
+msgid "Player"
+msgstr "Αναπαραγωγέας"
+
+#: ui/globals/player.slint
 msgid "Previous (hold to rewind)"
 msgstr "Προηγούμενο (κράτα πατημένο για γρήγορη επιστροφή)"
 
@@ -2913,6 +2931,11 @@ msgstr "Πάρα πολλά για αναίρεση"
 #: ui/globals/undo-text.slint
 msgid "Couldn't undo"
 msgstr "Η αναίρεση απέτυχε"
+
+#. Translators: the area with the sidebar, for screen readers
+#: ui/layout/sidebar.slint
+msgid "Navigation"
+msgstr "Πλοήγηση"
 
 #: ui/layout/sidebar.slint
 msgid "Collapse"

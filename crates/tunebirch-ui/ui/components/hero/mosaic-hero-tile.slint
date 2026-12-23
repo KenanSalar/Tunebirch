@@ -39,6 +39,7 @@ export component MosaicHeroTile inherits Rectangle {
         height: 100%;
         source: root.cover;
         image-fit: ImageFit.cover;
+        accessible-role: none;
     }
 
     if !root.shows-cover: MaterialIcon {

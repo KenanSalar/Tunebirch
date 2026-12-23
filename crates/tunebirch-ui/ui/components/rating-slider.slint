@@ -1,0 +1,15 @@
+import { SpokenSlider } from "spoken-slider.slint";
+
+// A `StarRating` as a screen reader hears it, the host drawing the stars inside. Not on `StarRating`
+// itself, which a track row mounts only under the pointer.
+export component RatingSlider inherits SpokenSlider {
+    in property <int> rating;
+
+    callback rated(int /*new_rating*/);
+
+    reading: root.rating;
+    minimum: 0;
+    maximum: 5;
+    accessible-label: @tr("Rating");
+    moved-to(stars) => { root.rated(round(stars)); }
+}

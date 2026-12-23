@@ -59,6 +59,10 @@ export component Sidebar inherits Rectangle {
 
     background: WindowChrome.mantle;
 
+    accessible-role: navigation;
+    // Translators: the area with the sidebar, for screen readers
+    accessible-label: @tr("Navigation");
+
     property <int> entry-count: Settings.radio-enabled ? 7 : 6;
 
     // The list encloses the collapse button too, Settings sitting outside the scroller the other

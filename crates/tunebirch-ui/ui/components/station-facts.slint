@@ -241,17 +241,17 @@ export component StationHistory inherits Rectangle {
                 MenuItem {
                     label: @tr("Copy");
                     icon: "content_copy";
-                    clicked => { CopyActions.copy-text(root.menu-row.line); }
+                    clicked => { CopyActions.copy-text(root.menu-row.line); menu.close(); }
                 }
                 if root.menu-row.title != "": MenuItem {
                     label: @tr("Copy Title");
                     icon: "title";
-                    clicked => { CopyActions.copy-text(root.menu-row.title); }
+                    clicked => { CopyActions.copy-text(root.menu-row.title); menu.close(); }
                 }
                 if root.menu-row.artist != "": MenuItem {
                     label: @tr("Copy Artist");
                     icon: "person";
-                    clicked => { CopyActions.copy-text(root.menu-row.artist); }
+                    clicked => { CopyActions.copy-text(root.menu-row.artist); menu.close(); }
                 }
             }
         }

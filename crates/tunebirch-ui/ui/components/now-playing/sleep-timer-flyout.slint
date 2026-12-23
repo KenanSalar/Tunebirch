@@ -1,6 +1,7 @@
 import { Theme } from "../../theme.slint";
 import { PopupColumn } from "../popup-column.slint";
 import { PopupSurface } from "../popup-surface.slint";
+import { ScreenReaderFocus } from "../screen-reader-focus.slint";
 import { FlyoutDivider, FlyoutOption } from "flyout-option.slint";
 import { SleepPresets } from "flyout-presets.slint";
 import { FlyoutStepper } from "flyout-stepper.slint";
@@ -73,10 +74,18 @@ export component SleepTimerFlyout inherits PopupSurface {
                 border-radius: self.height / 2;
                 background: start-touch.has-hover ? Theme.accent.brighter(8%) : Theme.accent;
                 animate background { duration: Theme.dur-fast; easing: ease-in-out; enabled: !Theme.recoloring; }
-                Text {
+
+                accessible-role: button;
+                accessible-label: start-label.text;
+                accessible-action-default => { root.start-custom(root.pending-seconds); }
+
+                ScreenReaderFocus {}
+
+                start-label := Text {
                     text: @tr("Start");
                     color: Theme.crust;
                     font-size: Theme.font-size-md;
+                    accessible-role: none;
                 }
                 start-touch := TouchArea {
                     mouse-cursor: pointer;

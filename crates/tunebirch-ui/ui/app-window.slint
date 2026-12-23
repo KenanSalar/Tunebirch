@@ -508,6 +508,10 @@ export component AppWindow inherits Window {
                     horizontal-stretch: 1;
                     clip: true;
 
+                    accessible-role: main;
+                    accessible-label: Nav.now-playing-open
+                        ? @tr("Now Playing") : root.view-title(Nav.selected-index);
+
                     Rectangle {
                         x: 0;
                         y: 0;

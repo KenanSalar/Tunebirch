@@ -53,6 +53,13 @@ export global Player {
                 // Translators: a short pill in place of a track's seek bar
                 : @tr("LIVE")));
 
+    out property <string> repeat-label: root.queue.repeat_mode == "off"
+        ? @tr("Repeat: off")
+        : (root.queue.repeat_mode == "one" ? @tr("Repeat: one") : @tr("Repeat: all"));
+
+    // Translators: the area with the playback controls, for screen readers
+    out property <string> region-label: @tr("Player");
+
     // For the lyrics follow's 33 ms tick, a Rust read of `vm` cloning all of it.
     out property <bool> vm-is-playing: root.vm.is_playing;
     out property <float> vm-playback-speed: root.vm.playback_speed;

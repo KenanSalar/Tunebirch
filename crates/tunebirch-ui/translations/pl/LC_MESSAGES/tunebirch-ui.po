@@ -48,6 +48,12 @@ msgstr "Ustawienia"
 msgid "Radio"
 msgstr "Radio"
 
+#. Translators: on the copy that is the current track, playing or paused.
+#: ui/app-window.slint ui/components/dialog/duplicate-row.slint
+#: ui/layout/now-playing-bar.slint
+msgid "Now Playing"
+msgstr "Teraz odtwarzane"
+
 #: ui/components/caption-buttons.slint
 #: ui/components/macos-titlebar-cluster.slint
 msgid "Minimize"
@@ -299,11 +305,6 @@ msgstr[2] "{n} kopii"
 msgid "Loading…"
 msgstr "Wczytywanie…"
 
-#. Translators: on the copy that is the current track, playing or paused.
-#: ui/components/dialog/duplicate-row.slint ui/layout/now-playing-bar.slint
-msgid "Now Playing"
-msgstr "Teraz odtwarzane"
-
 #: ui/components/dialog/duplicate-row.slint
 msgid "From a cue sheet"
 msgstr "Z pliku CUE"
@@ -335,6 +336,7 @@ msgstr[2] "{n} gwiazdek"
 #: ui/components/dialog/smart-playlist-editor-body.slint
 #: ui/components/grid/card-favorite-button.slint
 #: ui/components/mini-player/mini-controls.slint
+#: ui/components/now-playing/overflow-menu.slint
 #: ui/components/track-list/track-list-row.slint
 #: ui/layout/now-playing-bar.slint ui/views/now-playing-view.slint
 msgid "In Favorites"
@@ -706,6 +708,7 @@ msgstr[1] "{n} wiersze nie zostaną użyte:"
 msgstr[2] "{n} wierszy nie zostanie użytych:"
 
 #: ui/components/dialog/playlist-mosaic-picker.slint
+#: ui/components/now-playing/now-playing-cover.slint
 msgid "No artwork"
 msgstr "Brak okładki"
 
@@ -891,7 +894,8 @@ msgid "Bitrate (kbps)"
 msgstr "Przepływność (kb/s)"
 
 #: ui/components/dialog/smart-playlist-editor-body.slint
-#: ui/components/rating-menu-row.slint ui/settings.slint
+#: ui/components/rating-menu-row.slint ui/components/rating-slider.slint
+#: ui/settings.slint
 msgid "Rating"
 msgstr "Ocena"
 
@@ -1550,21 +1554,6 @@ msgstr "Losowo: wył."
 msgid "Shuffle: on"
 msgstr "Losowo: wł."
 
-#: ui/components/mini-player/mini-controls.slint
-#: ui/layout/now-playing-bar.slint
-msgid "Repeat: off"
-msgstr "Powtarzanie: wył."
-
-#: ui/components/mini-player/mini-controls.slint
-#: ui/layout/now-playing-bar.slint
-msgid "Repeat: one"
-msgstr "Powtarzanie: jeden utwór"
-
-#: ui/components/mini-player/mini-controls.slint
-#: ui/layout/now-playing-bar.slint
-msgid "Repeat: all"
-msgstr "Powtarzanie: wszystkie"
-
 #: ui/components/now-playing/flyout-presets.slint
 #: ui/components/now-playing/overflow-menu.slint
 #: ui/components/now-playing/visualizer-flyout.slint
@@ -1608,6 +1597,16 @@ msgstr "Lustrzane"
 msgid "Waveform"
 msgstr "Fala"
 
+#. Translators: a stepper's minus button, for the speed or the sleep timer
+#: ui/components/now-playing/flyout-stepper.slint
+msgid "Decrease"
+msgstr "Zmniejsz"
+
+#. Translators: a stepper's plus button, for the speed or the sleep timer
+#: ui/components/now-playing/flyout-stepper.slint
+msgid "Increase"
+msgstr "Zwiększ"
+
 #. Translators: lyrics timing; {} is seconds, each line lit that much sooner.
 #: ui/components/now-playing/lyrics-menu.slint
 msgid "{} s earlier"
@@ -1627,6 +1626,16 @@ msgstr "Jak w zapisie"
 #: ui/views/settings/lyrics-section.slint
 msgid "Show romanization"
 msgstr "Pokaż latynizację"
+
+#: ui/components/now-playing/lyrics-menu.slint
+#: ui/components/now-playing/timing-editor/step-button.slint
+msgid "Earlier"
+msgstr "Wcześniej"
+
+#: ui/components/now-playing/lyrics-menu.slint
+#: ui/components/now-playing/timing-editor/step-button.slint
+msgid "Later"
+msgstr "Później"
 
 #: ui/components/now-playing/lyrics-menu.slint
 #: ui/components/onboarding/features-panel.slint
@@ -1750,14 +1759,6 @@ msgstr "Pozycja"
 #: ui/components/now-playing/sleep-timer-flyout.slint
 msgid "Start"
 msgstr "Start"
-
-#: ui/components/now-playing/timing-editor/step-button.slint
-msgid "Earlier"
-msgstr "Wcześniej"
-
-#: ui/components/now-playing/timing-editor/step-button.slint
-msgid "Later"
-msgstr "Później"
 
 #. Translators: the field for when a lyrics line or word starts
 #: ui/components/now-playing/timing-editor/time-field.slint
@@ -2780,6 +2781,23 @@ msgid "LIVE"
 msgstr "NA ŻYWO"
 
 #: ui/globals/player.slint
+msgid "Repeat: off"
+msgstr "Powtarzanie: wył."
+
+#: ui/globals/player.slint
+msgid "Repeat: all"
+msgstr "Powtarzanie: wszystkie"
+
+#: ui/globals/player.slint
+msgid "Repeat: one"
+msgstr "Powtarzanie: jeden utwór"
+
+#. Translators: the area with the playback controls, for screen readers
+#: ui/globals/player.slint
+msgid "Player"
+msgstr "Odtwarzacz"
+
+#: ui/globals/player.slint
 msgid "Previous (hold to rewind)"
 msgstr "Poprzedni (przytrzymaj, aby przewinąć do tyłu)"
 
@@ -2951,6 +2969,11 @@ msgstr "Zbyt wiele, by cofnąć"
 #: ui/globals/undo-text.slint
 msgid "Couldn't undo"
 msgstr "Nie udało się cofnąć"
+
+#. Translators: the area with the sidebar, for screen readers
+#: ui/layout/sidebar.slint
+msgid "Navigation"
+msgstr "Nawigacja"
 
 #: ui/layout/sidebar.slint
 msgid "Collapse"

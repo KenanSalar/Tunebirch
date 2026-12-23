@@ -7,6 +7,8 @@ export component DialogHeader inherits HorizontalLayout {
     // A mark that brings its own tile, drawn in place of the tinted one.
     in property <image> leading-image;
     in property <string> title;
+    // For a card that has to hold its announcement back.
+    in property <string> spoken-title: root.title;
     in property <string> message;
     in property <bool> destructive;
 
@@ -22,6 +24,7 @@ export component DialogHeader inherits HorizontalLayout {
         vertical-stretch: 0;
         source: root.leading-image;
         image-fit: contain;
+        accessible-role: none;
     }
 
     if !root.has-image && root.icon != "": Rectangle {
@@ -52,6 +55,9 @@ export component DialogHeader inherits HorizontalLayout {
             font-size: Theme.font-size-lg;
             font-weight: 600;
             wrap: word-wrap;
+            // What says the card opened, nothing moving a screen reader into it.
+            accessible-live-region: polite;
+            accessible-label: root.spoken-title;
         }
 
         if root.message != "": Text {

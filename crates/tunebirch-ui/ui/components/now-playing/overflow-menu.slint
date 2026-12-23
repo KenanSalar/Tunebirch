@@ -84,6 +84,9 @@ export component OverflowMenu inherits Rectangle {
 
     property <int> speed-percent: SpeedPresets.percent-of(Player.vm.playback_speed);
 
+    // What the sleep row says. Bound live, a screen reader on the row would read out every second.
+    property <string> sleep-left-at-open;
+
     btn := IconButton {
         icon: "more_vert";
         press-shrink: true;
@@ -93,6 +96,7 @@ export component OverflowMenu inherits Rectangle {
         force-bg: pop.is-open;
         clicked => {
             root.speed-flyout-open = false; root.sleep-flyout-open = false;
+            root.sleep-left-at-open = Player.sleep-timer-remaining;
             pop.show();
         }
     }
@@ -174,6 +178,8 @@ export component OverflowMenu inherits Rectangle {
                     // `build_set_speed_actions` pins a station at 1.0, any other ratio starving or
                     // overrunning a live source's buffer; this makes the refusal visible.
                     button-enabled: !Player.vm.has_station;
+                    accessible-checkable: true;
+                    accessible-checked: root.speed-flyout-open;
                     clicked => {
                         root.speed-flyout-open = !root.speed-flyout-open;
                         root.sleep-flyout-open = false;
@@ -190,6 +196,10 @@ export component OverflowMenu inherits Rectangle {
                     active: root.sleep-flyout-open
                         || Player.sleep-timer-total-seconds > 0
                         || Player.vm.sleep_at_track_end;
+                    accessible-description: Player.vm.sleep_at_track_end
+                        ? self.trailing-text : root.sleep-left-at-open;
+                    accessible-checkable: true;
+                    accessible-checked: root.sleep-flyout-open;
                     clicked => {
                         root.sleep-flyout-open = !root.sleep-flyout-open;
                         root.speed-flyout-open = false;
@@ -238,18 +248,26 @@ export component OverflowMenu inherits Rectangle {
                     active: Player.vm.track.is_favorite;
                     filled: Player.vm.track.is_favorite;
                     button-enabled: Player.vm.has_track;
+                    accessible-label: @tr("In Favorites");
+                    accessible-checkable: true;
+                    accessible-checked: self.active;
                     clicked => { Player.toggle-favorite(); root.dismiss(); }
                 }
                 if Settings.overflow-repeat: OverflowRow {
                     icon: Player.queue.repeat_mode == "one" ? "repeat_one" : "repeat";
                     label: @tr("Repeat");
                     active: Player.queue.repeat_mode != "off";
+                    accessible-label: Player.repeat-label;
+                    accessible-checkable: true;
+                    accessible-checked: self.active;
                     clicked => { Player.cycle-repeat(); root.dismiss(); }
                 }
                 if Settings.overflow-shuffle: OverflowRow {
                     icon: "shuffle";
                     label: @tr("Shuffle");
                     active: Player.queue.shuffle;
+                    accessible-checkable: true;
+                    accessible-checked: self.active;
                     clicked => { Player.toggle-shuffle(); root.dismiss(); }
                 }
                 if WindowChrome.always-on-top-supported && Settings.overflow-pin: OverflowRow {
@@ -257,12 +275,17 @@ export component OverflowMenu inherits Rectangle {
                     label: WindowChrome.always-on-top-active ? @tr("Unpin from Top") : @tr("Pin on Top");
                     active: WindowChrome.always-on-top-active;
                     filled: WindowChrome.always-on-top-active;
+                    accessible-label: @tr("Pin on Top");
+                    accessible-checkable: true;
+                    accessible-checked: self.active;
                     clicked => { WindowChrome.toggle-always-on-top(); root.dismiss(); }
                 }
                 if Settings.overflow-queue: OverflowRow {
                     icon: "queue_music";
                     label: @tr("Queue");
                     active: Queue.shown;
+                    accessible-checkable: true;
+                    accessible-checked: self.active;
                     clicked => { Queue.toggle(); root.dismiss(); }
                 }
                 // The chip's words without its dot, which a menu row has no slot for.

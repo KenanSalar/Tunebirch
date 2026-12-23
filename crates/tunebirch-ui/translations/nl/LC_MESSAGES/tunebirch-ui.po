@@ -48,6 +48,12 @@ msgstr "Instellingen"
 msgid "Radio"
 msgstr "Radio"
 
+#. Translators: on the copy that is the current track, playing or paused.
+#: ui/app-window.slint ui/components/dialog/duplicate-row.slint
+#: ui/layout/now-playing-bar.slint
+msgid "Now Playing"
+msgstr "Nu aan het afspelen"
+
 #: ui/components/caption-buttons.slint
 #: ui/components/macos-titlebar-cluster.slint
 msgid "Minimize"
@@ -296,11 +302,6 @@ msgstr[1] "{n} kopieën"
 msgid "Loading…"
 msgstr "Laden…"
 
-#. Translators: on the copy that is the current track, playing or paused.
-#: ui/components/dialog/duplicate-row.slint ui/layout/now-playing-bar.slint
-msgid "Now Playing"
-msgstr "Nu aan het afspelen"
-
 #: ui/components/dialog/duplicate-row.slint
 msgid "From a cue sheet"
 msgstr "Uit een cuesheet"
@@ -330,6 +331,7 @@ msgstr[1] "{n} sterren"
 #: ui/components/dialog/smart-playlist-editor-body.slint
 #: ui/components/grid/card-favorite-button.slint
 #: ui/components/mini-player/mini-controls.slint
+#: ui/components/now-playing/overflow-menu.slint
 #: ui/components/track-list/track-list-row.slint
 #: ui/layout/now-playing-bar.slint ui/views/now-playing-view.slint
 msgid "In Favorites"
@@ -691,6 +693,7 @@ msgstr[0] "{n} regel wordt niet gebruikt:"
 msgstr[1] "{n} regels worden niet gebruikt:"
 
 #: ui/components/dialog/playlist-mosaic-picker.slint
+#: ui/components/now-playing/now-playing-cover.slint
 msgid "No artwork"
 msgstr "Geen afbeelding"
 
@@ -876,7 +879,8 @@ msgid "Bitrate (kbps)"
 msgstr "Bitrate (kbps)"
 
 #: ui/components/dialog/smart-playlist-editor-body.slint
-#: ui/components/rating-menu-row.slint ui/settings.slint
+#: ui/components/rating-menu-row.slint ui/components/rating-slider.slint
+#: ui/settings.slint
 msgid "Rating"
 msgstr "Waardering"
 
@@ -1534,21 +1538,6 @@ msgstr "Willekeurig: uit"
 msgid "Shuffle: on"
 msgstr "Willekeurig: aan"
 
-#: ui/components/mini-player/mini-controls.slint
-#: ui/layout/now-playing-bar.slint
-msgid "Repeat: off"
-msgstr "Herhalen: uit"
-
-#: ui/components/mini-player/mini-controls.slint
-#: ui/layout/now-playing-bar.slint
-msgid "Repeat: one"
-msgstr "Herhalen: één"
-
-#: ui/components/mini-player/mini-controls.slint
-#: ui/layout/now-playing-bar.slint
-msgid "Repeat: all"
-msgstr "Herhalen: alles"
-
 #: ui/components/now-playing/flyout-presets.slint
 #: ui/components/now-playing/overflow-menu.slint
 #: ui/components/now-playing/visualizer-flyout.slint
@@ -1592,6 +1581,16 @@ msgstr "Gespiegeld"
 msgid "Waveform"
 msgstr "Golfvorm"
 
+#. Translators: a stepper's minus button, for the speed or the sleep timer
+#: ui/components/now-playing/flyout-stepper.slint
+msgid "Decrease"
+msgstr "Verlagen"
+
+#. Translators: a stepper's plus button, for the speed or the sleep timer
+#: ui/components/now-playing/flyout-stepper.slint
+msgid "Increase"
+msgstr "Verhogen"
+
 #. Translators: lyrics timing; {} is seconds, each line lit that much sooner.
 #: ui/components/now-playing/lyrics-menu.slint
 msgid "{} s earlier"
@@ -1611,6 +1610,16 @@ msgstr "Zoals geschreven"
 #: ui/views/settings/lyrics-section.slint
 msgid "Show romanization"
 msgstr "Romanisering tonen"
+
+#: ui/components/now-playing/lyrics-menu.slint
+#: ui/components/now-playing/timing-editor/step-button.slint
+msgid "Earlier"
+msgstr "Eerder"
+
+#: ui/components/now-playing/lyrics-menu.slint
+#: ui/components/now-playing/timing-editor/step-button.slint
+msgid "Later"
+msgstr "Later"
 
 #: ui/components/now-playing/lyrics-menu.slint
 #: ui/components/onboarding/features-panel.slint
@@ -1734,14 +1743,6 @@ msgstr "Positie"
 #: ui/components/now-playing/sleep-timer-flyout.slint
 msgid "Start"
 msgstr "Starten"
-
-#: ui/components/now-playing/timing-editor/step-button.slint
-msgid "Earlier"
-msgstr "Eerder"
-
-#: ui/components/now-playing/timing-editor/step-button.slint
-msgid "Later"
-msgstr "Later"
 
 #. Translators: the field for when a lyrics line or word starts
 #: ui/components/now-playing/timing-editor/time-field.slint
@@ -2746,6 +2747,23 @@ msgid "LIVE"
 msgstr "LIVE"
 
 #: ui/globals/player.slint
+msgid "Repeat: off"
+msgstr "Herhalen: uit"
+
+#: ui/globals/player.slint
+msgid "Repeat: all"
+msgstr "Herhalen: alles"
+
+#: ui/globals/player.slint
+msgid "Repeat: one"
+msgstr "Herhalen: één"
+
+#. Translators: the area with the playback controls, for screen readers
+#: ui/globals/player.slint
+msgid "Player"
+msgstr "Speler"
+
+#: ui/globals/player.slint
 msgid "Previous (hold to rewind)"
 msgstr "Vorige (ingedrukt houden om terug te spoelen)"
 
@@ -2911,6 +2929,11 @@ msgstr "Te veel om ongedaan te maken"
 #: ui/globals/undo-text.slint
 msgid "Couldn't undo"
 msgstr "Ongedaan maken mislukt"
+
+#. Translators: the area with the sidebar, for screen readers
+#: ui/layout/sidebar.slint
+msgid "Navigation"
+msgstr "Navigatie"
 
 #: ui/layout/sidebar.slint
 msgid "Collapse"

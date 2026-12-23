@@ -50,6 +50,7 @@ export component PlaylistMosaicPicker inherits Rectangle {
                 height: 100%;
                 source: Dialog.current-artwork;
                 image-fit: ImageFit.cover;
+                accessible-role: none;
             }
 
             if Dialog.mosaic-selection.length == 0

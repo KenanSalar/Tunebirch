@@ -1,5 +1,6 @@
 import { Theme } from "../../theme.slint";
 import { MaterialIcon } from "../material-icon.slint";
+import { ScreenReaderFocus } from "../screen-reader-focus.slint";
 import { FlyoutMetrics } from "./flyout-presets.slint";
 
 // One row inside a now-playing popup menu, drawing the same icon and label the
@@ -30,6 +31,18 @@ export component OverflowRow inherits Rectangle {
     background: touch.has-hover && root.button-enabled ? Theme.surface1 : transparent;
     animate background { duration: Theme.dur-fast; easing: ease-in-out; enabled: !Theme.recoloring; }
 
+    accessible-role: button;
+    accessible-label: root.label;
+    accessible-description: root.trailing-text;
+    accessible-enabled: root.button-enabled;
+    accessible-action-default => { root.click(); }
+
+    function click() {
+        if (root.button-enabled) { root.clicked(); }
+    }
+
+    ScreenReaderFocus {}
+
     HorizontalLayout {
         padding-left: Theme.pad-sm;
         padding-right: Theme.pad-sm;
@@ -49,11 +62,13 @@ export component OverflowRow inherits Rectangle {
             text: root.label;
             color: (root.active ? Theme.accent : Theme.text).transparentize(1.0 - root.fade);
             font-size: Theme.font-size-md;
+            accessible-role: none;
         }
         if root.trailing-text != "": Text {
             text: root.trailing-text;
             color: (root.active ? Theme.accent : Theme.subtext0).transparentize(1.0 - root.fade);
             font-size: Theme.font-size-md;
+            accessible-role: none;
         }
         if root.trailing-icon != "": MaterialIcon {
             name: root.trailing-icon;
@@ -65,8 +80,6 @@ export component OverflowRow inherits Rectangle {
 
     touch := TouchArea {
         mouse-cursor: root.button-enabled ? pointer : default;
-        clicked => {
-            if (root.button-enabled) { root.clicked(); }
-        }
+        clicked => { root.click(); }
     }
 }

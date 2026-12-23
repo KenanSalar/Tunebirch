@@ -187,11 +187,7 @@ export component MiniTimeline inherits HorizontalLayout {
     MiniIconButton {
         icon: Player.queue.repeat_mode == "one" ? "repeat_one" : "repeat";
         active: Player.queue.repeat_mode != "off";
-        tooltip-text: Player.queue.repeat_mode == "off"
-            ? @tr("Repeat: off")
-            : (Player.queue.repeat_mode == "one"
-                ? @tr("Repeat: one")
-                : @tr("Repeat: all"));
+        tooltip-text: Player.repeat-label;
         tooltip-side: TooltipSide.left;
         accessible-checkable: true;
         accessible-checked: self.active;

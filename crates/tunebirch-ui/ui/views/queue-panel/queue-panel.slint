@@ -181,6 +181,10 @@ export component QueuePanel inherits Rectangle {
         // click in place after it wouldn't claim the keys.
         scroll-event(ev) => { return accept; }
 
+        // Not on the root, which a closed panel's clip leaves listed.
+        accessible-role: complementary;
+        accessible-label: @tr("Queue");
+
         WindowRectReport {
             x: 0;
             y: 0;

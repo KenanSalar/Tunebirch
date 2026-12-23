@@ -25,6 +25,9 @@ export component NowPlayingBar inherits Rectangle {
     vertical-stretch: 0;
     background: WindowChrome.mantle;
 
+    accessible-role: region;
+    accessible-label: Player.region-label;
+
     // Written from `changed width` rather than bound, so the sizes derived from it don't loop the
     // parent layout's `layoutinfo-h`.
     property <length> bar-w: 1100px;
@@ -306,11 +309,7 @@ export component NowPlayingBar inherits Rectangle {
                     diameter: root.btn-d;
                     icon-size: root.btn-icon-d;
                     active: Player.queue.repeat_mode != "off";
-                    tooltip-text: Player.queue.repeat_mode == "off"
-                        ? @tr("Repeat: off")
-                        : (Player.queue.repeat_mode == "one"
-                            ? @tr("Repeat: one")
-                            : @tr("Repeat: all"));
+                    tooltip-text: Player.repeat-label;
                     accessible-checkable: true;
                     accessible-checked: self.active;
                     clicked => { Player.cycle-repeat(); }

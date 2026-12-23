@@ -488,6 +488,20 @@ there, never in the `.slint`.
   nothing takes. On a control already focused it still runs `focus-lost` then `focus-gained`, so
   state a `focus-gained` resets is gone before the action behind it lands (`spoken-slider.slint`).
 
+- **A screen reader's press reaches no `close-policy`**, which answers only the mouse and Escape
+  (`WindowInner`, `i-slint-core/window.rs`), so a popup entry leaning on it acts and leaves its menu
+  up. The entry closes the popup itself, a second `close()` doing nothing.
+
+- **Orca speaks every change of the focused control's `accessible-description`**, a countdown each
+  second. Freeze one that moves by itself (`OverflowMenu.sleep-left-at-open`), and bind there what a
+  press should be heard to change (`FlyoutStepper`).
+
+- **An announcement is lost when it comes too close to another, or too early.** Orca drops one within
+  0.1 s of the app's last (`_ignore_by_spam_filter`, `event_manager.py`), so what is said together is
+  one live region's label (`notification-card.slint`). And AccessKit announces nothing in the first
+  tree a reader is handed (`register_tree`, `accesskit_atspi_common`'s `adapter.rs`), so what is up
+  at launch changes its label later (`onboarding-overlay.slint`).
+
 - **A slider goes through `SpokenSlider`, its bounds and step whole**, as its header argues.
 
 - **Nothing in a `Dropdown` but its value text is `accessible-item-selected`** (`dropdown.slint`).

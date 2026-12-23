@@ -6,6 +6,7 @@ import { PopupColumn } from "popup-column.slint";
 import { PopupDismissCatcher } from "popup-dismiss-catcher.slint";
 import { PopupFit } from "popup-fit.slint";
 import { PopupSurface } from "popup-surface.slint";
+import { ScreenReaderFocus } from "screen-reader-focus.slint";
 
 // **A menu opens on the right button's release, never its press**: Slint closes an open popup on a
 // press outside it and swallows that press, so a right-click on another row reaches it only as a
@@ -61,8 +62,8 @@ export global ContextMenuMetrics {
     }
 }
 
-// A menu with a flyout to keep open closes from the row's handler; one without leaves it to its
-// popup's close policy.
+// The host's handler closes the menu, whatever its popup's close policy: a screen reader's press is
+// no mouse event, so no policy sees it.
 export component MenuItem inherits Rectangle {
     in property <string> label;
     in property <string> icon;
@@ -79,6 +80,14 @@ export component MenuItem inherits Rectangle {
     border-radius: Theme.radius-sm;
     background: touch.has-hover || root.submenu-open ? Theme.surface2 : transparent;
     animate background { duration: 100ms; easing: ease-in-out; enabled: !Theme.recoloring; }
+
+    accessible-role: button;
+    accessible-label: root.label;
+    accessible-checkable: root.submenu;
+    accessible-checked: root.submenu-open;
+    accessible-action-default => { root.clicked(); }
+
+    ScreenReaderFocus {}
 
     HorizontalLayout {
         padding-left: Theme.pad-sm;
@@ -100,6 +109,7 @@ export component MenuItem inherits Rectangle {
             color: root.destructive ? Theme.red : Theme.text;
             font-size: Theme.font-size-md;
             overflow: elide;
+            accessible-role: none;
         }
 
         // **A fixed box round the chevron**: the side it points to is decided off the menu's

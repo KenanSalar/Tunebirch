@@ -1,5 +1,6 @@
 import { Theme } from "../../theme.slint";
 import { Notifications } from "../../globals/notifications.slint";
+import { SpokenText } from "../../globals/spoken-text.slint";
 import { NotificationRow, NotificationVariant } from "../../models.slint";
 import { MaterialIcon } from "../material-icon.slint";
 import { IconButton } from "../icon-button.slint";
@@ -287,14 +288,17 @@ export component NotificationCard inherits Rectangle {
                         font-size: Theme.font-size-md;
                         font-weight: 600;
                         wrap: word-wrap;
-                        // A screen reader user has to hear a notice to know it can be undone.
+                        // A screen reader user has to hear a notice to know it can be undone. One
+                        // region says both texts, Orca dropping a second announcement this close.
                         accessible-live-region: polite;
+                        accessible-label: SpokenText.joined(root.data.title, root.data.message);
                     }
                     if root.data.message != "": Text {
                         text: root.data.message;
                         color: Theme.subtext0.transparentize(1.0 - root.fade);
                         font-size: Theme.font-size-sm;
                         wrap: word-wrap;
+                        accessible-role: none;
                     }
                 }
 
