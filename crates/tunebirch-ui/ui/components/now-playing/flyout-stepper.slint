@@ -77,11 +77,14 @@ export component FlyoutStepper inherits Rectangle {
 
     property <int> repeat-dir: 0;   // -1 / 0 / +1
     property <int> held-ticks: 0;
+    // Follows `text` until the first press, so opening the flyout announces nothing.
+    property <string> text-before-press: root.text;
 
     function press(dir: int) {
         if (!root.enabled) {
             return;
         }
+        root.text-before-press = root.text;
         root.held-ticks = 0;
         root.stepped(dir, 0);
         root.repeat-dir = dir;   // starts the repeat timer
@@ -117,7 +120,7 @@ export component FlyoutStepper inherits Rectangle {
             icon: root.decrease-icon;
             at-bound: root.at-min || !root.enabled;
             accessible-label: root.decrease-label;
-            // A focused control's description is spoken as it changes, so each step is heard.
+            // Orca speaks a focused control's description as it changes, so each step is heard.
             accessible-description: root.text;
             pressed-changed(down) => {
                 if (down) { root.press(-1); } else { root.release(); }
@@ -129,7 +132,9 @@ export component FlyoutStepper inherits Rectangle {
             color: root.enabled ? Theme.text : Theme.text.transparentize(0.6);
             font-size: Theme.font-size-md;
             horizontal-alignment: center;
-            accessible-role: none;
+            // Narrator ignores a changed description. Not live elsewhere, or Orca says a step twice.
+            accessible-live-region: Platform.os == OperatingSystemType.windows
+                && root.text != root.text-before-press ? polite : off;
         }
         StepperButton {
             icon: root.increase-icon;

@@ -2,7 +2,7 @@
 
 Status: Phases 1 to 3 are done, their Windows checks passed through UI Automation and Narrator.
 Phase 3's Linux checks passed, except the ones marked "still to run" below, which cover what
-changed after them. Phase 4's Linux checks passed, its Windows ones are still to run. Phase 5 is next.
+changed after them. Phase 4's checks passed on both, one Linux recheck still to run. Phase 5 is next.
 Each phase is ticked here in its own change. Windows checks use Narrator, which ships with Windows;
 NVDA isn't checked.
 
@@ -163,7 +163,8 @@ What keeps working:
   history had left it to.
 - **What a menu says while a control in it is focused is what a press changed.** Orca speaks every
   change of the focused control's description. So the sleep timer's row says the time left when the
-  menu opened, and a stepper's buttons are described by the value they step.
+  menu opened, and a stepper's buttons are described by the value they step. Narrator ignores such a
+  change, so on Windows the value between the buttons is a live region once one is pressed.
 - **A dialog's card is a `region` named for its title, and the title is a polite live region**, so
   opening announces it. Keeping the screen reader inside isn't possible here (Out of scope).
 - **What happens on its own is spoken by one `LiveAnnouncer`**, mounted once beside
@@ -513,7 +514,8 @@ finder copy that can't be picked, the test library having none.
      Shuffle, Pin on Top, Queue and the lyrics menu's three switches are toggles;
    - `FlyoutOption` is a toggle, and the sleep timer's Start a button;
    - `FlyoutStepper`'s two buttons are "Decrease" and "Increase", or "Earlier" and "Later" for the
-     lyrics' timing. A press steps once and releases, which is what saves the value;
+     lyrics' timing. A press steps once and releases, which is what saves the value. The value
+     between them is readable, and a live region on Windows;
    - `RatingSlider` goes round the stars in `RatingMenuRow`, named by the row's own label, and on Now
      Playing. `StarRating` takes no role, track rows mounting it too.
 4. **Dialogs**:
@@ -544,9 +546,24 @@ finder copy that can't be picked, the test library having none.
   dialog, closing the queue over an album grid, and right-clicking a second row with a menu open.
 - By eye, unchanged: the stars in the menus and on Now Playing.
 
-**Hand checks on Windows 11** (Narrator), still to run: a menu and a dialog, the issue's riskiest
-pair, a flyout opened and closed from its opener, an entry in a text field's menu, a notice, the
-rating, and the welcome card at first launch, whose title is spoken on a fixed delay.
+**Still to run on Linux**: a stepper's Increase says the new value once, the value between the
+buttons having become readable after the checks above.
+
+**Hand checks on Windows 11** (UI Automation and Narrator), passed:
+- The sidebar, the page, Now Playing, the queue, the bar and the miniplayer are each a named area. A
+  closed queue isn't listed.
+- Copy in a track's menu says on and off with its flyout, and Go to Album acts and closes the menu.
+- Import on both pages, Copy, Cut and Paste in a text field, and Copy Artist and Copy Title on a
+  station's history act and close their menu. Import and Shuffle do so with the mouse too.
+- In the overflow menu, Shuffle and Repeat say their state and Sleep timer doesn't count down aloud.
+- The steppers for speed, the sleep timer and the lyrics' timing say each new value once.
+- The rating can be set from the overflow menu and on Now Playing. Narrator says it as a percentage.
+- New Playlist opened twice, a confirm and the welcome card at first launch, Narrator already
+  running, each announce the title.
+- A failure notice and an undo notice are each read once, in full.
+- The Now Playing cover is named, "No artwork" without one.
+- Not checked: Narrator stopping on the title bar, which is an unnamed pane, and a history row's
+  plain Copy.
 
 ## Phase 5: announcements
 
