@@ -510,6 +510,10 @@ there, never in the `.slint`.
   `accesskit_atspi_common`'s `adapter.rs`), so what is up at launch changes its label later
   (`onboarding-overlay.slint`).
 
+- **Narrator reads a focused control again when its `accessible-label` changes**, and Orca doesn't
+  for a button. So a control newly named for what is playing writes `TrackSpeech.said-by-focus` when
+  it has the focus, or `LiveAnnouncer` says the same words after it.
+
 - **A slider goes through `SpokenSlider`, its bounds and step whole**, as its header argues.
 
 - **Nothing in a `Dropdown` but its value text is `accessible-item-selected`** (`dropdown.slint`).

@@ -131,7 +131,13 @@ export component TrackListRowItem inherits Rectangle {
         if (root.enabled) { root.double-clicked-row(); }
     }
 
-    ScreenReaderFocus {}
+    reader-focus := ScreenReaderFocus {}
+
+    changed playing => {
+        if (self.playing && reader-focus.has-focus) {
+            TrackSpeech.said-by-focus = TrackSpeech.label(root.row-data.title, root.row-data.artist);
+        }
+    }
 
     // A free `width: 100%` chrome under a free Rectangle is the height-100% cycle that hands every
     // row ~0 height.

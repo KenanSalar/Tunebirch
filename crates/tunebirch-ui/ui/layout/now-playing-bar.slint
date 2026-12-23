@@ -2,6 +2,7 @@ import { Theme } from "../theme.slint";
 import { Nav, NavEnterFrom } from "../globals/nav.slint";
 import { Player } from "../globals/player.slint";
 import { WindowChrome } from "../globals/shell.slint";
+import { TrackSpeech } from "../globals/track-speech.slint";
 import { Settings } from "../settings.slint";
 import { ContextClick } from "../components/context-menu.slint";
 import { IconButton } from "../components/icon-button.slint";
@@ -98,7 +99,12 @@ export component NowPlayingBar inherits Rectangle {
                 if (self.has-source) { self.toggle-now-playing(); }
             }
 
-            ScreenReaderFocus {}
+            reader-focus := ScreenReaderFocus {}
+
+            property <string> watched-spoken-source: Player.spoken-source;
+            changed watched-spoken-source => {
+                if (reader-focus.has-focus) { TrackSpeech.said-by-focus = self.watched-spoken-source; }
+            }
 
             // Inset off the bar's edges so it reads as a button, and recentred so it pulses in
             // place.

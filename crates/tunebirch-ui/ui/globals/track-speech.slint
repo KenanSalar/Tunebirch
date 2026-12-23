@@ -2,6 +2,10 @@ import { SpokenText } from "spoken-text.slint";
 
 // How a screen reader hears a track.
 export global TrackSpeech {
+    // The track or song a focused control's name just changed to, which Narrator reads out by
+    // itself, so `LiveAnnouncer` leaves it out. Written by each control named for what plays.
+    in-out property <string> said-by-focus;
+
     public pure function label(title: string, artist: string) -> string {
         return SpokenText.joined(title, artist);
     }

@@ -1,6 +1,7 @@
 import { LibrarySettings } from "../globals/library-settings.slint";
 import { Player } from "../globals/player.slint";
 import { SpokenText } from "../globals/spoken-text.slint";
+import { TrackSpeech } from "../globals/track-speech.slint";
 
 // Tells a screen reader what happens on its own and raises no card: the next track while music
 // plays, and a scan the user asked for finishing. It draws nothing.
@@ -69,6 +70,12 @@ export component LiveAnnouncer inherits Rectangle {
         interval: root.waiting ? root.settle : root.linger;
         running: root.waiting || root.spoken != "";
         triggered => {
+            // Orca doesn't read a focused button again when its name changes.
+            if (Platform.os == OperatingSystemType.windows
+                && root.pending-source == TrackSpeech.said-by-focus) {
+                root.pending-source = "";
+            }
+            TrackSpeech.said-by-focus = "";
             root.spoken = SpokenText.joined(root.pending-scan, root.pending-source);
             root.pending-scan = "";
             root.pending-source = "";

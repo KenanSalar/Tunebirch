@@ -92,7 +92,13 @@ export component QueueRowItem inherits Rectangle {
     accessible-item-selected: root.selected;
     accessible-action-default => { Queue.skip-to(root.row-index); }
 
-    ScreenReaderFocus {}
+    reader-focus := ScreenReaderFocus {}
+
+    changed playing => {
+        if (self.playing && reader-focus.has-focus) {
+            TrackSpeech.said-by-focus = TrackSpeech.label(root.row-data.title, root.row-data.artist);
+        }
+    }
 
     // The whole-row `TouchArea` wraps the cells, as in `track-list-row.slint`, so the checkbox and
     // the remove button are its descendants and take their clicks first; as siblings, the row

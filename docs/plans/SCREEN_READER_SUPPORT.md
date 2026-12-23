@@ -1,8 +1,8 @@
 # Plan: screen reader support (#36)
 
 Status: Phases 1 to 4 are done, their checks passed on Linux and Windows. Phase 5 is built and its
-Linux checks passed, except two that open a file dialog; its Windows ones are still to run. Phase 6
-is next, once they pass. Each phase is ticked here in its own change. Windows checks use UI
+checks passed on both, except two on Linux that open a file dialog. Phase 6 is next, once those
+pass. Each phase is ticked here in its own change. Windows checks use UI
 Automation and Narrator, which ships with Windows; NVDA isn't checked.
 
 - [x] Phase 1: buttons and icons
@@ -186,6 +186,10 @@ What keeps working:
   - It empties its words before the next ones and a few seconds after, so the same words can be
     spoken twice and no stale ones are found. It is hidden while empty: Orca stops on a nameless
     element at the end of the window, and hears an emptied region as an announcement.
+  - On Windows it leaves out what the focused control just said, Narrator reading that again when its
+    name changes: the bar's track button, or the track or queue row that starts playing. Each writes
+    the words to `TrackSpeech.said-by-focus` as its name changes, so one that is gone, or whose words
+    stay the same, silences nothing.
   - A notice keeps its own live title, which says the message too, two live texts in one card losing
     the second the same way.
 - **A scan says it finished; the progress ticks can't.** `library::scan::start`, the one way in for
@@ -223,7 +227,7 @@ Paths are under `crates/tunebirch-ui/ui/` unless they start with a crate.
 | `globals/player.slint`, `tunebirch-views/src/ui/shell/bridge.rs` | what the seek slider says while held, and which moves are spoken; Repeat's name and the player area's |
 | `components/now-playing/volume-trigger.slint` | the volume button's name |
 | `components/{single-line,multiline,labeled}-input.slint`, `now-playing/timing-editor/inline-field.slint` | a field's name and placeholder |
-| `globals/{spoken-text,track-speech}.slint` (new) | how two parts are joined, and how a track is spoken |
+| `globals/{spoken-text,track-speech}.slint` (new) | how two parts are joined, how a track is spoken, and what a focused control just said |
 | `components/hover-button.slint` (new) | the stand-in for a button drawn only under the pointer |
 | `components/track-list/{track-list,track-list-row,track-list-cell,track-title}.slint` | the list's name and count, a row as a list item |
 | `views/queue-panel/{queue-row,queue-panel}.slint` | the queue as a list, the panel as a landmark |
@@ -247,7 +251,7 @@ Paths are under `crates/tunebirch-ui/ui/` unless they start with a crate.
 | `tunebirch/src/boot/ui_setup/{subscribers,install}.rs` | the signal carried to the tick |
 
 Lines now (`wc -l`): `app-window.slint` 762, the announcer's mount included. The next largest are
-`output-section.slint` 475, `scan/mod.rs` 442, `track-list-row.slint` 433 and `queue-panel.slint`
+`output-section.slint` 475, `scan/mod.rs` 442, `track-list-row.slint` 439 and `queue-panel.slint`
 412. Nothing else comes near 800.
 
 Duplication collapsed first:
@@ -625,8 +629,22 @@ finder copy that can't be picked, the test library having none.
 Folder announces "Library scan finished", and Import on the Radio pills, pressed from Orca, shows
 its dialog.
 
-**Still to run on Windows 11** (Narrator): a track change, a finished scan, an album played over a
-built queue, and that Narrator doesn't stop on an empty element at the end of the window.
+**Hand checks on Windows 11** (UI Automation and Narrator), passed:
+- The next track is said once while playing, after Next and when a track ends by itself. Three quick
+  Nexts say only the last, and the second of two tracks with the same words is said.
+- A Settings rescan says "Library scan finished", again on a second one and on an empty folder. A
+  cancelled scan says nothing. An empty folder rescanned and Next at once are one announcement.
+- An album played over a built queue says "Queue replaced" and then the track, and a file that won't
+  play its failure and then the next track, each in full.
+- Nothing is said on pause, on resume, or at startup with a restored queue.
+- With the focus on the bar's track button, or on the track or queue row about to play, the next
+  track is said once, by that control. It is still announced where the words stay the same, and after
+  the focused control went away, by a page left or the miniplayer. A failure notice arriving with the
+  button focused is said in full, after the track.
+- Narrator's cursor goes from the last button out of the window. While an announcement is up it stops
+  on its words.
+- Not checked: a station's songs, the welcome card's folder, a retag of the playing track, and the
+  boot reconcile with a changed folder.
 
 ## Phase 6: Tests
 
