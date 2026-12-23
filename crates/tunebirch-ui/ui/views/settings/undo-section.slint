@@ -2,10 +2,9 @@ import { SettingsPage } from "../../globals/settings-page.slint";
 import { UndoKind, UndoSettings } from "../../globals/undo-settings.slint";
 import { SectionCard } from "../../components/settings/section-card.slint";
 import { SectionDivider } from "../../components/settings/section-divider.slint";
-import { SettingRow } from "../../components/settings/setting-row.slint";
 import { SettingRowStacked } from "../../components/settings/setting-row-stacked.slint";
 import { SettingSlider } from "../../components/settings/setting-slider.slint";
-import { ToggleSwitch } from "../../components/settings/toggle-switch.slint";
+import { SettingToggleRow } from "../../components/settings/setting-toggle-row.slint";
 
 // The undo notice's switch and the rows it governs, which mount only while it is on and keep their
 // values while hidden. The card searches as one unit, as crossfade's does, so any row's words find
@@ -23,11 +22,6 @@ export component UndoSection inherits Rectangle {
         return SettingsPage.row-visible(root.category-name, root.card-title,
                                         label + " " + desc,
                                         SettingsPage.search-query);
-    }
-
-    // A slider fraction as the whole seconds the readout shows.
-    pure function secs-step(fraction: float) -> int {
-        return round(UndoSettings.min-secs + fraction * (UndoSettings.max-secs - UndoSettings.min-secs));
     }
 
     property <string> enabled-label: @tr("Offer undo after a removal");
@@ -71,108 +65,88 @@ export component UndoSection inherits Rectangle {
     if has-matches: SectionCard {
         title: root.card-title;
 
-        if root.show-undo: SettingRow {
+        if root.show-undo: SettingToggleRow {
             icon: "undo";
             label: root.enabled-label;
             description: root.enabled-desc;
-            ToggleSwitch {
-                checked <=> UndoSettings.enabled;
-                toggled(v) => { UndoSettings.enabled-changed(v); }
-            }
+            checked <=> UndoSettings.enabled;
+            toggled(v) => { UndoSettings.enabled-changed(v); }
         }
 
         if root.show-details: SectionDivider {}
 
-        if root.show-details: SettingRow {
+        if root.show-details: SettingToggleRow {
             icon: "looks_one";
             label: root.single-label;
             description: root.single-desc;
-            ToggleSwitch {
-                checked <=> UndoSettings.single-items;
-                toggled(v) => { UndoSettings.single-items-changed(v); }
-            }
+            checked <=> UndoSettings.single-items;
+            toggled(v) => { UndoSettings.single-items-changed(v); }
         }
 
         if root.show-details: SectionDivider {}
 
-        if root.show-details: SettingRow {
+        if root.show-details: SettingToggleRow {
             icon: "playlist_remove";
             label: root.playlists-label;
             description: root.playlists-desc;
-            ToggleSwitch {
-                checked <=> UndoSettings.playlists;
-                toggled(v) => { UndoSettings.kind-changed(UndoKind.playlists, v); }
-            }
+            checked <=> UndoSettings.playlists;
+            toggled(v) => { UndoSettings.kind-changed(UndoKind.playlists, v); }
         }
 
-        if root.show-details: SettingRow {
+        if root.show-details: SettingToggleRow {
             icon: "queue_music";
             label: root.queue-label;
             description: root.queue-desc;
-            ToggleSwitch {
-                checked <=> UndoSettings.queue;
-                toggled(v) => { UndoSettings.kind-changed(UndoKind.queue, v); }
-            }
+            checked <=> UndoSettings.queue;
+            toggled(v) => { UndoSettings.kind-changed(UndoKind.queue, v); }
         }
 
-        if root.show-details: SettingRow {
+        if root.show-details: SettingToggleRow {
             icon: "heart_minus";
             label: root.favorites-label;
             description: root.favorites-desc;
-            ToggleSwitch {
-                checked <=> UndoSettings.favorites;
-                toggled(v) => { UndoSettings.kind-changed(UndoKind.favorites, v); }
-            }
+            checked <=> UndoSettings.favorites;
+            toggled(v) => { UndoSettings.kind-changed(UndoKind.favorites, v); }
         }
 
-        if root.show-details: SettingRow {
+        if root.show-details: SettingToggleRow {
             icon: "radio";
             label: root.radio-label;
             description: root.radio-desc;
-            ToggleSwitch {
-                checked <=> UndoSettings.radio;
-                toggled(v) => { UndoSettings.kind-changed(UndoKind.radio, v); }
-            }
+            checked <=> UndoSettings.radio;
+            toggled(v) => { UndoSettings.kind-changed(UndoKind.radio, v); }
         }
 
-        if root.show-details: SettingRow {
+        if root.show-details: SettingToggleRow {
             icon: "graphic_eq";
             label: root.equalizer-label;
             description: root.equalizer-desc;
-            ToggleSwitch {
-                checked <=> UndoSettings.equalizer;
-                toggled(v) => { UndoSettings.kind-changed(UndoKind.equalizer, v); }
-            }
+            checked <=> UndoSettings.equalizer;
+            toggled(v) => { UndoSettings.kind-changed(UndoKind.equalizer, v); }
         }
 
-        if root.show-details: SettingRow {
+        if root.show-details: SettingToggleRow {
             icon: "headphones";
             label: root.correction-label;
             description: root.correction-desc;
-            ToggleSwitch {
-                checked <=> UndoSettings.correction;
-                toggled(v) => { UndoSettings.kind-changed(UndoKind.correction, v); }
-            }
+            checked <=> UndoSettings.correction;
+            toggled(v) => { UndoSettings.kind-changed(UndoKind.correction, v); }
         }
 
-        if root.show-details: SettingRow {
+        if root.show-details: SettingToggleRow {
             icon: "history";
             label: root.recent-label;
             description: root.recent-desc;
-            ToggleSwitch {
-                checked <=> UndoSettings.recent-searches;
-                toggled(v) => { UndoSettings.kind-changed(UndoKind.recent-searches, v); }
-            }
+            checked <=> UndoSettings.recent-searches;
+            toggled(v) => { UndoSettings.kind-changed(UndoKind.recent-searches, v); }
         }
 
-        if root.show-details: SettingRow {
+        if root.show-details: SettingToggleRow {
             icon: "lyrics";
             label: root.timing-label;
             description: root.timing-desc;
-            ToggleSwitch {
-                checked <=> UndoSettings.lyrics-timing;
-                toggled(v) => { UndoSettings.kind-changed(UndoKind.lyrics-timing, v); }
-            }
+            checked <=> UndoSettings.lyrics-timing;
+            toggled(v) => { UndoSettings.kind-changed(UndoKind.lyrics-timing, v); }
         }
 
         if root.show-details: SectionDivider {}
@@ -182,12 +156,15 @@ export component UndoSection inherits Rectangle {
             label: root.notice-label;
             description: root.notice-desc;
             SettingSlider {
-                value: (UndoSettings.notice-secs - UndoSettings.min-secs)
-                    / (UndoSettings.max-secs - UndoSettings.min-secs);
+                accessible-label: parent.label;
+                accessible-description: parent.description;
+                value: UndoSettings.notice-secs;
+                minimum: UndoSettings.min-secs;
+                maximum: UndoSettings.max-secs;
                 readout: @tr("{} s", UndoSettings.notice-secs);
                 readout-width: 48px;
-                changed(v) => { UndoSettings.notice-secs = root.secs-step(v); }
-                committed(v) => { UndoSettings.notice-secs-committed(root.secs-step(v)); }
+                changed(secs) => { UndoSettings.notice-secs = round(secs); }
+                committed(secs) => { UndoSettings.notice-secs-committed(round(secs)); }
             }
         }
     }

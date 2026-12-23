@@ -100,6 +100,13 @@ impl Library {
         library::scan::scan_folder(self.state(), self.folder_id, OnStop::Keep).await
     }
 
+    /// Rescans as the Settings button does, and waits for the scan and what it starts to end.
+    async fn rescan_in_background(&self) {
+        library::scan::start(self.state(), self.folder_id, OnStop::Keep);
+        self.state().task_tracker.close();
+        self.state().task_tracker.wait().await;
+    }
+
     fn path(&self, name: &str) -> String {
         self.dir.join(name).to_string_lossy().into_owned()
     }
@@ -173,6 +180,35 @@ async fn headless_scan_that_changes_nothing_bumps_no_list() -> Result<(), AppErr
         (ScanOutcome::Completed { inserted: 0 }, Some(false)),
         "(outcome, bumped)"
     );
+    Ok(())
+}
+
+/// The signal is what a screen reader's "Library scan finished" hangs on, a rescan that found
+/// nothing new included.
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn headless_scan_the_user_asked_for_signals_its_finish() -> Result<(), AppError> {
+    let library = Library::scanned().await?;
+    let finished = library.state().requested_scan_finished.subscribe();
+
+    library.rescan_in_background().await;
+
+    assert_eq!(finished.has_changed().ok(), Some(true));
+    Ok(())
+}
+
+/// Stopped by quitting rather than by Cancel, which a short scan can outrun. Both end a scan the
+/// same way.
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn headless_scan_cut_short_signals_no_finish() -> Result<(), AppError> {
+    let library = Library::scanned().await?;
+    let finished = library.state().requested_scan_finished.subscribe();
+    library.state().shutdown_token.cancel();
+    let outcome = library.rescan().await?;
+    assert_eq!(outcome, ScanOutcome::Stopped { rewrote_existing: false }, "how a scan ends now");
+
+    library.rescan_in_background().await;
+
+    assert_eq!(finished.has_changed().ok(), Some(false));
     Ok(())
 }
 

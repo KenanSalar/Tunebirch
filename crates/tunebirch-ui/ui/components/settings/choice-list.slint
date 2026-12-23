@@ -16,12 +16,19 @@ component ChoiceRow inherits Rectangle {
         ? Theme.accent.with-alpha(0.16)
         : (touch.has-hover ? Theme.card-control : transparent);
 
+    accessible-role: radio-button;
+    accessible-label: root.label;
+    accessible-checkable: true;
+    accessible-checked: root.selected;
+    accessible-action-default => { root.clicked(); }
+
     HorizontalLayout {
         padding-left: Theme.pad-sm;
         padding-right: Theme.pad-sm;
         spacing: Theme.pad-md;
 
         Text {
+            accessible-role: none;
             horizontal-stretch: 1;
             text: root.label;
             color: Theme.text;
@@ -60,7 +67,11 @@ export component ChoiceList inherits VerticalLayout {
     padding: Theme.pad-sm;
     spacing: Theme.pad-xs;
 
+    accessible-role: radio-group;
+    accessible-item-count: root.options.length;
+
     for option[idx] in root.options: ChoiceRow {
+        accessible-item-index: idx;
         label: option;
         selected: idx == root.selected-index;
         clicked => {

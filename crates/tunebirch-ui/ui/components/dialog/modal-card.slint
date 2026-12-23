@@ -9,6 +9,8 @@ export component ModalCard inherits Rectangle {
     // The one animated input, the host's, everything here deriving from it: a derived `animate`
     // phase-lags.
     in property <float> t;
+    // Only spoken, the host's `DialogHeader` drawing it.
+    in property <string> title;
     in property <bool> interactive;
     in property <length> max-card-width;
     in property <length> card-height;
@@ -53,6 +55,9 @@ export component ModalCard inherits Rectangle {
         opacity: root.card-t;
         // So a stale click can't reach a button mid-fade.
         visible: root.card-t > 0.01;
+
+        accessible-role: region;
+        accessible-label: root.title;
 
         // Keeps a click on the card from reaching the backdrop's dismiss.
         TouchArea {

@@ -1,7 +1,9 @@
 import { Theme } from "../../theme.slint";
 import { TrackColumns, TrackColumnLayout, TrackColumn } from "../../models.slint";
 import { TrackColumnSizing } from "../../globals/track-columns.slint";
+import { SortDirection } from "../../globals/sort-direction.slint";
 import { MaterialIcon } from "../material-icon.slint";
+import { ScreenReaderFocus } from "../screen-reader-focus.slint";
 
 // The column divider, as wide as the gap between two cells, with a hairline in its middle that
 // brightens on hover and again while dragging. It reports how far the pointer has travelled since
@@ -52,8 +54,20 @@ component HeaderCell inherits Rectangle {
 
     callback clicked();
 
+    property <bool> sorted: root.active-field == root.field;
+
     // Radius-less, so a scissor rather than a texture.
     clip: true;
+
+    accessible-role: button;
+    accessible-label: root.label;
+    accessible-description: SortDirection.spoken(root.sorted ? root.active-dir : "");
+    accessible-enabled: root.sortable;
+    accessible-action-default => {
+        if (root.sortable) { root.clicked(); }
+    }
+
+    ScreenReaderFocus {}
 
     // Its `x` and `y` keep it out of the cell's layout info.
     Rectangle {
@@ -76,13 +90,14 @@ component HeaderCell inherits Rectangle {
         Text {
             text: root.label;
             // The rows' size and rung: weight alone reads as a header, so it gives up no contrast.
-            color: root.active-field == root.field ? Theme.accent : Theme.text;
+            color: root.sorted ? Theme.accent : Theme.text;
             font-size: Theme.font-size-row;
             font-weight: 600;
             overflow: elide;
+            accessible-role: none;
         }
-        if root.active-field == root.field: MaterialIcon {
-            name: root.active-dir == "asc" ? "arrow_drop_up" : "arrow_drop_down";
+        if root.sorted: MaterialIcon {
+            name: SortDirection.arrow(root.active-dir);
             icon-size: 16px;
             icon-color: Theme.accent;
         }

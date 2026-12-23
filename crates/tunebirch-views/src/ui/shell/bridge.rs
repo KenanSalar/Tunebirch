@@ -24,6 +24,11 @@ use tunebirch_ui::{AppWindow, Player, PlayerVm, QueueVm, RadioVm, TrackSummaryRo
 /// thumb until the track changes.
 const SEEK_HOLD_SLACK_MS: i32 = 2_000;
 
+/// How far a report has to stand from the one before it to be a restart or an outside seek rather
+/// than playback. No shorter than [`SEEK_HOLD_SLACK_MS`], or a hold released early can have its
+/// seek spoken twice.
+const POSITION_JUMP_MS: i32 = SEEK_HOLD_SLACK_MS;
+
 /// The stamp of the position on screen, shared by the two subscribers that write one. Their
 /// channels wake independently, so a view model can land ahead of a tick read before it; only a
 /// newer engine stamp is shown, the duration with it.
@@ -41,16 +46,56 @@ impl ShownPosition {
     }
 }
 
+/// Hold the slider at a requested position until a report catches up with it ([`show_position`]),
+/// and have a screen reader on it speak the target.
+pub fn hold_seek(player: &Player<'_>, target_ms: i32) {
+    player.set_seek_pending_ms(target_ms);
+    speak_position(player, target_ms);
+}
+
 /// Show a reported position and the length it is out of, releasing a seek hold the position has
-/// caught up with.
+/// caught up with. A jump nothing was held for is spoken, the window not having asked for it.
 pub fn show_position(player: &Player<'_>, position_ms: u64, duration_ms: u64) {
     let position_ms = clamp_to_i32(position_ms);
+    let report =
+        PositionReport::of(player.get_position_ms(), position_ms, player.get_seek_pending_ms());
     player.set_duration_ms(clamp_to_i32(duration_ms));
     player.set_position_ms(position_ms);
-    let pending = player.get_seek_pending_ms();
-    if pending >= 0 && (position_ms - pending).abs() < SEEK_HOLD_SLACK_MS {
-        player.set_seek_pending_ms(-1);
+    match report {
+        PositionReport::Jump => speak_position(player, position_ms),
+        PositionReport::SeekLanded => player.set_seek_pending_ms(-1),
+        PositionReport::Playback | PositionReport::SeekPending => {}
     }
+}
+
+/// What a reported position is, next to the one on screen and any seek held over it.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum PositionReport {
+    Playback,
+    Jump,
+    SeekLanded,
+    SeekPending,
+}
+
+impl PositionReport {
+    /// `pending_ms` is the held seek's target, negative where none is held.
+    fn of(shown_ms: i32, reported_ms: i32, pending_ms: i32) -> Self {
+        if pending_ms >= 0 {
+            let landed = (reported_ms - pending_ms).abs() < SEEK_HOLD_SLACK_MS;
+            return if landed { Self::SeekLanded } else { Self::SeekPending };
+        }
+        let jumped = (reported_ms - shown_ms).abs() >= POSITION_JUMP_MS;
+        if jumped { Self::Jump } else { Self::Playback }
+    }
+}
+
+/// Have a screen reader on the seek slider speak `position_ms`, in the slider's whole seconds.
+#[expect(
+    clippy::cast_precision_loss,
+    reason = "whole seconds of an i32 of milliseconds stay inside f32's exact-integer range"
+)]
+fn speak_position(player: &Player<'_>, position_ms: i32) {
+    player.set_spoken_secs((position_ms / 1_000) as f32);
 }
 
 pub fn spawn_view_model_subscriber(
@@ -87,6 +132,7 @@ pub fn spawn_view_model_subscriber(
                 // A hold names a point on the track it was set against, whatever the stamp says.
                 if new_vm.track.id != prev_vm.track.id {
                     player.set_seek_pending_ms(-1);
+                    speak_position(&player, 0);
                 }
                 // Here too, so a track change resets the slider without waiting for a tick.
                 if shown.admits(vm.position_stamp) {

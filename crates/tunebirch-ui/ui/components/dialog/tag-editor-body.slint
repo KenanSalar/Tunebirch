@@ -102,6 +102,8 @@ export component TagEditorBody inherits HorizontalLayout {
         }
 
         ChipGroup {
+            // Translators: a part of the tag editor, such as Credits or Lyrics
+            accessible-label: @tr("Section");
             options: TagEditor.track-count == 1
                 ? [@tr("Tags"), @tr("Credits"), @tr("Details"), @tr("Lyrics"), @tr("Summary")]
                 : [@tr("Tags"), @tr("Credits"), @tr("Details")];
@@ -372,6 +374,7 @@ export component TagEditorBody inherits HorizontalLayout {
 
                     MultilineInput {
                         vertical-stretch: 1;
+                        spoken-label: @tr("Lyrics");
                         placeholder: TagEditor.lyrics-placeholder;
                         text <=> TagEditor.lyrics;
                         read-only: TagEditor.file-tags-locked;

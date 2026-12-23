@@ -3,6 +3,7 @@ import { SettingsPage } from "../globals/settings-page.slint";
 import { SignalPathUi } from "../globals/signal-path.slint";
 import { GradeDot } from "grade-dot.slint";
 import { Tooltip } from "tooltip.slint";
+import { ScreenReaderFocus } from "screen-reader-focus.slint";
 
 // The signal path's verdict in the player bar, opening the Output card that explains it, and
 // outlined so the dot is the only colour it carries: an accent fill would read as a toggle left on
@@ -20,6 +21,13 @@ export component QualityChip inherits Rectangle {
     border-width: 1px;
     border-color: Theme.surface2;
 
+    accessible-role: button;
+    accessible-label: summary.text;
+    accessible-description: SignalPathUi.verdict-text;
+    accessible-action-default => { touch.clicked(); }
+
+    ScreenReaderFocus {}
+
     HorizontalLayout {
         padding-left: Theme.pad-sm;
         padding-right: Theme.pad-md;
@@ -27,12 +35,13 @@ export component QualityChip inherits Rectangle {
         cross-axis-alignment: center;
 
         GradeDot { grade: SignalPathUi.verdict; }
-        Text {
+        summary := Text {
             text: SignalPathUi.verdict-label + " · " + SignalPathUi.device-rate;
             color: Theme.text;
             font-size: Theme.font-size-sm;
             // The bar can squeeze it, and a clipped line box would cut a translation's marks.
             overflow: elide;
+            accessible-role: none;
         }
     }
 

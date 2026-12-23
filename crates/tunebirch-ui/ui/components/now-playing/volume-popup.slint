@@ -5,6 +5,7 @@ import { Tooltip, TooltipSide } from "../tooltip.slint";
 import { FocusLossWatcher } from "../focus-loss-watcher.slint";
 import { PopupDismissCatcher } from "../popup-dismiss-catcher.slint";
 import { SliderPointer } from "../slider-pointer.slint";
+import { VolumeSlider } from "volume-slider.slint";
 import { VolumeTrigger } from "volume-trigger.slint";
 
 // A `VolumeTrigger` and a popup holding a Material 3 vertical slider, its percentage read out to
@@ -61,13 +62,13 @@ export component VolumePopup inherits Rectangle {
             height: parent.height;
             pill: true;
 
-            slider := Rectangle {
+            slider := VolumeSlider {
                 x: 0;
                 y: Theme.pad-md;
                 width: parent.width;
                 height: parent.height - 2 * Theme.pad-md;
+                accessible-orientation: Orientation.vertical;
 
-                property <float> frac: clamp(Player.vm.volume / 100, 0, 1);
                 // Two bars meeting at the thumb's centre, which blankets the seam, so neither
                 // extreme needs a threshold. The thumb halves while pressed, as Material 3's does.
                 property <length> track-w: 8px;
@@ -84,7 +85,7 @@ export component VolumePopup inherits Rectangle {
                 // Against the rest height, not the animated one, which would pin one edge at the
                 // extremes and shrink the thumb lopsided.
                 property <length> thumb-cy:
-                    (1 - self.frac) * (self.height - 4px) + 2px;
+                    (1 - self.fraction) * (self.height - 4px) + 2px;
                 property <length> thumb-y: self.thumb-cy - self.thumb-h / 2;
                 property <length> inactive-h: self.thumb-cy;
                 property <length> active-h: self.height - self.thumb-cy;
@@ -139,26 +140,13 @@ export component VolumePopup inherits Rectangle {
                     background: Theme.accent;
                 }
 
-                // So a drag emits once per step rather than per pixel. Forgotten at the commit:
-                // the volume can move from outside while the popup is up.
-                property <int> last-emitted: -1;
-                function emit-volume(v: int) {
-                    if (v != self.last-emitted) {
-                        self.last-emitted = v;
-                        Player.set-volume(v);
-                    }
-                }
-
                 // The mask is the grab band, being the thumb as the eye reads it.
                 vol-touch := SliderPointer {
                     orientation: Orientation.vertical;
                     thumb-center: parent.thumb-cy;
                     grab-half: parent.thumb-bg-h / 2;
-                    changed(v) => { slider.emit-volume(round(v * 100)); }
-                    committed(v) => {
-                        slider.last-emitted = -1;
-                        Player.commit-volume();
-                    }
+                    changed(v) => { slider.drag-to(v); }
+                    committed(v) => { slider.release(); }
                     scroll-event(event) => { return Player.wheel-volume(event); }
                 }
             }

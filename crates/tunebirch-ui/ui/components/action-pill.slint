@@ -1,6 +1,8 @@
 import { Theme } from "../theme.slint";
 import { MaterialIcon } from "material-icon.slint";
 import { Tooltip } from "tooltip.slint";
+import { ScreenReaderFocus } from "screen-reader-focus.slint";
+import { SortDirection } from "../globals/sort-direction.slint";
 
 // The near-opaque chip hosting a row of `PillButton`s and `PillDivider`s. Each of those is a 32 px
 // root over shorter, unplaced chrome, a plain parent centring a sized child.
@@ -73,6 +75,13 @@ export component PillButton inherits Rectangle {
     height: 32px;
     width: chrome.width;
 
+    accessible-role: button;
+    accessible-label: root.text != "" ? root.text : root.tooltip-text;
+    accessible-description: root.text != "" ? root.tooltip-text : "";
+    accessible-action-default => { root.clicked(); }
+
+    ScreenReaderFocus {}
+
     chrome := Rectangle {
         height: 28px;
         // Square once only the glyph is left, so the hover reads as a round button.
@@ -116,13 +125,12 @@ export component PillButton inherits Rectangle {
                     font-weight: 500;
                     vertical-alignment: center;
                     overflow: elide;
+                    accessible-role: none;
                 }
             }
             // Mounted while reserved, so the width doesn't follow `active`.
             if root.reserve-sort-slot: MaterialIcon {
-                name: root.sort-direction == "asc"
-                    ? "arrow_drop_up"
-                    : "arrow_drop_down";
+                name: SortDirection.arrow(root.sort-direction);
                 icon-size: 16px;
                 icon-color: root.sort-direction != ""
                     ? Theme.accent

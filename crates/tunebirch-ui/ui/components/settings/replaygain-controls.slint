@@ -21,6 +21,7 @@ export global ReplayGainText {
 }
 
 export component RgModePicker inherits ChipGroup {
+    accessible-label: ReplayGainText.mode-label;
     // Order-matched to `RgMode`. Inline literals, since a Rust-seeded `[string]` renders
     // untranslated.
     options: [@tr("Track"), @tr("Album"), @tr("Automatic")];
@@ -30,9 +31,10 @@ export component RgModePicker inherits ChipGroup {
 
 // Extra gain on top of the tag's own value.
 export component RgPreampSlider inherits PreampSlider {
-    preamp: ReplayGain.preamp;
-    min-preamp: ReplayGain.min-preamp;
-    max-preamp: ReplayGain.max-preamp;
+    accessible-label: ReplayGainText.preamp-label;
+    value: ReplayGain.preamp;
+    minimum: ReplayGain.min-preamp;
+    maximum: ReplayGain.max-preamp;
     is-disabled: !ReplayGain.enabled;
     changed(db) => { ReplayGain.set-preamp(db); }
     committed(db) => { ReplayGain.commit-preamp(db); }

@@ -11,17 +11,20 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
-#: ui/app-window.slint ui/layout/sidebar.slint
+#: ui/app-window.slint ui/components/search-bar.slint ui/layout/sidebar.slint
 #: ui/views/settings/settings-nav.slint
 msgid "Search"
 msgstr "Αναζήτηση"
 
-#: ui/app-window.slint ui/layout/sidebar.slint ui/views/radio-view.slint
+#: ui/app-window.slint ui/components/grid/browse-card-grid.slint
+#: ui/layout/sidebar.slint ui/views/radio-view.slint
+#: ui/views/radio/browse-tab.slint
 msgid "Browse"
 msgstr "Περιήγηση"
 
 #: ui/app-window.slint ui/layout/sidebar.slint ui/views/favorites-view.slint
-#: ui/views/radio-view.slint ui/views/settings/undo-section.slint
+#: ui/views/radio-view.slint ui/views/radio/kept-stations-tab.slint
+#: ui/views/settings/undo-section.slint
 msgid "Favorites"
 msgstr "Αγαπημένα"
 
@@ -30,11 +33,12 @@ msgid "My Library"
 msgstr "Η βιβλιοθήκη μου"
 
 #: ui/app-window.slint ui/layout/sidebar.slint ui/views/radio-view.slint
-#: ui/views/recently-played-view.slint
+#: ui/views/radio/kept-stations-tab.slint ui/views/recently-played-view.slint
 msgid "Recently Played"
 msgstr "Πρόσφατα αναπαραγόμενα"
 
 #: ui/app-window.slint ui/layout/sidebar.slint
+#: ui/views/settings/settings-nav.slint
 msgid "Settings"
 msgstr "Ρυθμίσεις"
 
@@ -43,6 +47,12 @@ msgstr "Ρυθμίσεις"
 #: ui/views/settings/radio-section.slint
 msgid "Radio"
 msgstr "Ραδιόφωνο"
+
+#. Translators: on the copy that is the current track, playing or paused.
+#: ui/app-window.slint ui/components/dialog/duplicate-row.slint
+#: ui/layout/now-playing-bar.slint
+msgid "Now Playing"
+msgstr "Αναπαράγεται τώρα"
 
 #: ui/components/caption-buttons.slint
 #: ui/components/macos-titlebar-cluster.slint
@@ -60,7 +70,9 @@ msgid "Restore"
 msgstr "Επαναφορά"
 
 #: ui/components/caption-buttons.slint
+#: ui/components/dialog/notification-card.slint
 #: ui/components/macos-titlebar-cluster.slint
+#: ui/views/queue-panel/queue-panel.slint
 #: ui/views/settings/duplicates-section.slint
 msgid "Close"
 msgstr "Κλείσιμο"
@@ -143,6 +155,11 @@ msgstr "Το όνομα και η ροή αυτού του σταθμού ανή
 msgid "Checking the stream…"
 msgstr "Έλεγχος της ροής…"
 
+#. Translators: what goes between two credited artists, such as & or feat.
+#: ui/components/dialog/credit-editor.slint
+msgid "Joining phrase"
+msgstr "Συνδετικό κείμενο"
+
 #: ui/components/dialog/credit-editor.slint
 #: ui/components/dialog/name-list-editor.slint ui/globals/dialog.slint
 #: ui/views/radio/tab-pills.slint
@@ -194,6 +211,8 @@ msgstr "Προσθήκη περιγραφής…"
 
 #: ui/components/dialog/dialog.slint
 #: ui/components/onboarding/onboarding-overlay.slint ui/views/browse-view.slint
+#: ui/views/my-library-view.slint ui/views/now-playing-view.slint
+#: ui/views/radio-view.slint
 msgid "Back"
 msgstr "Πίσω"
 
@@ -214,11 +233,15 @@ msgid "Connect"
 msgstr "Σύνδεση"
 
 #: ui/components/dialog/dialog.slint
+#: ui/components/onboarding/onboarding-overlay.slint
 msgid "Continue"
 msgstr "Συνέχεια"
 
-#: ui/components/dialog/dialog.slint ui/components/dialog/tag-editor-body.slint
+#: ui/components/dialog/dialog.slint
+#: ui/components/dialog/remove-row-button.slint
+#: ui/components/dialog/tag-editor-body.slint
 #: ui/components/settings/folder-row.slint ui/globals/dialog.slint
+#: ui/views/radio/station-card.slint ui/views/search/recent-searches.slint
 #: ui/views/settings/library-section.slint
 msgid "Remove"
 msgstr "Κατάργηση"
@@ -270,10 +293,15 @@ msgid_plural "{n} copies"
 msgstr[0] "{n} αντίγραφο"
 msgstr[1] "{n} αντίγραφα"
 
-#. Translators: on the copy that is the current track, playing or paused.
 #: ui/components/dialog/duplicate-row.slint
-msgid "Now Playing"
-msgstr "Αναπαράγεται τώρα"
+#: ui/components/dialog/headphone-picker-body.slint
+#: ui/components/dialog/kept-out-body.slint
+#: ui/components/grid/entity-card.slint
+#: ui/components/track-list/track-list-row.slint
+#: ui/views/queue-panel/queue-row.slint ui/views/radio/browse-tab.slint
+#: ui/views/radio/facet-chip.slint
+msgid "Loading…"
+msgstr "Φόρτωση…"
 
 #: ui/components/dialog/duplicate-row.slint
 msgid "From a cue sheet"
@@ -283,6 +311,38 @@ msgstr "Από αρχείο CUE"
 #: ui/components/dialog/duplicate-row.slint
 msgid "Added {}"
 msgstr "Προστέθηκε στις {}"
+
+#: ui/components/dialog/duplicate-row.slint
+#: ui/components/grid/entity-card.slint ui/components/station-facts.slint
+#: ui/globals/hero-chips.slint
+msgid "{n} play"
+msgid_plural "{n} plays"
+msgstr[0] "{n} αναπαραγωγή"
+msgstr[1] "{n} αναπαραγωγές"
+
+#. Translators: a copy's rating, as a screen reader says it
+#: ui/components/dialog/duplicate-row.slint
+msgid "{n} star"
+msgid_plural "{n} stars"
+msgstr[0] "{n} αστέρι"
+msgstr[1] "{n} αστέρια"
+
+#. Translators: a state, not an action
+#: ui/components/dialog/duplicate-row.slint
+#: ui/components/dialog/smart-playlist-editor-body.slint
+#: ui/components/grid/card-favorite-button.slint
+#: ui/components/mini-player/mini-controls.slint
+#: ui/components/now-playing/overflow-menu.slint
+#: ui/components/track-list/track-list-row.slint
+#: ui/layout/now-playing-bar.slint ui/views/now-playing-view.slint
+msgid "In Favorites"
+msgstr "Στα αγαπημένα"
+
+#: ui/components/dialog/duplicate-row.slint ui/views/my-library-view.slint
+msgid "{n} playlist"
+msgid_plural "{n} playlists"
+msgstr[0] "{n} λίστα"
+msgstr[1] "{n} λίστες"
 
 #: ui/components/dialog/duplicate-row.slint
 #: ui/components/dialog/kept-out-body.slint
@@ -398,12 +458,6 @@ msgstr "Πολλές λίστες αποθηκεύονται ως ένα αρχ�
 #: ui/components/dialog/headphone-picker-body.slint
 msgid "Find a model…"
 msgstr "Εύρεση μοντέλου…"
-
-#: ui/components/dialog/headphone-picker-body.slint
-#: ui/components/dialog/kept-out-body.slint ui/views/radio/browse-tab.slint
-#: ui/views/radio/facet-chip.slint
-msgid "Loading…"
-msgstr "Φόρτωση…"
 
 #: ui/components/dialog/headphone-picker-body.slint
 msgid "Couldn't reach AutoEq"
@@ -590,6 +644,11 @@ msgstr "Επικολλήστε ένα προφίλ παραμετρικού EQ, 
 msgid "Choose File…"
 msgstr "Επιλογή αρχείου…"
 
+#. Translators: the box a parametric EQ profile is pasted into
+#: ui/components/dialog/parametric-import-body.slint
+msgid "Profile"
+msgstr "Προφίλ"
+
 #: ui/components/dialog/parametric-import-body.slint
 msgid "The file couldn't be read."
 msgstr "Δεν ήταν δυνατή η ανάγνωση του αρχείου."
@@ -635,6 +694,7 @@ msgstr[0] "{n} γραμμή δεν θα χρησιμοποιηθεί:"
 msgstr[1] "{n} γραμμές δεν θα χρησιμοποιηθούν:"
 
 #: ui/components/dialog/playlist-mosaic-picker.slint
+#: ui/components/now-playing/now-playing-cover.slint
 msgid "No artwork"
 msgstr "Χωρίς εικόνα"
 
@@ -643,7 +703,7 @@ msgid "{} / 4 selected"
 msgstr "{} / 4 επιλεγμένα"
 
 #: ui/components/dialog/playlist-mosaic-picker.slint
-#: ui/views/queue-panel/queue-panel.slint
+#: ui/components/search-bar.slint ui/views/queue-panel/queue-panel.slint
 #: ui/views/settings/headphones-section.slint
 msgid "Clear"
 msgstr "Εκκαθάριση"
@@ -659,6 +719,11 @@ msgstr "Προσθέστε κομμάτια στη λίστα για να επι
 #: ui/components/dialog/playlist-mosaic-picker.slint
 msgid "Select up to 4 tracks"
 msgstr "Επιλέξτε έως 4 κομμάτια"
+
+#. Translators: {} numbers a cover offered as a playlist's artwork
+#: ui/components/dialog/playlist-mosaic-picker.slint
+msgid "Cover {}"
+msgstr "Εξώφυλλο {}"
 
 #: ui/components/dialog/playlist-picker.slint
 msgid "Already added"
@@ -695,6 +760,10 @@ msgid "Find your token on your ListenBrainz profile settings page."
 msgstr "Θα βρείτε το διακριτικό σας στη σελίδα ρυθμίσεων του προφίλ σας στο ListenBrainz."
 
 #: ui/components/dialog/selectable-picker.slint
+msgid "{} selected"
+msgstr "{} επιλεγμένα"
+
+#: ui/components/dialog/selectable-picker.slint
 #: ui/components/grid/card-context-menu.slint
 #: ui/components/grid/station-context-menu.slint
 #: ui/components/text-edit-menu.slint
@@ -702,9 +771,20 @@ msgstr "Θα βρείτε το διακριτικό σας στη σελίδα �
 msgid "Select all"
 msgstr "Επιλογή όλων"
 
-#: ui/components/dialog/selectable-picker.slint
-msgid "{} selected"
-msgstr "{} επιλεγμένα"
+#. Translators: what a smart playlist rule compares with
+#: ui/components/dialog/smart-playlist-editor-body.slint
+msgid "Value"
+msgstr "Τιμή"
+
+#. Translators: what a smart playlist rule looks at, such as Artist or Year
+#: ui/components/dialog/smart-playlist-editor-body.slint
+msgid "Field"
+msgstr "Πεδίο"
+
+#. Translators: how a smart playlist rule compares, such as contains
+#: ui/components/dialog/smart-playlist-editor-body.slint
+msgid "Condition"
+msgstr "Συνθήκη"
 
 #: ui/components/dialog/smart-playlist-editor-body.slint
 msgid "value"
@@ -800,7 +880,8 @@ msgid "Bitrate (kbps)"
 msgstr "Ρυθμός bit (kbps)"
 
 #: ui/components/dialog/smart-playlist-editor-body.slint
-#: ui/components/rating-menu-row.slint ui/settings.slint
+#: ui/components/rating-menu-row.slint ui/components/rating-slider.slint
+#: ui/settings.slint
 msgid "Rating"
 msgstr "Βαθμολογία"
 
@@ -815,14 +896,6 @@ msgstr "Παραλείψεις"
 #: ui/components/dialog/smart-playlist-editor-body.slint
 msgid "Date added"
 msgstr "Ημερομηνία προσθήκης"
-
-#: ui/components/dialog/smart-playlist-editor-body.slint
-#: ui/components/mini-player/mini-controls.slint
-#: ui/components/now-playing/overflow-menu.slint
-#: ui/layout/now-playing-bar.slint
-#: ui/views/settings/overflow-menu-section.slint
-msgid "Favorite"
-msgstr "Προσθήκη στα αγαπημένα"
 
 #: ui/components/dialog/smart-playlist-editor-body.slint
 msgid "File size (bytes)"
@@ -958,12 +1031,21 @@ msgid "Limit to"
 msgstr "Περιορισμός σε"
 
 #: ui/components/dialog/smart-playlist-editor-body.slint
+msgid "Number of tracks"
+msgstr "Αριθμός κομματιών"
+
+#: ui/components/dialog/smart-playlist-editor-body.slint
 msgid "N"
 msgstr "N"
 
 #: ui/components/dialog/smart-playlist-editor-body.slint
 msgid "tracks by"
 msgstr "κομμάτια κατά"
+
+#. Translators: a smart playlist's sort order, such as most played
+#: ui/components/dialog/smart-playlist-editor-body.slint
+msgid "Order"
+msgstr "Σειρά"
 
 #: ui/components/dialog/tag-editor-body.slint ui/settings.slint
 msgid "Arranger"
@@ -1021,12 +1103,20 @@ msgstr "Το αρχείο CUE αυτού του κομματιού είναι η
 msgid "Changes are saved to the cue sheet, where album, album artist, disc and barcode apply to every track it lists. Fields a cue sheet can't hold are read-only."
 msgstr "Οι αλλαγές αποθηκεύονται στο αρχείο CUE, όπου το άλμπουμ, ο καλλιτέχνης άλμπουμ, ο δίσκος και ο γραμμωτός κώδικας ισχύουν για κάθε κομμάτι που περιέχει. Τα πεδία που δεν μπορεί να κρατήσει ένα αρχείο CUE είναι μόνο για ανάγνωση."
 
+#. Translators: a part of the tag editor, such as Credits or Lyrics
+#: ui/components/dialog/tag-editor-body.slint
+msgid "Section"
+msgstr "Ενότητα"
+
 #: ui/components/dialog/tag-editor-body.slint ui/settings.slint
 msgid "Details"
 msgstr "Λεπτομέρειες"
 
 #: ui/components/dialog/tag-editor-body.slint
-#: ui/components/now-playing/lyrics-menu.slint ui/settings.slint
+#: ui/components/now-playing/lyrics-menu.slint
+#: ui/components/now-playing/lyrics-panel.slint
+#: ui/components/now-playing/timing-editor/timing-editor.slint
+#: ui/components/now-playing/timing-editor/timing-row.slint ui/settings.slint
 #: ui/views/now-playing-view.slint ui/views/settings-view.slint
 #: ui/views/settings/lyrics-section.slint
 #: ui/views/settings/pages/lyrics-page.slint
@@ -1176,10 +1266,21 @@ msgstr "Τροποποιήθηκε"
 msgid "BLAKE3"
 msgstr "BLAKE3"
 
+#: ui/components/grid/album-grid.slint ui/views/my-library-view.slint
+#: ui/views/my-library/artist-detail.slint ui/views/my-library/tab-pills.slint
+#: ui/views/search-view.slint
+msgid "Albums"
+msgstr "Άλμπουμ"
+
 #: ui/components/grid/album-grid.slint
 #: ui/components/track-list/track-list-row.slint ui/globals/player.slint
 msgid "Unknown artist"
 msgstr "Άγνωστος καλλιτέχνης"
+
+#: ui/components/grid/artist-grid.slint ui/views/my-library-view.slint
+#: ui/views/search-view.slint ui/views/settings/artists-section.slint
+msgid "Artists"
+msgstr "Καλλιτέχνες"
 
 #: ui/components/grid/artist-grid.slint ui/globals/hero-chips.slint
 #: ui/globals/search.slint ui/views/my-library-view.slint
@@ -1200,12 +1301,14 @@ msgstr "Καλλιτέχνης - Άλμπουμ"
 #: ui/components/grid/station-context-menu.slint
 #: ui/components/now-playing/play-button.slint
 #: ui/components/track-list/track-context-menu.slint
-#: ui/views/radio/tab-pills.slint
+#: ui/views/radio/station-card.slint ui/views/radio/tab-pills.slint
 msgid "Play"
 msgstr "Αναπαραγωγή"
 
 #: ui/components/grid/card-context-menu.slint
-#: ui/components/now-playing/overflow-menu.slint ui/views/favorites-view.slint
+#: ui/components/mini-player/mini-controls.slint
+#: ui/components/now-playing/overflow-menu.slint
+#: ui/layout/now-playing-bar.slint ui/views/favorites-view.slint
 #: ui/views/my-library/tab-pills.slint ui/views/recently-played-view.slint
 #: ui/views/settings/overflow-menu-section.slint
 msgid "Shuffle"
@@ -1320,11 +1423,33 @@ msgstr "Διαγραφή {} λιστών"
 msgid "Delete Playlist"
 msgstr "Διαγραφή λίστας"
 
+#: ui/components/grid/genre-grid.slint ui/views/my-library-view.slint
+msgid "Genres"
+msgstr "Είδη"
+
+#: ui/components/grid/playlist-grid.slint ui/views/my-library-view.slint
+#: ui/views/settings/undo-section.slint
+msgid "Playlists"
+msgstr "Λίστες Αναπαραγωγής"
+
 #: ui/components/grid/playlist-grid.slint
 msgid "0 tracks"
 msgstr "0 κομμάτια"
 
+#: ui/components/grid/playlist-grid.slint ui/views/my-library/tab-pills.slint
+msgid "Delete playlist"
+msgstr "Διαγραφή λίστας"
+
+#: ui/components/grid/playlist-grid.slint ui/views/my-library/tab-pills.slint
+msgid "Edit artwork"
+msgstr "Επεξεργασία εικόνας"
+
+#: ui/components/grid/playlist-grid.slint ui/views/my-library/tab-pills.slint
+msgid "Rename"
+msgstr "Μετονομασία"
+
 #: ui/components/grid/station-context-menu.slint
+#: ui/views/radio/station-card.slint
 msgid "Open Website"
 msgstr "Άνοιγμα ιστότοπου"
 
@@ -1341,6 +1466,11 @@ msgstr "Αφαίρεση {} από τα πρόσφατα αναπαραγόμε�
 msgid "Remove from Recently Played"
 msgstr "Αφαίρεση από τα πρόσφατα αναπαραγόμενα"
 
+#. Translators: read out for a scan the user started, for screen readers
+#: ui/components/live-announcer.slint
+msgid "Library scan finished"
+msgstr "Η σάρωση της βιβλιοθήκης ολοκληρώθηκε"
+
 #: ui/components/mini-player/mini-captions.slint
 msgid "Full Player"
 msgstr "Πλήρης αναπαραγωγέας"
@@ -1354,6 +1484,16 @@ msgstr "Εμφάνιση επόμενων"
 #: ui/views/settings/lyrics-section.slint
 msgid "Show lyrics"
 msgstr "Εμφάνιση στίχων"
+
+#: ui/components/mini-player/mini-controls.slint ui/globals/player.slint
+#: ui/layout/now-playing-bar.slint
+msgid "Previous"
+msgstr "Προηγούμενο"
+
+#: ui/components/mini-player/mini-controls.slint ui/globals/player.slint
+#: ui/layout/now-playing-bar.slint
+msgid "Next"
+msgstr "Επόμενο"
 
 #: ui/components/mini-player/mini-controls.slint
 #: ui/components/now-playing/overflow-menu.slint
@@ -1377,6 +1517,18 @@ msgid "Album Backdrop: on"
 msgstr "Φόντο άλμπουμ: ενεργό"
 
 #: ui/components/mini-player/mini-controls.slint
+#: ui/views/settings/mini-player-section.slint
+msgid "Album Backdrop"
+msgstr "Φόντο άλμπουμ"
+
+#: ui/components/mini-player/mini-controls.slint
+#: ui/components/now-playing/overflow-menu.slint
+#: ui/layout/now-playing-bar.slint
+#: ui/views/settings/overflow-menu-section.slint
+msgid "Favorite"
+msgstr "Προσθήκη στα αγαπημένα"
+
+#: ui/components/mini-player/mini-controls.slint
 #: ui/components/now-playing/overflow-menu.slint
 #: ui/layout/now-playing-bar.slint
 msgid "Unfavorite"
@@ -1391,21 +1543,6 @@ msgstr "Τυχαία σειρά: ανενεργή"
 #: ui/layout/now-playing-bar.slint
 msgid "Shuffle: on"
 msgstr "Τυχαία σειρά: ενεργή"
-
-#: ui/components/mini-player/mini-controls.slint
-#: ui/layout/now-playing-bar.slint
-msgid "Repeat: off"
-msgstr "Επανάληψη: ανενεργή"
-
-#: ui/components/mini-player/mini-controls.slint
-#: ui/layout/now-playing-bar.slint
-msgid "Repeat: one"
-msgstr "Επανάληψη: ένα"
-
-#: ui/components/mini-player/mini-controls.slint
-#: ui/layout/now-playing-bar.slint
-msgid "Repeat: all"
-msgstr "Επανάληψη: όλα"
 
 #: ui/components/now-playing/flyout-presets.slint
 #: ui/components/now-playing/overflow-menu.slint
@@ -1450,6 +1587,16 @@ msgstr "Κατοπτρικό"
 msgid "Waveform"
 msgstr "Κυματομορφή"
 
+#. Translators: a stepper's minus button, for the speed or the sleep timer
+#: ui/components/now-playing/flyout-stepper.slint
+msgid "Decrease"
+msgstr "Μείωση"
+
+#. Translators: a stepper's plus button, for the speed or the sleep timer
+#: ui/components/now-playing/flyout-stepper.slint
+msgid "Increase"
+msgstr "Αύξηση"
+
 #. Translators: lyrics timing; {} is seconds, each line lit that much sooner.
 #: ui/components/now-playing/lyrics-menu.slint
 msgid "{} s earlier"
@@ -1469,6 +1616,16 @@ msgstr "Όπως γράφτηκαν"
 #: ui/views/settings/lyrics-section.slint
 msgid "Show romanization"
 msgstr "Εμφάνιση λατινικής μεταγραφής"
+
+#: ui/components/now-playing/lyrics-menu.slint
+#: ui/components/now-playing/timing-editor/step-button.slint
+msgid "Earlier"
+msgstr "Νωρίτερα"
+
+#: ui/components/now-playing/lyrics-menu.slint
+#: ui/components/now-playing/timing-editor/step-button.slint
+msgid "Later"
+msgstr "Αργότερα"
 
 #: ui/components/now-playing/lyrics-menu.slint
 #: ui/components/onboarding/features-panel.slint
@@ -1497,6 +1654,11 @@ msgstr "Επεξεργασία στίχων…"
 #: ui/components/now-playing/timing-editor/timing-editor.slint
 msgid "Edit timing"
 msgstr "Επεξεργασία χρονισμού"
+
+#. Translators: a stretch with no singing, between two lines of lyrics
+#: ui/components/now-playing/lyrics-panel.slint
+msgid "Instrumental break"
+msgstr "Ορχηστρικό μέρος"
 
 #: ui/components/now-playing/lyrics-panel.slint
 msgid "Looking for lyrics…"
@@ -1568,6 +1730,10 @@ msgid "Queue"
 msgstr "Ουρά"
 
 #: ui/components/now-playing/play-button.slint
+msgid "Pause"
+msgstr "Παύση"
+
+#: ui/components/now-playing/play-button.slint
 msgid "Pause (hold to stop)"
 msgstr "Παύση (κράτα πατημένο για διακοπή)"
 
@@ -1575,21 +1741,19 @@ msgstr "Παύση (κράτα πατημένο για διακοπή)"
 msgid "Play (hold to stop)"
 msgstr "Αναπαραγωγή (κράτα πατημένο για διακοπή)"
 
-#: ui/components/now-playing/play-button.slint
-msgid "Pause"
-msgstr "Παύση"
+#. Translators: the playing track's seek bar, as a screen reader names it
+#: ui/components/now-playing/seek-row.slint
+msgid "Position"
+msgstr "Θέση"
 
 #: ui/components/now-playing/sleep-timer-flyout.slint
 msgid "Start"
 msgstr "Έναρξη"
 
-#: ui/components/now-playing/timing-editor/step-button.slint
-msgid "Earlier"
-msgstr "Νωρίτερα"
-
-#: ui/components/now-playing/timing-editor/step-button.slint
-msgid "Later"
-msgstr "Αργότερα"
+#. Translators: the field for when a lyrics line or word starts
+#: ui/components/now-playing/timing-editor/time-field.slint
+msgid "Time"
+msgstr "Χρόνος"
 
 #. Translators: lines of a lyrics sheet that have no time yet.
 #: ui/components/now-playing/timing-editor/timing-editor.slint
@@ -1652,6 +1816,10 @@ msgstr "Απόκρυψη λέξεων"
 msgid "Show words"
 msgstr "Εμφάνιση λέξεων"
 
+#: ui/components/now-playing/up-next-list.slint ui/views/now-playing-view.slint
+msgid "Up Next"
+msgstr "Επόμενα"
+
 #: ui/components/now-playing/up-next-list.slint
 msgid "No tracks up next"
 msgstr "Δεν υπάρχουν επόμενα κομμάτια"
@@ -1660,6 +1828,17 @@ msgstr "Δεν υπάρχουν επόμενα κομμάτια"
 #: ui/views/settings/animations-section.slint
 msgid "Visualizer"
 msgstr "Οπτικοποίηση"
+
+#: ui/components/now-playing/volume-slider.slint
+#: ui/components/now-playing/volume-trigger.slint
+#: ui/views/settings/output-section.slint
+msgid "Volume"
+msgstr "Ένταση"
+
+#: ui/components/now-playing/volume-trigger.slint
+#: ui/views/settings/output-section.slint
+msgid "Muted"
+msgstr "Σε σίγαση"
 
 #: ui/components/onboarding/appearance-panel.slint ui/views/settings-view.slint
 #: ui/views/settings/appearance-section.slint
@@ -1801,10 +1980,6 @@ msgstr "Τέσσερα γρήγορα βήματα για να ρυθμίσετ�
 msgid "Skip"
 msgstr "Παράλειψη"
 
-#: ui/components/onboarding/onboarding-overlay.slint ui/globals/player.slint
-msgid "Next"
-msgstr "Επόμενο"
-
 #: ui/components/onboarding/startup-panel.slint
 msgid "Startup"
 msgstr "Εκκίνηση"
@@ -1917,6 +2092,11 @@ msgstr "Προενίσχυση"
 msgid "Mode"
 msgstr "Λειτουργία"
 
+#. Translators: an equalizer preset, such as Rock or Jazz
+#: ui/components/settings/equalizer-controls.slint
+msgid "Preset"
+msgstr "Προεπιλογή"
+
 #: ui/components/settings/equalizer-controls.slint
 msgid "Parametric"
 msgstr "Παραμετρική"
@@ -2008,6 +2188,20 @@ msgstr "Ράφι χαμηλών"
 #: ui/components/settings/parametric-bands.slint
 msgid "Peak"
 msgstr "Κορυφή"
+
+#. Translators: a parametric equalizer band's kind, such as Peak or Low shelf
+#: ui/components/settings/parametric-bands.slint
+msgid "Filter type"
+msgstr "Τύπος φίλτρου"
+
+#: ui/components/settings/parametric-bands.slint
+msgid "Frequency"
+msgstr "Συχνότητα"
+
+#. Translators: how far an equalizer band raises or lowers the sound
+#: ui/components/settings/parametric-bands.slint
+msgid "Gain"
+msgstr "Απολαβή"
 
 #: ui/components/settings/parametric-bands.slint
 msgid "No bands yet. Add one, or import a parametric EQ file."
@@ -2183,12 +2377,6 @@ msgid_plural "{n} votes"
 msgstr[0] "{n} ψήφος"
 msgstr[1] "{n} ψήφοι"
 
-#: ui/components/station-facts.slint ui/globals/hero-chips.slint
-msgid "{n} play"
-msgid_plural "{n} plays"
-msgstr[0] "{n} αναπαραγωγή"
-msgstr[1] "{n} αναπαραγωγές"
-
 #: ui/components/station-facts.slint
 msgid "Recently played on this station"
 msgstr "Πρόσφατα σε αυτόν τον σταθμό"
@@ -2273,12 +2461,19 @@ msgid "Remove {} from Queue"
 msgstr "Κατάργηση {} από την ουρά"
 
 #: ui/components/track-list/track-context-menu.slint
+#: ui/views/queue-panel/queue-row.slint
 msgid "Remove from Queue"
 msgstr "Κατάργηση από την ουρά"
 
 #: ui/components/track-list/track-list-row.slint
 msgid "Unknown album"
 msgstr "Άγνωστο άλμπουμ"
+
+#: ui/components/track-list/track-list.slint ui/views/favorites-view.slint
+#: ui/views/my-library-view.slint ui/views/recently-played-view.slint
+#: ui/views/search/songs-section.slint
+msgid "Songs"
+msgstr "Τραγούδια"
 
 #: ui/globals/artist-images-text.slint
 msgid "Look up artist pictures online"
@@ -2559,12 +2754,25 @@ msgid "LIVE"
 msgstr "ΖΩΝΤΑΝΑ"
 
 #: ui/globals/player.slint
-msgid "Previous (hold to rewind)"
-msgstr "Προηγούμενο (κράτα πατημένο για γρήγορη επιστροφή)"
+msgid "Repeat: off"
+msgstr "Επανάληψη: ανενεργή"
 
 #: ui/globals/player.slint
-msgid "Previous"
-msgstr "Προηγούμενο"
+msgid "Repeat: all"
+msgstr "Επανάληψη: όλα"
+
+#: ui/globals/player.slint
+msgid "Repeat: one"
+msgstr "Επανάληψη: ένα"
+
+#. Translators: the area with the playback controls, for screen readers
+#: ui/globals/player.slint
+msgid "Player"
+msgstr "Αναπαραγωγέας"
+
+#: ui/globals/player.slint
+msgid "Previous (hold to rewind)"
+msgstr "Προηγούμενο (κράτα πατημένο για γρήγορη επιστροφή)"
 
 #: ui/globals/player.slint
 msgid "Next (hold to fast-forward)"
@@ -2613,6 +2821,24 @@ msgstr "Απωλεστικό"
 #: ui/globals/signal-path.slint
 msgid "Converted"
 msgstr "Μετατρεπόμενο"
+
+#: ui/globals/sort-direction.slint
+msgid "Sorted ascending"
+msgstr "Αύξουσα ταξινόμηση"
+
+#: ui/globals/sort-direction.slint
+msgid "Sorted descending"
+msgstr "Φθίνουσα ταξινόμηση"
+
+#. Translators: joins two parts a screen reader says, as a title and an artist
+#: ui/globals/spoken-text.slint
+msgid "{0}, {1}"
+msgstr "{0}, {1}"
+
+#. Translators: read out for the row of the track that is playing
+#: ui/globals/track-speech.slint
+msgid "Playing"
+msgstr "Αναπαράγεται"
 
 #: ui/globals/undo-text.slint ui/views/settings/undo-section.slint
 msgid "Undo"
@@ -2711,14 +2937,19 @@ msgstr "Πάρα πολλά για αναίρεση"
 msgid "Couldn't undo"
 msgstr "Η αναίρεση απέτυχε"
 
-#. Translators: the action a click takes, expanding the sidebar
+#. Translators: the area with the sidebar, for screen readers
 #: ui/layout/sidebar.slint
-msgid "Expand"
-msgstr "Ανάπτυξη"
+msgid "Navigation"
+msgstr "Πλοήγηση"
 
 #: ui/layout/sidebar.slint
 msgid "Collapse"
 msgstr "Σύμπτυξη"
+
+#. Translators: the action a click takes, expanding the sidebar
+#: ui/layout/sidebar.slint
+msgid "Expand"
+msgstr "Ανάπτυξη"
 
 #: ui/settings.slint
 msgid "File watching disabled"
@@ -3033,6 +3264,22 @@ msgstr "Δεν ήταν δυνατή η αποθήκευση των ετικετ
 msgid "No tracks were updated."
 msgstr "Δεν ενημερώθηκε κανένα κομμάτι."
 
+#: ui/views/browse-view.slint ui/views/settings/library-section.slint
+msgid "Library Folders"
+msgstr "Φάκελοι βιβλιοθήκης"
+
+#: ui/views/browse-view.slint
+msgid "Card view"
+msgstr "Προβολή καρτών"
+
+#: ui/views/browse-view.slint
+msgid "List view"
+msgstr "Προβολή λίστας"
+
+#: ui/views/browse-view.slint
+msgid "Folders"
+msgstr "Φάκελοι"
+
 #: ui/views/browse-view.slint
 msgid "No library folders configured"
 msgstr "Δεν έχουν διαμορφωθεί φάκελοι βιβλιοθήκης"
@@ -3053,14 +3300,6 @@ msgstr "Δεν ήταν δυνατή η φόρτωση του φακέλου"
 msgid "Empty folder"
 msgstr "Άδειος φάκελος"
 
-#: ui/views/browse-view.slint
-msgid "Card view"
-msgstr "Προβολή καρτών"
-
-#: ui/views/browse-view.slint
-msgid "List view"
-msgstr "Προβολή λίστας"
-
 #: ui/views/favorites-view.slint ui/views/recently-played-view.slint
 msgid "Filter most played…"
 msgstr "Φιλτράρισμα δημοφιλών…"
@@ -3073,18 +3312,15 @@ msgstr "Φιλτράρισμα καλλιτεχνών…"
 msgid "Filter favorites…"
 msgstr "Φιλτράρισμα αγαπημένων…"
 
-#: ui/views/favorites-view.slint
+#: ui/views/favorites-view.slint ui/views/favorites/artists-tab.slint
 msgid "Favorite Artists"
 msgstr "Αγαπημένοι καλλιτέχνες"
 
-#: ui/views/favorites-view.slint ui/views/recently-played-view.slint
+#: ui/views/favorites-view.slint ui/views/favorites/most-played-tab.slint
+#: ui/views/recently-played-view.slint
+#: ui/views/recently-played/most-played-tab.slint
 msgid "Most Played"
 msgstr "Πιο δημοφιλή"
-
-#: ui/views/favorites-view.slint ui/views/my-library-view.slint
-#: ui/views/recently-played-view.slint ui/views/search/songs-section.slint
-msgid "Songs"
-msgstr "Τραγούδια"
 
 #: ui/views/favorites-view.slint
 msgid "No favorites yet"
@@ -3118,30 +3354,6 @@ msgid "{n} genre"
 msgid_plural "{n} genres"
 msgstr[0] "{n} είδος"
 msgstr[1] "{n} είδη"
-
-#: ui/views/my-library-view.slint
-msgid "{n} playlist"
-msgid_plural "{n} playlists"
-msgstr[0] "{n} λίστα"
-msgstr[1] "{n} λίστες"
-
-#: ui/views/my-library-view.slint ui/views/my-library/artist-detail.slint
-#: ui/views/my-library/tab-pills.slint ui/views/search-view.slint
-msgid "Albums"
-msgstr "Άλμπουμ"
-
-#: ui/views/my-library-view.slint ui/views/search-view.slint
-#: ui/views/settings/artists-section.slint
-msgid "Artists"
-msgstr "Καλλιτέχνες"
-
-#: ui/views/my-library-view.slint
-msgid "Genres"
-msgstr "Είδη"
-
-#: ui/views/my-library-view.slint ui/views/settings/undo-section.slint
-msgid "Playlists"
-msgstr "Λίστες Αναπαραγωγής"
 
 #: ui/views/my-library-view.slint
 msgid "Filter tracks & albums…"
@@ -3220,24 +3432,12 @@ msgid "Tracks"
 msgstr "Κομμάτια"
 
 #: ui/views/my-library/tab-pills.slint
-msgid "Edit artwork"
-msgstr "Επεξεργασία εικόνας"
-
-#: ui/views/my-library/tab-pills.slint
-msgid "Rename"
-msgstr "Μετονομασία"
-
-#: ui/views/my-library/tab-pills.slint
 msgid "Edit rules"
 msgstr "Επεξεργασία κανόνων"
 
 #: ui/views/my-library/tab-pills.slint
 msgid "Convert to regular playlist"
 msgstr "Μετατροπή σε κανονική λίστα"
-
-#: ui/views/my-library/tab-pills.slint
-msgid "Delete playlist"
-msgstr "Διαγραφή λίστας"
 
 #: ui/views/my-library/tab-pills.slint
 msgid "Create an empty playlist"
@@ -3259,10 +3459,6 @@ msgstr "Ψήφος"
 #: ui/views/now-playing-view.slint
 msgid "Station"
 msgstr "Σταθμός"
-
-#: ui/views/now-playing-view.slint
-msgid "Up Next"
-msgstr "Επόμενα"
 
 #: ui/views/placeholder-view.slint
 msgid "Coming soon"
@@ -3328,7 +3524,8 @@ msgstr "Η ουρά είναι άδεια"
 msgid "Drop to add to queue"
 msgstr "Αφήστε για προσθήκη στην ουρά"
 
-#: ui/views/radio-view.slint ui/views/radio/suggestion-pill.slint
+#: ui/views/radio-view.slint ui/views/radio/facet-chip.slint
+#: ui/views/radio/suggestion-pill.slint
 msgid "{n} station"
 msgid_plural "{n} stations"
 msgstr[0] "{n} σταθμός"
@@ -3394,6 +3591,10 @@ msgstr "Φιλτράρισμα…"
 msgid "Nothing to pick from"
 msgstr "Δεν υπάρχει τίποτα προς επιλογή"
 
+#: ui/views/radio/station-card.slint ui/views/radio/tab-pills.slint
+msgid "Edit"
+msgstr "Επεξεργασία"
+
 #: ui/views/radio/station-detail.slint
 msgid "The directory reached this station on its last check."
 msgstr "Ο κατάλογος προσέγγισε αυτόν τον σταθμό στον τελευταίο έλεγχο."
@@ -3421,10 +3622,6 @@ msgstr "Προστέθηκε"
 #: ui/views/radio/tab-pills.slint
 msgid "More station actions"
 msgstr "Περισσότερες ενέργειες σταθμού"
-
-#: ui/views/radio/tab-pills.slint
-msgid "Edit"
-msgstr "Επεξεργασία"
 
 #: ui/views/recently-played-view.slint
 msgid "Filter recently played…"
@@ -3751,11 +3948,6 @@ msgstr "Αρχεία εκτός βιβλιοθήκης"
 msgid "Copies you removed as duplicates. Their files stay where they are, and scans leave them out until you bring them back."
 msgstr "Αντίγραφα που αφαιρέσατε ως διπλότυπα. Τα αρχεία τους μένουν εκεί που είναι και οι σαρώσεις τα παραλείπουν μέχρι να τα επαναφέρετε."
 
-#. Translators: an equalizer preset, such as Rock or Jazz
-#: ui/views/settings/equalizer-section.slint
-msgid "Preset"
-msgstr "Προεπιλογή"
-
 #. Translators: the equalizer's frequency bands
 #: ui/views/settings/equalizer-section.slint
 msgid "Bands"
@@ -3784,10 +3976,6 @@ msgstr "Οι διορθώσεις του AutoEq, μία μέτρηση για κ
 #: ui/views/settings/library-section.slint
 msgid "Manage Folders"
 msgstr "Διαχείριση φακέλων"
-
-#: ui/views/settings/library-section.slint
-msgid "Library Folders"
-msgstr "Φάκελοι βιβλιοθήκης"
 
 #: ui/views/settings/library-section.slint
 msgid "Remove Folder?"
@@ -3841,10 +4029,6 @@ msgstr "Κουμπιά παραθύρου"
 #: ui/views/settings/mini-player-section.slint
 msgid "The minimize, full player and close buttons in the miniplayer's corner."
 msgstr "Τα κουμπιά ελαχιστοποίησης, πλήρους αναπαραγωγέα και κλεισίματος στη γωνία του μίνι αναπαραγωγέα."
-
-#: ui/views/settings/mini-player-section.slint
-msgid "Album Backdrop"
-msgstr "Φόντο άλμπουμ"
 
 #: ui/views/settings/mini-player-section.slint
 msgid "Paint the miniplayer with the colors of the album that is playing, as the Now Playing view does."
@@ -4073,14 +4257,6 @@ msgstr "{}, στρογγυλεμένο σε float 32 bit"
 #: ui/views/settings/output-section.slint
 msgid "Normal"
 msgstr "Κανονική"
-
-#: ui/views/settings/output-section.slint
-msgid "Volume"
-msgstr "Ένταση"
-
-#: ui/views/settings/output-section.slint
-msgid "Muted"
-msgstr "Σε σίγαση"
 
 #: ui/views/settings/output-section.slint
 msgid "{}% (the device muted)"

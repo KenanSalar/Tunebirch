@@ -4,6 +4,7 @@ import { GenreGridRow } from "../../models.slint";
 import { EntityCard } from "entity-card.slint";
 import { CardCell } from "card-cell.slint";
 import { DragSource } from "../drag-source.slint";
+import { GridPlaces } from "../grid-geometry.slint";
 
 // The virtualized genre grid: `AlbumGrid` without covers, a genre having no artwork.
 export component GenreGrid inherits Rectangle {
@@ -13,6 +14,7 @@ export component GenreGrid inherits Rectangle {
     // The gap is in the slot height, a `ListView` having no `spacing`.
     in property <length> row-height: 246px;
     in property <length> gap: 20px;
+    property <int> columns: root.rows[0].genres.length;
 
     callback open-genre(int /*genre_id*/);
     callback request-blur-search();
@@ -37,6 +39,10 @@ export component GenreGrid inherits Rectangle {
             horizontal-scrollbar-policy: always-off;
             // The style's default too, pinned: a drag-pan takes any press that drifts.
             mouse-drag-pan-enabled: false;
+
+            accessible-label: @tr("Genres");
+            accessible-item-count: GridPlaces.card-count(root.rows.length, root.columns,
+                root.rows[root.rows.length - 1].genres.length);
 
             for grid-row[row-idx] in root.rows: Rectangle {
                 min-height: root.row-height;
@@ -69,6 +75,7 @@ export component GenreGrid inherits Rectangle {
                             pending: genre.pending;
                             row-index: row-idx;
                             column-index: col-idx;
+                            columns: root.columns;
 
                             selectable: true;
                             selected: cell.selected;

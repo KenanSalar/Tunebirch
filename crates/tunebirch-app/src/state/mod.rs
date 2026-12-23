@@ -75,6 +75,9 @@ pub struct AppState {
     /// Bumped when the watcher reports a kernel-queue overflow (notify `Flag::Rescan`), for the
     /// "library re-syncing" toast. A burst coalesces into one.
     pub rescan_notice: Signal,
+    /// Bumped when a folder scan the user asked for completes, for the screen reader's
+    /// announcement. A reconcile doesn't bump it, nor a scan that was cancelled or failed.
+    pub requested_scan_finished: Signal,
     /// Bumped after the auto-update switch reaches disk, waking `tasks::updater_daily` from a sleep
     /// of hours or a week's backoff. Only a wake: what it then does is still the file's, so a
     /// hand-edited `settings.json` works.
@@ -210,14 +213,6 @@ impl AppState {
         let watcher = Arc::new(parking_lot::Mutex::new(FolderWatcher::new(file_tx)));
         let (play_count_flush, play_count_flushes) = PlayCountFlush::channel();
 
-        let always_on_top_capability = always_on_top::detect_capability();
-        log::info!(
-            "Always-on-top: method={:?}, supported={}, native_decorations={}",
-            always_on_top_capability.method,
-            always_on_top_capability.supported,
-            always_on_top_capability.use_native_decorations
-        );
-
         let search_history = Arc::new(SearchHistoryState::init(&paths).await);
         // One cell behind `http_client()`, scrobbling and Discord, so the app has one pool.
         let http_client = Arc::new(OnceLock::new());
@@ -242,6 +237,7 @@ impl AppState {
             stats_changed: Signal::new(),
             locale_changed: Signal::new(),
             rescan_notice: Signal::new(),
+            requested_scan_finished: Signal::new(),
             auto_check_changed: Signal::new(),
             audio_device_lost: Signal::new(),
             output_changed: Signal::new(),
@@ -252,7 +248,7 @@ impl AppState {
             play_count_flush,
             watcher,
             self_writes: Arc::new(SelfWrites::default()),
-            always_on_top: always_on_top_capability,
+            always_on_top: detect_always_on_top(),
             search_history,
             scrobble,
             discord,
@@ -426,4 +422,15 @@ fn hydrate_audio_dsp(
 
     // No visualizer: its tap is armed by Now Playing being on screen (`tunebirch-views`'
     // `ui/visualizer/`), never by a persisted flag.
+}
+
+fn detect_always_on_top() -> AlwaysOnTopCapability {
+    let capability = always_on_top::detect_capability();
+    log::info!(
+        "Always-on-top: method={:?}, supported={}, native_decorations={}",
+        capability.method,
+        capability.supported,
+        capability.use_native_decorations
+    );
+    capability
 }

@@ -181,6 +181,10 @@ export component QueuePanel inherits Rectangle {
         // click in place after it wouldn't claim the keys.
         scroll-event(ev) => { return accept; }
 
+        // Not on the root, which a closed panel's clip leaves listed.
+        accessible-role: complementary;
+        accessible-label: @tr("Queue");
+
         WindowRectReport {
             x: 0;
             y: 0;
@@ -257,6 +261,7 @@ export component QueuePanel inherits Rectangle {
                             icon: "close";
                             diameter: 32px;
                             icon-size: 18px;
+                            accessible-label: @tr("Close");
                             clicked => { Queue.close(); }
                         }
                     }
@@ -301,6 +306,10 @@ export component QueuePanel inherits Rectangle {
                         // A row drag and a drag-pan are one gesture; pinned rather than left to
                         // the style.
                         mouse-drag-pan-enabled: false;
+
+                        accessible-label: @tr("Queue");
+                        accessible-item-count: Queue.rows.length;
+
                         for row[idx] in Queue.rows: QueueRowItem {
                             row-data: row;
                             row-index: idx;

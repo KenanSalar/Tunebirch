@@ -2,10 +2,12 @@ import { Theme } from "../theme.slint";
 import { Nav, NavEnterFrom } from "../globals/nav.slint";
 import { Player } from "../globals/player.slint";
 import { WindowChrome } from "../globals/shell.slint";
+import { TrackSpeech } from "../globals/track-speech.slint";
 import { Settings } from "../settings.slint";
 import { ContextClick } from "../components/context-menu.slint";
 import { IconButton } from "../components/icon-button.slint";
 import { MetaChip } from "../components/meta-chip.slint";
+import { ScreenReaderFocus } from "../components/screen-reader-focus.slint";
 import { TrackContextMenu } from "../components/track-list/track-context-menu.slint";
 import { SourceArtwork } from "../components/now-playing/source-artwork.slint";
 import { SeekRow } from "../components/now-playing/seek-row.slint";
@@ -23,6 +25,9 @@ export component NowPlayingBar inherits Rectangle {
     max-height: Theme.now-playing-h;
     vertical-stretch: 0;
     background: WindowChrome.mantle;
+
+    accessible-role: region;
+    accessible-label: Player.region-label;
 
     // Written from `changed width` rather than bound, so the sizes derived from it don't loop the
     // parent layout's `layoutinfo-h`.
@@ -76,6 +81,31 @@ export component NowPlayingBar inherits Rectangle {
                 easing: cubic-bezier(0.34, 1.56, 0.64, 1);
             }
 
+            // Owed by the close: the view under Now Playing is a fresh `ViewTransition` mount,
+            // entering from wherever the last drill left the edge otherwise. Unconditional, the
+            // open reading nothing.
+            function toggle-now-playing() {
+                Nav.pending-enter-from = NavEnterFrom.above;
+                Nav.now-playing-open = !Nav.now-playing-open;
+            }
+
+            accessible-role: button;
+            accessible-label: self.has-source ? Player.spoken-source : @tr("Now Playing");
+            accessible-description: Player.plain-tertiary;
+            accessible-enabled: self.has-source;
+            accessible-checkable: true;
+            accessible-checked: Nav.now-playing-open;
+            accessible-action-default => {
+                if (self.has-source) { self.toggle-now-playing(); }
+            }
+
+            reader-focus := ScreenReaderFocus {}
+
+            property <string> watched-spoken-source: Player.spoken-source;
+            changed watched-spoken-source => {
+                if (reader-focus.has-focus) { TrackSpeech.said-by-focus = self.watched-spoken-source; }
+            }
+
             // Inset off the bar's edges so it reads as a button, and recentred so it pulses in
             // place.
             Rectangle {
@@ -120,12 +150,14 @@ export component NowPlayingBar inherits Rectangle {
                             font-size: Theme.font-size-sm;
                             font-weight: 500;
                             overflow: elide;
+                            accessible-role: none;
                         }
                         Text {
                             text: Player.source-subtitle;
                             color: Theme.text;
                             font-size: 11px;
                             overflow: elide;
+                            accessible-role: none;
                         }
                         Text {
                             // The album for a track, the station's country for a stream.
@@ -134,6 +166,7 @@ export component NowPlayingBar inherits Rectangle {
                             color: Theme.text;
                             font-size: 11px;
                             overflow: elide;
+                            accessible-role: none;
                             visible: Player.source-tertiary != "";
                         }
                     }
@@ -143,13 +176,7 @@ export component NowPlayingBar inherits Rectangle {
             track-info-touch := TouchArea {
                 mouse-cursor: track-info-cell.has-source ? pointer : default;
                 enabled: track-info-cell.has-source;
-                // Owed by the close: the view under Now Playing is a fresh `ViewTransition`
-                // mount, entering from wherever the last drill left the edge otherwise.
-                // Unconditional, the open reading nothing.
-                clicked => {
-                    Nav.pending-enter-from = NavEnterFrom.above;
-                    Nav.now-playing-open = !Nav.now-playing-open;
-                }
+                clicked => { track-info-cell.toggle-now-playing(); }
                 // A station has no `tracks` row for the menu to act on.
                 pointer-event(ev) => {
                     if (Player.vm.has_track
@@ -194,6 +221,7 @@ export component NowPlayingBar inherits Rectangle {
                     hold-delay: Player.scan-hold;
                     repeat-interval: Player.scan-interval;
                     tooltip-text: Player.previous-tooltip;
+                    accessible-label: @tr("Previous");
                     clicked => { Player.previous(); }
                     held(step) => { Player.scan-step(-1, step); }
                 }
@@ -220,6 +248,7 @@ export component NowPlayingBar inherits Rectangle {
                     hold-delay: Player.scan-hold;
                     repeat-interval: Player.scan-interval;
                     tooltip-text: Player.next-tooltip;
+                    accessible-label: @tr("Next");
                     clicked => { Player.next(); }
                     held(step) => { Player.scan-step(1, step); }
                 }
@@ -248,6 +277,8 @@ export component NowPlayingBar inherits Rectangle {
                     text: Player.live-label;
                     fill: Theme.accent.with-alpha(0.18);
                     label-color: Theme.accent;
+                    accessible-role: text;
+                    accessible-label: self.text;
                 }
 
                 Text {
@@ -284,11 +315,9 @@ export component NowPlayingBar inherits Rectangle {
                     diameter: root.btn-d;
                     icon-size: root.btn-icon-d;
                     active: Player.queue.repeat_mode != "off";
-                    tooltip-text: Player.queue.repeat_mode == "off"
-                        ? @tr("Repeat: off")
-                        : (Player.queue.repeat_mode == "one"
-                            ? @tr("Repeat: one")
-                            : @tr("Repeat: all"));
+                    tooltip-text: Player.repeat-label;
+                    accessible-checkable: true;
+                    accessible-checked: self.active;
                     clicked => { Player.cycle-repeat(); }
                 }
                 if !Settings.overflow-shuffle: IconButton {
@@ -298,6 +327,9 @@ export component NowPlayingBar inherits Rectangle {
                     icon-size: root.btn-icon-d;
                     active: Player.queue.shuffle;
                     tooltip-text: Player.queue.shuffle ? @tr("Shuffle: on") : @tr("Shuffle: off");
+                    accessible-label: @tr("Shuffle");
+                    accessible-checkable: true;
+                    accessible-checked: self.active;
                     clicked => { Player.toggle-shuffle(); }
                 }
                 if !Settings.overflow-favorite: IconButton {
@@ -309,6 +341,9 @@ export component NowPlayingBar inherits Rectangle {
                     filled: Player.vm.track.is_favorite;
                     button-enabled: Player.vm.has_track;
                     tooltip-text: Player.vm.track.is_favorite ? @tr("Unfavorite") : @tr("Favorite");
+                    accessible-label: @tr("In Favorites");
+                    accessible-checkable: true;
+                    accessible-checked: self.active;
                     clicked => { Player.toggle-favorite(); }
                 }
                 if WindowChrome.always-on-top-supported && !Settings.overflow-pin: IconButton {
@@ -319,6 +354,9 @@ export component NowPlayingBar inherits Rectangle {
                     active: WindowChrome.always-on-top-active;
                     filled: WindowChrome.always-on-top-active;
                     tooltip-text: WindowChrome.always-on-top-active ? @tr("Unpin from Top") : @tr("Pin on Top");
+                    accessible-label: @tr("Pin on Top");
+                    accessible-checkable: true;
+                    accessible-checked: self.active;
                     clicked => { WindowChrome.toggle-always-on-top(); }
                 }
                 // In the overflow menu it takes no drop: a drag's opening press shuts the menu.

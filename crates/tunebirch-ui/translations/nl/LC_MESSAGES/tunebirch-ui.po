@@ -11,17 +11,20 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
-#: ui/app-window.slint ui/layout/sidebar.slint
+#: ui/app-window.slint ui/components/search-bar.slint ui/layout/sidebar.slint
 #: ui/views/settings/settings-nav.slint
 msgid "Search"
 msgstr "Zoeken"
 
-#: ui/app-window.slint ui/layout/sidebar.slint ui/views/radio-view.slint
+#: ui/app-window.slint ui/components/grid/browse-card-grid.slint
+#: ui/layout/sidebar.slint ui/views/radio-view.slint
+#: ui/views/radio/browse-tab.slint
 msgid "Browse"
 msgstr "Bladeren"
 
 #: ui/app-window.slint ui/layout/sidebar.slint ui/views/favorites-view.slint
-#: ui/views/radio-view.slint ui/views/settings/undo-section.slint
+#: ui/views/radio-view.slint ui/views/radio/kept-stations-tab.slint
+#: ui/views/settings/undo-section.slint
 msgid "Favorites"
 msgstr "Favorieten"
 
@@ -30,11 +33,12 @@ msgid "My Library"
 msgstr "Mijn bibliotheek"
 
 #: ui/app-window.slint ui/layout/sidebar.slint ui/views/radio-view.slint
-#: ui/views/recently-played-view.slint
+#: ui/views/radio/kept-stations-tab.slint ui/views/recently-played-view.slint
 msgid "Recently Played"
 msgstr "Recent afgespeeld"
 
 #: ui/app-window.slint ui/layout/sidebar.slint
+#: ui/views/settings/settings-nav.slint
 msgid "Settings"
 msgstr "Instellingen"
 
@@ -43,6 +47,12 @@ msgstr "Instellingen"
 #: ui/views/settings/radio-section.slint
 msgid "Radio"
 msgstr "Radio"
+
+#. Translators: on the copy that is the current track, playing or paused.
+#: ui/app-window.slint ui/components/dialog/duplicate-row.slint
+#: ui/layout/now-playing-bar.slint
+msgid "Now Playing"
+msgstr "Nu aan het afspelen"
 
 #: ui/components/caption-buttons.slint
 #: ui/components/macos-titlebar-cluster.slint
@@ -60,7 +70,9 @@ msgid "Restore"
 msgstr "Herstellen"
 
 #: ui/components/caption-buttons.slint
+#: ui/components/dialog/notification-card.slint
 #: ui/components/macos-titlebar-cluster.slint
+#: ui/views/queue-panel/queue-panel.slint
 #: ui/views/settings/duplicates-section.slint
 msgid "Close"
 msgstr "Sluiten"
@@ -143,6 +155,11 @@ msgstr "De naam en stream van deze zender komen uit de gids. Wat die leeg heeft 
 msgid "Checking the stream…"
 msgstr "Stream controleren…"
 
+#. Translators: what goes between two credited artists, such as & or feat.
+#: ui/components/dialog/credit-editor.slint
+msgid "Joining phrase"
+msgstr "Verbindingstekst"
+
 #: ui/components/dialog/credit-editor.slint
 #: ui/components/dialog/name-list-editor.slint ui/globals/dialog.slint
 #: ui/views/radio/tab-pills.slint
@@ -193,6 +210,8 @@ msgstr "Voeg een beschrijving toe…"
 
 #: ui/components/dialog/dialog.slint
 #: ui/components/onboarding/onboarding-overlay.slint ui/views/browse-view.slint
+#: ui/views/my-library-view.slint ui/views/now-playing-view.slint
+#: ui/views/radio-view.slint
 msgid "Back"
 msgstr "Terug"
 
@@ -213,11 +232,15 @@ msgid "Connect"
 msgstr "Verbinden"
 
 #: ui/components/dialog/dialog.slint
+#: ui/components/onboarding/onboarding-overlay.slint
 msgid "Continue"
 msgstr "Doorgaan"
 
-#: ui/components/dialog/dialog.slint ui/components/dialog/tag-editor-body.slint
+#: ui/components/dialog/dialog.slint
+#: ui/components/dialog/remove-row-button.slint
+#: ui/components/dialog/tag-editor-body.slint
 #: ui/components/settings/folder-row.slint ui/globals/dialog.slint
+#: ui/views/radio/station-card.slint ui/views/search/recent-searches.slint
 #: ui/views/settings/library-section.slint
 msgid "Remove"
 msgstr "Verwijderen"
@@ -269,10 +292,15 @@ msgid_plural "{n} copies"
 msgstr[0] "{n} kopie"
 msgstr[1] "{n} kopieën"
 
-#. Translators: on the copy that is the current track, playing or paused.
 #: ui/components/dialog/duplicate-row.slint
-msgid "Now Playing"
-msgstr "Nu aan het afspelen"
+#: ui/components/dialog/headphone-picker-body.slint
+#: ui/components/dialog/kept-out-body.slint
+#: ui/components/grid/entity-card.slint
+#: ui/components/track-list/track-list-row.slint
+#: ui/views/queue-panel/queue-row.slint ui/views/radio/browse-tab.slint
+#: ui/views/radio/facet-chip.slint
+msgid "Loading…"
+msgstr "Laden…"
 
 #: ui/components/dialog/duplicate-row.slint
 msgid "From a cue sheet"
@@ -282,6 +310,38 @@ msgstr "Uit een cuesheet"
 #: ui/components/dialog/duplicate-row.slint
 msgid "Added {}"
 msgstr "Toegevoegd op {}"
+
+#: ui/components/dialog/duplicate-row.slint
+#: ui/components/grid/entity-card.slint ui/components/station-facts.slint
+#: ui/globals/hero-chips.slint
+msgid "{n} play"
+msgid_plural "{n} plays"
+msgstr[0] "{n} keer afgespeeld"
+msgstr[1] "{n} keer afgespeeld"
+
+#. Translators: a copy's rating, as a screen reader says it
+#: ui/components/dialog/duplicate-row.slint
+msgid "{n} star"
+msgid_plural "{n} stars"
+msgstr[0] "{n} ster"
+msgstr[1] "{n} sterren"
+
+#. Translators: a state, not an action
+#: ui/components/dialog/duplicate-row.slint
+#: ui/components/dialog/smart-playlist-editor-body.slint
+#: ui/components/grid/card-favorite-button.slint
+#: ui/components/mini-player/mini-controls.slint
+#: ui/components/now-playing/overflow-menu.slint
+#: ui/components/track-list/track-list-row.slint
+#: ui/layout/now-playing-bar.slint ui/views/now-playing-view.slint
+msgid "In Favorites"
+msgstr "In Favorieten"
+
+#: ui/components/dialog/duplicate-row.slint ui/views/my-library-view.slint
+msgid "{n} playlist"
+msgid_plural "{n} playlists"
+msgstr[0] "{n} afspeellijst"
+msgstr[1] "{n} afspeellijsten"
 
 #: ui/components/dialog/duplicate-row.slint
 #: ui/components/dialog/kept-out-body.slint
@@ -397,12 +457,6 @@ msgstr "Meerdere afspeellijsten worden opgeslagen als één .zip-bestand, dat je
 #: ui/components/dialog/headphone-picker-body.slint
 msgid "Find a model…"
 msgstr "Een model zoeken…"
-
-#: ui/components/dialog/headphone-picker-body.slint
-#: ui/components/dialog/kept-out-body.slint ui/views/radio/browse-tab.slint
-#: ui/views/radio/facet-chip.slint
-msgid "Loading…"
-msgstr "Laden…"
 
 #: ui/components/dialog/headphone-picker-body.slint
 msgid "Couldn't reach AutoEq"
@@ -589,6 +643,11 @@ msgstr "Plak een parametrisch EQ-profiel, zoals AutoEq het schrijft, of kies het
 msgid "Choose File…"
 msgstr "Bestand kiezen…"
 
+#. Translators: the box a parametric EQ profile is pasted into
+#: ui/components/dialog/parametric-import-body.slint
+msgid "Profile"
+msgstr "Profiel"
+
 #: ui/components/dialog/parametric-import-body.slint
 msgid "The file couldn't be read."
 msgstr "Het bestand kon niet worden gelezen."
@@ -634,6 +693,7 @@ msgstr[0] "{n} regel wordt niet gebruikt:"
 msgstr[1] "{n} regels worden niet gebruikt:"
 
 #: ui/components/dialog/playlist-mosaic-picker.slint
+#: ui/components/now-playing/now-playing-cover.slint
 msgid "No artwork"
 msgstr "Geen afbeelding"
 
@@ -642,7 +702,7 @@ msgid "{} / 4 selected"
 msgstr "{} / 4 geselecteerd"
 
 #: ui/components/dialog/playlist-mosaic-picker.slint
-#: ui/views/queue-panel/queue-panel.slint
+#: ui/components/search-bar.slint ui/views/queue-panel/queue-panel.slint
 #: ui/views/settings/headphones-section.slint
 msgid "Clear"
 msgstr "Wissen"
@@ -658,6 +718,11 @@ msgstr "Voeg nummers toe aan deze afspeellijst om een afbeelding te kiezen."
 #: ui/components/dialog/playlist-mosaic-picker.slint
 msgid "Select up to 4 tracks"
 msgstr "Selecteer maximaal 4 nummers"
+
+#. Translators: {} numbers a cover offered as a playlist's artwork
+#: ui/components/dialog/playlist-mosaic-picker.slint
+msgid "Cover {}"
+msgstr "Afbeelding {}"
 
 #: ui/components/dialog/playlist-picker.slint
 msgid "Already added"
@@ -694,6 +759,10 @@ msgid "Find your token on your ListenBrainz profile settings page."
 msgstr "Je token staat op de pagina met profielinstellingen van ListenBrainz."
 
 #: ui/components/dialog/selectable-picker.slint
+msgid "{} selected"
+msgstr "{} geselecteerd"
+
+#: ui/components/dialog/selectable-picker.slint
 #: ui/components/grid/card-context-menu.slint
 #: ui/components/grid/station-context-menu.slint
 #: ui/components/text-edit-menu.slint
@@ -701,9 +770,20 @@ msgstr "Je token staat op de pagina met profielinstellingen van ListenBrainz."
 msgid "Select all"
 msgstr "Alles selecteren"
 
-#: ui/components/dialog/selectable-picker.slint
-msgid "{} selected"
-msgstr "{} geselecteerd"
+#. Translators: what a smart playlist rule compares with
+#: ui/components/dialog/smart-playlist-editor-body.slint
+msgid "Value"
+msgstr "Waarde"
+
+#. Translators: what a smart playlist rule looks at, such as Artist or Year
+#: ui/components/dialog/smart-playlist-editor-body.slint
+msgid "Field"
+msgstr "Veld"
+
+#. Translators: how a smart playlist rule compares, such as contains
+#: ui/components/dialog/smart-playlist-editor-body.slint
+msgid "Condition"
+msgstr "Voorwaarde"
 
 #: ui/components/dialog/smart-playlist-editor-body.slint
 msgid "value"
@@ -799,7 +879,8 @@ msgid "Bitrate (kbps)"
 msgstr "Bitrate (kbps)"
 
 #: ui/components/dialog/smart-playlist-editor-body.slint
-#: ui/components/rating-menu-row.slint ui/settings.slint
+#: ui/components/rating-menu-row.slint ui/components/rating-slider.slint
+#: ui/settings.slint
 msgid "Rating"
 msgstr "Waardering"
 
@@ -814,14 +895,6 @@ msgstr "Keer overgeslagen"
 #: ui/components/dialog/smart-playlist-editor-body.slint
 msgid "Date added"
 msgstr "Datum toegevoegd"
-
-#: ui/components/dialog/smart-playlist-editor-body.slint
-#: ui/components/mini-player/mini-controls.slint
-#: ui/components/now-playing/overflow-menu.slint
-#: ui/layout/now-playing-bar.slint
-#: ui/views/settings/overflow-menu-section.slint
-msgid "Favorite"
-msgstr "Favoriet"
 
 #: ui/components/dialog/smart-playlist-editor-body.slint
 msgid "File size (bytes)"
@@ -957,12 +1030,21 @@ msgid "Limit to"
 msgstr "Beperken tot"
 
 #: ui/components/dialog/smart-playlist-editor-body.slint
+msgid "Number of tracks"
+msgstr "Aantal nummers"
+
+#: ui/components/dialog/smart-playlist-editor-body.slint
 msgid "N"
 msgstr "N"
 
 #: ui/components/dialog/smart-playlist-editor-body.slint
 msgid "tracks by"
 msgstr "nummers, gesorteerd op"
+
+#. Translators: a smart playlist's sort order, such as most played
+#: ui/components/dialog/smart-playlist-editor-body.slint
+msgid "Order"
+msgstr "Volgorde"
 
 #: ui/components/dialog/tag-editor-body.slint ui/settings.slint
 msgid "Arranger"
@@ -1020,12 +1102,20 @@ msgstr "De cuesheet van dit nummer is de tracklijst in het FLAC-bestand zelf, di
 msgid "Changes are saved to the cue sheet, where album, album artist, disc and barcode apply to every track it lists. Fields a cue sheet can't hold are read-only."
 msgstr "Wijzigingen worden opgeslagen in de cuesheet, waar album, albumartiest, schijf en streepjescode gelden voor elk nummer dat erin staat. Velden die een cuesheet niet kan bevatten, zijn alleen-lezen."
 
+#. Translators: a part of the tag editor, such as Credits or Lyrics
+#: ui/components/dialog/tag-editor-body.slint
+msgid "Section"
+msgstr "Onderdeel"
+
 #: ui/components/dialog/tag-editor-body.slint ui/settings.slint
 msgid "Details"
 msgstr "Details"
 
 #: ui/components/dialog/tag-editor-body.slint
-#: ui/components/now-playing/lyrics-menu.slint ui/settings.slint
+#: ui/components/now-playing/lyrics-menu.slint
+#: ui/components/now-playing/lyrics-panel.slint
+#: ui/components/now-playing/timing-editor/timing-editor.slint
+#: ui/components/now-playing/timing-editor/timing-row.slint ui/settings.slint
 #: ui/views/now-playing-view.slint ui/views/settings-view.slint
 #: ui/views/settings/lyrics-section.slint
 #: ui/views/settings/pages/lyrics-page.slint
@@ -1175,10 +1265,21 @@ msgstr "Gewijzigd"
 msgid "BLAKE3"
 msgstr "BLAKE3"
 
+#: ui/components/grid/album-grid.slint ui/views/my-library-view.slint
+#: ui/views/my-library/artist-detail.slint ui/views/my-library/tab-pills.slint
+#: ui/views/search-view.slint
+msgid "Albums"
+msgstr "Albums"
+
 #: ui/components/grid/album-grid.slint
 #: ui/components/track-list/track-list-row.slint ui/globals/player.slint
 msgid "Unknown artist"
 msgstr "Onbekende artiest"
+
+#: ui/components/grid/artist-grid.slint ui/views/my-library-view.slint
+#: ui/views/search-view.slint ui/views/settings/artists-section.slint
+msgid "Artists"
+msgstr "Artiesten"
 
 #: ui/components/grid/artist-grid.slint ui/globals/hero-chips.slint
 #: ui/globals/search.slint ui/views/my-library-view.slint
@@ -1199,12 +1300,14 @@ msgstr "Artiest - Album"
 #: ui/components/grid/station-context-menu.slint
 #: ui/components/now-playing/play-button.slint
 #: ui/components/track-list/track-context-menu.slint
-#: ui/views/radio/tab-pills.slint
+#: ui/views/radio/station-card.slint ui/views/radio/tab-pills.slint
 msgid "Play"
 msgstr "Afspelen"
 
 #: ui/components/grid/card-context-menu.slint
-#: ui/components/now-playing/overflow-menu.slint ui/views/favorites-view.slint
+#: ui/components/mini-player/mini-controls.slint
+#: ui/components/now-playing/overflow-menu.slint
+#: ui/layout/now-playing-bar.slint ui/views/favorites-view.slint
 #: ui/views/my-library/tab-pills.slint ui/views/recently-played-view.slint
 #: ui/views/settings/overflow-menu-section.slint
 msgid "Shuffle"
@@ -1319,11 +1422,33 @@ msgstr "{} afspeellijsten verwijderen"
 msgid "Delete Playlist"
 msgstr "Afspeellijst verwijderen"
 
+#: ui/components/grid/genre-grid.slint ui/views/my-library-view.slint
+msgid "Genres"
+msgstr "Genres"
+
+#: ui/components/grid/playlist-grid.slint ui/views/my-library-view.slint
+#: ui/views/settings/undo-section.slint
+msgid "Playlists"
+msgstr "Afspeellijsten"
+
 #: ui/components/grid/playlist-grid.slint
 msgid "0 tracks"
 msgstr "0 nummers"
 
+#: ui/components/grid/playlist-grid.slint ui/views/my-library/tab-pills.slint
+msgid "Delete playlist"
+msgstr "Afspeellijst verwijderen"
+
+#: ui/components/grid/playlist-grid.slint ui/views/my-library/tab-pills.slint
+msgid "Edit artwork"
+msgstr "Afbeelding bewerken"
+
+#: ui/components/grid/playlist-grid.slint ui/views/my-library/tab-pills.slint
+msgid "Rename"
+msgstr "Naam wijzigen"
+
 #: ui/components/grid/station-context-menu.slint
+#: ui/views/radio/station-card.slint
 msgid "Open Website"
 msgstr "Website openen"
 
@@ -1340,6 +1465,11 @@ msgstr "{} verwijderen uit Recent afgespeeld"
 msgid "Remove from Recently Played"
 msgstr "Verwijderen uit Recent afgespeeld"
 
+#. Translators: read out for a scan the user started, for screen readers
+#: ui/components/live-announcer.slint
+msgid "Library scan finished"
+msgstr "Bibliotheekscan voltooid"
+
 #: ui/components/mini-player/mini-captions.slint
 msgid "Full Player"
 msgstr "Volledige speler"
@@ -1353,6 +1483,16 @@ msgstr "Volgende nummers tonen"
 #: ui/views/settings/lyrics-section.slint
 msgid "Show lyrics"
 msgstr "Songtekst tonen"
+
+#: ui/components/mini-player/mini-controls.slint ui/globals/player.slint
+#: ui/layout/now-playing-bar.slint
+msgid "Previous"
+msgstr "Vorige"
+
+#: ui/components/mini-player/mini-controls.slint ui/globals/player.slint
+#: ui/layout/now-playing-bar.slint
+msgid "Next"
+msgstr "Volgende"
 
 #: ui/components/mini-player/mini-controls.slint
 #: ui/components/now-playing/overflow-menu.slint
@@ -1376,6 +1516,18 @@ msgid "Album Backdrop: on"
 msgstr "Albumachtergrond: aan"
 
 #: ui/components/mini-player/mini-controls.slint
+#: ui/views/settings/mini-player-section.slint
+msgid "Album Backdrop"
+msgstr "Albumachtergrond"
+
+#: ui/components/mini-player/mini-controls.slint
+#: ui/components/now-playing/overflow-menu.slint
+#: ui/layout/now-playing-bar.slint
+#: ui/views/settings/overflow-menu-section.slint
+msgid "Favorite"
+msgstr "Favoriet"
+
+#: ui/components/mini-player/mini-controls.slint
 #: ui/components/now-playing/overflow-menu.slint
 #: ui/layout/now-playing-bar.slint
 msgid "Unfavorite"
@@ -1390,21 +1542,6 @@ msgstr "Willekeurig: uit"
 #: ui/layout/now-playing-bar.slint
 msgid "Shuffle: on"
 msgstr "Willekeurig: aan"
-
-#: ui/components/mini-player/mini-controls.slint
-#: ui/layout/now-playing-bar.slint
-msgid "Repeat: off"
-msgstr "Herhalen: uit"
-
-#: ui/components/mini-player/mini-controls.slint
-#: ui/layout/now-playing-bar.slint
-msgid "Repeat: one"
-msgstr "Herhalen: één"
-
-#: ui/components/mini-player/mini-controls.slint
-#: ui/layout/now-playing-bar.slint
-msgid "Repeat: all"
-msgstr "Herhalen: alles"
 
 #: ui/components/now-playing/flyout-presets.slint
 #: ui/components/now-playing/overflow-menu.slint
@@ -1449,6 +1586,16 @@ msgstr "Gespiegeld"
 msgid "Waveform"
 msgstr "Golfvorm"
 
+#. Translators: a stepper's minus button, for the speed or the sleep timer
+#: ui/components/now-playing/flyout-stepper.slint
+msgid "Decrease"
+msgstr "Verlagen"
+
+#. Translators: a stepper's plus button, for the speed or the sleep timer
+#: ui/components/now-playing/flyout-stepper.slint
+msgid "Increase"
+msgstr "Verhogen"
+
 #. Translators: lyrics timing; {} is seconds, each line lit that much sooner.
 #: ui/components/now-playing/lyrics-menu.slint
 msgid "{} s earlier"
@@ -1468,6 +1615,16 @@ msgstr "Zoals geschreven"
 #: ui/views/settings/lyrics-section.slint
 msgid "Show romanization"
 msgstr "Romanisering tonen"
+
+#: ui/components/now-playing/lyrics-menu.slint
+#: ui/components/now-playing/timing-editor/step-button.slint
+msgid "Earlier"
+msgstr "Eerder"
+
+#: ui/components/now-playing/lyrics-menu.slint
+#: ui/components/now-playing/timing-editor/step-button.slint
+msgid "Later"
+msgstr "Later"
 
 #: ui/components/now-playing/lyrics-menu.slint
 #: ui/components/onboarding/features-panel.slint
@@ -1496,6 +1653,11 @@ msgstr "Songtekst bewerken…"
 #: ui/components/now-playing/timing-editor/timing-editor.slint
 msgid "Edit timing"
 msgstr "Timing bewerken"
+
+#. Translators: a stretch with no singing, between two lines of lyrics
+#: ui/components/now-playing/lyrics-panel.slint
+msgid "Instrumental break"
+msgstr "Instrumentaal tussenstuk"
 
 #: ui/components/now-playing/lyrics-panel.slint
 msgid "Looking for lyrics…"
@@ -1567,6 +1729,10 @@ msgid "Queue"
 msgstr "Wachtrij"
 
 #: ui/components/now-playing/play-button.slint
+msgid "Pause"
+msgstr "Pauzeren"
+
+#: ui/components/now-playing/play-button.slint
 msgid "Pause (hold to stop)"
 msgstr "Pauzeren (ingedrukt houden om te stoppen)"
 
@@ -1574,21 +1740,19 @@ msgstr "Pauzeren (ingedrukt houden om te stoppen)"
 msgid "Play (hold to stop)"
 msgstr "Afspelen (ingedrukt houden om te stoppen)"
 
-#: ui/components/now-playing/play-button.slint
-msgid "Pause"
-msgstr "Pauzeren"
+#. Translators: the playing track's seek bar, as a screen reader names it
+#: ui/components/now-playing/seek-row.slint
+msgid "Position"
+msgstr "Positie"
 
 #: ui/components/now-playing/sleep-timer-flyout.slint
 msgid "Start"
 msgstr "Starten"
 
-#: ui/components/now-playing/timing-editor/step-button.slint
-msgid "Earlier"
-msgstr "Eerder"
-
-#: ui/components/now-playing/timing-editor/step-button.slint
-msgid "Later"
-msgstr "Later"
+#. Translators: the field for when a lyrics line or word starts
+#: ui/components/now-playing/timing-editor/time-field.slint
+msgid "Time"
+msgstr "Tijd"
 
 #. Translators: lines of a lyrics sheet that have no time yet.
 #: ui/components/now-playing/timing-editor/timing-editor.slint
@@ -1651,6 +1815,10 @@ msgstr "Woorden verbergen"
 msgid "Show words"
 msgstr "Woorden tonen"
 
+#: ui/components/now-playing/up-next-list.slint ui/views/now-playing-view.slint
+msgid "Up Next"
+msgstr "Hierna"
+
 #: ui/components/now-playing/up-next-list.slint
 msgid "No tracks up next"
 msgstr "Geen volgende nummers"
@@ -1659,6 +1827,17 @@ msgstr "Geen volgende nummers"
 #: ui/views/settings/animations-section.slint
 msgid "Visualizer"
 msgstr "Visualisatie"
+
+#: ui/components/now-playing/volume-slider.slint
+#: ui/components/now-playing/volume-trigger.slint
+#: ui/views/settings/output-section.slint
+msgid "Volume"
+msgstr "Volume"
+
+#: ui/components/now-playing/volume-trigger.slint
+#: ui/views/settings/output-section.slint
+msgid "Muted"
+msgstr "Gedempt"
 
 #: ui/components/onboarding/appearance-panel.slint ui/views/settings-view.slint
 #: ui/views/settings/appearance-section.slint
@@ -1800,10 +1979,6 @@ msgstr "Vier snelle stappen om Tunebirch in te stellen. Je kunt alles later wijz
 msgid "Skip"
 msgstr "Overslaan"
 
-#: ui/components/onboarding/onboarding-overlay.slint ui/globals/player.slint
-msgid "Next"
-msgstr "Volgende"
-
 #: ui/components/onboarding/startup-panel.slint
 msgid "Startup"
 msgstr "Opstarten"
@@ -1916,6 +2091,11 @@ msgstr "Voorversterking"
 msgid "Mode"
 msgstr "Modus"
 
+#. Translators: an equalizer preset, such as Rock or Jazz
+#: ui/components/settings/equalizer-controls.slint
+msgid "Preset"
+msgstr "Voorinstelling"
+
 #: ui/components/settings/equalizer-controls.slint
 msgid "Parametric"
 msgstr "Parametrisch"
@@ -2007,6 +2187,20 @@ msgstr "Lage shelf"
 #: ui/components/settings/parametric-bands.slint
 msgid "Peak"
 msgstr "Piek"
+
+#. Translators: a parametric equalizer band's kind, such as Peak or Low shelf
+#: ui/components/settings/parametric-bands.slint
+msgid "Filter type"
+msgstr "Filtertype"
+
+#: ui/components/settings/parametric-bands.slint
+msgid "Frequency"
+msgstr "Frequentie"
+
+#. Translators: how far an equalizer band raises or lowers the sound
+#: ui/components/settings/parametric-bands.slint
+msgid "Gain"
+msgstr "Versterking"
 
 #: ui/components/settings/parametric-bands.slint
 msgid "No bands yet. Add one, or import a parametric EQ file."
@@ -2182,12 +2376,6 @@ msgid_plural "{n} votes"
 msgstr[0] "{n} stem"
 msgstr[1] "{n} stemmen"
 
-#: ui/components/station-facts.slint ui/globals/hero-chips.slint
-msgid "{n} play"
-msgid_plural "{n} plays"
-msgstr[0] "{n} keer afgespeeld"
-msgstr[1] "{n} keer afgespeeld"
-
 #: ui/components/station-facts.slint
 msgid "Recently played on this station"
 msgstr "Recent afgespeeld op deze zender"
@@ -2272,12 +2460,19 @@ msgid "Remove {} from Queue"
 msgstr "{} verwijderen uit wachtrij"
 
 #: ui/components/track-list/track-context-menu.slint
+#: ui/views/queue-panel/queue-row.slint
 msgid "Remove from Queue"
 msgstr "Verwijderen uit wachtrij"
 
 #: ui/components/track-list/track-list-row.slint
 msgid "Unknown album"
 msgstr "Onbekend album"
+
+#: ui/components/track-list/track-list.slint ui/views/favorites-view.slint
+#: ui/views/my-library-view.slint ui/views/recently-played-view.slint
+#: ui/views/search/songs-section.slint
+msgid "Songs"
+msgstr "Nummers"
 
 #: ui/globals/artist-images-text.slint
 msgid "Look up artist pictures online"
@@ -2557,12 +2752,25 @@ msgid "LIVE"
 msgstr "LIVE"
 
 #: ui/globals/player.slint
-msgid "Previous (hold to rewind)"
-msgstr "Vorige (ingedrukt houden om terug te spoelen)"
+msgid "Repeat: off"
+msgstr "Herhalen: uit"
 
 #: ui/globals/player.slint
-msgid "Previous"
-msgstr "Vorige"
+msgid "Repeat: all"
+msgstr "Herhalen: alles"
+
+#: ui/globals/player.slint
+msgid "Repeat: one"
+msgstr "Herhalen: één"
+
+#. Translators: the area with the playback controls, for screen readers
+#: ui/globals/player.slint
+msgid "Player"
+msgstr "Speler"
+
+#: ui/globals/player.slint
+msgid "Previous (hold to rewind)"
+msgstr "Vorige (ingedrukt houden om terug te spoelen)"
 
 #: ui/globals/player.slint
 msgid "Next (hold to fast-forward)"
@@ -2611,6 +2819,24 @@ msgstr "Lossy"
 #: ui/globals/signal-path.slint
 msgid "Converted"
 msgstr "Omgezet"
+
+#: ui/globals/sort-direction.slint
+msgid "Sorted ascending"
+msgstr "Oplopend gesorteerd"
+
+#: ui/globals/sort-direction.slint
+msgid "Sorted descending"
+msgstr "Aflopend gesorteerd"
+
+#. Translators: joins two parts a screen reader says, as a title and an artist
+#: ui/globals/spoken-text.slint
+msgid "{0}, {1}"
+msgstr "{0}, {1}"
+
+#. Translators: read out for the row of the track that is playing
+#: ui/globals/track-speech.slint
+msgid "Playing"
+msgstr "Wordt afgespeeld"
 
 #: ui/globals/undo-text.slint ui/views/settings/undo-section.slint
 msgid "Undo"
@@ -2709,14 +2935,19 @@ msgstr "Te veel om ongedaan te maken"
 msgid "Couldn't undo"
 msgstr "Ongedaan maken mislukt"
 
-#. Translators: the action a click takes, expanding the sidebar
+#. Translators: the area with the sidebar, for screen readers
 #: ui/layout/sidebar.slint
-msgid "Expand"
-msgstr "Uitklappen"
+msgid "Navigation"
+msgstr "Navigatie"
 
 #: ui/layout/sidebar.slint
 msgid "Collapse"
 msgstr "Inklappen"
+
+#. Translators: the action a click takes, expanding the sidebar
+#: ui/layout/sidebar.slint
+msgid "Expand"
+msgstr "Uitklappen"
 
 #: ui/settings.slint
 msgid "File watching disabled"
@@ -3031,6 +3262,22 @@ msgstr "Kan tags niet opslaan"
 msgid "No tracks were updated."
 msgstr "Er zijn geen nummers bijgewerkt."
 
+#: ui/views/browse-view.slint ui/views/settings/library-section.slint
+msgid "Library Folders"
+msgstr "Bibliotheekmappen"
+
+#: ui/views/browse-view.slint
+msgid "Card view"
+msgstr "Kaartweergave"
+
+#: ui/views/browse-view.slint
+msgid "List view"
+msgstr "Lijstweergave"
+
+#: ui/views/browse-view.slint
+msgid "Folders"
+msgstr "Mappen"
+
 #: ui/views/browse-view.slint
 msgid "No library folders configured"
 msgstr "Geen bibliotheekmappen ingesteld"
@@ -3051,14 +3298,6 @@ msgstr "Kan map niet laden"
 msgid "Empty folder"
 msgstr "Lege map"
 
-#: ui/views/browse-view.slint
-msgid "Card view"
-msgstr "Kaartweergave"
-
-#: ui/views/browse-view.slint
-msgid "List view"
-msgstr "Lijstweergave"
-
 #: ui/views/favorites-view.slint ui/views/recently-played-view.slint
 msgid "Filter most played…"
 msgstr "Meest afgespeeld filteren…"
@@ -3071,18 +3310,15 @@ msgstr "Artiesten filteren…"
 msgid "Filter favorites…"
 msgstr "Favorieten filteren…"
 
-#: ui/views/favorites-view.slint
+#: ui/views/favorites-view.slint ui/views/favorites/artists-tab.slint
 msgid "Favorite Artists"
 msgstr "Favoriete artiesten"
 
-#: ui/views/favorites-view.slint ui/views/recently-played-view.slint
+#: ui/views/favorites-view.slint ui/views/favorites/most-played-tab.slint
+#: ui/views/recently-played-view.slint
+#: ui/views/recently-played/most-played-tab.slint
 msgid "Most Played"
 msgstr "Meest afgespeeld"
-
-#: ui/views/favorites-view.slint ui/views/my-library-view.slint
-#: ui/views/recently-played-view.slint ui/views/search/songs-section.slint
-msgid "Songs"
-msgstr "Nummers"
 
 #: ui/views/favorites-view.slint
 msgid "No favorites yet"
@@ -3116,30 +3352,6 @@ msgid "{n} genre"
 msgid_plural "{n} genres"
 msgstr[0] "{n} genre"
 msgstr[1] "{n} genres"
-
-#: ui/views/my-library-view.slint
-msgid "{n} playlist"
-msgid_plural "{n} playlists"
-msgstr[0] "{n} afspeellijst"
-msgstr[1] "{n} afspeellijsten"
-
-#: ui/views/my-library-view.slint ui/views/my-library/artist-detail.slint
-#: ui/views/my-library/tab-pills.slint ui/views/search-view.slint
-msgid "Albums"
-msgstr "Albums"
-
-#: ui/views/my-library-view.slint ui/views/search-view.slint
-#: ui/views/settings/artists-section.slint
-msgid "Artists"
-msgstr "Artiesten"
-
-#: ui/views/my-library-view.slint
-msgid "Genres"
-msgstr "Genres"
-
-#: ui/views/my-library-view.slint ui/views/settings/undo-section.slint
-msgid "Playlists"
-msgstr "Afspeellijsten"
 
 #: ui/views/my-library-view.slint
 msgid "Filter tracks & albums…"
@@ -3218,24 +3430,12 @@ msgid "Tracks"
 msgstr "Nummers"
 
 #: ui/views/my-library/tab-pills.slint
-msgid "Edit artwork"
-msgstr "Afbeelding bewerken"
-
-#: ui/views/my-library/tab-pills.slint
-msgid "Rename"
-msgstr "Naam wijzigen"
-
-#: ui/views/my-library/tab-pills.slint
 msgid "Edit rules"
 msgstr "Regels bewerken"
 
 #: ui/views/my-library/tab-pills.slint
 msgid "Convert to regular playlist"
 msgstr "Omzetten naar gewone afspeellijst"
-
-#: ui/views/my-library/tab-pills.slint
-msgid "Delete playlist"
-msgstr "Afspeellijst verwijderen"
 
 #: ui/views/my-library/tab-pills.slint
 msgid "Create an empty playlist"
@@ -3257,10 +3457,6 @@ msgstr "Stemmen"
 #: ui/views/now-playing-view.slint
 msgid "Station"
 msgstr "Zender"
-
-#: ui/views/now-playing-view.slint
-msgid "Up Next"
-msgstr "Hierna"
 
 #: ui/views/placeholder-view.slint
 msgid "Coming soon"
@@ -3326,7 +3522,8 @@ msgstr "Wachtrij is leeg"
 msgid "Drop to add to queue"
 msgstr "Neerzetten om toe te voegen aan wachtrij"
 
-#: ui/views/radio-view.slint ui/views/radio/suggestion-pill.slint
+#: ui/views/radio-view.slint ui/views/radio/facet-chip.slint
+#: ui/views/radio/suggestion-pill.slint
 msgid "{n} station"
 msgid_plural "{n} stations"
 msgstr[0] "{n} zender"
@@ -3392,6 +3589,10 @@ msgstr "Filteren…"
 msgid "Nothing to pick from"
 msgstr "Niets om uit te kiezen"
 
+#: ui/views/radio/station-card.slint ui/views/radio/tab-pills.slint
+msgid "Edit"
+msgstr "Bewerken"
+
 #: ui/views/radio/station-detail.slint
 msgid "The directory reached this station on its last check."
 msgstr "De gids kon deze zender bij de laatste controle bereiken."
@@ -3419,10 +3620,6 @@ msgstr "Toegevoegd"
 #: ui/views/radio/tab-pills.slint
 msgid "More station actions"
 msgstr "Meer acties voor zender"
-
-#: ui/views/radio/tab-pills.slint
-msgid "Edit"
-msgstr "Bewerken"
 
 #: ui/views/recently-played-view.slint
 msgid "Filter recently played…"
@@ -3747,11 +3944,6 @@ msgstr "Bestanden buiten de bibliotheek"
 msgid "Copies you removed as duplicates. Their files stay where they are, and scans leave them out until you bring them back."
 msgstr "Kopieën die je als duplicaat hebt verwijderd. Hun bestanden blijven waar ze zijn, en scans slaan ze over tot je ze terugzet."
 
-#. Translators: an equalizer preset, such as Rock or Jazz
-#: ui/views/settings/equalizer-section.slint
-msgid "Preset"
-msgstr "Voorinstelling"
-
 #. Translators: the equalizer's frequency bands
 #: ui/views/settings/equalizer-section.slint
 msgid "Bands"
@@ -3780,10 +3972,6 @@ msgstr "De correcties van AutoEq, één meting per model."
 #: ui/views/settings/library-section.slint
 msgid "Manage Folders"
 msgstr "Mappen beheren"
-
-#: ui/views/settings/library-section.slint
-msgid "Library Folders"
-msgstr "Bibliotheekmappen"
 
 #: ui/views/settings/library-section.slint
 msgid "Remove Folder?"
@@ -3837,10 +4025,6 @@ msgstr "Vensterknoppen"
 #: ui/views/settings/mini-player-section.slint
 msgid "The minimize, full player and close buttons in the miniplayer's corner."
 msgstr "De knoppen voor minimaliseren, volledige speler en sluiten in de hoek van de minispeler."
-
-#: ui/views/settings/mini-player-section.slint
-msgid "Album Backdrop"
-msgstr "Albumachtergrond"
 
 #: ui/views/settings/mini-player-section.slint
 msgid "Paint the miniplayer with the colors of the album that is playing, as the Now Playing view does."
@@ -4069,14 +4253,6 @@ msgstr "{}, afgerond naar 32-bits float"
 #: ui/views/settings/output-section.slint
 msgid "Normal"
 msgstr "Normaal"
-
-#: ui/views/settings/output-section.slint
-msgid "Volume"
-msgstr "Volume"
-
-#: ui/views/settings/output-section.slint
-msgid "Muted"
-msgstr "Gedempt"
 
 #: ui/views/settings/output-section.slint
 msgid "{}% (the device muted)"

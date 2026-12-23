@@ -64,6 +64,8 @@ export component ExportPlaylistPicker inherits Rectangle {
         Text {
             text: @tr("Several playlists are saved as one .zip file, which you can import directly without extracting it.");
             color: Theme.subtext0.transparentize(1.0 - root.zip-hint-t);
+            // A screen reader reads transparent text too.
+            visible: root.zip-hint-t > 0.0;
             font-size: Theme.font-size-sm;
             wrap: word-wrap;
         }

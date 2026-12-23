@@ -20,6 +20,7 @@ component BandValue inherits HorizontalLayout {
     in property <string> text;
     in property <string> before;
     in property <string> after;
+    in property <string> spoken-label;
     in property <length> field-width;
     callback committed(string);
 
@@ -34,6 +35,7 @@ component BandValue inherits HorizontalLayout {
         width: root.field-width;
         height: Theme.dropdown-h;
         text: root.text;
+        spoken-label: root.spoken-label;
         committed(typed) => { root.committed(typed); }
     }
     if root.after != "": UnitLabel {
@@ -60,6 +62,8 @@ component BandRow inherits Rectangle {
         cross-axis-alignment: center;
 
         Dropdown {
+            // Translators: a parametric equalizer band's kind, such as Peak or Low shelf
+            accessible-label: @tr("Filter type");
             trigger-width: 128px;
             options: root.kinds;
             // `manual`, so no self-write detaches the index from the band's type Rust repaints.
@@ -70,6 +74,7 @@ component BandRow inherits Rectangle {
         BandValue {
             text: root.band.freq-hz;
             after: "Hz";
+            spoken-label: @tr("Frequency");
             field-width: 84px;
             committed(typed) => {
                 Equalizer.set-band-value(root.index, ParametricField.frequency, typed);
@@ -78,12 +83,15 @@ component BandRow inherits Rectangle {
         BandValue {
             text: root.band.gain-db;
             after: "dB";
+            // Translators: how far an equalizer band raises or lowers the sound
+            spoken-label: @tr("Gain");
             field-width: 64px;
             committed(typed) => { Equalizer.set-band-value(root.index, ParametricField.gain, typed); }
         }
         BandValue {
             text: root.band.q;
             before: "Q";
+            spoken-label: "Q";
             field-width: 56px;
             committed(typed) => { Equalizer.set-band-value(root.index, ParametricField.q, typed); }
         }

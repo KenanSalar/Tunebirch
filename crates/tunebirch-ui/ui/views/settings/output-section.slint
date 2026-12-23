@@ -8,7 +8,7 @@ import { SectionButton } from "../../components/settings/section-button.slint";
 import { SectionDivider } from "../../components/settings/section-divider.slint";
 import { SettingRow } from "../../components/settings/setting-row.slint";
 import { SettingRowStacked } from "../../components/settings/setting-row-stacked.slint";
-import { ToggleSwitch } from "../../components/settings/toggle-switch.slint";
+import { SettingToggleRow } from "../../components/settings/setting-toggle-row.slint";
 import { ChipGroup } from "../../components/settings/chip-group.slint";
 import { Dropdown } from "../../components/settings/dropdown.slint";
 import { SettingSlider } from "../../components/settings/setting-slider.slint";
@@ -66,9 +66,9 @@ export component OutputSection inherits Rectangle {
                                         SettingsPage.search-query);
     }
 
-    // A slider fraction as the whole ten milliseconds the readout shows.
-    pure function resync-step(fraction: float) -> float {
-        return round(fraction * Settings.output-resync-max-ms / 10) * 10;
+    // The whole ten milliseconds the readout shows.
+    pure function resync-step(ms: float) -> float {
+        return round(ms / 10) * 10;
     }
 
     property <string> mode-label: @tr("Output Mode");
@@ -205,6 +205,8 @@ export component OutputSection inherits Rectangle {
             label: root.mode-label;
             description: root.mode-desc;
             ChipGroup {
+                accessible-label: parent.label;
+                accessible-description: parent.description;
                 options: [
                     @tr("Shared"),
                     @tr("Exclusive"),
@@ -221,6 +223,8 @@ export component OutputSection inherits Rectangle {
             label: root.device-label;
             description: root.device-desc;
             Dropdown {
+                accessible-label: parent.label;
+                accessible-description: parent.description;
                 options: Settings.output-device-names;
                 options-revision: Settings.output-devices-revision;
                 selected-index <=> Settings.output-device-idx;
@@ -249,6 +253,8 @@ export component OutputSection inherits Rectangle {
             label: root.rate-fallback-label;
             description: root.rate-fallback-desc;
             ChipGroup {
+                accessible-label: parent.label;
+                accessible-description: parent.description;
                 // The order is `ui::settings::output_settings::rate_fallback_index`'.
                 options: [
                     @tr("Play Through the System Mixer"),
@@ -266,6 +272,8 @@ export component OutputSection inherits Rectangle {
             label: root.period-label;
             description: root.period-desc;
             ChipGroup {
+                accessible-label: parent.label;
+                accessible-description: parent.description;
                 // The order is `ui::settings::output_settings::PERIOD_PRESETS`'.
                 options: [
                     @tr("{} ms", 5),
@@ -288,38 +296,32 @@ export component OutputSection inherits Rectangle {
 
         if root.any-above-polling && root.show-polling: SectionDivider {}
 
-        if root.show-polling: SettingRow {
+        if root.show-polling: SettingToggleRow {
             icon: "refresh";
             label: root.polling-label;
             description: root.polling-desc;
-            ToggleSwitch {
-                checked <=> Settings.output-polling;
-                toggled(v) => { Settings.output-polling-changed(v); }
-            }
+            checked <=> Settings.output-polling;
+            toggled(v) => { Settings.output-polling-changed(v); }
         }
 
         if root.any-above-hardware-volume && root.show-hardware-volume: SectionDivider {}
 
-        if root.show-hardware-volume: SettingRow {
+        if root.show-hardware-volume: SettingToggleRow {
             icon: "volume_down";
             label: root.hardware-volume-label;
             description: root.hardware-volume-desc;
-            ToggleSwitch {
-                checked <=> Settings.output-hardware-volume;
-                toggled(v) => { Settings.output-hardware-volume-changed(v); }
-            }
+            checked <=> Settings.output-hardware-volume;
+            toggled(v) => { Settings.output-hardware-volume-changed(v); }
         }
 
         if root.any-above-release && root.show-release: SectionDivider {}
 
-        if root.show-release: SettingRow {
+        if root.show-release: SettingToggleRow {
             icon: "pause";
             label: root.release-label;
             description: root.release-desc;
-            ToggleSwitch {
-                checked <=> Settings.output-release-paused;
-                toggled(v) => { Settings.output-release-paused-changed(v); }
-            }
+            checked <=> Settings.output-release-paused;
+            toggled(v) => { Settings.output-release-paused-changed(v); }
         }
 
         if root.shows-exclusive-rows && root.show-resampler: SectionDivider {}
@@ -329,6 +331,8 @@ export component OutputSection inherits Rectangle {
             label: root.resampler-label;
             description: root.resampler-desc;
             ChipGroup {
+                accessible-label: parent.label;
+                accessible-description: parent.description;
                 // The order is `ui::settings::output_settings::resampler_index`'.
                 options: [
                     @tr("Linear"),
@@ -341,14 +345,12 @@ export component OutputSection inherits Rectangle {
 
         if root.any-above-follow-rate && root.show-follow-rate: SectionDivider {}
 
-        if root.show-follow-rate: SettingRow {
+        if root.show-follow-rate: SettingToggleRow {
             icon: "speed";
             label: root.follow-rate-label;
             description: root.follow-rate-desc;
-            ToggleSwitch {
-                checked <=> Settings.output-follow-rate;
-                toggled(v) => { Settings.output-follow-rate-changed(v); }
-            }
+            checked <=> Settings.output-follow-rate;
+            toggled(v) => { Settings.output-follow-rate-changed(v); }
         }
 
         if root.any-above-resync && root.show-resync: SectionDivider {}
@@ -358,11 +360,15 @@ export component OutputSection inherits Rectangle {
             label: root.resync-label;
             description: root.resync-desc;
             SettingSlider {
-                value: Settings.output-resync-ms / Settings.output-resync-max-ms;
+                accessible-label: parent.label;
+                accessible-description: parent.description;
+                value: Settings.output-resync-ms;
+                maximum: Settings.output-resync-max-ms;
+                step: 50;
                 readout: @tr("{} ms", Settings.output-resync-ms);
                 readout-width: 56px;
-                changed(v) => { Settings.output-resync-ms = root.resync-step(v); }
-                committed(v) => { Settings.output-resync-committed(root.resync-step(v)); }
+                changed(ms) => { Settings.output-resync-ms = root.resync-step(ms); }
+                committed(ms) => { Settings.output-resync-committed(root.resync-step(ms)); }
             }
         }
 

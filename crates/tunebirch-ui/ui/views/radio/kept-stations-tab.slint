@@ -38,6 +38,7 @@ export component KeptStationsTab inherits Rectangle {
                 width: 100%;
                 height: 100%;
                 rows: root.rows;
+                spoken-label: root.is-recent ? @tr("Recently Played") : @tr("Favorites");
                 card-width: root.card-w;
                 card-height: root.card-h;
                 row-height: root.row-h;

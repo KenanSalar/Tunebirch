@@ -1,5 +1,6 @@
 import { Theme } from "../../theme.slint";
 import { MaterialIcon } from "../material-icon.slint";
+import { ScreenReaderFocus } from "../screen-reader-focus.slint";
 import { FlyoutMetrics } from "flyout-presets.slint";
 
 // One option row inside a flyout — `DropdownOption`'s shape, with the overflow
@@ -18,6 +19,19 @@ export component FlyoutOption inherits Rectangle {
     background: touch.has-hover && root.option-enabled ? Theme.surface1 : transparent;
     animate background { duration: Theme.dur-fast; easing: ease-in-out; enabled: !Theme.recoloring; }
 
+    // Not a radio button, which Windows won't press again: re-picking a running sleep timer's row
+    // starts it over.
+    accessible-role: button;
+    accessible-label: root.label;
+    accessible-enabled: root.option-enabled;
+    accessible-checkable: true;
+    accessible-checked: root.active;
+    accessible-action-default => {
+        if (root.option-enabled) { root.clicked(); }
+    }
+
+    ScreenReaderFocus {}
+
     HorizontalLayout {
         padding-left: Theme.pad-sm;
         padding-right: Theme.pad-sm;
@@ -32,6 +46,7 @@ export component FlyoutOption inherits Rectangle {
                 : (root.active ? Theme.accent : Theme.text);
             font-size: Theme.font-size-md;
             vertical-alignment: center;
+            accessible-role: none;
         }
         VerticalLayout {
             alignment: center;

@@ -6,6 +6,7 @@ import { PopupColumn } from "../popup-column.slint";
 import { PopupFit } from "../popup-fit.slint";
 import { PopupSurface } from "../popup-surface.slint";
 import { FocusLossWatcher } from "../focus-loss-watcher.slint";
+import { ScreenReaderFocus } from "../screen-reader-focus.slint";
 
 // One row inside the column-toggle popup. Locked entries (Title, Length) render
 // dimmed and never fire `toggled()`.
@@ -25,6 +26,21 @@ component ColumnToggleRow inherits Rectangle {
     background: !root.locked && touch.has-hover ? Theme.surface2 : transparent;
     animate background { duration: 100ms; easing: ease-in-out; enabled: !Theme.recoloring; }
 
+    accessible-role: checkbox;
+    accessible-label: root.label;
+    accessible-enabled: !root.locked;
+    accessible-checkable: true;
+    accessible-checked: root.checked;
+    accessible-action-default => { root.toggle(); }
+
+    function toggle() {
+        if (!root.locked) {
+            root.toggled();
+        }
+    }
+
+    ScreenReaderFocus {}
+
     HorizontalLayout {
         padding-left: Theme.pad-sm;
         padding-right: Theme.pad-sm;
@@ -38,6 +54,7 @@ component ColumnToggleRow inherits Rectangle {
         }
 
         Text {
+            accessible-role: none;
             text: root.label;
             color: Theme.text.transparentize(1.0 - root.fade);
             font-size: Theme.font-size-md;
@@ -46,9 +63,7 @@ component ColumnToggleRow inherits Rectangle {
 
     touch := TouchArea {
         mouse-cursor: root.locked ? default : pointer;
-        clicked => {
-            if (!root.locked) { root.toggled(); }
-        }
+        clicked => { root.toggle(); }
     }
 }
 

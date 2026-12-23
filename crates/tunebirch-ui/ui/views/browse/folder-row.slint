@@ -1,13 +1,22 @@
 import { Theme } from "../../theme.slint";
 import { MaterialIcon } from "../../components/material-icon.slint";
+import { ScreenReaderFocus } from "../../components/screen-reader-focus.slint";
 
 // The label's `min-width` is its natural width, so a folder name never truncates.
 export component BrowseFolderRowItem inherits Rectangle {
     in property <string> name;
+    in property <int> row-index;
     callback clicked();
 
     // The gap is baked in, a `ListView` having no `spacing`; the host's height cap counts on it.
     height: 50px;
+
+    accessible-role: list-item;
+    accessible-label: root.name;
+    accessible-item-index: root.row-index;
+    accessible-action-default => { root.clicked(); }
+
+    ScreenReaderFocus {}
 
     inner := Rectangle {
         y: 0;
@@ -39,6 +48,7 @@ export component BrowseFolderRowItem inherits Rectangle {
                 // For the ink, not the elision: the floor pins the width, and this drops the
                 // line-box scissor that would cut a filename's Arabic marks.
                 overflow: elide;
+                accessible-role: none;
             }
 
             MaterialIcon {

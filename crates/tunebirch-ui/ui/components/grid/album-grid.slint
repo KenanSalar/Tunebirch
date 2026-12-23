@@ -3,6 +3,7 @@ import { AlbumGridRow } from "../../models.slint";
 import { EntityCard } from "entity-card.slint";
 import { CardCell } from "card-cell.slint";
 import { DragSource } from "../drag-source.slint";
+import { GridPlaces } from "../grid-geometry.slint";
 
 // The virtualized album grid; only a mounted card evaluates its cover binding, so nothing decodes
 // for an album nobody scrolled to.
@@ -13,6 +14,7 @@ export component AlbumGrid inherits Rectangle {
     // The gap is in the slot height, a `ListView` having no `spacing`.
     in property <length> row-height: 246px;
     in property <length> gap: 20px;
+    property <int> columns: root.rows[0].albums.length;
 
     // The repaint token: bumped as decodes land, so the `pure` cover lookup re-runs.
     in property <int> covers-generation: 0;
@@ -41,6 +43,10 @@ export component AlbumGrid inherits Rectangle {
             horizontal-scrollbar-policy: always-off;
             // The style's default too, pinned: a drag-pan takes any press that drifts.
             mouse-drag-pan-enabled: false;
+
+            accessible-label: @tr("Albums");
+            accessible-item-count: GridPlaces.card-count(root.rows.length, root.columns,
+                root.rows[root.rows.length - 1].albums.length);
 
             for grid-row[row-idx] in root.rows: Rectangle {
                 min-height: root.row-height;
@@ -75,6 +81,7 @@ export component AlbumGrid inherits Rectangle {
                             pending: album.pending;
                             row-index: row-idx;
                             column-index: col-idx;
+                            columns: root.columns;
 
                             selectable: true;
                             selected: cell.selected;

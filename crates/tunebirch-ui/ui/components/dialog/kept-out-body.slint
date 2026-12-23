@@ -7,10 +7,12 @@ import { GridEmptyState } from "../grid/grid-empty-state.slint";
 import { IconButton } from "../icon-button.slint";
 import { MaterialIcon } from "../material-icon.slint";
 import { OverlayScrollbar } from "../overlay-scrollbar.slint";
+import { ScreenReaderFocus } from "../screen-reader-focus.slint";
 import { SkeletonLines } from "../skeleton.slint";
 import { TooltipSide } from "../tooltip.slint";
 import { KeptOutMenu } from "duplicates-menus.slint";
 import { ToolbarChip } from "toolbar-chip.slint";
+import { SpokenText } from "../../globals/spoken-text.slint";
 
 // One kept-out file, a card of its own in the well. Nothing in it picks, so a click is only its
 // Bring Back's, its more button's or a right-click's.
@@ -33,7 +35,18 @@ component KeptOutRowItem inherits Rectangle {
     // The chip and the button sit over the row's touch area, so their hover counts as the row's.
     property <bool> hovered: touch.has-hover || bring.has-hover || more.has-hover || menu.is-open;
 
+    // Translators: {} is the day the copy left the library, as 2026-11-02.
+    property <string> removed-label: @tr("Removed {}", root.row-data.removed);
+
     height: root.card-y + root.card-h + (root.list-end ? Theme.pad-md : 0px);
+
+    accessible-role: list-item;
+    accessible-label: root.pending ? @tr("Loading…") : root.row-data.file_name;
+    accessible-description: SpokenText.joined(root.row-data.folder,
+        root.row-data.removed != "" ? root.removed-label : "");
+    accessible-item-index: root.row-index;
+
+    ScreenReaderFocus {}
 
     Rectangle {
         x: root.inset-left;
@@ -57,6 +70,7 @@ component KeptOutRowItem inherits Rectangle {
                     color: Theme.text;
                     font-size: Theme.font-size-row;
                     overflow: elide;
+                    accessible-role: none;
                 }
                 HorizontalLayout {
                     spacing: Theme.pad-xs;
@@ -74,12 +88,13 @@ component KeptOutRowItem inherits Rectangle {
                         color: Theme.subtext0;
                         font-size: Theme.font-size-sm;
                         overflow: elide;
+                        accessible-role: none;
                     }
                     if root.row-data.removed != "": Text {
-                        // Translators: {} is the day the copy left the library, as 2026-11-02.
-                        text: @tr("Removed {}", root.row-data.removed);
+                        text: root.removed-label;
                         color: Theme.subtext0;
                         font-size: Theme.font-size-sm;
+                        accessible-role: none;
                     }
                 }
             }
@@ -200,6 +215,8 @@ export component KeptOutBody inherits VerticalLayout {
             vertical-scrollbar-policy: always-off;
             horizontal-scrollbar-policy: always-off;
             mouse-drag-pan-enabled: false;
+
+            accessible-item-count: KeptOutUi.rows.length;
 
             for row[idx] in KeptOutUi.rows: KeptOutRowItem {
                 row-data: row;

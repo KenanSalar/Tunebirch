@@ -5,12 +5,15 @@ import { PickRow } from "../../models.slint";
 import { GridEmptyState } from "../grid/grid-empty-state.slint";
 import { MetaChip } from "../meta-chip.slint";
 import { OverlayScrollbar } from "../overlay-scrollbar.slint";
+import { ScreenReaderFocus } from "../screen-reader-focus.slint";
 import { SearchBar } from "../search-bar.slint";
+import { SpokenText } from "../../globals/spoken-text.slint";
 import { SelectIndicator } from "selectable-picker.slint";
 
 // One entry, a card of its own in the well.
 component PickRowItem inherits Rectangle {
     in property <PickRow> row-data;
+    in property <int> row-index;
     in property <string> subtitle;
     in property <string> badge;
     in property <bool> picked;
@@ -26,6 +29,18 @@ component PickRowItem inherits Rectangle {
     property <length> card-y: root.list-start ? Theme.pad-sm : 2px;
 
     height: root.card-y + root.card-h + (root.list-end ? Theme.pad-sm : 0px);
+
+    accessible-role: list-item;
+    accessible-label: root.row-data.title;
+    accessible-description: SpokenText.joined(root.subtitle,
+        SpokenText.joined(root.row-data.trailing, root.badge));
+    accessible-item-index: root.row-index;
+    // Only on the picked one, or each of the others is read as "not selected".
+    accessible-item-selectable: root.picked;
+    accessible-item-selected: root.picked;
+    accessible-action-default => { root.clicked(); }
+
+    ScreenReaderFocus {}
 
     Rectangle {
         x: root.inset-left;
@@ -51,12 +66,14 @@ component PickRowItem inherits Rectangle {
                     color: root.picked ? Theme.accent : Theme.text;
                     font-size: Theme.font-size-row;
                     overflow: elide;
+                    accessible-role: none;
                 }
                 Text {
                     text: root.subtitle;
                     color: Theme.subtext0;
                     font-size: Theme.font-size-sm;
                     overflow: elide;
+                    accessible-role: none;
                 }
             }
             if root.row-data.trailing != "": Text {
@@ -64,6 +81,7 @@ component PickRowItem inherits Rectangle {
                 color: Theme.subtext0;
                 font-size: Theme.font-size-sm;
                 vertical-alignment: center;
+                accessible-role: none;
             }
             if root.badge != "": VerticalLayout {
                 alignment: center;
@@ -154,8 +172,11 @@ export component PickList inherits VerticalLayout {
             // A click picks the row, so a drag mustn't pan the list from under it.
             mouse-drag-pan-enabled: false;
 
+            accessible-item-count: root.rows.length;
+
             for row[idx] in root.rows: PickRowItem {
                 row-data: row;
+                row-index: idx;
                 subtitle: root.subtitle-for(row);
                 badge: row.badge >= 0 ? root.badges[row.badge] : "";
                 picked: root.picked == row.index;

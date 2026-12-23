@@ -1,0 +1,86 @@
+import { LibrarySettings } from "../globals/library-settings.slint";
+import { Player } from "../globals/player.slint";
+import { SpokenText } from "../globals/spoken-text.slint";
+import { TrackSpeech } from "../globals/track-speech.slint";
+
+// Tells a screen reader what happens on its own and raises no card: the next track while music
+// plays, and a scan the user asked for finishing. It draws nothing.
+export component LiveAnnouncer inherits Rectangle {
+    // Orca drops an announcement on the heels of another, and a track often starts as a notice goes
+    // up, so the words wait to clear it. Quick skips say only the last track.
+    property <duration> settle: 500ms;
+    // How long the words stay up, so a reader moving through the window finds no stale ones.
+    property <duration> linger: 5s;
+
+    // One each, so a track starting as a scan finishes is said with it rather than in its place.
+    property <string> pending-scan;
+    property <string> pending-source;
+    property <bool> waiting: root.pending-scan != "" || root.pending-source != "";
+    property <string> spoken;
+
+    // A track by its id, a retag of the one playing being no new track. A station by its address
+    // and song, since another can be playing the same one, and empty until its first title.
+    property <string> source: Player.vm.has_station
+        ? (Player.vm.radio.live_title == ""
+            ? ""
+            : "\{Player.vm.radio.stream_url} \{Player.spoken-source}")
+        : (Player.vm.has_track ? "\{Player.vm-track-id}" : "");
+    property <string> last-source;
+    changed source => {
+        if (self.source == "") {
+            // What was waiting to be said isn't playing any more.
+            root.pending-source = "";
+            return;
+        }
+        // Resuming a station reconnects it, so the song it was on goes and comes back.
+        if (Player.vm-is-playing && !(Player.vm.has_station && self.source == root.last-source)) {
+            root.pending-source = Player.spoken-source;
+            root.announce-soon();
+        }
+        root.last-source = self.source;
+    }
+
+    property <int> watched-scan-finished: LibrarySettings.scan-finished-tick;
+    changed watched-scan-finished => {
+        // Translators: read out for a scan the user started, for screen readers
+        root.pending-scan = @tr("Library scan finished");
+        root.announce-soon();
+    }
+
+    // Emptied first, since only a change is announced and the words can be the last ones again.
+    function announce-soon() {
+        root.spoken = "";
+        clock.restart();
+    }
+
+    x: 0px;
+    y: 0px;
+    width: 1px;
+    height: 1px;
+
+    // Gone while it has nothing to say: a reader stops on a nameless element, and emptying a live
+    // region is announced too, which swallows a notice right after.
+    visible: root.spoken != "";
+
+    accessible-role: text;
+    accessible-label: root.spoken;
+    accessible-live-region: polite;
+
+    // Runs for `said-by-focus` alone too, and cuts a linger short for it: one set while paused would
+    // silence that track later.
+    clock := Timer {
+        interval: root.spoken != "" && TrackSpeech.said-by-focus == "" ? root.linger : root.settle;
+        running: root.waiting || root.spoken != "" || TrackSpeech.said-by-focus != "";
+        triggered => {
+            // Orca re-reads a focused row but not a button, and the words don't say which it was.
+            if (Platform.os == OperatingSystemType.windows
+                && root.pending-source == TrackSpeech.said-by-focus) {
+                root.pending-source = "";
+            }
+            TrackSpeech.said-by-focus = "";
+            root.spoken = SpokenText.joined(root.pending-scan, root.pending-source);
+            root.pending-scan = "";
+            root.pending-source = "";
+        }
+    }
+}

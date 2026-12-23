@@ -29,6 +29,8 @@ export component LibraryTabBand inherits Rectangle {
     in property <string> count-text;
 
     in property <bool> detail-open;
+    // For a screen reader, the disc drawing no words.
+    in property <string> back-label;
     in property <string> title;
     // Inside the title block rather than a row of its own, which leaves room for a second chip row.
     in property <string> subtitle;
@@ -259,6 +261,7 @@ export component LibraryTabBand inherits Rectangle {
                     // presence at `hero-t` squared and the entry pops at the end. Through `fade`,
                     // `IconButton`'s root having children (`need_layer`).
                     fade: clamp(root.hero-t * 2.0, 0.0, 1.0);
+                    accessible-label: root.back-label;
                     clicked => { root.back-clicked(); }
                 }
             }
@@ -370,6 +373,8 @@ export component LibraryTabBand inherits Rectangle {
         height: root.pill-h;
         text: "\u{200e}" + root.count-text;
         color: Theme.text.with-alpha(1.0 - root.count-t);
+        // A screen reader reads transparent text too.
+        visible: root.count-t < 1.0;
         font-size: Theme.page-title-size;
         font-weight: Theme.page-title-weight;
         horizontal-alignment: left;

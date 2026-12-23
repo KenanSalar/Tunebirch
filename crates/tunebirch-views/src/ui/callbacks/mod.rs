@@ -26,6 +26,7 @@ use std::sync::Arc;
 use rand::RngExt;
 use slint::{ComponentHandle, Model, ModelRc};
 
+use crate::ui::shell::bridge::hold_seek;
 use tunebirch_app::library;
 use tunebirch_app::services::settings::ViewSort;
 use tunebirch_app::services::view_state::ViewStateData;
@@ -231,14 +232,12 @@ fn wire_transport(player: &Player<'_>, state: &AppState) {
     wire_sync!(player, on_cycle_repeat, state, "cycle_repeat", library::queue::queue_cycle_repeat);
 }
 
-/// Hold the slider at the requested position until the backend reports a
-/// matching update (`Player.seek_pending_ms`).
 fn wire_seek(ui: &AppWindow, state: &AppState) {
     let s = state.clone();
     let weak = ui.as_weak();
     ui.global::<Player>().on_seek(move |position_ms| {
         if let Some(ui) = weak.upgrade() {
-            ui.global::<Player>().set_seek_pending_ms(position_ms.max(0));
+            hold_seek(&ui.global::<Player>(), position_ms.max(0));
         }
         let pos = u64::try_from(position_ms.max(0)).unwrap_or(0);
         let ctx = s.playback_ctx();

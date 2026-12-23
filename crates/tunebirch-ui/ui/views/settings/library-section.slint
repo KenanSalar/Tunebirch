@@ -2,6 +2,7 @@ import { Theme } from "../../theme.slint";
 import { SettingsPage } from "../../globals/settings-page.slint";
 import { Dialog, DialogKind } from "../../globals/dialog.slint";
 import { LibrarySettings } from "../../globals/library-settings.slint";
+import { MaterialIcon } from "../../components/material-icon.slint";
 import { SectionCard } from "../../components/settings/section-card.slint";
 import { SectionDivider } from "../../components/settings/section-divider.slint";
 import { SectionButton } from "../../components/settings/section-button.slint";
@@ -108,20 +109,11 @@ export component LibrarySection inherits Rectangle {
             VerticalLayout {
                 alignment: center;
                 spacing: Theme.pad-sm;
-                Rectangle {
+                MaterialIcon {
                     cross-axis-self-alignment: center;
-                    width: 32px;
-                    height: 32px;
-                    Text {
-                        width: 100%;
-                        height: 100%;
-                        text: "folder_open";
-                        font-family: "Material Symbols Rounded";
-                        font-size: 32px;
-                        color: Theme.subtext0;
-                        horizontal-alignment: center;
-                        vertical-alignment: center;
-                    }
+                    name: "folder_open";
+                    icon-size: 32px;
+                    icon-color: Theme.subtext0;
                 }
                 Text {
                     text: @tr("No folders added");

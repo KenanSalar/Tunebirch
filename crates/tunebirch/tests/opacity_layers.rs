@@ -12,7 +12,7 @@
 use std::collections::{BTreeMap, BTreeSet};
 
 use tunebirch_testkit::{
-    MIN_SLINT_SOURCES, UI_DIR, at_own_depth, block_body, head_words, mounted_type, open_braces,
+    ElementHead, MIN_SLINT_SOURCES, UI_DIR, at_own_depth, block_body, element_head, open_braces,
     outside_strings, own_mounts, stripped_sources,
 };
 
@@ -38,26 +38,10 @@ const LAYERED: [(&str, usize); 3] = [
 /// Loose on purpose: below it the walk has stopped finding the bindings it exists to hold.
 const MIN_CHILDLESS: usize = 10;
 
-/// What a block's head declares: the root of a component, or a mount of a type.
-enum Head<'a> {
-    Root { name: &'a str, base: Option<&'a str> },
-    Mount(&'a str),
-}
-
 /// A component's root as the tree declares it.
 struct Root<'a> {
     body: &'a str,
     base: Option<&'a str>,
-}
-
-fn head(src: &str, open: usize) -> Option<Head<'_>> {
-    let words = head_words(src, open);
-    let Some(at) = words.iter().position(|word| *word == "component") else {
-        return mounted_type(src, open).map(Head::Mount);
-    };
-    let name = words.get(at + 1).copied()?;
-    let base = words.iter().position(|word| *word == "inherits");
-    Some(Head::Root { name, base: base.and_then(|at| words.get(at + 1)).copied() })
 }
 
 /// The components the tree declares, and which of them some mount hands children to.
@@ -77,8 +61,8 @@ impl<'a> Declared<'a> {
                     continue;
                 }
                 let Some(body) = block_body(src, open) else { continue };
-                match head(src, open) {
-                    Some(Head::Root { name, base }) => {
+                match element_head(src, open) {
+                    Some(ElementHead::Root { name, base }) => {
                         let earlier = roots.insert(name, Root { body, base });
                         assert!(
                             earlier.is_none(),
@@ -86,7 +70,7 @@ impl<'a> Declared<'a> {
                              one declaration would be read as the other"
                         );
                     }
-                    Some(Head::Mount(kind)) if has_children(body) => {
+                    Some(ElementHead::Mount(kind)) if has_children(body) => {
                         handed_children.insert(kind);
                     }
                     _ => {}
@@ -111,12 +95,12 @@ impl<'a> Declared<'a> {
     fn lays_a_texture(&self, src: &str, at: usize) -> Option<bool> {
         let open = *open_braces(src, at).last()?;
         let own = has_children(block_body(src, open)?);
-        let inherited = match head(src, open)? {
-            Head::Root { name, base } => {
+        let inherited = match element_head(src, open)? {
+            ElementHead::Root { name, base } => {
                 self.handed_children.contains(name)
                     || base.is_some_and(|base| self.brings_children(base))
             }
-            Head::Mount(kind) => self.brings_children(kind),
+            ElementHead::Mount(kind) => self.brings_children(kind),
         };
         Some(own || inherited)
     }

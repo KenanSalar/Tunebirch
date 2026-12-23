@@ -56,6 +56,11 @@ export component HorizontalCardStrip inherits Rectangle {
             clip: true;
 
             sv := ScrollView {
+                // Not on the branch above, for the reason a `HoverButton` is never one.
+                accessible-role: list;
+                accessible-label: root.heading;
+                accessible-item-count: root.rows.length;
+
                 width: 100%;
                 height: 100%;
                 horizontal-scrollbar-policy: always-off;
@@ -68,7 +73,8 @@ export component HorizontalCardStrip inherits Rectangle {
                     spacing: Theme.pad-md;
                     alignment: start;
 
-                    for row in root.rows: EntityCard {
+                    for row[i] in root.rows: EntityCard {
+                        column-index: i;
                         artwork-path: row.artwork_path;
                         cover: root.request-cover(row.artwork_path);
                         title: row.title;

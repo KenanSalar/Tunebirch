@@ -1,6 +1,7 @@
 import { ListView } from "std-widgets.slint";
 import { RadioStationGridRow, RadioStationRow } from "../../models.slint";
 import { CardCell } from "../../components/grid/card-cell.slint";
+import { GridPlaces } from "../../components/grid-geometry.slint";
 import { StationCard } from "station-card.slint";
 
 // `EntityCardGrid`'s contract over `RadioStationGridRow`, its own component because a station card
@@ -12,6 +13,9 @@ export component StationGrid inherits Rectangle {
     // The gap is baked in, a `ListView` laying its delegates back-to-back with no `spacing`.
     in property <length> row-height: 266px;
     in property <length> gap: 20px;
+    property <int> columns: root.rows[0].stations.length;
+    // What a screen reader calls the list, its tab's title.
+    in property <string> spoken-label;
 
     // The repaint token; at `0` Rust answers cache-only, the logo tier being released on a leave
     // because the card lays out off the decoded logo's size.
@@ -59,7 +63,11 @@ export component StationGrid inherits Rectangle {
         // open". The wheel scrolls either way.
         mouse-drag-pan-enabled: false;
 
-        for grid-row in root.rows: Rectangle {
+        accessible-label: root.spoken-label;
+        accessible-item-count: GridPlaces.card-count(root.rows.length, root.columns,
+            root.rows[root.rows.length - 1].stations.length);
+
+        for grid-row[row-idx] in root.rows: Rectangle {
             // A `ListView` delegate needs a fixed height or the virtualization math breaks.
             min-height: root.row-height;
             max-height: root.row-height;
@@ -70,7 +78,7 @@ export component StationGrid inherits Rectangle {
                 spacing: root.gap;
                 alignment: start;
 
-                for station in grid-row.stations: cell := CardCell {
+                for station[col-idx] in grid-row.stations: cell := CardCell {
                     card-width: root.card-width;
                     card-height: root.card-height;
                     scope: root.selection-scope;
@@ -110,6 +118,9 @@ export component StationGrid inherits Rectangle {
                             && !(root.unfavorite-removes && station.uuid != "");
                         homepage-known: station.homepage != "";
                         play-count: root.show-play-count ? station.play_count : 0;
+                        row-index: row-idx;
+                        column-index: col-idx;
+                        columns: root.columns;
                         clicked => { root.station-clicked(station); }
                         play-clicked => { root.play-clicked(station); }
                         favorite-clicked => { root.favorite-clicked(station); }

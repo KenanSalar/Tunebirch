@@ -4,9 +4,8 @@ import { SettingsPage } from "../../globals/settings-page.slint";
 import { Dialog, DialogKind } from "../../globals/dialog.slint";
 import { SectionCard } from "../../components/settings/section-card.slint";
 import { SectionDivider } from "../../components/settings/section-divider.slint";
-import { SettingRow } from "../../components/settings/setting-row.slint";
 import { SettingRowStacked } from "../../components/settings/setting-row-stacked.slint";
-import { ToggleSwitch } from "../../components/settings/toggle-switch.slint";
+import { SettingToggleRow } from "../../components/settings/setting-toggle-row.slint";
 import { ChipGroup } from "../../components/settings/chip-group.slint";
 import { ColorDotGrid } from "../../components/settings/color-dot-grid.slint";
 import { StartAtLoginChips, StartupText } from "../../components/settings/startup-controls.slint";
@@ -126,25 +125,23 @@ export component WindowChromeSection inherits Rectangle {
         // The restart dialog carries the requested value as `target-id: 1|0`.
         // `manual: true` keeps the switch anchored to the persisted value until
         // the new process boots, so cancelling needs no explicit revert.
-        if root.show-native-titlebar: SettingRow {
+        if root.show-native-titlebar: SettingToggleRow {
             icon: "title";
             label: root.native-titlebar-label;
             description: root.native-titlebar-desc;
-            ToggleSwitch {
-                checked: root.native-titlebar;
-                manual: true;
-                toggled(new-value) => {
-                    Dialog.kind = DialogKind.restart-titlebar;
-                    Dialog.target-id = new-value ? 1 : 0;
-                    Dialog.title = @tr("Restart Required");
-                    Dialog.message = new-value
-                        ? @tr("Switching to the native title bar requires restarting Tunebirch. Restart now?")
-                        : @tr("Switching to the custom title bar requires restarting Tunebirch. Restart now?");
-                    Dialog.confirm-label = @tr("Restart");
-                    Dialog.cancel-label = @tr("Cancel");
-                    Dialog.destructive = false;
-                    Dialog.open = true;
-                }
+            checked: root.native-titlebar;
+            manual: true;
+            toggled(new-value) => {
+                Dialog.kind = DialogKind.restart-titlebar;
+                Dialog.target-id = new-value ? 1 : 0;
+                Dialog.title = @tr("Restart Required");
+                Dialog.message = new-value
+                    ? @tr("Switching to the native title bar requires restarting Tunebirch. Restart now?")
+                    : @tr("Switching to the custom title bar requires restarting Tunebirch. Restart now?");
+                Dialog.confirm-label = @tr("Restart");
+                Dialog.cancel-label = @tr("Cancel");
+                Dialog.destructive = false;
+                Dialog.open = true;
             }
         }
 
@@ -152,15 +149,13 @@ export component WindowChromeSection inherits Rectangle {
 
         // KDE-only; greyed out under a custom titlebar, which paints its own decorations. The
         // tint's gate is `WindowChrome.mantle`.
-        if root.show-match-unfocused: SettingRow {
+        if root.show-match-unfocused: SettingToggleRow {
             icon: "tonality";
             label: root.match-unfocused-label;
             description: root.match-unfocused-desc;
             disabled: !Theme.use-native-titlebar;
-            ToggleSwitch {
-                checked <=> Settings.match-unfocused-bg;
-                toggled(v) => { Settings.match-unfocused-bg-changed(v); }
-            }
+            checked <=> Settings.match-unfocused-bg;
+            toggled(v) => { Settings.match-unfocused-bg-changed(v); }
         }
 
         if root.any-above-corner && root.show-corner-radius: SectionDivider {}
@@ -173,17 +168,21 @@ export component WindowChromeSection inherits Rectangle {
             description: root.os-managed-when-native;
             disabled: root.native-titlebar;
 
-            if !root.native-titlebar: ChipGroup {
-                // "Square" is a generic UI label and takes `@tr()`; the rest are
-                // brand names and never do.
-                options: [@tr("Square"), "KDE", "Windows 11", "macOS", "GNOME"];
-                // `manual: true` — `selected-index` is a derived expression, and
-                // a self-write on click would orphan the px-to-preset binding.
-                manual: true;
-                selected-index: px-to-preset(Settings.corner-radius);
-                selected(i) => {
-                    Settings.corner-radius = preset-to-px(i);
-                    Settings.corner-radius-changed(Settings.corner-radius);
+            // Inside the branch here and below, for the reason a `HoverButton` is never one.
+            if !root.native-titlebar: VerticalLayout {
+                ChipGroup {
+                    accessible-label: root.corner-radius-label;
+                    // "Square" is a generic UI label and takes `@tr()`; the rest are
+                    // brand names and never do.
+                    options: [@tr("Square"), "KDE", "Windows 11", "macOS", "GNOME"];
+                    // `manual: true`: `selected-index` is a derived expression, and
+                    // a self-write on click would orphan the px-to-preset binding.
+                    manual: true;
+                    selected-index: px-to-preset(Settings.corner-radius);
+                    selected(i) => {
+                        Settings.corner-radius = preset-to-px(i);
+                        Settings.corner-radius-changed(Settings.corner-radius);
+                    }
                 }
             }
         }
@@ -191,43 +190,37 @@ export component WindowChromeSection inherits Rectangle {
         if root.any-above-window-border && root.show-window-border: SectionDivider {}
 
         // Live in both titlebar modes: the native one still drops its frame for the miniplayer.
-        if root.show-window-border: SettingRow {
+        if root.show-window-border: SettingToggleRow {
             icon: "crop_square";
             label: root.window-border-label;
             description: root.window-border-desc;
-            ToggleSwitch {
-                checked <=> Settings.window-border-shown;
-                toggled(v) => { Settings.window-border-shown-changed(v); }
-            }
+            checked <=> Settings.window-border-shown;
+            toggled(v) => { Settings.window-border-shown-changed(v); }
         }
 
         if root.any-above-border-system && root.show-border-system: SectionDivider {}
 
         // On, no swatch is checked; picking one turns it off, as the accent row's Material You
         // switch does.
-        if root.show-border-system: SettingRow {
+        if root.show-border-system: SettingToggleRow {
             icon: "settings";
             label: root.border-system-label;
             description: root.border-system-desc;
             disabled: !Settings.window-border-shown;
-            ToggleSwitch {
-                checked <=> Settings.window-border-system;
-                toggled(v) => { Settings.window-border-system-changed(v); }
-            }
+            checked <=> Settings.window-border-system;
+            toggled(v) => { Settings.window-border-system-changed(v); }
         }
 
         if root.any-above-border-tint && root.show-border-tint: SectionDivider {}
 
         // Shapes System alone, a picked swatch being that swatch under any palette.
-        if root.show-border-tint: SettingRow {
+        if root.show-border-tint: SettingToggleRow {
             icon: "image";
             label: root.border-tint-label;
             description: root.border-tint-desc;
             disabled: !Settings.window-border-shown || !Settings.window-border-system;
-            ToggleSwitch {
-                checked <=> Settings.window-border-material-you;
-                toggled(v) => { Settings.window-border-material-you-changed(v); }
-            }
+            checked <=> Settings.window-border-material-you;
+            toggled(v) => { Settings.window-border-material-you-changed(v); }
         }
 
         if root.any-above-border-color && root.show-border-color: SectionDivider {}
@@ -239,6 +232,9 @@ export component WindowChromeSection inherits Rectangle {
             description: root.border-color-desc;
             disabled: !Settings.window-border-shown;
             ColorDotGrid {
+                accessible-label: parent.label;
+                accessible-description: parent.description;
+                enabled: !parent.disabled;
                 colors: Settings.accent-colors;
                 labels: Settings.accent-names;
                 selected-index <=> Settings.window-border-color-idx;
@@ -256,13 +252,16 @@ export component WindowChromeSection inherits Rectangle {
             description: root.os-managed-when-native;
             disabled: root.native-titlebar;
 
-            if !root.native-titlebar: ChipGroup {
-                // All three name a desktop, so none takes `@tr()`; the corner-radius chips above
-                // carry the rule.
-                options: ["Windows", "macOS", "KDE"];
-                selected-index <=> Settings.titlebar-button-style;
-                selected(i) => {
-                    Settings.titlebar-button-style-changed(i);
+            if !root.native-titlebar: VerticalLayout {
+                ChipGroup {
+                    accessible-label: root.tb-style-label;
+                    // All three name a desktop, so none takes `@tr()`; the corner-radius chips
+                    // above carry the rule.
+                    options: ["Windows", "macOS", "KDE"];
+                    selected-index <=> Settings.titlebar-button-style;
+                    selected(i) => {
+                        Settings.titlebar-button-style-changed(i);
+                    }
                 }
             }
         }
@@ -277,11 +276,14 @@ export component WindowChromeSection inherits Rectangle {
             description: root.os-managed-when-native;
             disabled: root.native-titlebar;
 
-            if !root.native-titlebar: ChipGroup {
-                options: [@tr("Right"), @tr("Left")];
-                selected-index <=> Settings.titlebar-button-side;
-                selected(i) => {
-                    Settings.titlebar-button-side-changed(i);
+            if !root.native-titlebar: VerticalLayout {
+                ChipGroup {
+                    accessible-label: root.tb-side-label;
+                    options: [@tr("Right"), @tr("Left")];
+                    selected-index <=> Settings.titlebar-button-side;
+                    selected(i) => {
+                        Settings.titlebar-button-side-changed(i);
+                    }
                 }
             }
         }
@@ -290,38 +292,34 @@ export component WindowChromeSection inherits Rectangle {
 
         // Boot reads it once to skip `tray_bridge::install`, so it takes the Native Title Bar
         // row's restart dialog.
-        if root.show-tray-icon: SettingRow {
+        if root.show-tray-icon: SettingToggleRow {
             icon: "dock_to_right";
             label: root.tray-icon-label;
             description: root.tray-icon-desc;
-            ToggleSwitch {
-                checked: Settings.tray-enabled;
-                manual: true;
-                toggled(new-value) => {
-                    Dialog.kind = DialogKind.restart-tray;
-                    Dialog.target-id = new-value ? 1 : 0;
-                    Dialog.title = @tr("Restart Required");
-                    Dialog.message = @tr("Changing the system tray icon requires restarting Tunebirch. Restart now?");
-                    Dialog.confirm-label = @tr("Restart");
-                    Dialog.cancel-label = @tr("Cancel");
-                    Dialog.destructive = false;
-                    Dialog.open = true;
-                }
+            checked: Settings.tray-enabled;
+            manual: true;
+            toggled(new-value) => {
+                Dialog.kind = DialogKind.restart-tray;
+                Dialog.target-id = new-value ? 1 : 0;
+                Dialog.title = @tr("Restart Required");
+                Dialog.message = @tr("Changing the system tray icon requires restarting Tunebirch. Restart now?");
+                Dialog.confirm-label = @tr("Restart");
+                Dialog.cancel-label = @tr("Cancel");
+                Dialog.destructive = false;
+                Dialog.open = true;
             }
         }
 
         if root.any-above-close-to-tray && root.show-close-to-tray: SectionDivider {}
 
         // Greyed out with no tray icon up, where it would do nothing.
-        if root.show-close-to-tray: SettingRow {
+        if root.show-close-to-tray: SettingToggleRow {
             icon: "move_to_inbox";
             label: StartupText.close-to-tray-label;
             description: StartupText.close-to-tray-desc;
             disabled: !Settings.tray-active;
-            ToggleSwitch {
-                checked <=> Settings.close-to-tray;
-                toggled(v) => { Settings.close-to-tray-changed(v); }
-            }
+            checked <=> Settings.close-to-tray;
+            toggled(v) => { Settings.close-to-tray-changed(v); }
         }
 
         if root.any-above-start-at-login && root.show-start-at-login: SectionDivider {}

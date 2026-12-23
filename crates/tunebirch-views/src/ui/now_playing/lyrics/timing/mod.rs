@@ -22,6 +22,7 @@ use super::sheet::{self, Shown, playing_track};
 use super::{LyricsUi, NowPlayingState, follow};
 use crate::ui::callbacks::macros::spawn_logged_sync;
 use crate::ui::model_diff;
+use crate::ui::shell::bridge::hold_seek;
 use crate::ui::undo::{Removal, UndoWindow};
 use crate::ui::util::{index_as_i32, len_as_i32, spawn_on_ui};
 use rows::Listed;
@@ -390,7 +391,7 @@ impl TimingUi {
         let Some(at_ms) = at_ms else { return };
         let song_ms = millis(at_ms);
         ly.clock.jump_to(song_ms, Instant::now());
-        ui.global::<Player>().set_seek_pending_ms(song_ms);
+        hold_seek(&ui.global::<Player>(), song_ms);
 
         let s = self.state.clone();
         let ctx = s.playback_ctx();

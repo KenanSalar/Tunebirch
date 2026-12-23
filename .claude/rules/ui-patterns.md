@@ -27,14 +27,16 @@ Paths are under `crates/tunebirch-ui/ui/components/` unless stated.
 - **Pills and chips.** `ActionPill` holding `PillButton`s and `PillDivider`s, `IconButton` outside
   a chip, `SortPillRow` for a row of sort pills. `MetaChip`/`MetaChipStrip` state a fact,
   `FilledChip` is the clickable pill, `QualityChip` the bar's verdict over `GradeDot`.
+  `HoverButton` stands in, for a screen reader, for a button drawn only under the pointer.
 - **Inputs.** `FieldFrame` under `LabeledInput`, `ControlledInput` and `MultilineInput`, and
   `NumberInput` for a number sent on Enter or focus loss, never per keystroke;
   `RemoveRowButton` closes an editor's row; `dialog/selectable-picker.slint` is the toolkit both
   picker dialogs wire up, `dialog/pick-list.slint`'s `PickList` a single pick behind a search box
   (Find Headphones, Find Lyrics), and `dialog/toolbar-chip.slint` an action over a dialog's list.
   `HoldTouchArea` for a press whose hold differs from its click, `ProgressTrace` for how far a hold
-  or a countdown has got, traced round a circle or a pill, `SliderPointer` under every slider,
-  `EdgeResizeHandle` for a resizable edge.
+  or a countdown has got, traced round a circle or a pill, `SliderPointer` under every slider for
+  its drag and `SpokenSlider` round it for a screen reader (`RatingSlider` round a `StarRating` that
+  is always mounted), `EdgeResizeHandle` for a resizable edge.
 - **Grids.** `EntityCard` inside `grid/card-cell.slint`'s `CardCell`, in a chunked `ListView` sized
   by `GridGeometry` and `GridColumnsSync`. `HorizontalCardStrip`, panel included, for every
   short set, `EntityCardGrid` otherwise. `CardFavoriteButton` is a card's heart,
@@ -54,13 +56,14 @@ Paths are under `crates/tunebirch-ui/ui/components/` unless stated.
 - **Rounded edges.** `EdgeOutline` strokes inside a rounded clip; `RoundedFrame` rounds a panel
   without one, only over an opaque fill of exactly its `ground`; `TuckedFill` fills under a host's
   own rounded stroke.
-- **Settings.** `SectionCard`, `SettingRow`, `ChipGroup` for a short preset set and `ChoiceList`
-  for a long one, `ColorDotGrid`, `SettingSlider`, `PreampSlider`, `JobProgress` for a background
-  job's bar, status and one action (`ScanProgress` and `RgMeasureProgress` bind it),
-  `HeardDeviceRow` heading a card whose settings each device keeps (`HeardDeviceText` for a
-  dialog's own row), and per effect a `settings/*-controls.slint` plus a `*Text` global shared by
-  its card and its dialog. `ParametricBands` is the equalizer's band list, card and dialog alike,
-  and `Dialog.open-parametric-import` the one import of a parametric file, its destination the
+- **Settings.** `SectionCard`, `SettingRow`, `SettingToggleRow` for a row whose control is a switch,
+  `ChipGroup` for a short preset set and `ChoiceList` for a long one, `ColorDotGrid`,
+  `SettingSlider`, `PreampSlider`, `JobProgress` for a background job's bar, status and one action
+  (`ScanProgress` and `RgMeasureProgress` bind it), `HeardDeviceRow` heading a card whose settings
+  each device keeps (`HeardDeviceText` for a dialog's own row), and per effect a
+  `settings/*-controls.slint` plus a `*Text` global shared by its card and its dialog.
+  `ParametricBands` is the equalizer's band list, card and dialog alike, and
+  `Dialog.open-parametric-import` the one import of a parametric file, its destination the
   headphone correction or those bands.
 
 ## Contracts
@@ -75,9 +78,57 @@ Paths are under `crates/tunebirch-ui/ui/components/` unless stated.
   on a card fills with `Theme.card-control` / `card-control-hover`. Card-only controls default to
   the pair; `FilledChip` and `SliderTrack` take it from a card host, `SearchBar` and `EntityCard`
   through `on-card`.
+- **A control states its role, enabled state and press in its component**, and the mount adds what
+  the component can't know: the name, and for an `IconButton` whether it toggles. An `IconButton` or
+  a `PillButton` without text is named by its `tooltip-text`; one with no tooltip, or whose tooltip
+  words a state (Repeat excepted, below) or a hold, takes an `accessible-label`. A `Text` or an
+  `Image` inside a named control is `accessible-role: none`, as `MaterialIcon` and `Tooltip` already
+  are.
+- **A control a screen reader can focus holds that focus itself**: the element carrying a role
+  Slint offers focus on takes a `ScreenReaderFocus` as its first child
+  (`screen-reader-focus.slint`, `screen_reader.rs`).
+- **A text field is named through `spoken-label`**, on `SingleLineInput`, `MultilineInput` and what
+  wraps them, `LabeledInput` passing its caption. So is a `TrackList`, an `EntityCardGrid` and a
+  `StationGrid`, by its tab's title or its detail's name.
+- **A row is a `list-item` on its own root and says everything in it**: a label, a description, its
+  `accessible-item-index` and its press, every `Text` inside silent. Its list says the count
+  (`accessible-item-count`), `ListView` being a `list` already and a plain layout taking the role. A
+  list mixing headers with rows gives no places. A track is worded by `TrackSpeech`, any other pair
+  by `SpokenText.joined`.
+- **A row is selectable only while it is selected**, a tab always (`slint-pitfalls.md`'s
+  Accessibility). A row whose click ticks it is a `checkbox` instead.
+- **A card's place is `EntityCard`'s own**, off the `row-index`, `column-index` and `columns` every
+  grid passes, and the grid's count is `GridPlaces.card-count`.
+- **A button mounted only under the pointer owes an always-mounted `HoverButton`** carrying its name,
+  state and press, hidden through `visible`, the drawn one then being built of parts with no role,
+  never an `IconButton` (`slint-pitfalls.md`'s Accessibility).
+- **Each part of the window is an area with a name**, Orca calling every kind a landmark: the sidebar
+  `navigation`, the content panel `main` by its page, the queue panel `complementary`, the player bar
+  and the miniplayer a `region`, a modal's card a `region` by its title. The title bar's
+  `window-title-bar` has none.
+- **A modal is announced by its `DialogHeader`'s title**, a live region, and a notice by its card's
+  title, which says the message too. One live region each (`slint-pitfalls.md`'s Accessibility).
+- **What happens on its own and raises no card is announced through `LiveAnnouncer`**, which spaces
+  it from the notices, never through a live region of its own.
+- **A menu entry is a button, and one that ends its menu closes it from its own handler**, acting
+  first, whatever the popup's close policy (`slint-pitfalls.md`'s Accessibility). A ticked entry and
+  one opening a flyout are toggles. One worded as its next action is a toggle only under an
+  `accessible-label` that names the state.
+- **A control named for what is playing takes `Player.spoken-source`**, never the drawn `source-*`
+  strings, which carry direction marks and "Unknown artist".
+- **Whatever a click does is bound to `accessible-action-default` too**, behind the same enabled
+  test. A `SettingRow`'s `disabled` stops only the pointer, so the control in it tests that
+  condition itself.
+- **A toggle keeps one name and says its state through `accessible-checkable` and
+  `accessible-checked`**, and so does what one click opens and the next closes, never
+  `accessible-expanded` (`slint-pitfalls.md`'s Accessibility). Repeat has a mode to say as well, so
+  its tooltip stays its name and it is checked while on. A heart's name is "In Favorites", several
+  catalogs translating "Favorite" as the action. A button drawn as its next action (Play and Pause,
+  the sidebar's Expand and Collapse) is named for it and carries no state.
 - **Sorting** goes through `next_sort`, `persist_view_sort` and `persisted_sort`, and a view whose
   natural order is a synthetic field (`"position"`) through `next_sort_with_natural`. Where the
-  order *is* the page, `sortable: false` instead.
+  order *is* the page, `sortable: false` instead. A sorted control's arrow and its spoken
+  description are `SortDirection`'s.
 - **Anything painting on a hero reads `HeroBackdrop`, never `Theme.*`.**
 - **`ActionPill` and `SearchBar` inside a hero keep `Theme.floating-chrome-bg`**, safe only because
   the backdrop is pinned; a translucent placeholder's fill has to be a hero token.
@@ -103,9 +154,9 @@ Paths are under `crates/tunebirch-ui/ui/components/` unless stated.
   keeping a confirmation only where undo doesn't cover it.
 - **A leave shrinks the grid tier to proxies** (`hand_back_covers`), and a prewarm is guarded ahead
   of its decode, on `section_active()` or `SectionState::grid_on_screen`.
-- **`ShortcutScope` is the only `FocusScope`**; put new keys there. **A `changed` mirror on each
-  view-mounting branch selector regrabs focus**, Slint not handing it back when the focused item is
-  destroyed; one unmounting a composite view also owes `CompositeScroll.reset()`.
+- **`ShortcutScope` is the only `FocusScope` that handles keys**; put new keys there. **A `changed`
+  mirror on each view-mounting branch selector regrabs focus**, Slint not handing it back when the
+  focused item is destroyed; one unmounting a composite view also owes `CompositeScroll.reset()`.
 - **A new detail view** is a `view_id::*` const, `set_last_detail_id` on open and close, and a seed
   fn.
 
@@ -161,5 +212,10 @@ tests pin its own copy, so a fourth tabbed page owes the same tests.
 - **A row's label and description are declared once**, read by both the row and `row-visible`, or a
   reworded description stops matching its own row; a toggle whose sub-rows hang off it owes each
   sub-row's pair. Nothing enforces this.
+- **The same pair names the row's control.** `SettingToggleRow` wires its switch to the row. A
+  picker or a slider takes `accessible-label` and any `accessible-description` from the pair, at
+  its mount or, as `EqPresetPicker` does, in its own component, plus `enabled: !parent.disabled`
+  where it stays mounted while the row is `disabled`. A button keeps its own label. The welcome
+  card's rows spell theirs too, switches included.
 - **Geometry is `SettingsPage`'s and nothing in a card measures**: the view publishes `body-avail`,
   the global derives `card-w`, and controls wrap at their drawn width.

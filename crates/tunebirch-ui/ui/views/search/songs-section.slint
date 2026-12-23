@@ -2,6 +2,7 @@ import { Theme } from "../../theme.slint";
 import { Player } from "../../globals/player.slint";
 import { Search } from "../../globals/search.slint";
 import { ActionPill } from "../../components/action-pill.slint";
+import { ScreenReaderFocus } from "../../components/screen-reader-focus.slint";
 import { ColumnTogglePopup } from "../../components/track-list/column-toggle-popup.slint";
 import { TrackList } from "../../components/track-list/track-list.slint";
 
@@ -82,6 +83,10 @@ export component SongsSection inherits VerticalLayout {
             border-width: 1px;
             border-color: Theme.surface2;
             animate background { duration: Theme.dur-fast; easing: ease-in-out; enabled: !Theme.recoloring; }
+            accessible-role: button;
+            accessible-label: show-more-label.text;
+            accessible-action-default => { show-more-touch.clicked(); }
+            ScreenReaderFocus {}
             show-more-label := Text {
                 x: (parent.width - self.width) / 2;
                 y: (parent.height - self.height) / 2;
@@ -91,6 +96,7 @@ export component SongsSection inherits VerticalLayout {
                 color: Theme.text;
                 font-size: Theme.font-size-sm;
                 font-weight: 600;
+                accessible-role: none;
             }
             show-more-touch := TouchArea {
                 mouse-cursor: pointer;

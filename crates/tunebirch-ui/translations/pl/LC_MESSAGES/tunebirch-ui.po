@@ -11,17 +11,20 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=3; plural=(n==1 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
 
-#: ui/app-window.slint ui/layout/sidebar.slint
+#: ui/app-window.slint ui/components/search-bar.slint ui/layout/sidebar.slint
 #: ui/views/settings/settings-nav.slint
 msgid "Search"
 msgstr "Szukaj"
 
-#: ui/app-window.slint ui/layout/sidebar.slint ui/views/radio-view.slint
+#: ui/app-window.slint ui/components/grid/browse-card-grid.slint
+#: ui/layout/sidebar.slint ui/views/radio-view.slint
+#: ui/views/radio/browse-tab.slint
 msgid "Browse"
 msgstr "Przeglądaj"
 
 #: ui/app-window.slint ui/layout/sidebar.slint ui/views/favorites-view.slint
-#: ui/views/radio-view.slint ui/views/settings/undo-section.slint
+#: ui/views/radio-view.slint ui/views/radio/kept-stations-tab.slint
+#: ui/views/settings/undo-section.slint
 msgid "Favorites"
 msgstr "Ulubione"
 
@@ -30,11 +33,12 @@ msgid "My Library"
 msgstr "Moja biblioteka"
 
 #: ui/app-window.slint ui/layout/sidebar.slint ui/views/radio-view.slint
-#: ui/views/recently-played-view.slint
+#: ui/views/radio/kept-stations-tab.slint ui/views/recently-played-view.slint
 msgid "Recently Played"
 msgstr "Ostatnio odtwarzane"
 
 #: ui/app-window.slint ui/layout/sidebar.slint
+#: ui/views/settings/settings-nav.slint
 msgid "Settings"
 msgstr "Ustawienia"
 
@@ -43,6 +47,12 @@ msgstr "Ustawienia"
 #: ui/views/settings/radio-section.slint
 msgid "Radio"
 msgstr "Radio"
+
+#. Translators: on the copy that is the current track, playing or paused.
+#: ui/app-window.slint ui/components/dialog/duplicate-row.slint
+#: ui/layout/now-playing-bar.slint
+msgid "Now Playing"
+msgstr "Teraz odtwarzane"
 
 #: ui/components/caption-buttons.slint
 #: ui/components/macos-titlebar-cluster.slint
@@ -60,7 +70,9 @@ msgid "Restore"
 msgstr "Przywróć"
 
 #: ui/components/caption-buttons.slint
+#: ui/components/dialog/notification-card.slint
 #: ui/components/macos-titlebar-cluster.slint
+#: ui/views/queue-panel/queue-panel.slint
 #: ui/views/settings/duplicates-section.slint
 msgid "Close"
 msgstr "Zamknij"
@@ -143,6 +155,11 @@ msgstr "Nazwą i strumieniem tej stacji zarządza katalog. Pola, których katalo
 msgid "Checking the stream…"
 msgstr "Sprawdzanie strumienia…"
 
+#. Translators: what goes between two credited artists, such as & or feat.
+#: ui/components/dialog/credit-editor.slint
+msgid "Joining phrase"
+msgstr "Tekst łączący"
+
 #: ui/components/dialog/credit-editor.slint
 #: ui/components/dialog/name-list-editor.slint ui/globals/dialog.slint
 #: ui/views/radio/tab-pills.slint
@@ -195,6 +212,8 @@ msgstr "Dodaj opis…"
 
 #: ui/components/dialog/dialog.slint
 #: ui/components/onboarding/onboarding-overlay.slint ui/views/browse-view.slint
+#: ui/views/my-library-view.slint ui/views/now-playing-view.slint
+#: ui/views/radio-view.slint
 msgid "Back"
 msgstr "Wstecz"
 
@@ -215,11 +234,15 @@ msgid "Connect"
 msgstr "Połącz"
 
 #: ui/components/dialog/dialog.slint
+#: ui/components/onboarding/onboarding-overlay.slint
 msgid "Continue"
 msgstr "Dalej"
 
-#: ui/components/dialog/dialog.slint ui/components/dialog/tag-editor-body.slint
+#: ui/components/dialog/dialog.slint
+#: ui/components/dialog/remove-row-button.slint
+#: ui/components/dialog/tag-editor-body.slint
 #: ui/components/settings/folder-row.slint ui/globals/dialog.slint
+#: ui/views/radio/station-card.slint ui/views/search/recent-searches.slint
 #: ui/views/settings/library-section.slint
 msgid "Remove"
 msgstr "Usuń"
@@ -272,10 +295,15 @@ msgstr[0] "{n} kopia"
 msgstr[1] "{n} kopie"
 msgstr[2] "{n} kopii"
 
-#. Translators: on the copy that is the current track, playing or paused.
 #: ui/components/dialog/duplicate-row.slint
-msgid "Now Playing"
-msgstr "Teraz odtwarzane"
+#: ui/components/dialog/headphone-picker-body.slint
+#: ui/components/dialog/kept-out-body.slint
+#: ui/components/grid/entity-card.slint
+#: ui/components/track-list/track-list-row.slint
+#: ui/views/queue-panel/queue-row.slint ui/views/radio/browse-tab.slint
+#: ui/views/radio/facet-chip.slint
+msgid "Loading…"
+msgstr "Wczytywanie…"
 
 #: ui/components/dialog/duplicate-row.slint
 msgid "From a cue sheet"
@@ -285,6 +313,41 @@ msgstr "Z pliku CUE"
 #: ui/components/dialog/duplicate-row.slint
 msgid "Added {}"
 msgstr "Dodano {}"
+
+#: ui/components/dialog/duplicate-row.slint
+#: ui/components/grid/entity-card.slint ui/components/station-facts.slint
+#: ui/globals/hero-chips.slint
+msgid "{n} play"
+msgid_plural "{n} plays"
+msgstr[0] "{n} odtworzenie"
+msgstr[1] "{n} odtworzenia"
+msgstr[2] "{n} odtworzeń"
+
+#. Translators: a copy's rating, as a screen reader says it
+#: ui/components/dialog/duplicate-row.slint
+msgid "{n} star"
+msgid_plural "{n} stars"
+msgstr[0] "{n} gwiazdka"
+msgstr[1] "{n} gwiazdki"
+msgstr[2] "{n} gwiazdek"
+
+#. Translators: a state, not an action
+#: ui/components/dialog/duplicate-row.slint
+#: ui/components/dialog/smart-playlist-editor-body.slint
+#: ui/components/grid/card-favorite-button.slint
+#: ui/components/mini-player/mini-controls.slint
+#: ui/components/now-playing/overflow-menu.slint
+#: ui/components/track-list/track-list-row.slint
+#: ui/layout/now-playing-bar.slint ui/views/now-playing-view.slint
+msgid "In Favorites"
+msgstr "W ulubionych"
+
+#: ui/components/dialog/duplicate-row.slint ui/views/my-library-view.slint
+msgid "{n} playlist"
+msgid_plural "{n} playlists"
+msgstr[0] "{n} playlista"
+msgstr[1] "{n} playlisty"
+msgstr[2] "{n} playlist"
 
 #: ui/components/dialog/duplicate-row.slint
 #: ui/components/dialog/kept-out-body.slint
@@ -405,12 +468,6 @@ msgstr "Kilka playlist zapisuje się jako jeden plik .zip, który możesz zaimpo
 #: ui/components/dialog/headphone-picker-body.slint
 msgid "Find a model…"
 msgstr "Znajdź model…"
-
-#: ui/components/dialog/headphone-picker-body.slint
-#: ui/components/dialog/kept-out-body.slint ui/views/radio/browse-tab.slint
-#: ui/views/radio/facet-chip.slint
-msgid "Loading…"
-msgstr "Wczytywanie…"
 
 #: ui/components/dialog/headphone-picker-body.slint
 msgid "Couldn't reach AutoEq"
@@ -598,6 +655,11 @@ msgstr "Wklej profil parametrycznego EQ w postaci, w jakiej zapisuje go AutoEq, 
 msgid "Choose File…"
 msgstr "Wybierz plik…"
 
+#. Translators: the box a parametric EQ profile is pasted into
+#: ui/components/dialog/parametric-import-body.slint
+msgid "Profile"
+msgstr "Profil"
+
 #: ui/components/dialog/parametric-import-body.slint
 msgid "The file couldn't be read."
 msgstr "Nie udało się odczytać pliku."
@@ -646,6 +708,7 @@ msgstr[1] "{n} wiersze nie zostaną użyte:"
 msgstr[2] "{n} wierszy nie zostanie użytych:"
 
 #: ui/components/dialog/playlist-mosaic-picker.slint
+#: ui/components/now-playing/now-playing-cover.slint
 msgid "No artwork"
 msgstr "Brak okładki"
 
@@ -654,7 +717,7 @@ msgid "{} / 4 selected"
 msgstr "Zaznaczono: {} / 4"
 
 #: ui/components/dialog/playlist-mosaic-picker.slint
-#: ui/views/queue-panel/queue-panel.slint
+#: ui/components/search-bar.slint ui/views/queue-panel/queue-panel.slint
 #: ui/views/settings/headphones-section.slint
 msgid "Clear"
 msgstr "Wyczyść"
@@ -670,6 +733,11 @@ msgstr "Dodaj utwory do tej playlisty, aby wybrać okładkę."
 #: ui/components/dialog/playlist-mosaic-picker.slint
 msgid "Select up to 4 tracks"
 msgstr "Zaznacz maksymalnie 4 utwory"
+
+#. Translators: {} numbers a cover offered as a playlist's artwork
+#: ui/components/dialog/playlist-mosaic-picker.slint
+msgid "Cover {}"
+msgstr "Okładka {}"
 
 #: ui/components/dialog/playlist-picker.slint
 msgid "Already added"
@@ -706,6 +774,10 @@ msgid "Find your token on your ListenBrainz profile settings page."
 msgstr "Token znajdziesz na stronie ustawień swojego profilu ListenBrainz."
 
 #: ui/components/dialog/selectable-picker.slint
+msgid "{} selected"
+msgstr "Zaznaczono: {}"
+
+#: ui/components/dialog/selectable-picker.slint
 #: ui/components/grid/card-context-menu.slint
 #: ui/components/grid/station-context-menu.slint
 #: ui/components/text-edit-menu.slint
@@ -713,9 +785,20 @@ msgstr "Token znajdziesz na stronie ustawień swojego profilu ListenBrainz."
 msgid "Select all"
 msgstr "Zaznacz wszystko"
 
-#: ui/components/dialog/selectable-picker.slint
-msgid "{} selected"
-msgstr "Zaznaczono: {}"
+#. Translators: what a smart playlist rule compares with
+#: ui/components/dialog/smart-playlist-editor-body.slint
+msgid "Value"
+msgstr "Wartość"
+
+#. Translators: what a smart playlist rule looks at, such as Artist or Year
+#: ui/components/dialog/smart-playlist-editor-body.slint
+msgid "Field"
+msgstr "Pole"
+
+#. Translators: how a smart playlist rule compares, such as contains
+#: ui/components/dialog/smart-playlist-editor-body.slint
+msgid "Condition"
+msgstr "Warunek"
 
 #: ui/components/dialog/smart-playlist-editor-body.slint
 msgid "value"
@@ -811,7 +894,8 @@ msgid "Bitrate (kbps)"
 msgstr "Przepływność (kb/s)"
 
 #: ui/components/dialog/smart-playlist-editor-body.slint
-#: ui/components/rating-menu-row.slint ui/settings.slint
+#: ui/components/rating-menu-row.slint ui/components/rating-slider.slint
+#: ui/settings.slint
 msgid "Rating"
 msgstr "Ocena"
 
@@ -826,14 +910,6 @@ msgstr "Pominięcia"
 #: ui/components/dialog/smart-playlist-editor-body.slint
 msgid "Date added"
 msgstr "Data dodania"
-
-#: ui/components/dialog/smart-playlist-editor-body.slint
-#: ui/components/mini-player/mini-controls.slint
-#: ui/components/now-playing/overflow-menu.slint
-#: ui/layout/now-playing-bar.slint
-#: ui/views/settings/overflow-menu-section.slint
-msgid "Favorite"
-msgstr "Ulubione"
 
 #: ui/components/dialog/smart-playlist-editor-body.slint
 msgid "File size (bytes)"
@@ -969,12 +1045,21 @@ msgid "Limit to"
 msgstr "Ogranicz do"
 
 #: ui/components/dialog/smart-playlist-editor-body.slint
+msgid "Number of tracks"
+msgstr "Liczba utworów"
+
+#: ui/components/dialog/smart-playlist-editor-body.slint
 msgid "N"
 msgstr "N"
 
 #: ui/components/dialog/smart-playlist-editor-body.slint
 msgid "tracks by"
 msgstr "utworów, wybierając"
+
+#. Translators: a smart playlist's sort order, such as most played
+#: ui/components/dialog/smart-playlist-editor-body.slint
+msgid "Order"
+msgstr "Kolejność"
 
 #: ui/components/dialog/tag-editor-body.slint ui/settings.slint
 msgid "Arranger"
@@ -1032,12 +1117,20 @@ msgstr "Plik CUE tego utworu to lista utworów zapisana w jego pliku FLAC, któr
 msgid "Changes are saved to the cue sheet, where album, album artist, disc and barcode apply to every track it lists. Fields a cue sheet can't hold are read-only."
 msgstr "Zmiany są zapisywane w pliku CUE, w którym album, wykonawca albumu, płyta i kod kreskowy dotyczą każdego wymienionego w nim utworu. Pola, których plik CUE nie może przechowywać, są tylko do odczytu."
 
+#. Translators: a part of the tag editor, such as Credits or Lyrics
+#: ui/components/dialog/tag-editor-body.slint
+msgid "Section"
+msgstr "Sekcja"
+
 #: ui/components/dialog/tag-editor-body.slint ui/settings.slint
 msgid "Details"
 msgstr "Szczegóły"
 
 #: ui/components/dialog/tag-editor-body.slint
-#: ui/components/now-playing/lyrics-menu.slint ui/settings.slint
+#: ui/components/now-playing/lyrics-menu.slint
+#: ui/components/now-playing/lyrics-panel.slint
+#: ui/components/now-playing/timing-editor/timing-editor.slint
+#: ui/components/now-playing/timing-editor/timing-row.slint ui/settings.slint
 #: ui/views/now-playing-view.slint ui/views/settings-view.slint
 #: ui/views/settings/lyrics-section.slint
 #: ui/views/settings/pages/lyrics-page.slint
@@ -1187,10 +1280,21 @@ msgstr "Zmodyfikowano"
 msgid "BLAKE3"
 msgstr "BLAKE3"
 
+#: ui/components/grid/album-grid.slint ui/views/my-library-view.slint
+#: ui/views/my-library/artist-detail.slint ui/views/my-library/tab-pills.slint
+#: ui/views/search-view.slint
+msgid "Albums"
+msgstr "Albumy"
+
 #: ui/components/grid/album-grid.slint
 #: ui/components/track-list/track-list-row.slint ui/globals/player.slint
 msgid "Unknown artist"
 msgstr "Nieznany wykonawca"
+
+#: ui/components/grid/artist-grid.slint ui/views/my-library-view.slint
+#: ui/views/search-view.slint ui/views/settings/artists-section.slint
+msgid "Artists"
+msgstr "Wykonawcy"
 
 #: ui/components/grid/artist-grid.slint ui/globals/hero-chips.slint
 #: ui/globals/search.slint ui/views/my-library-view.slint
@@ -1212,12 +1316,14 @@ msgstr "Wykonawca - Album"
 #: ui/components/grid/station-context-menu.slint
 #: ui/components/now-playing/play-button.slint
 #: ui/components/track-list/track-context-menu.slint
-#: ui/views/radio/tab-pills.slint
+#: ui/views/radio/station-card.slint ui/views/radio/tab-pills.slint
 msgid "Play"
 msgstr "Odtwórz"
 
 #: ui/components/grid/card-context-menu.slint
-#: ui/components/now-playing/overflow-menu.slint ui/views/favorites-view.slint
+#: ui/components/mini-player/mini-controls.slint
+#: ui/components/now-playing/overflow-menu.slint
+#: ui/layout/now-playing-bar.slint ui/views/favorites-view.slint
 #: ui/views/my-library/tab-pills.slint ui/views/recently-played-view.slint
 #: ui/views/settings/overflow-menu-section.slint
 msgid "Shuffle"
@@ -1332,11 +1438,33 @@ msgstr "Usuń playlisty ({})"
 msgid "Delete Playlist"
 msgstr "Usuń playlistę"
 
+#: ui/components/grid/genre-grid.slint ui/views/my-library-view.slint
+msgid "Genres"
+msgstr "Gatunki"
+
+#: ui/components/grid/playlist-grid.slint ui/views/my-library-view.slint
+#: ui/views/settings/undo-section.slint
+msgid "Playlists"
+msgstr "Playlisty"
+
 #: ui/components/grid/playlist-grid.slint
 msgid "0 tracks"
 msgstr "0 utworów"
 
+#: ui/components/grid/playlist-grid.slint ui/views/my-library/tab-pills.slint
+msgid "Delete playlist"
+msgstr "Usuń playlistę"
+
+#: ui/components/grid/playlist-grid.slint ui/views/my-library/tab-pills.slint
+msgid "Edit artwork"
+msgstr "Edytuj okładkę"
+
+#: ui/components/grid/playlist-grid.slint ui/views/my-library/tab-pills.slint
+msgid "Rename"
+msgstr "Zmień nazwę"
+
 #: ui/components/grid/station-context-menu.slint
+#: ui/views/radio/station-card.slint
 msgid "Open Website"
 msgstr "Otwórz stronę internetową"
 
@@ -1353,6 +1481,11 @@ msgstr "Usuń z ostatnio odtwarzanych ({})"
 msgid "Remove from Recently Played"
 msgstr "Usuń z ostatnio odtwarzanych"
 
+#. Translators: read out for a scan the user started, for screen readers
+#: ui/components/live-announcer.slint
+msgid "Library scan finished"
+msgstr "Skanowanie biblioteki zakończone"
+
 #: ui/components/mini-player/mini-captions.slint
 msgid "Full Player"
 msgstr "Pełny odtwarzacz"
@@ -1366,6 +1499,16 @@ msgstr "Pokaż następne"
 #: ui/views/settings/lyrics-section.slint
 msgid "Show lyrics"
 msgstr "Pokaż tekst"
+
+#: ui/components/mini-player/mini-controls.slint ui/globals/player.slint
+#: ui/layout/now-playing-bar.slint
+msgid "Previous"
+msgstr "Poprzedni"
+
+#: ui/components/mini-player/mini-controls.slint ui/globals/player.slint
+#: ui/layout/now-playing-bar.slint
+msgid "Next"
+msgstr "Następny"
 
 #: ui/components/mini-player/mini-controls.slint
 #: ui/components/now-playing/overflow-menu.slint
@@ -1389,6 +1532,18 @@ msgid "Album Backdrop: on"
 msgstr "Tło z albumu: wł."
 
 #: ui/components/mini-player/mini-controls.slint
+#: ui/views/settings/mini-player-section.slint
+msgid "Album Backdrop"
+msgstr "Tło z albumu"
+
+#: ui/components/mini-player/mini-controls.slint
+#: ui/components/now-playing/overflow-menu.slint
+#: ui/layout/now-playing-bar.slint
+#: ui/views/settings/overflow-menu-section.slint
+msgid "Favorite"
+msgstr "Ulubione"
+
+#: ui/components/mini-player/mini-controls.slint
 #: ui/components/now-playing/overflow-menu.slint
 #: ui/layout/now-playing-bar.slint
 msgid "Unfavorite"
@@ -1403,21 +1558,6 @@ msgstr "Losowo: wył."
 #: ui/layout/now-playing-bar.slint
 msgid "Shuffle: on"
 msgstr "Losowo: wł."
-
-#: ui/components/mini-player/mini-controls.slint
-#: ui/layout/now-playing-bar.slint
-msgid "Repeat: off"
-msgstr "Powtarzanie: wył."
-
-#: ui/components/mini-player/mini-controls.slint
-#: ui/layout/now-playing-bar.slint
-msgid "Repeat: one"
-msgstr "Powtarzanie: jeden utwór"
-
-#: ui/components/mini-player/mini-controls.slint
-#: ui/layout/now-playing-bar.slint
-msgid "Repeat: all"
-msgstr "Powtarzanie: wszystkie"
 
 #: ui/components/now-playing/flyout-presets.slint
 #: ui/components/now-playing/overflow-menu.slint
@@ -1462,6 +1602,16 @@ msgstr "Lustrzane"
 msgid "Waveform"
 msgstr "Fala"
 
+#. Translators: a stepper's minus button, for the speed or the sleep timer
+#: ui/components/now-playing/flyout-stepper.slint
+msgid "Decrease"
+msgstr "Zmniejsz"
+
+#. Translators: a stepper's plus button, for the speed or the sleep timer
+#: ui/components/now-playing/flyout-stepper.slint
+msgid "Increase"
+msgstr "Zwiększ"
+
 #. Translators: lyrics timing; {} is seconds, each line lit that much sooner.
 #: ui/components/now-playing/lyrics-menu.slint
 msgid "{} s earlier"
@@ -1481,6 +1631,16 @@ msgstr "Jak w zapisie"
 #: ui/views/settings/lyrics-section.slint
 msgid "Show romanization"
 msgstr "Pokaż latynizację"
+
+#: ui/components/now-playing/lyrics-menu.slint
+#: ui/components/now-playing/timing-editor/step-button.slint
+msgid "Earlier"
+msgstr "Wcześniej"
+
+#: ui/components/now-playing/lyrics-menu.slint
+#: ui/components/now-playing/timing-editor/step-button.slint
+msgid "Later"
+msgstr "Później"
 
 #: ui/components/now-playing/lyrics-menu.slint
 #: ui/components/onboarding/features-panel.slint
@@ -1509,6 +1669,11 @@ msgstr "Edytuj tekst…"
 #: ui/components/now-playing/timing-editor/timing-editor.slint
 msgid "Edit timing"
 msgstr "Edytuj synchronizację"
+
+#. Translators: a stretch with no singing, between two lines of lyrics
+#: ui/components/now-playing/lyrics-panel.slint
+msgid "Instrumental break"
+msgstr "Przerwa instrumentalna"
 
 #: ui/components/now-playing/lyrics-panel.slint
 msgid "Looking for lyrics…"
@@ -1580,6 +1745,10 @@ msgid "Queue"
 msgstr "Kolejka"
 
 #: ui/components/now-playing/play-button.slint
+msgid "Pause"
+msgstr "Pauza"
+
+#: ui/components/now-playing/play-button.slint
 msgid "Pause (hold to stop)"
 msgstr "Pauza (przytrzymaj, aby zatrzymać)"
 
@@ -1587,21 +1756,19 @@ msgstr "Pauza (przytrzymaj, aby zatrzymać)"
 msgid "Play (hold to stop)"
 msgstr "Odtwórz (przytrzymaj, aby zatrzymać)"
 
-#: ui/components/now-playing/play-button.slint
-msgid "Pause"
-msgstr "Pauza"
+#. Translators: the playing track's seek bar, as a screen reader names it
+#: ui/components/now-playing/seek-row.slint
+msgid "Position"
+msgstr "Pozycja"
 
 #: ui/components/now-playing/sleep-timer-flyout.slint
 msgid "Start"
 msgstr "Start"
 
-#: ui/components/now-playing/timing-editor/step-button.slint
-msgid "Earlier"
-msgstr "Wcześniej"
-
-#: ui/components/now-playing/timing-editor/step-button.slint
-msgid "Later"
-msgstr "Później"
+#. Translators: the field for when a lyrics line or word starts
+#: ui/components/now-playing/timing-editor/time-field.slint
+msgid "Time"
+msgstr "Czas"
 
 #. Translators: lines of a lyrics sheet that have no time yet.
 #: ui/components/now-playing/timing-editor/timing-editor.slint
@@ -1665,6 +1832,10 @@ msgstr "Ukryj słowa"
 msgid "Show words"
 msgstr "Pokaż słowa"
 
+#: ui/components/now-playing/up-next-list.slint ui/views/now-playing-view.slint
+msgid "Up Next"
+msgstr "Następne"
+
 #: ui/components/now-playing/up-next-list.slint
 msgid "No tracks up next"
 msgstr "Brak następnych utworów"
@@ -1673,6 +1844,17 @@ msgstr "Brak następnych utworów"
 #: ui/views/settings/animations-section.slint
 msgid "Visualizer"
 msgstr "Wizualizacja"
+
+#: ui/components/now-playing/volume-slider.slint
+#: ui/components/now-playing/volume-trigger.slint
+#: ui/views/settings/output-section.slint
+msgid "Volume"
+msgstr "Głośność"
+
+#: ui/components/now-playing/volume-trigger.slint
+#: ui/views/settings/output-section.slint
+msgid "Muted"
+msgstr "Wyciszono"
 
 #: ui/components/onboarding/appearance-panel.slint ui/views/settings-view.slint
 #: ui/views/settings/appearance-section.slint
@@ -1815,10 +1997,6 @@ msgstr "Cztery szybkie kroki, aby skonfigurować aplikację Tunebirch. Wszystko 
 msgid "Skip"
 msgstr "Pomiń"
 
-#: ui/components/onboarding/onboarding-overlay.slint ui/globals/player.slint
-msgid "Next"
-msgstr "Dalej"
-
 #: ui/components/onboarding/startup-panel.slint
 msgid "Startup"
 msgstr "Uruchamianie"
@@ -1931,6 +2109,11 @@ msgstr "Przedwzmacniacz"
 msgid "Mode"
 msgstr "Tryb"
 
+#. Translators: an equalizer preset, such as Rock or Jazz
+#: ui/components/settings/equalizer-controls.slint
+msgid "Preset"
+msgstr "Ustawienie wstępne"
+
 #: ui/components/settings/equalizer-controls.slint
 msgid "Parametric"
 msgstr "Parametryczny"
@@ -2022,6 +2205,20 @@ msgstr "Półkowy niski"
 #: ui/components/settings/parametric-bands.slint
 msgid "Peak"
 msgstr "Dzwonowy"
+
+#. Translators: a parametric equalizer band's kind, such as Peak or Low shelf
+#: ui/components/settings/parametric-bands.slint
+msgid "Filter type"
+msgstr "Typ filtra"
+
+#: ui/components/settings/parametric-bands.slint
+msgid "Frequency"
+msgstr "Częstotliwość"
+
+#. Translators: how far an equalizer band raises or lowers the sound
+#: ui/components/settings/parametric-bands.slint
+msgid "Gain"
+msgstr "Wzmocnienie"
 
 #: ui/components/settings/parametric-bands.slint
 msgid "No bands yet. Add one, or import a parametric EQ file."
@@ -2202,13 +2399,6 @@ msgstr[0] "{n} głos"
 msgstr[1] "{n} głosy"
 msgstr[2] "{n} głosów"
 
-#: ui/components/station-facts.slint ui/globals/hero-chips.slint
-msgid "{n} play"
-msgid_plural "{n} plays"
-msgstr[0] "{n} odtworzenie"
-msgstr[1] "{n} odtworzenia"
-msgstr[2] "{n} odtworzeń"
-
 #: ui/components/station-facts.slint
 msgid "Recently played on this station"
 msgstr "Ostatnio odtwarzane na tej stacji"
@@ -2293,12 +2483,19 @@ msgid "Remove {} from Queue"
 msgstr "Usuń z kolejki ({})"
 
 #: ui/components/track-list/track-context-menu.slint
+#: ui/views/queue-panel/queue-row.slint
 msgid "Remove from Queue"
 msgstr "Usuń z kolejki"
 
 #: ui/components/track-list/track-list-row.slint
 msgid "Unknown album"
 msgstr "Nieznany album"
+
+#: ui/components/track-list/track-list.slint ui/views/favorites-view.slint
+#: ui/views/my-library-view.slint ui/views/recently-played-view.slint
+#: ui/views/search/songs-section.slint
+msgid "Songs"
+msgstr "Utwory"
 
 #: ui/globals/artist-images-text.slint
 msgid "Look up artist pictures online"
@@ -2589,16 +2786,29 @@ msgid "LIVE"
 msgstr "NA ŻYWO"
 
 #: ui/globals/player.slint
-msgid "Previous (hold to rewind)"
-msgstr "Wstecz (przytrzymaj, aby przewinąć do tyłu)"
+msgid "Repeat: off"
+msgstr "Powtarzanie: wył."
 
 #: ui/globals/player.slint
-msgid "Previous"
-msgstr "Wstecz"
+msgid "Repeat: all"
+msgstr "Powtarzanie: wszystkie"
+
+#: ui/globals/player.slint
+msgid "Repeat: one"
+msgstr "Powtarzanie: jeden utwór"
+
+#. Translators: the area with the playback controls, for screen readers
+#: ui/globals/player.slint
+msgid "Player"
+msgstr "Odtwarzacz"
+
+#: ui/globals/player.slint
+msgid "Previous (hold to rewind)"
+msgstr "Poprzedni (przytrzymaj, aby przewinąć do tyłu)"
 
 #: ui/globals/player.slint
 msgid "Next (hold to fast-forward)"
-msgstr "Dalej (przytrzymaj, aby przewinąć do przodu)"
+msgstr "Następny (przytrzymaj, aby przewinąć do przodu)"
 
 #: ui/globals/signal-path.slint
 msgid "Nothing is playing"
@@ -2643,6 +2853,24 @@ msgstr "Stratny"
 #: ui/globals/signal-path.slint
 msgid "Converted"
 msgstr "Przetworzony"
+
+#: ui/globals/sort-direction.slint
+msgid "Sorted ascending"
+msgstr "Posortowano rosnąco"
+
+#: ui/globals/sort-direction.slint
+msgid "Sorted descending"
+msgstr "Posortowano malejąco"
+
+#. Translators: joins two parts a screen reader says, as a title and an artist
+#: ui/globals/spoken-text.slint
+msgid "{0}, {1}"
+msgstr "{0}, {1}"
+
+#. Translators: read out for the row of the track that is playing
+#: ui/globals/track-speech.slint
+msgid "Playing"
+msgstr "Odtwarzane"
 
 #: ui/globals/undo-text.slint ui/views/settings/undo-section.slint
 msgid "Undo"
@@ -2747,14 +2975,19 @@ msgstr "Zbyt wiele, by cofnąć"
 msgid "Couldn't undo"
 msgstr "Nie udało się cofnąć"
 
-#. Translators: the action a click takes, expanding the sidebar
+#. Translators: the area with the sidebar, for screen readers
 #: ui/layout/sidebar.slint
-msgid "Expand"
-msgstr "Rozwiń"
+msgid "Navigation"
+msgstr "Nawigacja"
 
 #: ui/layout/sidebar.slint
 msgid "Collapse"
 msgstr "Zwiń"
+
+#. Translators: the action a click takes, expanding the sidebar
+#: ui/layout/sidebar.slint
+msgid "Expand"
+msgstr "Rozwiń"
 
 #: ui/settings.slint
 msgid "File watching disabled"
@@ -3080,6 +3313,22 @@ msgstr "Nie udało się zapisać tagów"
 msgid "No tracks were updated."
 msgstr "Nie zaktualizowano żadnych utworów."
 
+#: ui/views/browse-view.slint ui/views/settings/library-section.slint
+msgid "Library Folders"
+msgstr "Foldery biblioteki"
+
+#: ui/views/browse-view.slint
+msgid "Card view"
+msgstr "Widok kart"
+
+#: ui/views/browse-view.slint
+msgid "List view"
+msgstr "Widok listy"
+
+#: ui/views/browse-view.slint
+msgid "Folders"
+msgstr "Foldery"
+
 #: ui/views/browse-view.slint
 msgid "No library folders configured"
 msgstr "Nie skonfigurowano folderów biblioteki"
@@ -3100,14 +3349,6 @@ msgstr "Nie udało się wczytać folderu"
 msgid "Empty folder"
 msgstr "Pusty folder"
 
-#: ui/views/browse-view.slint
-msgid "Card view"
-msgstr "Widok kart"
-
-#: ui/views/browse-view.slint
-msgid "List view"
-msgstr "Widok listy"
-
 #: ui/views/favorites-view.slint ui/views/recently-played-view.slint
 msgid "Filter most played…"
 msgstr "Filtruj najczęściej odtwarzane…"
@@ -3120,18 +3361,15 @@ msgstr "Filtruj wykonawców…"
 msgid "Filter favorites…"
 msgstr "Filtruj ulubione…"
 
-#: ui/views/favorites-view.slint
+#: ui/views/favorites-view.slint ui/views/favorites/artists-tab.slint
 msgid "Favorite Artists"
 msgstr "Ulubieni wykonawcy"
 
-#: ui/views/favorites-view.slint ui/views/recently-played-view.slint
+#: ui/views/favorites-view.slint ui/views/favorites/most-played-tab.slint
+#: ui/views/recently-played-view.slint
+#: ui/views/recently-played/most-played-tab.slint
 msgid "Most Played"
 msgstr "Najczęściej odtwarzane"
-
-#: ui/views/favorites-view.slint ui/views/my-library-view.slint
-#: ui/views/recently-played-view.slint ui/views/search/songs-section.slint
-msgid "Songs"
-msgstr "Utwory"
 
 #: ui/views/favorites-view.slint
 msgid "No favorites yet"
@@ -3167,31 +3405,6 @@ msgid_plural "{n} genres"
 msgstr[0] "{n} gatunek"
 msgstr[1] "{n} gatunki"
 msgstr[2] "{n} gatunków"
-
-#: ui/views/my-library-view.slint
-msgid "{n} playlist"
-msgid_plural "{n} playlists"
-msgstr[0] "{n} playlista"
-msgstr[1] "{n} playlisty"
-msgstr[2] "{n} playlist"
-
-#: ui/views/my-library-view.slint ui/views/my-library/artist-detail.slint
-#: ui/views/my-library/tab-pills.slint ui/views/search-view.slint
-msgid "Albums"
-msgstr "Albumy"
-
-#: ui/views/my-library-view.slint ui/views/search-view.slint
-#: ui/views/settings/artists-section.slint
-msgid "Artists"
-msgstr "Wykonawcy"
-
-#: ui/views/my-library-view.slint
-msgid "Genres"
-msgstr "Gatunki"
-
-#: ui/views/my-library-view.slint ui/views/settings/undo-section.slint
-msgid "Playlists"
-msgstr "Playlisty"
 
 #: ui/views/my-library-view.slint
 msgid "Filter tracks & albums…"
@@ -3271,24 +3484,12 @@ msgid "Tracks"
 msgstr "Utwory"
 
 #: ui/views/my-library/tab-pills.slint
-msgid "Edit artwork"
-msgstr "Edytuj okładkę"
-
-#: ui/views/my-library/tab-pills.slint
-msgid "Rename"
-msgstr "Zmień nazwę"
-
-#: ui/views/my-library/tab-pills.slint
 msgid "Edit rules"
 msgstr "Edytuj reguły"
 
 #: ui/views/my-library/tab-pills.slint
 msgid "Convert to regular playlist"
 msgstr "Przekształć w zwykłą playlistę"
-
-#: ui/views/my-library/tab-pills.slint
-msgid "Delete playlist"
-msgstr "Usuń playlistę"
 
 #: ui/views/my-library/tab-pills.slint
 msgid "Create an empty playlist"
@@ -3310,10 +3511,6 @@ msgstr "Zagłosuj"
 #: ui/views/now-playing-view.slint
 msgid "Station"
 msgstr "Stacja"
-
-#: ui/views/now-playing-view.slint
-msgid "Up Next"
-msgstr "Następne"
 
 #: ui/views/placeholder-view.slint
 msgid "Coming soon"
@@ -3384,7 +3581,8 @@ msgstr "Kolejka jest pusta"
 msgid "Drop to add to queue"
 msgstr "Upuść, aby dodać do kolejki"
 
-#: ui/views/radio-view.slint ui/views/radio/suggestion-pill.slint
+#: ui/views/radio-view.slint ui/views/radio/facet-chip.slint
+#: ui/views/radio/suggestion-pill.slint
 msgid "{n} station"
 msgid_plural "{n} stations"
 msgstr[0] "{n} stacja"
@@ -3451,6 +3649,10 @@ msgstr "Filtruj…"
 msgid "Nothing to pick from"
 msgstr "Brak opcji do wyboru"
 
+#: ui/views/radio/station-card.slint ui/views/radio/tab-pills.slint
+msgid "Edit"
+msgstr "Edytuj"
+
 #: ui/views/radio/station-detail.slint
 msgid "The directory reached this station on its last check."
 msgstr "Podczas ostatniego sprawdzenia katalog połączył się z tą stacją."
@@ -3478,10 +3680,6 @@ msgstr "Data dodania"
 #: ui/views/radio/tab-pills.slint
 msgid "More station actions"
 msgstr "Więcej działań na stacji"
-
-#: ui/views/radio/tab-pills.slint
-msgid "Edit"
-msgstr "Edytuj"
 
 #: ui/views/recently-played-view.slint
 msgid "Filter recently played…"
@@ -3807,11 +4005,6 @@ msgstr "Pliki wyłączone z biblioteki"
 msgid "Copies you removed as duplicates. Their files stay where they are, and scans leave them out until you bring them back."
 msgstr "Kopie usunięte przez ciebie jako duplikaty. Ich pliki zostają na miejscu, a skanowania je pomijają, dopóki ich nie przywrócisz."
 
-#. Translators: an equalizer preset, such as Rock or Jazz
-#: ui/views/settings/equalizer-section.slint
-msgid "Preset"
-msgstr "Ustawienie wstępne"
-
 #. Translators: the equalizer's frequency bands
 #: ui/views/settings/equalizer-section.slint
 msgid "Bands"
@@ -3840,10 +4033,6 @@ msgstr "Korekcje AutoEq, jeden pomiar na model."
 #: ui/views/settings/library-section.slint
 msgid "Manage Folders"
 msgstr "Zarządzaj folderami"
-
-#: ui/views/settings/library-section.slint
-msgid "Library Folders"
-msgstr "Foldery biblioteki"
 
 #: ui/views/settings/library-section.slint
 msgid "Remove Folder?"
@@ -3897,10 +4086,6 @@ msgstr "Przyciski okna"
 #: ui/views/settings/mini-player-section.slint
 msgid "The minimize, full player and close buttons in the miniplayer's corner."
 msgstr "Przyciski minimalizacji, pełnego odtwarzacza i zamykania w rogu miniodtwarzacza."
-
-#: ui/views/settings/mini-player-section.slint
-msgid "Album Backdrop"
-msgstr "Tło z albumu"
 
 #: ui/views/settings/mini-player-section.slint
 msgid "Paint the miniplayer with the colors of the album that is playing, as the Now Playing view does."
@@ -4129,14 +4314,6 @@ msgstr "{}, zaokrąglono do 32-bitowego formatu zmiennoprzecinkowego"
 #: ui/views/settings/output-section.slint
 msgid "Normal"
 msgstr "Normalna"
-
-#: ui/views/settings/output-section.slint
-msgid "Volume"
-msgstr "Głośność"
-
-#: ui/views/settings/output-section.slint
-msgid "Muted"
-msgstr "Wyciszono"
 
 #: ui/views/settings/output-section.slint
 msgid "{}% (the device muted)"

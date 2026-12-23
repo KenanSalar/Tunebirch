@@ -5,6 +5,7 @@ import { Lyrics } from "../../../globals/lyrics.slint";
 import { LyricsTiming } from "../../../globals/lyrics-timing.slint";
 import { Dialog, DialogKind } from "../../../globals/dialog.slint";
 import { MaterialIcon } from "../../material-icon.slint";
+import { ScreenReaderFocus } from "../../screen-reader-focus.slint";
 import { NpOverlayScrollbar } from "../np-overlay-scrollbar.slint";
 import { TimingRowView } from "timing-row.slint";
 
@@ -32,6 +33,15 @@ component FooterButton inherits Rectangle {
         : Player.np-accent-disc-hover.transparentize(1.0);
     animate background { duration: Theme.dur-fast; easing: ease-in-out; enabled: !Theme.recoloring; }
 
+    accessible-role: button;
+    accessible-label: root.label;
+    accessible-enabled: root.enabled;
+    accessible-action-default => {
+        if (root.enabled) { root.clicked(); }
+    }
+
+    ScreenReaderFocus {}
+
     HorizontalLayout {
         padding-left: Theme.pad-md;
         padding-right: Theme.pad-md;
@@ -52,6 +62,7 @@ component FooterButton inherits Rectangle {
             font-size: Theme.font-size-md;
             vertical-alignment: center;
             overflow: elide;
+            accessible-role: none;
         }
     }
 
@@ -168,6 +179,9 @@ export component TimingEditor inherits Rectangle {
                 // Only as tall as its rows, so a press below them reaches the touch area under the
                 // editor rather than the scroller.
                 height: min(parent.height, LyricsTiming.rows.length * root.row-h);
+
+                accessible-label: @tr("Lyrics");
+                accessible-item-count: LyricsTiming.rows.length;
 
                 for row[i] in LyricsTiming.rows: TimingRowView {
                     height: root.row-h;

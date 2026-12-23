@@ -169,17 +169,21 @@ fn report(player: &Player<'_>) -> Report {
     }
 }
 
-/// Takes a coordinate rather than a stamp, so the pin names the clicked row: a chorus repeats its
-/// stamp, and pinning the first would glide back up the sheet from a seek into the second.
+/// Seeks to the row drawn at a point down the sheet.
 pub(super) fn seek_at(ui: &AppWindow, ly: &LyricsUi, y: f32) {
-    let rows = ly.rows.borrow();
-    let Some(index) = row_at(&ly.offsets.borrow(), &rows, ly.metrics, y) else {
+    let row = row_at(&ly.offsets.borrow(), &ly.rows.borrow(), ly.metrics, y);
+    if let Some(index) = row {
+        seek_to_row(ui, ly, index);
+    }
+}
+
+/// Takes a row rather than a stamp, so the pin names the one pressed: a chorus repeats its stamp,
+/// and pinning the first would glide back up the sheet from a seek into the second. An untimed row
+/// has nowhere to seek to.
+pub(super) fn seek_to_row(ui: &AppWindow, ly: &LyricsUi, index: usize) {
+    let Some(at_ms) = ly.rows.borrow().get(index).and_then(|row| row.at_ms) else {
         return;
     };
-    let Some(at_ms) = rows.get(index).and_then(|row| row.at_ms) else {
-        return;
-    };
-    drop(rows);
 
     ly.pinned.set(Some(index));
     ly.pinned_at_ms.set(at_ms);

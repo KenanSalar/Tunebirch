@@ -173,6 +173,7 @@ export component DialogOverlay inherits Rectangle {
 
     frame := ModalCard {
         t: root.t;
+        title: DialogGlobal.title;
         interactive: DialogGlobal.open;
         max-card-width: root.max-w;
         card-height: root.body-scrolls
@@ -196,7 +197,7 @@ export component DialogOverlay inherits Rectangle {
 
             DialogHeader {
                 icon: root.kind-icon;
-                title: DialogGlobal.title;
+                title: frame.title;
                 message: DialogGlobal.message;
                 destructive: DialogGlobal.destructive;
             }

@@ -7,7 +7,7 @@ import { Selection } from "../globals/selection.slint";
 import { MiniPlayer, WindowChrome } from "../globals/shell.slint";
 import { Notifications } from "../globals/notifications.slint";
 
-// The app's shortcuts, round the whole main layout. **The only `FocusScope` in the tree**: a
+// The app's shortcuts, round the whole main layout. **The only `FocusScope` that handles keys**: a
 // scope takes focus on a press, never on mount, so a nested one leaves keys dead on a sheet
 // opened from the keyboard. Escape and Ctrl+Z run under `Dialog.open` too, Escape routing to
 // `Dialog.cancelled()`; **every other shortcut early-outs there**.

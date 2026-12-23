@@ -1,6 +1,7 @@
 import { Theme } from "../theme.slint";
 import { WindowChrome } from "../globals/shell.slint";
 import { Tooltip, TooltipSide } from "tooltip.slint";
+import { ScreenReaderFocus } from "screen-reader-focus.slint";
 
 export enum CaptionGlyph { minimize, maximize, restore, close }
 
@@ -49,12 +50,18 @@ export component CaptionButton inherits Rectangle {
     horizontal-stretch: 0;
     vertical-stretch: 0;
 
+    accessible-role: button;
+    accessible-label: root.tooltip-text;
+    accessible-action-default => { root.clicked(); }
+
     property <length> glyph-size: root.kde ? 18px : 10px;
 
     // Only the fill's alpha moves: straight RGBA from `transparent` dips through black, which a
     // light disc shows.
     property <float> hover-t: touch.has-hover ? 1.0 : 0.0;
     animate hover-t { duration: Theme.dur-fast; easing: ease-in-out; }
+
+    ScreenReaderFocus {}
 
     // A standard fill is the whole cell, square, as Windows paints: close runs into the window's
     // corner, where the shell's clip rounds it.

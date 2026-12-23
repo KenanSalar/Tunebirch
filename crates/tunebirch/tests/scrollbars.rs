@@ -15,7 +15,7 @@
 //! is exactly the arrangement both composite views have.
 
 use tunebirch_testkit::{
-    MIN_SLINT_SOURCES, UI_DIR, blocks_named, normalize_ws as normalized, outside_strings,
+    MIN_SLINT_SOURCES, UI_DIR, blocks_named, normalize_ws as normalized, own_binding,
     stripped_sources,
 };
 
@@ -50,7 +50,7 @@ const CARD_SHAPED_LISTS: [&str; 4] = [
     "components/now-playing/up-next-list.slint",
 ];
 
-const DRAG_PAN: &str = "mouse-drag-pan-enabled:";
+const DRAG_PAN: &str = "mouse-drag-pan-enabled";
 const DRAG_PAN_OPT_OUT: &str = "false";
 
 /// The two components that own a `TrackList`'s bar — the plain page and the
@@ -88,43 +88,15 @@ fn scroller_blocks(src: &str) -> Vec<(&'static str, &str)> {
         .collect()
 }
 
-/// The values `body` binds `key` to at its **own** nesting depth. Depth is the whole
-/// point: the composite views nest a `TrackList`'s scrollers inside their own, so a
-/// scroller that binds nothing would otherwise pass on its child's answer.
-fn own_property<'a>(body: &'a str, key: &str) -> Vec<&'a str> {
-    let bytes = body.as_bytes();
-    let mut out = Vec::new();
-    let mut depth = 0usize;
-    for (at, byte) in outside_strings(bytes) {
-        match byte {
-            b'{' => depth += 1,
-            b'}' => depth = depth.saturating_sub(1),
-            _ if depth == 0 => {
-                if bytes[at..].starts_with(key.as_bytes())
-                    && let Some(end) = body[at..].find(';').map(|rel| rel + at)
-                {
-                    out.push(body[at + key.len()..end].trim());
-                }
-            }
-            _ => {}
-        }
-    }
-    out
-}
-
-/// The `<axis>-scrollbar-policy` values `body` sets at its own depth.
-fn own_policies(body: &str) -> Vec<(&str, &str)> {
-    let mut out = Vec::new();
-    for axis in AXES {
-        let key = format!("{axis}-scrollbar-policy:");
-        out.extend(own_property(body, &key).into_iter().map(|value| (axis, value)));
-    }
-    out
+/// Whether `body` turns the stock bar off on `axis`. Its own binding only: the composite views nest
+/// a `TrackList`'s scrollers inside their own, so one binding nothing would pass on its child's.
+fn opts_out_of_stock_bar(body: &str, axis: &str) -> bool {
+    own_binding(body, &format!("{axis}-scrollbar-policy")) == Some(OPT_OUT)
 }
 
 /// Whether `body` turns drag-to-pan off at its own depth.
 fn opts_out_of_drag_pan(body: &str) -> bool {
-    own_property(body, DRAG_PAN).contains(&DRAG_PAN_OPT_OUT)
+    own_binding(body, DRAG_PAN) == Some(DRAG_PAN_OPT_OUT)
 }
 
 /// The check that catches an omission, which is the shape most drift takes.
@@ -137,9 +109,8 @@ fn every_scroller_opts_out_of_the_stock_scrollbar() {
     for (path, src) in &sources {
         for (element, body) in scroller_blocks(src) {
             blocks += 1;
-            let set = own_policies(body);
             for axis in AXES {
-                if !set.iter().any(|(a, v)| *a == axis && *v == OPT_OUT) {
+                if !opts_out_of_stock_bar(body, axis) {
                     offenders.push(format!(
                         "{path}: {element} does not set {axis}-scrollbar-policy: {OPT_OUT}"
                     ));

@@ -1,9 +1,8 @@
 import { SettingsPage } from "../../globals/settings-page.slint";
 import { Equalizer, EqualizerMode } from "../../globals/audio.slint";
 import { SectionCard } from "../../components/settings/section-card.slint";
-import { SettingRow } from "../../components/settings/setting-row.slint";
 import { SettingRowStacked } from "../../components/settings/setting-row-stacked.slint";
-import { ToggleSwitch } from "../../components/settings/toggle-switch.slint";
+import { SettingToggleRow } from "../../components/settings/setting-toggle-row.slint";
 import { EqualizerText, EqModeChips, EqPresetPicker, EqPreampSlider, EqBandStrip } from "../../components/settings/equalizer-controls.slint";
 import { ParametricBands } from "../../components/settings/parametric-bands.slint";
 import { HeardDeviceRow, HeardDeviceText } from "../../components/settings/heard-device-row.slint";
@@ -23,8 +22,6 @@ export component EqualizerSection inherits Rectangle {
                                         SettingsPage.search-query);
     }
 
-    // Translators: an equalizer preset, such as Rock or Jazz
-    property <string> preset-label: @tr("Preset");
     // Translators: the equalizer's frequency bands
     property <string> bands-label: @tr("Bands");
 
@@ -32,7 +29,7 @@ export component EqualizerSection inherits Rectangle {
     out property <bool> has-matches: row-visible(HeardDeviceText.device-desc, "")
         || row-visible(EqualizerText.enable-label, EqualizerText.enable-desc)
         || row-visible(EqualizerText.mode-label, "")
-        || row-visible(preset-label, "")
+        || row-visible(EqualizerText.preset-label, "")
         || row-visible(EqualizerText.preamp-label, "")
         || row-visible(bands-label, "");
 
@@ -44,14 +41,12 @@ export component EqualizerSection inherits Rectangle {
 
         HeardDeviceRow { }
 
-        SettingRow {
+        SettingToggleRow {
             icon: "graphic_eq";
             label: EqualizerText.enable-label;
             description: EqualizerText.enable-desc;
-            ToggleSwitch {
-                checked <=> Equalizer.enabled;
-                toggled(v) => { Equalizer.set-enabled(v); }
-            }
+            checked <=> Equalizer.enabled;
+            toggled(v) => { Equalizer.set-enabled(v); }
         }
 
         if root.show-details: SettingRowStacked {
@@ -63,7 +58,7 @@ export component EqualizerSection inherits Rectangle {
         // Stacked so the dropdown and Reset never contend with the label for the row's width.
         if root.show-details && root.ten-band: SettingRowStacked {
             icon: "music_note";
-            label: root.preset-label;
+            label: EqualizerText.preset-label;
             EqPresetPicker { }
         }
 

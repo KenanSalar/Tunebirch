@@ -11,17 +11,20 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
 
-#: ui/app-window.slint ui/layout/sidebar.slint
+#: ui/app-window.slint ui/components/search-bar.slint ui/layout/sidebar.slint
 #: ui/views/settings/settings-nav.slint
 msgid "Search"
 msgstr "Пошук"
 
-#: ui/app-window.slint ui/layout/sidebar.slint ui/views/radio-view.slint
+#: ui/app-window.slint ui/components/grid/browse-card-grid.slint
+#: ui/layout/sidebar.slint ui/views/radio-view.slint
+#: ui/views/radio/browse-tab.slint
 msgid "Browse"
 msgstr "Огляд"
 
 #: ui/app-window.slint ui/layout/sidebar.slint ui/views/favorites-view.slint
-#: ui/views/radio-view.slint ui/views/settings/undo-section.slint
+#: ui/views/radio-view.slint ui/views/radio/kept-stations-tab.slint
+#: ui/views/settings/undo-section.slint
 msgid "Favorites"
 msgstr "Обране"
 
@@ -30,11 +33,12 @@ msgid "My Library"
 msgstr "Моя медіатека"
 
 #: ui/app-window.slint ui/layout/sidebar.slint ui/views/radio-view.slint
-#: ui/views/recently-played-view.slint
+#: ui/views/radio/kept-stations-tab.slint ui/views/recently-played-view.slint
 msgid "Recently Played"
 msgstr "Нещодавно прослухане"
 
 #: ui/app-window.slint ui/layout/sidebar.slint
+#: ui/views/settings/settings-nav.slint
 msgid "Settings"
 msgstr "Налаштування"
 
@@ -43,6 +47,12 @@ msgstr "Налаштування"
 #: ui/views/settings/radio-section.slint
 msgid "Radio"
 msgstr "Радіо"
+
+#. Translators: on the copy that is the current track, playing or paused.
+#: ui/app-window.slint ui/components/dialog/duplicate-row.slint
+#: ui/layout/now-playing-bar.slint
+msgid "Now Playing"
+msgstr "Зараз грає"
 
 #: ui/components/caption-buttons.slint
 #: ui/components/macos-titlebar-cluster.slint
@@ -60,7 +70,9 @@ msgid "Restore"
 msgstr "Відновити"
 
 #: ui/components/caption-buttons.slint
+#: ui/components/dialog/notification-card.slint
 #: ui/components/macos-titlebar-cluster.slint
+#: ui/views/queue-panel/queue-panel.slint
 #: ui/views/settings/duplicates-section.slint
 msgid "Close"
 msgstr "Закрити"
@@ -143,6 +155,11 @@ msgstr "Назву й потік цієї станції визначає кат
 msgid "Checking the stream…"
 msgstr "Перевірка потоку…"
 
+#. Translators: what goes between two credited artists, such as & or feat.
+#: ui/components/dialog/credit-editor.slint
+msgid "Joining phrase"
+msgstr "Сполучний текст"
+
 #: ui/components/dialog/credit-editor.slint
 #: ui/components/dialog/name-list-editor.slint ui/globals/dialog.slint
 #: ui/views/radio/tab-pills.slint
@@ -195,6 +212,8 @@ msgstr "Додайте опис…"
 
 #: ui/components/dialog/dialog.slint
 #: ui/components/onboarding/onboarding-overlay.slint ui/views/browse-view.slint
+#: ui/views/my-library-view.slint ui/views/now-playing-view.slint
+#: ui/views/radio-view.slint
 msgid "Back"
 msgstr "Назад"
 
@@ -215,11 +234,15 @@ msgid "Connect"
 msgstr "Підключити"
 
 #: ui/components/dialog/dialog.slint
+#: ui/components/onboarding/onboarding-overlay.slint
 msgid "Continue"
 msgstr "Продовжити"
 
-#: ui/components/dialog/dialog.slint ui/components/dialog/tag-editor-body.slint
+#: ui/components/dialog/dialog.slint
+#: ui/components/dialog/remove-row-button.slint
+#: ui/components/dialog/tag-editor-body.slint
 #: ui/components/settings/folder-row.slint ui/globals/dialog.slint
+#: ui/views/radio/station-card.slint ui/views/search/recent-searches.slint
 #: ui/views/settings/library-section.slint
 msgid "Remove"
 msgstr "Вилучити"
@@ -272,10 +295,15 @@ msgstr[0] "{n} копія"
 msgstr[1] "{n} копії"
 msgstr[2] "{n} копій"
 
-#. Translators: on the copy that is the current track, playing or paused.
 #: ui/components/dialog/duplicate-row.slint
-msgid "Now Playing"
-msgstr "Зараз грає"
+#: ui/components/dialog/headphone-picker-body.slint
+#: ui/components/dialog/kept-out-body.slint
+#: ui/components/grid/entity-card.slint
+#: ui/components/track-list/track-list-row.slint
+#: ui/views/queue-panel/queue-row.slint ui/views/radio/browse-tab.slint
+#: ui/views/radio/facet-chip.slint
+msgid "Loading…"
+msgstr "Завантаження…"
 
 #: ui/components/dialog/duplicate-row.slint
 msgid "From a cue sheet"
@@ -285,6 +313,41 @@ msgstr "З CUE-файлу"
 #: ui/components/dialog/duplicate-row.slint
 msgid "Added {}"
 msgstr "Додано {}"
+
+#: ui/components/dialog/duplicate-row.slint
+#: ui/components/grid/entity-card.slint ui/components/station-facts.slint
+#: ui/globals/hero-chips.slint
+msgid "{n} play"
+msgid_plural "{n} plays"
+msgstr[0] "{n} прослуховування"
+msgstr[1] "{n} прослуховування"
+msgstr[2] "{n} прослуховувань"
+
+#. Translators: a copy's rating, as a screen reader says it
+#: ui/components/dialog/duplicate-row.slint
+msgid "{n} star"
+msgid_plural "{n} stars"
+msgstr[0] "{n} зірка"
+msgstr[1] "{n} зірки"
+msgstr[2] "{n} зірок"
+
+#. Translators: a state, not an action
+#: ui/components/dialog/duplicate-row.slint
+#: ui/components/dialog/smart-playlist-editor-body.slint
+#: ui/components/grid/card-favorite-button.slint
+#: ui/components/mini-player/mini-controls.slint
+#: ui/components/now-playing/overflow-menu.slint
+#: ui/components/track-list/track-list-row.slint
+#: ui/layout/now-playing-bar.slint ui/views/now-playing-view.slint
+msgid "In Favorites"
+msgstr "В обраному"
+
+#: ui/components/dialog/duplicate-row.slint ui/views/my-library-view.slint
+msgid "{n} playlist"
+msgid_plural "{n} playlists"
+msgstr[0] "{n} плейлист"
+msgstr[1] "{n} плейлисти"
+msgstr[2] "{n} плейлистів"
 
 #: ui/components/dialog/duplicate-row.slint
 #: ui/components/dialog/kept-out-body.slint
@@ -405,12 +468,6 @@ msgstr "Кілька плейлистів зберігаються в один �
 #: ui/components/dialog/headphone-picker-body.slint
 msgid "Find a model…"
 msgstr "Знайти модель…"
-
-#: ui/components/dialog/headphone-picker-body.slint
-#: ui/components/dialog/kept-out-body.slint ui/views/radio/browse-tab.slint
-#: ui/views/radio/facet-chip.slint
-msgid "Loading…"
-msgstr "Завантаження…"
 
 #: ui/components/dialog/headphone-picker-body.slint
 msgid "Couldn't reach AutoEq"
@@ -598,6 +655,11 @@ msgstr "Вставте профіль параметричного еквала�
 msgid "Choose File…"
 msgstr "Вибрати файл…"
 
+#. Translators: the box a parametric EQ profile is pasted into
+#: ui/components/dialog/parametric-import-body.slint
+msgid "Profile"
+msgstr "Профіль"
+
 #: ui/components/dialog/parametric-import-body.slint
 msgid "The file couldn't be read."
 msgstr "Не вдалося прочитати файл."
@@ -646,6 +708,7 @@ msgstr[1] "{n} рядки не буде використано:"
 msgstr[2] "{n} рядків не буде використано:"
 
 #: ui/components/dialog/playlist-mosaic-picker.slint
+#: ui/components/now-playing/now-playing-cover.slint
 msgid "No artwork"
 msgstr "Немає обкладинки"
 
@@ -654,7 +717,7 @@ msgid "{} / 4 selected"
 msgstr "Вибрано: {} / 4"
 
 #: ui/components/dialog/playlist-mosaic-picker.slint
-#: ui/views/queue-panel/queue-panel.slint
+#: ui/components/search-bar.slint ui/views/queue-panel/queue-panel.slint
 #: ui/views/settings/headphones-section.slint
 msgid "Clear"
 msgstr "Очистити"
@@ -670,6 +733,11 @@ msgstr "Додайте треки до цього плейлиста, щоб в�
 #: ui/components/dialog/playlist-mosaic-picker.slint
 msgid "Select up to 4 tracks"
 msgstr "Виберіть до 4 треків"
+
+#. Translators: {} numbers a cover offered as a playlist's artwork
+#: ui/components/dialog/playlist-mosaic-picker.slint
+msgid "Cover {}"
+msgstr "Обкладинка {}"
 
 #: ui/components/dialog/playlist-picker.slint
 msgid "Already added"
@@ -706,6 +774,10 @@ msgid "Find your token on your ListenBrainz profile settings page."
 msgstr "Токен можна знайти на сторінці налаштувань профілю ListenBrainz."
 
 #: ui/components/dialog/selectable-picker.slint
+msgid "{} selected"
+msgstr "Вибрано: {}"
+
+#: ui/components/dialog/selectable-picker.slint
 #: ui/components/grid/card-context-menu.slint
 #: ui/components/grid/station-context-menu.slint
 #: ui/components/text-edit-menu.slint
@@ -713,9 +785,20 @@ msgstr "Токен можна знайти на сторінці налашту�
 msgid "Select all"
 msgstr "Вибрати все"
 
-#: ui/components/dialog/selectable-picker.slint
-msgid "{} selected"
-msgstr "Вибрано: {}"
+#. Translators: what a smart playlist rule compares with
+#: ui/components/dialog/smart-playlist-editor-body.slint
+msgid "Value"
+msgstr "Значення"
+
+#. Translators: what a smart playlist rule looks at, such as Artist or Year
+#: ui/components/dialog/smart-playlist-editor-body.slint
+msgid "Field"
+msgstr "Поле"
+
+#. Translators: how a smart playlist rule compares, such as contains
+#: ui/components/dialog/smart-playlist-editor-body.slint
+msgid "Condition"
+msgstr "Умова"
 
 #: ui/components/dialog/smart-playlist-editor-body.slint
 msgid "value"
@@ -811,7 +894,8 @@ msgid "Bitrate (kbps)"
 msgstr "Бітрейт (кбіт/с)"
 
 #: ui/components/dialog/smart-playlist-editor-body.slint
-#: ui/components/rating-menu-row.slint ui/settings.slint
+#: ui/components/rating-menu-row.slint ui/components/rating-slider.slint
+#: ui/settings.slint
 msgid "Rating"
 msgstr "Оцінка"
 
@@ -826,14 +910,6 @@ msgstr "Пропуски"
 #: ui/components/dialog/smart-playlist-editor-body.slint
 msgid "Date added"
 msgstr "Дата додавання"
-
-#: ui/components/dialog/smart-playlist-editor-body.slint
-#: ui/components/mini-player/mini-controls.slint
-#: ui/components/now-playing/overflow-menu.slint
-#: ui/layout/now-playing-bar.slint
-#: ui/views/settings/overflow-menu-section.slint
-msgid "Favorite"
-msgstr "Обране"
 
 #: ui/components/dialog/smart-playlist-editor-body.slint
 msgid "File size (bytes)"
@@ -969,12 +1045,21 @@ msgid "Limit to"
 msgstr "Не більше"
 
 #: ui/components/dialog/smart-playlist-editor-body.slint
+msgid "Number of tracks"
+msgstr "Кількість треків"
+
+#: ui/components/dialog/smart-playlist-editor-body.slint
 msgid "N"
 msgstr "N"
 
 #: ui/components/dialog/smart-playlist-editor-body.slint
 msgid "tracks by"
 msgstr "треків, вибираючи"
+
+#. Translators: a smart playlist's sort order, such as most played
+#: ui/components/dialog/smart-playlist-editor-body.slint
+msgid "Order"
+msgstr "Порядок"
 
 #: ui/components/dialog/tag-editor-body.slint ui/settings.slint
 msgid "Arranger"
@@ -1032,12 +1117,20 @@ msgstr "CUE-файлом цього треку є список треків ус
 msgid "Changes are saved to the cue sheet, where album, album artist, disc and barcode apply to every track it lists. Fields a cue sheet can't hold are read-only."
 msgstr "Зміни зберігаються в CUE-файл, де альбом, виконавець альбому, диск і штрихкод стосуються всіх перелічених у ньому треків. Поля, яких CUE-файл не може зберігати, доступні лише для читання."
 
+#. Translators: a part of the tag editor, such as Credits or Lyrics
+#: ui/components/dialog/tag-editor-body.slint
+msgid "Section"
+msgstr "Розділ"
+
 #: ui/components/dialog/tag-editor-body.slint ui/settings.slint
 msgid "Details"
 msgstr "Подробиці"
 
 #: ui/components/dialog/tag-editor-body.slint
-#: ui/components/now-playing/lyrics-menu.slint ui/settings.slint
+#: ui/components/now-playing/lyrics-menu.slint
+#: ui/components/now-playing/lyrics-panel.slint
+#: ui/components/now-playing/timing-editor/timing-editor.slint
+#: ui/components/now-playing/timing-editor/timing-row.slint ui/settings.slint
 #: ui/views/now-playing-view.slint ui/views/settings-view.slint
 #: ui/views/settings/lyrics-section.slint
 #: ui/views/settings/pages/lyrics-page.slint
@@ -1187,10 +1280,21 @@ msgstr "Змінено"
 msgid "BLAKE3"
 msgstr "BLAKE3"
 
+#: ui/components/grid/album-grid.slint ui/views/my-library-view.slint
+#: ui/views/my-library/artist-detail.slint ui/views/my-library/tab-pills.slint
+#: ui/views/search-view.slint
+msgid "Albums"
+msgstr "Альбоми"
+
 #: ui/components/grid/album-grid.slint
 #: ui/components/track-list/track-list-row.slint ui/globals/player.slint
 msgid "Unknown artist"
 msgstr "Невідомий виконавець"
+
+#: ui/components/grid/artist-grid.slint ui/views/my-library-view.slint
+#: ui/views/search-view.slint ui/views/settings/artists-section.slint
+msgid "Artists"
+msgstr "Виконавці"
 
 #: ui/components/grid/artist-grid.slint ui/globals/hero-chips.slint
 #: ui/globals/search.slint ui/views/my-library-view.slint
@@ -1212,12 +1316,14 @@ msgstr "Виконавець - Альбом"
 #: ui/components/grid/station-context-menu.slint
 #: ui/components/now-playing/play-button.slint
 #: ui/components/track-list/track-context-menu.slint
-#: ui/views/radio/tab-pills.slint
+#: ui/views/radio/station-card.slint ui/views/radio/tab-pills.slint
 msgid "Play"
 msgstr "Відтворити"
 
 #: ui/components/grid/card-context-menu.slint
-#: ui/components/now-playing/overflow-menu.slint ui/views/favorites-view.slint
+#: ui/components/mini-player/mini-controls.slint
+#: ui/components/now-playing/overflow-menu.slint
+#: ui/layout/now-playing-bar.slint ui/views/favorites-view.slint
 #: ui/views/my-library/tab-pills.slint ui/views/recently-played-view.slint
 #: ui/views/settings/overflow-menu-section.slint
 msgid "Shuffle"
@@ -1332,11 +1438,33 @@ msgstr "Видалити плейлисти ({})"
 msgid "Delete Playlist"
 msgstr "Видалити плейлист"
 
+#: ui/components/grid/genre-grid.slint ui/views/my-library-view.slint
+msgid "Genres"
+msgstr "Жанри"
+
+#: ui/components/grid/playlist-grid.slint ui/views/my-library-view.slint
+#: ui/views/settings/undo-section.slint
+msgid "Playlists"
+msgstr "Плейлисти"
+
 #: ui/components/grid/playlist-grid.slint
 msgid "0 tracks"
 msgstr "0 треків"
 
+#: ui/components/grid/playlist-grid.slint ui/views/my-library/tab-pills.slint
+msgid "Delete playlist"
+msgstr "Видалити плейлист"
+
+#: ui/components/grid/playlist-grid.slint ui/views/my-library/tab-pills.slint
+msgid "Edit artwork"
+msgstr "Змінити обкладинку"
+
+#: ui/components/grid/playlist-grid.slint ui/views/my-library/tab-pills.slint
+msgid "Rename"
+msgstr "Перейменувати"
+
 #: ui/components/grid/station-context-menu.slint
+#: ui/views/radio/station-card.slint
 msgid "Open Website"
 msgstr "Відкрити вебсайт"
 
@@ -1353,6 +1481,11 @@ msgstr "Вилучити з нещодавно прослуханого ({})"
 msgid "Remove from Recently Played"
 msgstr "Вилучити з нещодавно прослуханого"
 
+#. Translators: read out for a scan the user started, for screen readers
+#: ui/components/live-announcer.slint
+msgid "Library scan finished"
+msgstr "Сканування медіатеки завершено"
+
 #: ui/components/mini-player/mini-captions.slint
 msgid "Full Player"
 msgstr "Повний плеєр"
@@ -1366,6 +1499,16 @@ msgstr "Показати «Далі»"
 #: ui/views/settings/lyrics-section.slint
 msgid "Show lyrics"
 msgstr "Показати текст"
+
+#: ui/components/mini-player/mini-controls.slint ui/globals/player.slint
+#: ui/layout/now-playing-bar.slint
+msgid "Previous"
+msgstr "Попередній"
+
+#: ui/components/mini-player/mini-controls.slint ui/globals/player.slint
+#: ui/layout/now-playing-bar.slint
+msgid "Next"
+msgstr "Наступний"
 
 #: ui/components/mini-player/mini-controls.slint
 #: ui/components/now-playing/overflow-menu.slint
@@ -1389,6 +1532,18 @@ msgid "Album Backdrop: on"
 msgstr "Фон з обкладинки: увімк."
 
 #: ui/components/mini-player/mini-controls.slint
+#: ui/views/settings/mini-player-section.slint
+msgid "Album Backdrop"
+msgstr "Фон з обкладинки"
+
+#: ui/components/mini-player/mini-controls.slint
+#: ui/components/now-playing/overflow-menu.slint
+#: ui/layout/now-playing-bar.slint
+#: ui/views/settings/overflow-menu-section.slint
+msgid "Favorite"
+msgstr "Обране"
+
+#: ui/components/mini-player/mini-controls.slint
 #: ui/components/now-playing/overflow-menu.slint
 #: ui/layout/now-playing-bar.slint
 msgid "Unfavorite"
@@ -1403,21 +1558,6 @@ msgstr "Перемішування: вимк."
 #: ui/layout/now-playing-bar.slint
 msgid "Shuffle: on"
 msgstr "Перемішування: увімк."
-
-#: ui/components/mini-player/mini-controls.slint
-#: ui/layout/now-playing-bar.slint
-msgid "Repeat: off"
-msgstr "Повтор: вимк."
-
-#: ui/components/mini-player/mini-controls.slint
-#: ui/layout/now-playing-bar.slint
-msgid "Repeat: one"
-msgstr "Повтор: один трек"
-
-#: ui/components/mini-player/mini-controls.slint
-#: ui/layout/now-playing-bar.slint
-msgid "Repeat: all"
-msgstr "Повтор: усі"
 
 #: ui/components/now-playing/flyout-presets.slint
 #: ui/components/now-playing/overflow-menu.slint
@@ -1462,6 +1602,16 @@ msgstr "Дзеркальний"
 msgid "Waveform"
 msgstr "Хвиля"
 
+#. Translators: a stepper's minus button, for the speed or the sleep timer
+#: ui/components/now-playing/flyout-stepper.slint
+msgid "Decrease"
+msgstr "Зменшити"
+
+#. Translators: a stepper's plus button, for the speed or the sleep timer
+#: ui/components/now-playing/flyout-stepper.slint
+msgid "Increase"
+msgstr "Збільшити"
+
 #. Translators: lyrics timing; {} is seconds, each line lit that much sooner.
 #: ui/components/now-playing/lyrics-menu.slint
 msgid "{} s earlier"
@@ -1481,6 +1631,16 @@ msgstr "Без зсуву"
 #: ui/views/settings/lyrics-section.slint
 msgid "Show romanization"
 msgstr "Показати транслітерацію"
+
+#: ui/components/now-playing/lyrics-menu.slint
+#: ui/components/now-playing/timing-editor/step-button.slint
+msgid "Earlier"
+msgstr "Раніше"
+
+#: ui/components/now-playing/lyrics-menu.slint
+#: ui/components/now-playing/timing-editor/step-button.slint
+msgid "Later"
+msgstr "Пізніше"
 
 #: ui/components/now-playing/lyrics-menu.slint
 #: ui/components/onboarding/features-panel.slint
@@ -1509,6 +1669,11 @@ msgstr "Змінити текст…"
 #: ui/components/now-playing/timing-editor/timing-editor.slint
 msgid "Edit timing"
 msgstr "Редагувати синхронізацію"
+
+#. Translators: a stretch with no singing, between two lines of lyrics
+#: ui/components/now-playing/lyrics-panel.slint
+msgid "Instrumental break"
+msgstr "Інструментальний програш"
 
 #: ui/components/now-playing/lyrics-panel.slint
 msgid "Looking for lyrics…"
@@ -1580,6 +1745,10 @@ msgid "Queue"
 msgstr "Черга"
 
 #: ui/components/now-playing/play-button.slint
+msgid "Pause"
+msgstr "Пауза"
+
+#: ui/components/now-playing/play-button.slint
 msgid "Pause (hold to stop)"
 msgstr "Пауза (утримуйте, щоб зупинити)"
 
@@ -1587,21 +1756,19 @@ msgstr "Пауза (утримуйте, щоб зупинити)"
 msgid "Play (hold to stop)"
 msgstr "Відтворити (утримуйте, щоб зупинити)"
 
-#: ui/components/now-playing/play-button.slint
-msgid "Pause"
-msgstr "Пауза"
+#. Translators: the playing track's seek bar, as a screen reader names it
+#: ui/components/now-playing/seek-row.slint
+msgid "Position"
+msgstr "Позиція"
 
 #: ui/components/now-playing/sleep-timer-flyout.slint
 msgid "Start"
 msgstr "Запустити"
 
-#: ui/components/now-playing/timing-editor/step-button.slint
-msgid "Earlier"
-msgstr "Раніше"
-
-#: ui/components/now-playing/timing-editor/step-button.slint
-msgid "Later"
-msgstr "Пізніше"
+#. Translators: the field for when a lyrics line or word starts
+#: ui/components/now-playing/timing-editor/time-field.slint
+msgid "Time"
+msgstr "Час"
 
 #. Translators: lines of a lyrics sheet that have no time yet.
 #: ui/components/now-playing/timing-editor/timing-editor.slint
@@ -1665,6 +1832,10 @@ msgstr "Сховати слова"
 msgid "Show words"
 msgstr "Показати слова"
 
+#: ui/components/now-playing/up-next-list.slint ui/views/now-playing-view.slint
+msgid "Up Next"
+msgstr "Далі"
+
 #: ui/components/now-playing/up-next-list.slint
 msgid "No tracks up next"
 msgstr "Далі треків немає"
@@ -1673,6 +1844,17 @@ msgstr "Далі треків немає"
 #: ui/views/settings/animations-section.slint
 msgid "Visualizer"
 msgstr "Візуалізатор"
+
+#: ui/components/now-playing/volume-slider.slint
+#: ui/components/now-playing/volume-trigger.slint
+#: ui/views/settings/output-section.slint
+msgid "Volume"
+msgstr "Гучність"
+
+#: ui/components/now-playing/volume-trigger.slint
+#: ui/views/settings/output-section.slint
+msgid "Muted"
+msgstr "Без звуку"
 
 #: ui/components/onboarding/appearance-panel.slint ui/views/settings-view.slint
 #: ui/views/settings/appearance-section.slint
@@ -1815,10 +1997,6 @@ msgstr "Чотири швидкі кроки, щоб налаштувати Tune
 msgid "Skip"
 msgstr "Пропустити"
 
-#: ui/components/onboarding/onboarding-overlay.slint ui/globals/player.slint
-msgid "Next"
-msgstr "Далі"
-
 #: ui/components/onboarding/startup-panel.slint
 msgid "Startup"
 msgstr "Запуск"
@@ -1931,6 +2109,11 @@ msgstr "Передпідсилення"
 msgid "Mode"
 msgstr "Режим"
 
+#. Translators: an equalizer preset, such as Rock or Jazz
+#: ui/components/settings/equalizer-controls.slint
+msgid "Preset"
+msgstr "Пресет"
+
 #: ui/components/settings/equalizer-controls.slint
 msgid "Parametric"
 msgstr "Параметричний"
@@ -2022,6 +2205,20 @@ msgstr "Полиця НЧ"
 #: ui/components/settings/parametric-bands.slint
 msgid "Peak"
 msgstr "Дзвін"
+
+#. Translators: a parametric equalizer band's kind, such as Peak or Low shelf
+#: ui/components/settings/parametric-bands.slint
+msgid "Filter type"
+msgstr "Тип фільтра"
+
+#: ui/components/settings/parametric-bands.slint
+msgid "Frequency"
+msgstr "Частота"
+
+#. Translators: how far an equalizer band raises or lowers the sound
+#: ui/components/settings/parametric-bands.slint
+msgid "Gain"
+msgstr "Підсилення"
 
 #: ui/components/settings/parametric-bands.slint
 msgid "No bands yet. Add one, or import a parametric EQ file."
@@ -2202,13 +2399,6 @@ msgstr[0] "{n} голос"
 msgstr[1] "{n} голоси"
 msgstr[2] "{n} голосів"
 
-#: ui/components/station-facts.slint ui/globals/hero-chips.slint
-msgid "{n} play"
-msgid_plural "{n} plays"
-msgstr[0] "{n} прослуховування"
-msgstr[1] "{n} прослуховування"
-msgstr[2] "{n} прослуховувань"
-
 #: ui/components/station-facts.slint
 msgid "Recently played on this station"
 msgstr "Нещодавно звучало на цій станції"
@@ -2293,12 +2483,19 @@ msgid "Remove {} from Queue"
 msgstr "Вилучити з черги ({})"
 
 #: ui/components/track-list/track-context-menu.slint
+#: ui/views/queue-panel/queue-row.slint
 msgid "Remove from Queue"
 msgstr "Вилучити з черги"
 
 #: ui/components/track-list/track-list-row.slint
 msgid "Unknown album"
 msgstr "Невідомий альбом"
+
+#: ui/components/track-list/track-list.slint ui/views/favorites-view.slint
+#: ui/views/my-library-view.slint ui/views/recently-played-view.slint
+#: ui/views/search/songs-section.slint
+msgid "Songs"
+msgstr "Пісні"
 
 #: ui/globals/artist-images-text.slint
 msgid "Look up artist pictures online"
@@ -2589,12 +2786,25 @@ msgid "LIVE"
 msgstr "ЕФІР"
 
 #: ui/globals/player.slint
-msgid "Previous (hold to rewind)"
-msgstr "Попередній (утримуйте, щоб перемотати назад)"
+msgid "Repeat: off"
+msgstr "Повтор: вимк."
 
 #: ui/globals/player.slint
-msgid "Previous"
-msgstr "Попередній"
+msgid "Repeat: all"
+msgstr "Повтор: усі"
+
+#: ui/globals/player.slint
+msgid "Repeat: one"
+msgstr "Повтор: один трек"
+
+#. Translators: the area with the playback controls, for screen readers
+#: ui/globals/player.slint
+msgid "Player"
+msgstr "Плеєр"
+
+#: ui/globals/player.slint
+msgid "Previous (hold to rewind)"
+msgstr "Попередній (утримуйте, щоб перемотати назад)"
 
 #: ui/globals/player.slint
 msgid "Next (hold to fast-forward)"
@@ -2643,6 +2853,24 @@ msgstr "Із втратами"
 #: ui/globals/signal-path.slint
 msgid "Converted"
 msgstr "Перетворено"
+
+#: ui/globals/sort-direction.slint
+msgid "Sorted ascending"
+msgstr "Сортування за зростанням"
+
+#: ui/globals/sort-direction.slint
+msgid "Sorted descending"
+msgstr "Сортування за спаданням"
+
+#. Translators: joins two parts a screen reader says, as a title and an artist
+#: ui/globals/spoken-text.slint
+msgid "{0}, {1}"
+msgstr "{0}, {1}"
+
+#. Translators: read out for the row of the track that is playing
+#: ui/globals/track-speech.slint
+msgid "Playing"
+msgstr "Грає"
 
 #: ui/globals/undo-text.slint ui/views/settings/undo-section.slint
 msgid "Undo"
@@ -2747,14 +2975,19 @@ msgstr "Забагато, щоб скасувати"
 msgid "Couldn't undo"
 msgstr "Не вдалося скасувати"
 
-#. Translators: the action a click takes, expanding the sidebar
+#. Translators: the area with the sidebar, for screen readers
 #: ui/layout/sidebar.slint
-msgid "Expand"
-msgstr "Розгорнути"
+msgid "Navigation"
+msgstr "Навігація"
 
 #: ui/layout/sidebar.slint
 msgid "Collapse"
 msgstr "Згорнути"
+
+#. Translators: the action a click takes, expanding the sidebar
+#: ui/layout/sidebar.slint
+msgid "Expand"
+msgstr "Розгорнути"
 
 #: ui/settings.slint
 msgid "File watching disabled"
@@ -3080,6 +3313,22 @@ msgstr "Не вдалося зберегти теги"
 msgid "No tracks were updated."
 msgstr "Жоден трек не оновлено."
 
+#: ui/views/browse-view.slint ui/views/settings/library-section.slint
+msgid "Library Folders"
+msgstr "Теки медіатеки"
+
+#: ui/views/browse-view.slint
+msgid "Card view"
+msgstr "Картки"
+
+#: ui/views/browse-view.slint
+msgid "List view"
+msgstr "Список"
+
+#: ui/views/browse-view.slint
+msgid "Folders"
+msgstr "Теки"
+
 #: ui/views/browse-view.slint
 msgid "No library folders configured"
 msgstr "Теки медіатеки не задано"
@@ -3100,14 +3349,6 @@ msgstr "Не вдалося завантажити теку"
 msgid "Empty folder"
 msgstr "Порожня тека"
 
-#: ui/views/browse-view.slint
-msgid "Card view"
-msgstr "Картки"
-
-#: ui/views/browse-view.slint
-msgid "List view"
-msgstr "Список"
-
 #: ui/views/favorites-view.slint ui/views/recently-played-view.slint
 msgid "Filter most played…"
 msgstr "Фільтр часто прослуховуваного…"
@@ -3120,18 +3361,15 @@ msgstr "Фільтр виконавців…"
 msgid "Filter favorites…"
 msgstr "Фільтр обраного…"
 
-#: ui/views/favorites-view.slint
+#: ui/views/favorites-view.slint ui/views/favorites/artists-tab.slint
 msgid "Favorite Artists"
 msgstr "Обрані виконавці"
 
-#: ui/views/favorites-view.slint ui/views/recently-played-view.slint
+#: ui/views/favorites-view.slint ui/views/favorites/most-played-tab.slint
+#: ui/views/recently-played-view.slint
+#: ui/views/recently-played/most-played-tab.slint
 msgid "Most Played"
 msgstr "Часто прослуховуване"
-
-#: ui/views/favorites-view.slint ui/views/my-library-view.slint
-#: ui/views/recently-played-view.slint ui/views/search/songs-section.slint
-msgid "Songs"
-msgstr "Пісні"
 
 #: ui/views/favorites-view.slint
 msgid "No favorites yet"
@@ -3167,31 +3405,6 @@ msgid_plural "{n} genres"
 msgstr[0] "{n} жанр"
 msgstr[1] "{n} жанри"
 msgstr[2] "{n} жанрів"
-
-#: ui/views/my-library-view.slint
-msgid "{n} playlist"
-msgid_plural "{n} playlists"
-msgstr[0] "{n} плейлист"
-msgstr[1] "{n} плейлисти"
-msgstr[2] "{n} плейлистів"
-
-#: ui/views/my-library-view.slint ui/views/my-library/artist-detail.slint
-#: ui/views/my-library/tab-pills.slint ui/views/search-view.slint
-msgid "Albums"
-msgstr "Альбоми"
-
-#: ui/views/my-library-view.slint ui/views/search-view.slint
-#: ui/views/settings/artists-section.slint
-msgid "Artists"
-msgstr "Виконавці"
-
-#: ui/views/my-library-view.slint
-msgid "Genres"
-msgstr "Жанри"
-
-#: ui/views/my-library-view.slint ui/views/settings/undo-section.slint
-msgid "Playlists"
-msgstr "Плейлисти"
 
 #: ui/views/my-library-view.slint
 msgid "Filter tracks & albums…"
@@ -3271,24 +3484,12 @@ msgid "Tracks"
 msgstr "Треки"
 
 #: ui/views/my-library/tab-pills.slint
-msgid "Edit artwork"
-msgstr "Змінити обкладинку"
-
-#: ui/views/my-library/tab-pills.slint
-msgid "Rename"
-msgstr "Перейменувати"
-
-#: ui/views/my-library/tab-pills.slint
 msgid "Edit rules"
 msgstr "Змінити правила"
 
 #: ui/views/my-library/tab-pills.slint
 msgid "Convert to regular playlist"
 msgstr "Перетворити на звичайний плейлист"
-
-#: ui/views/my-library/tab-pills.slint
-msgid "Delete playlist"
-msgstr "Видалити плейлист"
 
 #: ui/views/my-library/tab-pills.slint
 msgid "Create an empty playlist"
@@ -3310,10 +3511,6 @@ msgstr "Проголосувати"
 #: ui/views/now-playing-view.slint
 msgid "Station"
 msgstr "Станція"
-
-#: ui/views/now-playing-view.slint
-msgid "Up Next"
-msgstr "Далі"
 
 #: ui/views/placeholder-view.slint
 msgid "Coming soon"
@@ -3384,7 +3581,8 @@ msgstr "Черга порожня"
 msgid "Drop to add to queue"
 msgstr "Відпустіть, щоб додати до черги"
 
-#: ui/views/radio-view.slint ui/views/radio/suggestion-pill.slint
+#: ui/views/radio-view.slint ui/views/radio/facet-chip.slint
+#: ui/views/radio/suggestion-pill.slint
 msgid "{n} station"
 msgid_plural "{n} stations"
 msgstr[0] "{n} станція"
@@ -3451,6 +3649,10 @@ msgstr "Фільтр…"
 msgid "Nothing to pick from"
 msgstr "Немає з чого вибирати"
 
+#: ui/views/radio/station-card.slint ui/views/radio/tab-pills.slint
+msgid "Edit"
+msgstr "Змінити"
+
 #: ui/views/radio/station-detail.slint
 msgid "The directory reached this station on its last check."
 msgstr "Під час останньої перевірки каталог зміг звʼязатися з цією станцією."
@@ -3478,10 +3680,6 @@ msgstr "Додано"
 #: ui/views/radio/tab-pills.slint
 msgid "More station actions"
 msgstr "Інші дії зі станцією"
-
-#: ui/views/radio/tab-pills.slint
-msgid "Edit"
-msgstr "Змінити"
 
 #: ui/views/recently-played-view.slint
 msgid "Filter recently played…"
@@ -3807,11 +4005,6 @@ msgstr "Файли поза медіатекою"
 msgid "Copies you removed as duplicates. Their files stay where they are, and scans leave them out until you bring them back."
 msgstr "Копії, які ви вилучили як дублікати. Їхні файли лишаються на місці, а сканування пропускають їх, доки ви їх не повернете."
 
-#. Translators: an equalizer preset, such as Rock or Jazz
-#: ui/views/settings/equalizer-section.slint
-msgid "Preset"
-msgstr "Пресет"
-
 #. Translators: the equalizer's frequency bands
 #: ui/views/settings/equalizer-section.slint
 msgid "Bands"
@@ -3840,10 +4033,6 @@ msgstr "Корекції AutoEq, по одному вимірюванню на �
 #: ui/views/settings/library-section.slint
 msgid "Manage Folders"
 msgstr "Керування теками"
-
-#: ui/views/settings/library-section.slint
-msgid "Library Folders"
-msgstr "Теки медіатеки"
 
 #: ui/views/settings/library-section.slint
 msgid "Remove Folder?"
@@ -3897,10 +4086,6 @@ msgstr "Кнопки вікна"
 #: ui/views/settings/mini-player-section.slint
 msgid "The minimize, full player and close buttons in the miniplayer's corner."
 msgstr "Кнопки згортання, повного плеєра та закриття в куті мініплеєра."
-
-#: ui/views/settings/mini-player-section.slint
-msgid "Album Backdrop"
-msgstr "Фон з обкладинки"
 
 #: ui/views/settings/mini-player-section.slint
 msgid "Paint the miniplayer with the colors of the album that is playing, as the Now Playing view does."
@@ -4129,14 +4314,6 @@ msgstr "{}, округлено до 32-бітного float"
 #: ui/views/settings/output-section.slint
 msgid "Normal"
 msgstr "Звичайна"
-
-#: ui/views/settings/output-section.slint
-msgid "Volume"
-msgstr "Гучність"
-
-#: ui/views/settings/output-section.slint
-msgid "Muted"
-msgstr "Без звуку"
 
 #: ui/views/settings/output-section.slint
 msgid "{}% (the device muted)"

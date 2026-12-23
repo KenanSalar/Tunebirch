@@ -17,9 +17,9 @@ import { DuplicatesUi, KeptOutUi } from "globals/duplicates.slint";
 import { Genres, GenreDetail } from "globals/genres.slint";
 import { HeroBackdrop } from "globals/hero-backdrop.slint";
 import { HeroChips } from "globals/hero-chips.slint";
-import { LibrarySettings, ScanPhase } from "globals/library-settings.slint";
+import { LibrarySettings } from "globals/library-settings.slint";
 import { MyLibrary } from "globals/my-library.slint";
-import { Lyrics, LyricsState } from "globals/lyrics.slint";
+import { Lyrics } from "globals/lyrics.slint";
 import { LyricsFinder } from "globals/lyrics-finder.slint";
 import { LyricsTiming } from "globals/lyrics-timing.slint";
 import { Nav, NavEnterFrom } from "globals/nav.slint";
@@ -73,6 +73,7 @@ import { CustomTitleBar } from "components/custom-titlebar.slint";
 import { EdgeOutline } from "components/edge-outline.slint";
 import { RoundedFrame } from "components/rounded-frame.slint";
 import { NotificationStack } from "components/dialog/notification-stack.slint";
+import { LiveAnnouncer } from "components/live-announcer.slint";
 import { DragGhost } from "components/drag-ghost.slint";
 import { WindowRectReport } from "components/window-rect-report.slint";
 import { MiniPlayerSwitch } from "components/mini-player-switch.slint";
@@ -358,6 +359,7 @@ export component AppWindow inherits Window {
     // connection where a clipboard crate would land on XWayland. Disabled so a Tab walk can't focus
     // it, and pinned, a child with no `x`/`y` here being centred.
     clipboard-sink := TextInput {
+        accessible-role: none;
         x: 0px;
         y: 0px;
         width: 0px;
@@ -477,7 +479,6 @@ export component AppWindow inherits Window {
             }
         }
 
-        // The only FocusScope in the tree, round the whole layout.
         shortcut-scope := ShortcutScope {
             width: 100%;
             height: 100%;
@@ -507,6 +508,10 @@ export component AppWindow inherits Window {
                 Rectangle {
                     horizontal-stretch: 1;
                     clip: true;
+
+                    accessible-role: main;
+                    accessible-label: Nav.now-playing-open
+                        ? @tr("Now Playing") : root.view-title(Nav.selected-index);
 
                     Rectangle {
                         x: 0;
@@ -697,10 +702,10 @@ export component AppWindow inherits Window {
             background: WindowChrome.mantle.transparentize(mini-switch.fade-opacity);
             visible: mini-switch.fade-opacity < 1.0;
         }
-        }
 
-        // The overlays share the shell's clip, so a dialog's backdrop takes the window's corners
-        // and nothing paints into the margins the native miniplayer leaves transparent.
+        // The overlays sit inside `shortcut-scope`, so keys a focused control in one leaves alone
+        // reach the shortcuts, and inside the shell's clip, so a dialog's backdrop takes the
+        // window's corners and nothing paints into the native miniplayer's transparent margins.
 
         // **Below `DialogOverlay`**: the folder picker can raise a real `Dialog`, which has to
         // paint over the card and take Esc first. Rust holds the unmount past `Onboarding.open`
@@ -720,6 +725,9 @@ export component AppWindow inherits Window {
         NotificationStack {
             width: 100%;
             height: 100%;
+        }
+
+        LiveAnnouncer { }
         }
 
         // `Drag` keeps the pointer in window coordinates, which the shell sits inside its margins

@@ -3,6 +3,7 @@ import { BrowseCardGridRow, TrackListRow } from "../../models.slint";
 import { EntityCard } from "entity-card.slint";
 import { CardContextMenu } from "card-context-menu.slint";
 import { CardFavoriteButton } from "card-favorite-button.slint";
+import { GridPlaces } from "../grid-geometry.slint";
 
 // Browse's card view over subfolders and files, in the list's order. `EntityCardGrid`'s skeleton,
 // to be kept in step with it; the card differs, carrying a folder path, a fallback glyph and
@@ -14,6 +15,7 @@ export component BrowseCardGrid inherits Rectangle {
     // The gap is in the slot height, a `ListView` having no `spacing`.
     in property <length> row-height: 246px;
     in property <length> gap: 20px;
+    property <int> columns: root.rows[0].cards.length;
 
     // The repaint token: bumped as decodes land, so the `pure` cover lookup re-runs.
     in property <int> covers-generation: 0;
@@ -56,7 +58,11 @@ export component BrowseCardGrid inherits Rectangle {
         // The style's default too, pinned: a drag-pan takes any press that drifts.
         mouse-drag-pan-enabled: false;
 
-        for grid-row in root.rows: Rectangle {
+        accessible-label: @tr("Browse");
+        accessible-item-count: GridPlaces.card-count(root.rows.length, root.columns,
+            root.rows[root.rows.length - 1].cards.length);
+
+        for grid-row[row-idx] in root.rows: Rectangle {
             min-height: root.row-height;
             max-height: root.row-height;
 
@@ -68,7 +74,7 @@ export component BrowseCardGrid inherits Rectangle {
 
                 // `CardCell`'s wrapper spelled out, that component answering from a
                 // `CardSelection` scope this grid hasn't got.
-                for card in grid-row.cards: cell := Rectangle {
+                for card[col-idx] in grid-row.cards: cell := Rectangle {
                     width: root.card-width;
                     height: root.card-height;
 
@@ -85,6 +91,9 @@ export component BrowseCardGrid inherits Rectangle {
                         title: card.title;
                         subtitle: card.is_folder ? @tr("Folder") : card.subtitle;
                         enabled: card.enabled;
+                        row-index: row-idx;
+                        column-index: col-idx;
+                        columns: root.columns;
                         clicked => {
                             if (card.is_folder) {
                                 root.folder-clicked(card.path);

@@ -41,6 +41,9 @@ export component MetaChip inherits Rectangle {
             // **About ink, not elision**: a chip sizes to its label, but the default `clip` cuts a
             // `Text` at its line box, and these labels carry names whose marks leave it.
             overflow: elide;
+            // A chip standing alone takes the `text` role at its mount: a role set in here couldn't
+            // be taken off again by the rows that say their chips themselves.
+            accessible-role: none;
         }
     }
 }

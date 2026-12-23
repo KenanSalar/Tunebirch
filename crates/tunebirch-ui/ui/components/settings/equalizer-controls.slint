@@ -23,10 +23,13 @@ export global EqualizerText {
     out property <string> preamp-label: @tr("Preamp");
     // Translators: the equalizer's mode, ten fixed bands or parametric filters
     out property <string> mode-label: @tr("Mode");
+    // Translators: an equalizer preset, such as Rock or Jazz
+    out property <string> preset-label: @tr("Preset");
 }
 
 // Order-matched to `EqualizerMode`. A pick only asks: the chips follow the mode Rust paints.
 export component EqModeChips inherits ChipGroup {
+    accessible-label: EqualizerText.mode-label;
     options: [@tr("Ten bands"), @tr("Parametric")];
     manual: true;
     selected-index: Equalizer.mode == EqualizerMode.parametric ? 1 : 0;
@@ -48,6 +51,7 @@ export component EqPresetPicker inherits HorizontalLayout {
     spacing: Theme.pad-sm;
 
     Dropdown {
+        accessible-label: EqualizerText.preset-label;
         options: root.preset-names;
         trigger-width: 150px;
         selected-index <=> Equalizer.preset-idx;
@@ -64,9 +68,10 @@ export component EqPresetPicker inherits HorizontalLayout {
 
 // Master gain, so a boost has headroom and doesn't clip.
 export component EqPreampSlider inherits PreampSlider {
-    preamp: Equalizer.preamp;
-    min-preamp: Equalizer.min-preamp;
-    max-preamp: Equalizer.max-preamp;
+    accessible-label: EqualizerText.preamp-label;
+    value: Equalizer.preamp;
+    minimum: Equalizer.min-preamp;
+    maximum: Equalizer.max-preamp;
     is-disabled: !Equalizer.enabled || !HeardDeviceUi.named;
     changed(db) => { Equalizer.set-preamp(db); }
     committed(db) => { Equalizer.commit-preamp(db); }
@@ -77,6 +82,10 @@ export component EqPreampSlider inherits PreampSlider {
 export component EqBandStrip inherits HorizontalLayout {
     // Order-matched to `equalizer::BAND_FREQS`; numeric, so untranslated.
     property <[string]> band-freqs: ["31", "62", "125", "250", "500", "1k", "2k", "4k", "8k", "16k"];
+    // The same ten as a screen reader says them, the drawn ones having no unit.
+    property <[string]> spoken-freqs: [
+        "31 Hz", "62 Hz", "125 Hz", "250 Hz", "500 Hz", "1 kHz", "2 kHz", "4 kHz", "8 kHz", "16 kHz",
+    ];
     property <bool> live: Equalizer.enabled && HeardDeviceUi.named;
 
     for freq[i] in root.band-freqs: VerticalLayout {
@@ -92,9 +101,10 @@ export component EqBandStrip inherits HorizontalLayout {
 
         EqBandSlider {
             height: 150px;
+            accessible-label: root.spoken-freqs[i];
             value: Equalizer.band-gains[i];
-            min-db: Equalizer.min-gain;
-            max-db: Equalizer.max-gain;
+            minimum: Equalizer.min-gain;
+            maximum: Equalizer.max-gain;
             is-disabled: !root.live;
             changed(v) => { Equalizer.set-band(i, v); }
             committed(v) => { Equalizer.commit-band(i, v); }

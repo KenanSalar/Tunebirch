@@ -18,6 +18,11 @@ export component PillOverflowMenu inherits Rectangle {
     // Read back, so the host's frame aligns its pill off the same property the in-tree mount does.
     out property <bool> icon-only: btn.icon-only;
 
+    // For the host's entries, each calling it after it acts (`MenuItem`).
+    public function dismiss() {
+        pop.close();
+    }
+
     // The pill row's height, so the popup hangs off this box rather than the button inside it.
     width: btn.width;
     height: 32px;

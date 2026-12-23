@@ -30,3 +30,10 @@ export component GridGeometry {
     out property <length> card-h: root.card-w + root.card-text-h;
     out property <length> row-h: root.card-h + root.gap;
 }
+
+export global GridPlaces {
+    // A chunked grid's cards, for its list's `accessible-item-count`, every row but the last full.
+    public pure function card-count(rows: int, columns: int, last-row-cards: int) -> int {
+        return rows > 0 ? (rows - 1) * columns + last-row-cards : 0;
+    }
+}

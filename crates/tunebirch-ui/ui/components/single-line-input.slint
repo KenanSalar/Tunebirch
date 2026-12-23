@@ -14,6 +14,8 @@ import { ContextClick } from "context-menu.slint";
 export component SingleLineInput inherits Rectangle {
     in-out property <string> text <=> ti.text;
     in property <string> placeholder;
+    // The input's name for a screen reader, which can't tell the caption beside a field is its own.
+    in property <string> spoken-label;
     in property <brush> placeholder-color: Theme.overlay2;
     in property <InputType> input-type: InputType.text;
     in property <bool> read-only;
@@ -66,6 +68,7 @@ export component SingleLineInput inherits Rectangle {
         }
 
         hint := Text {
+            accessible-role: none;
             // Hidden while an input method composes too, or the hint paints under the composition.
             visible: root.text == "" && ti.preedit-text == "";
             text: root.placeholder;
@@ -84,6 +87,8 @@ export component SingleLineInput inherits Rectangle {
             // once the text shrinks.
             property <length> scroll-x;
 
+            accessible-label: root.spoken-label;
+            accessible-placeholder-text: root.placeholder;
             x: min(0px, max(parent.width - self.width - self.text-cursor-width, self.scroll-x));
             width: max(parent.width - self.text-cursor-width, self.preferred-width);
             height: 100%;

@@ -6,6 +6,7 @@ import { SliderTrack } from "../slider-track.slint";
 import { Tooltip, TooltipSide } from "../tooltip.slint";
 import { FocusLossWatcher } from "../focus-loss-watcher.slint";
 import { PopupDismissCatcher } from "../popup-dismiss-catcher.slint";
+import { VolumeSlider } from "volume-slider.slint";
 import { VolumeTrigger } from "volume-trigger.slint";
 
 // `VolumePopup` turned on its side for the miniplayer, whose strip and card clip the vertical one.
@@ -68,41 +69,28 @@ export component VolumePopupHorizontal inherits Rectangle {
             height: 40px;
             pill: true;
 
-            // Per step rather than per pixel, as in `VolumePopup`.
-            property <int> last-emitted: -1;
-            function emit-volume(v: int) {
-                if (v != self.last-emitted) {
-                    self.last-emitted = v;
-                    Player.set-volume(v);
-                }
-            }
-
-            slider := SliderTrack {
+            slider := VolumeSlider {
                 x: Theme.pad-md;
                 y: 0;
                 width: parent.width - 2 * Theme.pad-md;
                 height: parent.height;
-                value: clamp(Player.vm.volume / 100, 0, 1);
-                show-max-stop: true;
-                // The surface behind it; the default is the now-playing bar's.
-                seam-mask-color: Theme.crust;
 
-                changed(v) => {
-                    chrome.emit-volume(round(v * 100));
-                }
-                committed(v) => {
-                    chrome.last-emitted = -1;
-                    Player.commit-volume();
-                }
-                scroll-event(event) => {
-                    return Player.wheel-volume(event);
+                track := SliderTrack {
+                    value: slider.fraction;
+                    show-max-stop: true;
+                    // The surface behind it; the default is the now-playing bar's.
+                    seam-mask-color: Theme.crust;
+
+                    changed(v) => { slider.drag-to(v); }
+                    committed(v) => { slider.release(); }
+                    scroll-event(event) => { return Player.wheel-volume(event); }
                 }
             }
         }
 
         // A zero-size anchor over the live thumb, so the readout hangs off the value it shows.
         Rectangle {
-            x: chrome.x + slider.x + slider.thumb-cx;
+            x: chrome.x + slider.x + track.thumb-cx;
             y: chrome.y;
             width: 0px;
             height: 0px;
@@ -113,7 +101,7 @@ export component VolumePopupHorizontal inherits Rectangle {
                 host-height: 0px;
                 side: TooltipSide.above;
                 in-popup: true;
-                force-shown: slider.dragging || slider.has-hover;
+                force-shown: track.dragging || track.has-hover;
             }
         }
     }

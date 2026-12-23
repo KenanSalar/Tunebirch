@@ -7,6 +7,7 @@ import { SingleLineInput } from "../single-line-input.slint";
 // host refused goes back: the first keystroke detached the field's own copy of `text`.
 export component NumberInput inherits FieldFrame {
     in property <string> text;
+    in property <string> spoken-label;
     callback committed(string);
 
     property <bool> typed;
@@ -32,6 +33,7 @@ export component NumberInput inherits FieldFrame {
         field := SingleLineInput {
             horizontal-stretch: 1;
             text: root.text;
+            spoken-label: root.spoken-label;
             input-type: InputType.decimal;
             edited => {
                 root.typed = true;

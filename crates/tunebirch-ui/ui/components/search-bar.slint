@@ -1,6 +1,7 @@
 import { Theme } from "../theme.slint";
 import { MaterialIcon } from "material-icon.slint";
 import { SingleLineInput } from "single-line-input.slint";
+import { ScreenReaderFocus } from "screen-reader-focus.slint";
 
 // The compact filter input. Its fill **solidifies once the bar is engaged**: half its mounts sit
 // over a detail hero, so at rest it lets some blur through like the `ActionPill` beside it.
@@ -91,6 +92,12 @@ export component SearchBar inherits Rectangle {
         input.focus-input();
     }
 
+    function clear() {
+        root.text = "";
+        root.edited("");
+        root.cleared();
+    }
+
     // The `min`/`preferred`/`max` split rather than a bound `width`, which would drag the window's
     // resize floor out with a locale-sized default. The floor gives way once the fold begins.
     property <length> slot-w: input-width + (root.bar-height - input-width) * root.fold-t;
@@ -165,6 +172,7 @@ export component SearchBar inherits Rectangle {
                 horizontal-stretch: 1;
                 text <=> root.text;
                 placeholder: root.placeholder;
+                spoken-label: @tr("Search");
                 // `PillButton`'s label brush, dimmed to stay a hint, and gone by the time the fold
                 // is half closed, as a compact pill's label is.
                 placeholder-color: Theme.text.transparentize(0.3)
@@ -180,6 +188,10 @@ export component SearchBar inherits Rectangle {
                 border-radius: self.height / 2;
                 background: clear-touch.has-hover ? Theme.surface1 : transparent;
                 animate background { duration: Theme.dur-fast; easing: ease-in-out; enabled: !Theme.recoloring; }
+                accessible-role: button;
+                accessible-label: @tr("Clear");
+                accessible-action-default => { root.clear(); }
+                ScreenReaderFocus {}
                 MaterialIcon {
                     x: (parent.width - self.width) / 2;
                     y: (parent.height - self.height) / 2;
@@ -189,11 +201,7 @@ export component SearchBar inherits Rectangle {
                 }
                 clear-touch := TouchArea {
                     mouse-cursor: pointer;
-                    clicked => {
-                        root.text = "";
-                        root.edited("");
-                        root.cleared();
-                    }
+                    clicked => { root.clear(); }
                 }
             }
         }

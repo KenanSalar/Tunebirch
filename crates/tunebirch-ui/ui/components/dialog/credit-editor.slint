@@ -15,6 +15,7 @@ component CreditRowView inherits HorizontalLayout {
     in property <bool> is-last;
     in property <bool> is-only;
     in property <string> placeholder;
+    in property <string> spoken-label;
     in property <bool> read-only;
     callback set-name(string);
     callback set-join(int /*phrase index*/);
@@ -28,11 +29,14 @@ component CreditRowView inherits HorizontalLayout {
         min-width: 120px;
         text: root.credit.name;
         placeholder: root.placeholder;
+        spoken-label: root.spoken-label;
         read-only: root.read-only;
         edited(t) => { root.set-name(t); }
     }
 
     if !root.read-only && !root.is-last: Dropdown {
+        // Translators: what goes between two credited artists, such as & or feat.
+        accessible-label: @tr("Joining phrase");
         trigger-width: 112px;
         options: TagEditor.join-phrases;
         // `manual`, so no self-write detaches the binding a removal above re-reads as the
@@ -73,6 +77,7 @@ export component CreditEditor inherits VerticalLayout {
         is-only: root.credits.length == 1;
         // Repeated, the multiple-values hint would read as one per artist.
         placeholder: i == 0 ? root.placeholder : "";
+        spoken-label: root.label;
         read-only: root.read-only;
         set-name(t) => { TagEditor.set-credit-name(root.field, i, t); }
         set-join(idx) => { TagEditor.set-credit-join(root.field, i, idx); }

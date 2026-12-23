@@ -30,6 +30,7 @@ export component LabeledInput inherits VerticalLayout {
                 horizontal-stretch: 1;
                 text <=> root.text;
                 placeholder: root.placeholder;
+                spoken-label: root.label;
                 input-type: root.input-type;
                 read-only: root.read-only;
                 accepted => { root.accepted(); }

@@ -34,6 +34,9 @@ export component CustomTitleBar inherits Rectangle {
         padding-left: root.captions-left ? root.caption-edge-pad : 12px;
         padding-right: root.captions-left ? 12px : root.caption-edge-pad;
 
+        // Not on the root, itself the root of an `if` (`hover-button.slint`).
+        accessible-role: window-title-bar;
+
         if root.captions-left && root.mac-style: MacOsTitleBarCluster {
             maximize => { WindowChrome.toggle-maximize(); }
         }
@@ -67,6 +70,7 @@ export component CustomTitleBar inherits Rectangle {
                     width: 18px;
                     height: 18px;
                     image-fit: contain;
+                    accessible-role: none;
                 }
 
                 // Regular weight, as an OS sets its caption: Medium beside the native caption's

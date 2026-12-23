@@ -97,6 +97,8 @@ export component LyricsMenu inherits Rectangle {
                     active: Lyrics.romanization-shown;
                     filled: Lyrics.romanization-shown;
                     button-enabled: Lyrics.state == LyricsState.ready;
+                    accessible-checkable: true;
+                    accessible-checked: self.active;
                     clicked => {
                         Lyrics.romanization-shown = !Lyrics.romanization-shown;
                         Lyrics.set-romanization-shown(Lyrics.romanization-shown);
@@ -110,6 +112,8 @@ export component LyricsMenu inherits Rectangle {
                     text: root.timing-label(Lyrics.nudge-ms);
                     decrease-icon: "chevron_left";
                     increase-icon: "chevron_right";
+                    decrease-label: @tr("Earlier");
+                    increase-label: @tr("Later");
                     enabled: Lyrics.synced && !LyricsTiming.open;
                     at-min: Lyrics.nudge-ms >= Lyrics.nudge-limit-ms;
                     at-max: Lyrics.nudge-ms <= -Lyrics.nudge-limit-ms;
@@ -129,6 +133,8 @@ export component LyricsMenu inherits Rectangle {
                     active: Lyrics.online-enabled;
                     filled: Lyrics.online-enabled;
                     button-enabled: !LyricsTiming.open;
+                    accessible-checkable: true;
+                    accessible-checked: self.active;
                     clicked => {
                         Lyrics.online-enabled = !Lyrics.online-enabled;
                         Lyrics.set-online-enabled(Lyrics.online-enabled);
@@ -143,6 +149,8 @@ export component LyricsMenu inherits Rectangle {
                     active: Lyrics.auto-lookup;
                     filled: Lyrics.auto-lookup;
                     button-enabled: Lyrics.online-enabled && !LyricsTiming.open;
+                    accessible-checkable: true;
+                    accessible-checked: self.active;
                     clicked => {
                         Lyrics.auto-lookup = !Lyrics.auto-lookup;
                         Lyrics.set-auto-lookup(Lyrics.auto-lookup);

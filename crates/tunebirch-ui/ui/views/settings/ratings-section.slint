@@ -1,8 +1,7 @@
 import { Settings } from "../../settings.slint";
 import { SettingsPage } from "../../globals/settings-page.slint";
 import { SectionCard } from "../../components/settings/section-card.slint";
-import { SettingRow } from "../../components/settings/setting-row.slint";
-import { ToggleSwitch } from "../../components/settings/toggle-switch.slint";
+import { SettingToggleRow } from "../../components/settings/setting-toggle-row.slint";
 
 // One toggle row. Search visibility follows `language-section.slint`.
 export component RatingsSection inherits Rectangle {
@@ -32,14 +31,12 @@ export component RatingsSection inherits Rectangle {
     if has-matches: SectionCard {
         title: root.card-title;
 
-        if root.show-write-tags: SettingRow {
+        if root.show-write-tags: SettingToggleRow {
             icon: "star";
             label: root.write-tags-label;
             description: root.write-tags-desc;
-            ToggleSwitch {
-                checked <=> Settings.write-ratings-to-tags;
-                toggled(v) => { Settings.write-ratings-to-tags-changed(v); }
-            }
+            checked <=> Settings.write-ratings-to-tags;
+            toggled(v) => { Settings.write-ratings-to-tags-changed(v); }
         }
     }
 }

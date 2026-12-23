@@ -10,7 +10,7 @@ editor.
 
 A note for translators is one `// Translators: ...` line directly above the line holding the @tr,
 at most 76 columns from `Translators:` on. Every other comment there is for code readers and stays
-out of the catalogs.
+out of the catalogs. The extractor drops a note that follows an `if` block in the same function.
 
 Needs slint-tr-extractor at the workspace's slint version, and GNU gettext.
 """

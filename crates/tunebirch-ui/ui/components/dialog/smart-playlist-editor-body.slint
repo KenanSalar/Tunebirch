@@ -30,6 +30,8 @@ component SmartRuleRowView inherits Rectangle {
 
     // Narrower than this beside the pickers, the value field wraps.
     property <length> value-basis: 200px;
+    // Translators: what a smart playlist rule compares with
+    property <string> spoken-value: @tr("Value");
 
     // The flex reports no maximum and would spread its lines over any surplus.
     height: flow.preferred-height;
@@ -46,6 +48,8 @@ component SmartRuleRowView inherits Rectangle {
         cross-axis-alignment: center;
 
         Dropdown {
+            // Translators: what a smart playlist rule looks at, such as Artist or Year
+            accessible-label: @tr("Field");
             trigger-width: 148px;
             options: root.field-names;
             // `manual`, so no self-write detaches the binding the index re-reads after a
@@ -55,6 +59,8 @@ component SmartRuleRowView inherits Rectangle {
             selected(idx) => { root.set-field(idx); }
         }
         Dropdown {
+            // Translators: how a smart playlist rule compares, such as contains
+            accessible-label: @tr("Condition");
             trigger-width: 148px;
             options: root.ops;
             manual: true;
@@ -70,6 +76,7 @@ component SmartRuleRowView inherits Rectangle {
             min-width: 90px;
             preferred-width: root.value-basis;
             text: root.rule.value-text;
+            spoken-label: root.spoken-value;
             placeholder: @tr("value");
             edited(t) => { root.set-value(t); }
         }
@@ -82,6 +89,7 @@ component SmartRuleRowView inherits Rectangle {
             preferred-width: root.value-basis;
             input-type: root.rule.fractional ? InputType.text : InputType.number;
             text: root.rule.value-text;
+            spoken-label: root.spoken-value;
             placeholder: root.rule.field-kind == 3 ? @tr("days") : @tr("number");
             edited(t) => { root.set-value(t); }
         }
@@ -108,7 +116,7 @@ export component SmartPlaylistEditorBody inherits VerticalLayout {
         @tr("Genre"), @tr("Credits"), @tr("Mood"), @tr("Key"), @tr("ISRC"),
         @tr("Year"), @tr("BPM"), @tr("Duration (sec)"), @tr("Plays"),
         @tr("Skips"), @tr("Rating"), @tr("Bitrate (kbps)"), @tr("Sample rate (Hz)"),
-        @tr("File size (bytes)"), @tr("Favorite"), @tr("Last played"), @tr("Date added"),
+        @tr("File size (bytes)"), @tr("In Favorites"), @tr("Last played"), @tr("Date added"),
     ];
     // By field-kind, mirroring `ops_for(value_type)`.
     property <[string]> text-ops: [
@@ -171,8 +179,9 @@ export component SmartPlaylistEditorBody inherits VerticalLayout {
             spacing: Theme.pad-sm;
             alignment: start;
             cross-axis-alignment: center;
-            RowLabel { text: @tr("Match"); }
+            match-label := RowLabel { text: @tr("Match"); }
             Dropdown {
+                accessible-label: match-label.text;
                 trigger-width: 90px;
                 options: root.match-modes;
                 selected-index <=> SmartEditor.match-mode-index;
@@ -243,15 +252,17 @@ export component SmartPlaylistEditorBody inherits VerticalLayout {
             alignment: start;
             cross-axis-alignment: center;
             ToggleSwitch {
+                accessible-label: limit-label.text;
                 checked <=> SmartEditor.limit-enabled;
                 toggled(on) => { root.criteria-changed(); }
             }
-            RowLabel { text: @tr("Limit to"); }
+            limit-label := RowLabel { text: @tr("Limit to"); }
             if SmartEditor.limit-enabled: ControlledInput {
                 width: 64px;
                 height: Theme.dropdown-h;
                 input-type: InputType.number;
                 text: SmartEditor.limit-count-text;
+                spoken-label: @tr("Number of tracks");
                 placeholder: @tr("N");
                 edited(t) => {
                     SmartEditor.limit-count-text = t;
@@ -260,6 +271,8 @@ export component SmartPlaylistEditorBody inherits VerticalLayout {
             }
             if SmartEditor.limit-enabled: RowLabel { text: @tr("tracks by"); }
             if SmartEditor.limit-enabled: Dropdown {
+                // Translators: a smart playlist's sort order, such as most played
+                accessible-label: @tr("Order");
                 trigger-width: 190px;
                 options: root.limit-orders;
                 selected-index <=> SmartEditor.limit-order-index;

@@ -55,23 +55,23 @@ export component TextEditMenu inherits Rectangle {
                 if root.has-selection && !root.read-only: MenuItem {
                     label: @tr("Cut");
                     icon: "content_cut";
-                    clicked => { root.cut(); }
+                    clicked => { root.cut(); menu.close(); }
                 }
                 if root.has-selection: MenuItem {
                     label: @tr("Copy");
                     icon: "content_copy";
-                    clicked => { root.copy(); }
+                    clicked => { root.copy(); menu.close(); }
                 }
                 if !root.read-only: MenuItem {
                     label: @tr("Paste");
                     icon: "content_paste";
-                    clicked => { root.paste(); }
+                    clicked => { root.paste(); menu.close(); }
                 }
                 if root.has-text && (root.has-selection || !root.read-only): MenuSeparator {}
                 if root.has-text: MenuItem {
                     label: @tr("Select all");
                     icon: "select_all";
-                    clicked => { root.select-all(); }
+                    clicked => { root.select-all(); menu.close(); }
                 }
             }
         }

@@ -228,6 +228,7 @@ export component MyLibraryView inherits Rectangle {
             // The hero facts read `hero-*` and everything else `*-open`: which banner is painted
             // has to survive the id clear, which body is mounted must not.
             detail-open: root.detail-open;
+            back-label: @tr("Back");
             back-clicked => { MyLibrary.back(); }
             hero-collapsed => { MyLibrary.hero-collapsed(); }
 

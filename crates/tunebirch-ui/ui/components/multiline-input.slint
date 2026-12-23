@@ -16,6 +16,7 @@ import { TextEditMenu } from "text-edit-menu.slint";
 // The scroller and the input pass a right click on to the area under them, which opens the menu.
 export component MultilineInput inherits FieldFrame {
     in property <string> placeholder;
+    in property <string> spoken-label;
     in-out property <string> text;
     in property <bool> read-only;
 
@@ -47,6 +48,8 @@ export component MultilineInput inherits FieldFrame {
         content-height: max(self.visible-height, ti.preferred-height);
 
         ti := TextInput {
+            accessible-label: root.spoken-label;
+            accessible-placeholder-text: root.placeholder;
             text <=> root.text;
             color: Theme.text;
             font-size: Theme.font-size-md;
@@ -68,6 +71,7 @@ export component MultilineInput inherits FieldFrame {
 
     // Faked, `TextInput` having no `placeholder-text`.
     Text {
+        accessible-role: none;
         x: sv.x;
         y: sv.y;
         width: sv.width;

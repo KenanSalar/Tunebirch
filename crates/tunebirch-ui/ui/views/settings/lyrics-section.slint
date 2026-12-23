@@ -5,7 +5,7 @@ import { SettingsPage } from "../../globals/settings-page.slint";
 import { SectionButton } from "../../components/settings/section-button.slint";
 import { SectionCard } from "../../components/settings/section-card.slint";
 import { SettingRow } from "../../components/settings/setting-row.slint";
-import { ToggleSwitch } from "../../components/settings/toggle-switch.slint";
+import { SettingToggleRow } from "../../components/settings/setting-toggle-row.slint";
 
 // Lyrics' switches and the finder for the playing track. The lookup's description names
 // lrclib.net for the radio master row's reason: a user deciding to stay local is entitled to know
@@ -61,46 +61,38 @@ export component LyricsSection inherits Rectangle {
     if has-matches: SectionCard {
         title: root.card-title;
 
-        if root.show-enabled: SettingRow {
+        if root.show-enabled: SettingToggleRow {
             icon: "lyrics";
             label: root.enabled-label;
             description: root.enabled-desc;
-            ToggleSwitch {
-                checked <=> Settings.lyrics-enabled;
-                toggled(v) => { Settings.lyrics-enabled-changed(v); }
-            }
+            checked <=> Settings.lyrics-enabled;
+            toggled(v) => { Settings.lyrics-enabled-changed(v); }
         }
 
-        if root.show-online: SettingRow {
+        if root.show-online: SettingToggleRow {
             icon: "travel_explore";
             label: root.online-label;
             description: root.online-desc;
-            ToggleSwitch {
-                checked <=> Settings.lyrics-online-enabled;
-                toggled(v) => { Settings.lyrics-online-enabled-changed(v); }
-            }
+            checked <=> Settings.lyrics-online-enabled;
+            toggled(v) => { Settings.lyrics-online-enabled-changed(v); }
         }
 
-        if root.show-auto: SettingRow {
+        if root.show-auto: SettingToggleRow {
             icon: "auto_awesome";
             label: root.auto-label;
             description: Settings.lyrics-online-enabled ? root.auto-desc
                 : @tr("Turn on \"Look up lyrics online\" above first");
             disabled: !Settings.lyrics-online-enabled;
-            ToggleSwitch {
-                checked <=> Settings.lyrics-auto-lookup;
-                toggled(v) => { Settings.lyrics-auto-lookup-changed(v); }
-            }
+            checked <=> Settings.lyrics-auto-lookup;
+            toggled(v) => { Settings.lyrics-auto-lookup-changed(v); }
         }
 
-        if root.show-romanization: SettingRow {
+        if root.show-romanization: SettingToggleRow {
             icon: "translate";
             label: root.romanization-label;
             description: root.romanization-desc;
-            ToggleSwitch {
-                checked <=> Settings.lyrics-romanization-shown;
-                toggled(v) => { Settings.lyrics-romanization-shown-changed(v); }
-            }
+            checked <=> Settings.lyrics-romanization-shown;
+            toggled(v) => { Settings.lyrics-romanization-shown-changed(v); }
         }
 
         if root.show-find: SettingRow {
@@ -114,7 +106,10 @@ export component LyricsSection inherits Rectangle {
                 icon: "";
                 primary: false;
                 button-enabled: Player.vm.has_track;
-                clicked => { Dialog.open-lyrics-finder(); }
+                // The row's `disabled` stops the pointer but not a screen reader's press. Not in
+                // `button-enabled`, which would dim the button again under the row's scrim.
+                accessible-enabled: Settings.lyrics-enabled && self.button-enabled;
+                clicked => { if (Settings.lyrics-enabled) { Dialog.open-lyrics-finder(); } }
             }
         }
     }

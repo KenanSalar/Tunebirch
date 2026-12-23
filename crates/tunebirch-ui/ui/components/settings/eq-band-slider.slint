@@ -1,5 +1,6 @@
 import { Theme } from "../../theme.slint";
 import { SliderPointer } from "../slider-pointer.slint";
+import { SpokenSlider } from "../spoken-slider.slint";
 
 // Vertical EQ band slider, on the volume popup's shape. The fill runs from the
 // 0 dB centre line to the thumb, so a boost and a cut read apart at a glance.
@@ -8,11 +9,8 @@ import { SliderPointer } from "../slider-pointer.slint";
 // `committed` once on release for the persist. The thumb derives from `value`,
 // which the host updates synchronously inside `changed`, so it tracks the cursor
 // without holding a drag value of its own.
-export component EqBandSlider inherits Rectangle {
+export component EqBandSlider inherits SpokenSlider {
     in property <float> value;            // current gain, dB
-    in property <float> min-db: -12.0;
-    in property <float> max-db: 12.0;
-    in property <bool>  is-disabled: false;
 
     callback changed(float /*dB*/);
     callback committed(float /*dB*/);
@@ -20,9 +18,16 @@ export component EqBandSlider inherits Rectangle {
     min-width: 26px;
     horizontal-stretch: 1;
 
-    property <float> span: max(0.001, root.max-db - root.min-db);
-    property <float> frac: clamp((root.value - root.min-db) / root.span, 0, 1);
-    property <float> centre-frac: clamp((0 - root.min-db) / root.span, 0, 1);
+    reading: round(root.value);
+    accessible-orientation: Orientation.vertical;
+    moved-to(target) => {
+        root.changed(target);
+        root.committed(target);
+    }
+
+    property <float> span: max(0.001, root.maximum - root.minimum);
+    property <float> frac: clamp((root.value - root.minimum) / root.span, 0, 1);
+    property <float> centre-frac: clamp((0 - root.minimum) / root.span, 0, 1);
 
     property <length> track-w: 6px;
     property <length> thumb-w: 22px;
@@ -100,7 +105,7 @@ export component EqBandSlider inherits Rectangle {
         enabled: !root.is-disabled;
         orientation: Orientation.vertical;
         grabs-thumb: false;
-        changed(v) => { root.changed(root.min-db + v * root.span); }
-        committed(v) => { root.committed(root.min-db + v * root.span); }
+        changed(v) => { root.changed(root.minimum + v * root.span); }
+        committed(v) => { root.committed(root.minimum + v * root.span); }
     }
 }

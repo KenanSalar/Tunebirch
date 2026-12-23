@@ -1,0 +1,34 @@
+import { Player } from "../../globals/player.slint";
+import { SpokenSlider } from "../spoken-slider.slint";
+
+// The volume both popups' sliders move, each popup drawing its own.
+export component VolumeSlider inherits SpokenSlider {
+    out property <float> fraction: clamp(Player.vm.volume / 100, 0, 1);
+
+    // So a drag emits once per step rather than per pixel. Forgotten at the release: the volume can
+    // move from outside while the popup is up.
+    property <int> last-emitted: -1;
+
+    public function drag-to(fraction: float) {
+        let level = round(fraction * 100);
+        if (level != root.last-emitted) {
+            root.last-emitted = level;
+            Player.set-volume(level);
+        }
+    }
+
+    public function release() {
+        root.last-emitted = -1;
+        Player.commit-volume();
+    }
+
+    reading: round(Player.vm.volume);
+    minimum: 0;
+    maximum: 100;
+    step: 5;
+    accessible-label: @tr("Volume");
+    moved-to(level) => {
+        Player.set-volume(level);
+        Player.commit-volume();
+    }
+}

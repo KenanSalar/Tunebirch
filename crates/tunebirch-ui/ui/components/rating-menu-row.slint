@@ -1,5 +1,6 @@
 import { Theme } from "../theme.slint";
 import { MaterialIcon } from "material-icon.slint";
+import { RatingSlider } from "rating-slider.slint";
 import { StarRating } from "star-rating.slint";
 
 // A menu's rating row, a star applying as it is clicked. No host closes on a star, so a pick can be
@@ -45,7 +46,7 @@ export component RatingMenuRow inherits Rectangle {
             fade: root.fade;
         }
         // Elided, its preferred width still the whole label, which a menu sizes itself off.
-        Text {
+        label := Text {
             horizontal-stretch: 1;
             text: root.multi-active
                 // Translators: `{}` is how many items are selected
@@ -54,14 +55,22 @@ export component RatingMenuRow inherits Rectangle {
             color: Theme.text.transparentize(1.0 - root.fade);
             font-size: Theme.font-size-md;
             overflow: elide;
+            accessible-role: none;
         }
-        StarRating {
+        RatingSlider {
             rating: root.rating;
-            star-size: root.star-size;
-            enabled: root.enabled;
-            filled-color: Theme.yellow.transparentize(1.0 - root.fade);
-            empty-color: Theme.subtext0.transparentize(1.0 - root.fade);
+            is-disabled: !root.enabled;
+            accessible-label: label.text;
             rated(n) => { root.rated(n); }
+
+            StarRating {
+                rating: root.rating;
+                star-size: root.star-size;
+                enabled: root.enabled;
+                filled-color: Theme.yellow.transparentize(1.0 - root.fade);
+                empty-color: Theme.subtext0.transparentize(1.0 - root.fade);
+                rated(n) => { root.rated(n); }
+            }
         }
     }
 }

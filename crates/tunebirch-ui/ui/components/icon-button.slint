@@ -2,6 +2,7 @@ import { Theme } from "../theme.slint";
 import { MaterialIcon } from "material-icon.slint";
 import { Tooltip, TooltipSide } from "tooltip.slint";
 import { HoldTouchArea } from "hold-touch-area.slint";
+import { ScreenReaderFocus } from "screen-reader-focus.slint";
 
 export component IconButton inherits Rectangle {
     in property <string> icon;
@@ -65,6 +66,16 @@ export component IconButton inherits Rectangle {
     height: diameter;
     background: transparent;
 
+    accessible-role: button;
+    // A mount overrides it where the tooltip is missing, or words a state or a hold.
+    accessible-label: root.tooltip-text;
+    accessible-enabled: root.button-enabled;
+    accessible-action-default => { root.click(); }
+
+    function click() {
+        if (root.button-enabled) { root.clicked(); }
+    }
+
     // **Only the factor is animated**: the sizes derived from it also move when the diameter
     // re-clamps on a resize, and easing them wobbles the button on every tick.
     property <float> press-scale: root.press-shrink && touch.pressed ? 0.9 : 1.0;
@@ -79,6 +90,8 @@ export component IconButton inherits Rectangle {
         ? Theme.lit-rest
         : 1.0;
     animate lit-level { duration: root.recolor-duration; easing: ease-in-out; }
+
+    ScreenReaderFocus {}
 
     // **The glyph is the disc's sibling, not its child**, so the disc stays childless and `fade`
     // costs no layer (`need_layer`'s second bail).
@@ -135,9 +148,7 @@ export component IconButton inherits Rectangle {
         mouse-cursor: root.button-enabled ? pointer : default;
         hold-delay: root.hold-delay;
         repeat-interval: root.repeat-interval;
-        clicked => {
-            if (root.button-enabled) { root.clicked(); }
-        }
+        clicked => { root.click(); }
         held(step) => { root.held(step); }
         scroll-event(event) => { return root.scroll-event(event); }
     }

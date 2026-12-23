@@ -2,8 +2,7 @@ import { Settings } from "../../settings.slint";
 import { ArtistImagesText } from "../../globals/artist-images-text.slint";
 import { SettingsPage } from "../../globals/settings-page.slint";
 import { SectionCard } from "../../components/settings/section-card.slint";
-import { SettingRow } from "../../components/settings/setting-row.slint";
-import { ToggleSwitch } from "../../components/settings/toggle-switch.slint";
+import { SettingToggleRow } from "../../components/settings/setting-toggle-row.slint";
 
 // One toggle row. Search visibility follows `language-section.slint`.
 export component ArtistsSection inherits Rectangle {
@@ -28,14 +27,12 @@ export component ArtistsSection inherits Rectangle {
     if has-matches: SectionCard {
         title: root.card-title;
 
-        if root.show-online: SettingRow {
+        if root.show-online: SettingToggleRow {
             icon: "artist";
             label: ArtistImagesText.online-label;
             description: ArtistImagesText.online-desc;
-            ToggleSwitch {
-                checked <=> Settings.artist-images-online;
-                toggled(v) => { Settings.artist-images-online-changed(v); }
-            }
+            checked <=> Settings.artist-images-online;
+            toggled(v) => { Settings.artist-images-online-changed(v); }
         }
     }
 }

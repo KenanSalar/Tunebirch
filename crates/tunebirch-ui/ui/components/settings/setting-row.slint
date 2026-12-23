@@ -47,6 +47,7 @@ export component SettingRow inherits Rectangle {
             image-fit: contain;
             // Childless, so the opacity makes no layer to crop.
             opacity: 1.0 - root.dim;
+            accessible-role: none;
         }
 
         VerticalLayout {

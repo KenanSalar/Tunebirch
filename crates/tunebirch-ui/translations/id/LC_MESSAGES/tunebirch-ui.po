@@ -11,17 +11,20 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
 
-#: ui/app-window.slint ui/layout/sidebar.slint
+#: ui/app-window.slint ui/components/search-bar.slint ui/layout/sidebar.slint
 #: ui/views/settings/settings-nav.slint
 msgid "Search"
 msgstr "Cari"
 
-#: ui/app-window.slint ui/layout/sidebar.slint ui/views/radio-view.slint
+#: ui/app-window.slint ui/components/grid/browse-card-grid.slint
+#: ui/layout/sidebar.slint ui/views/radio-view.slint
+#: ui/views/radio/browse-tab.slint
 msgid "Browse"
 msgstr "Jelajahi"
 
 #: ui/app-window.slint ui/layout/sidebar.slint ui/views/favorites-view.slint
-#: ui/views/radio-view.slint ui/views/settings/undo-section.slint
+#: ui/views/radio-view.slint ui/views/radio/kept-stations-tab.slint
+#: ui/views/settings/undo-section.slint
 msgid "Favorites"
 msgstr "Favorit"
 
@@ -30,11 +33,12 @@ msgid "My Library"
 msgstr "Pustaka Saya"
 
 #: ui/app-window.slint ui/layout/sidebar.slint ui/views/radio-view.slint
-#: ui/views/recently-played-view.slint
+#: ui/views/radio/kept-stations-tab.slint ui/views/recently-played-view.slint
 msgid "Recently Played"
 msgstr "Terakhir Diputar"
 
 #: ui/app-window.slint ui/layout/sidebar.slint
+#: ui/views/settings/settings-nav.slint
 msgid "Settings"
 msgstr "Pengaturan"
 
@@ -43,6 +47,12 @@ msgstr "Pengaturan"
 #: ui/views/settings/radio-section.slint
 msgid "Radio"
 msgstr "Radio"
+
+#. Translators: on the copy that is the current track, playing or paused.
+#: ui/app-window.slint ui/components/dialog/duplicate-row.slint
+#: ui/layout/now-playing-bar.slint
+msgid "Now Playing"
+msgstr "Sedang Diputar"
 
 #: ui/components/caption-buttons.slint
 #: ui/components/macos-titlebar-cluster.slint
@@ -60,7 +70,9 @@ msgid "Restore"
 msgstr "Pulihkan"
 
 #: ui/components/caption-buttons.slint
+#: ui/components/dialog/notification-card.slint
 #: ui/components/macos-titlebar-cluster.slint
+#: ui/views/queue-panel/queue-panel.slint
 #: ui/views/settings/duplicates-section.slint
 msgid "Close"
 msgstr "Tutup"
@@ -143,6 +155,11 @@ msgstr "Nama dan stream stasiun ini dikelola oleh direktori. Kolom yang dibiarka
 msgid "Checking the stream…"
 msgstr "Memeriksa stream…"
 
+#. Translators: what goes between two credited artists, such as & or feat.
+#: ui/components/dialog/credit-editor.slint
+msgid "Joining phrase"
+msgstr "Teks penghubung"
+
 #: ui/components/dialog/credit-editor.slint
 #: ui/components/dialog/name-list-editor.slint ui/globals/dialog.slint
 #: ui/views/radio/tab-pills.slint
@@ -191,6 +208,8 @@ msgstr "Tambahkan deskripsi…"
 
 #: ui/components/dialog/dialog.slint
 #: ui/components/onboarding/onboarding-overlay.slint ui/views/browse-view.slint
+#: ui/views/my-library-view.slint ui/views/now-playing-view.slint
+#: ui/views/radio-view.slint
 msgid "Back"
 msgstr "Kembali"
 
@@ -211,11 +230,15 @@ msgid "Connect"
 msgstr "Hubungkan"
 
 #: ui/components/dialog/dialog.slint
+#: ui/components/onboarding/onboarding-overlay.slint
 msgid "Continue"
 msgstr "Lanjutkan"
 
-#: ui/components/dialog/dialog.slint ui/components/dialog/tag-editor-body.slint
+#: ui/components/dialog/dialog.slint
+#: ui/components/dialog/remove-row-button.slint
+#: ui/components/dialog/tag-editor-body.slint
 #: ui/components/settings/folder-row.slint ui/globals/dialog.slint
+#: ui/views/radio/station-card.slint ui/views/search/recent-searches.slint
 #: ui/views/settings/library-section.slint
 msgid "Remove"
 msgstr "Hapus"
@@ -266,10 +289,15 @@ msgid "{n} copy"
 msgid_plural "{n} copies"
 msgstr[0] "{n} salinan"
 
-#. Translators: on the copy that is the current track, playing or paused.
 #: ui/components/dialog/duplicate-row.slint
-msgid "Now Playing"
-msgstr "Sedang Diputar"
+#: ui/components/dialog/headphone-picker-body.slint
+#: ui/components/dialog/kept-out-body.slint
+#: ui/components/grid/entity-card.slint
+#: ui/components/track-list/track-list-row.slint
+#: ui/views/queue-panel/queue-row.slint ui/views/radio/browse-tab.slint
+#: ui/views/radio/facet-chip.slint
+msgid "Loading…"
+msgstr "Memuat…"
 
 #: ui/components/dialog/duplicate-row.slint
 msgid "From a cue sheet"
@@ -279,6 +307,35 @@ msgstr "Dari berkas CUE"
 #: ui/components/dialog/duplicate-row.slint
 msgid "Added {}"
 msgstr "Ditambahkan {}"
+
+#: ui/components/dialog/duplicate-row.slint
+#: ui/components/grid/entity-card.slint ui/components/station-facts.slint
+#: ui/globals/hero-chips.slint
+msgid "{n} play"
+msgid_plural "{n} plays"
+msgstr[0] "{n} kali diputar"
+
+#. Translators: a copy's rating, as a screen reader says it
+#: ui/components/dialog/duplicate-row.slint
+msgid "{n} star"
+msgid_plural "{n} stars"
+msgstr[0] "{n} bintang"
+
+#. Translators: a state, not an action
+#: ui/components/dialog/duplicate-row.slint
+#: ui/components/dialog/smart-playlist-editor-body.slint
+#: ui/components/grid/card-favorite-button.slint
+#: ui/components/mini-player/mini-controls.slint
+#: ui/components/now-playing/overflow-menu.slint
+#: ui/components/track-list/track-list-row.slint
+#: ui/layout/now-playing-bar.slint ui/views/now-playing-view.slint
+msgid "In Favorites"
+msgstr "Ada di Favorit"
+
+#: ui/components/dialog/duplicate-row.slint ui/views/my-library-view.slint
+msgid "{n} playlist"
+msgid_plural "{n} playlists"
+msgstr[0] "{n} playlist"
 
 #: ui/components/dialog/duplicate-row.slint
 #: ui/components/dialog/kept-out-body.slint
@@ -389,12 +446,6 @@ msgstr "Beberapa playlist disimpan sebagai satu berkas .zip yang dapat Anda impo
 #: ui/components/dialog/headphone-picker-body.slint
 msgid "Find a model…"
 msgstr "Cari model…"
-
-#: ui/components/dialog/headphone-picker-body.slint
-#: ui/components/dialog/kept-out-body.slint ui/views/radio/browse-tab.slint
-#: ui/views/radio/facet-chip.slint
-msgid "Loading…"
-msgstr "Memuat…"
 
 #: ui/components/dialog/headphone-picker-body.slint
 msgid "Couldn't reach AutoEq"
@@ -580,6 +631,11 @@ msgstr "Tempel profil EQ parametrik, seperti yang ditulis AutoEq, atau pilih ber
 msgid "Choose File…"
 msgstr "Pilih berkas…"
 
+#. Translators: the box a parametric EQ profile is pasted into
+#: ui/components/dialog/parametric-import-body.slint
+msgid "Profile"
+msgstr "Profil"
+
 #: ui/components/dialog/parametric-import-body.slint
 msgid "The file couldn't be read."
 msgstr "Berkas tidak dapat dibaca."
@@ -622,6 +678,7 @@ msgid_plural "{n} lines won't be used:"
 msgstr[0] "{n} baris tidak akan digunakan:"
 
 #: ui/components/dialog/playlist-mosaic-picker.slint
+#: ui/components/now-playing/now-playing-cover.slint
 msgid "No artwork"
 msgstr "Tanpa sampul"
 
@@ -630,7 +687,7 @@ msgid "{} / 4 selected"
 msgstr "{} / 4 dipilih"
 
 #: ui/components/dialog/playlist-mosaic-picker.slint
-#: ui/views/queue-panel/queue-panel.slint
+#: ui/components/search-bar.slint ui/views/queue-panel/queue-panel.slint
 #: ui/views/settings/headphones-section.slint
 msgid "Clear"
 msgstr "Bersihkan"
@@ -646,6 +703,11 @@ msgstr "Tambahkan lagu ke playlist ini untuk memilih sampul."
 #: ui/components/dialog/playlist-mosaic-picker.slint
 msgid "Select up to 4 tracks"
 msgstr "Pilih hingga 4 lagu"
+
+#. Translators: {} numbers a cover offered as a playlist's artwork
+#: ui/components/dialog/playlist-mosaic-picker.slint
+msgid "Cover {}"
+msgstr "Sampul {}"
 
 #: ui/components/dialog/playlist-picker.slint
 msgid "Already added"
@@ -682,6 +744,10 @@ msgid "Find your token on your ListenBrainz profile settings page."
 msgstr "Token Anda ada di halaman pengaturan profil ListenBrainz."
 
 #: ui/components/dialog/selectable-picker.slint
+msgid "{} selected"
+msgstr "{} dipilih"
+
+#: ui/components/dialog/selectable-picker.slint
 #: ui/components/grid/card-context-menu.slint
 #: ui/components/grid/station-context-menu.slint
 #: ui/components/text-edit-menu.slint
@@ -689,9 +755,20 @@ msgstr "Token Anda ada di halaman pengaturan profil ListenBrainz."
 msgid "Select all"
 msgstr "Pilih semua"
 
-#: ui/components/dialog/selectable-picker.slint
-msgid "{} selected"
-msgstr "{} dipilih"
+#. Translators: what a smart playlist rule compares with
+#: ui/components/dialog/smart-playlist-editor-body.slint
+msgid "Value"
+msgstr "Nilai"
+
+#. Translators: what a smart playlist rule looks at, such as Artist or Year
+#: ui/components/dialog/smart-playlist-editor-body.slint
+msgid "Field"
+msgstr "Bidang"
+
+#. Translators: how a smart playlist rule compares, such as contains
+#: ui/components/dialog/smart-playlist-editor-body.slint
+msgid "Condition"
+msgstr "Kondisi"
 
 #: ui/components/dialog/smart-playlist-editor-body.slint
 msgid "value"
@@ -787,7 +864,8 @@ msgid "Bitrate (kbps)"
 msgstr "Bitrate (kbps)"
 
 #: ui/components/dialog/smart-playlist-editor-body.slint
-#: ui/components/rating-menu-row.slint ui/settings.slint
+#: ui/components/rating-menu-row.slint ui/components/rating-slider.slint
+#: ui/settings.slint
 msgid "Rating"
 msgstr "Rating"
 
@@ -802,14 +880,6 @@ msgstr "Jumlah dilewati"
 #: ui/components/dialog/smart-playlist-editor-body.slint
 msgid "Date added"
 msgstr "Tanggal ditambahkan"
-
-#: ui/components/dialog/smart-playlist-editor-body.slint
-#: ui/components/mini-player/mini-controls.slint
-#: ui/components/now-playing/overflow-menu.slint
-#: ui/layout/now-playing-bar.slint
-#: ui/views/settings/overflow-menu-section.slint
-msgid "Favorite"
-msgstr "Favorit"
 
 #: ui/components/dialog/smart-playlist-editor-body.slint
 msgid "File size (bytes)"
@@ -945,12 +1015,21 @@ msgid "Limit to"
 msgstr "Batasi hingga"
 
 #: ui/components/dialog/smart-playlist-editor-body.slint
+msgid "Number of tracks"
+msgstr "Jumlah lagu"
+
+#: ui/components/dialog/smart-playlist-editor-body.slint
 msgid "N"
 msgstr "N"
 
 #: ui/components/dialog/smart-playlist-editor-body.slint
 msgid "tracks by"
 msgstr "lagu berdasarkan"
+
+#. Translators: a smart playlist's sort order, such as most played
+#: ui/components/dialog/smart-playlist-editor-body.slint
+msgid "Order"
+msgstr "Urutan"
 
 #: ui/components/dialog/tag-editor-body.slint ui/settings.slint
 msgid "Arranger"
@@ -1008,12 +1087,20 @@ msgstr "Berkas CUE lagu ini adalah daftar lagu di dalam berkas FLAC-nya, yang ti
 msgid "Changes are saved to the cue sheet, where album, album artist, disc and barcode apply to every track it lists. Fields a cue sheet can't hold are read-only."
 msgstr "Perubahan disimpan ke berkas CUE, tempat album, artis album, disk, dan barcode berlaku untuk setiap lagu di dalamnya. Kolom yang tidak dapat dimuat berkas CUE hanya dapat dibaca."
 
+#. Translators: a part of the tag editor, such as Credits or Lyrics
+#: ui/components/dialog/tag-editor-body.slint
+msgid "Section"
+msgstr "Bagian"
+
 #: ui/components/dialog/tag-editor-body.slint ui/settings.slint
 msgid "Details"
 msgstr "Detail"
 
 #: ui/components/dialog/tag-editor-body.slint
-#: ui/components/now-playing/lyrics-menu.slint ui/settings.slint
+#: ui/components/now-playing/lyrics-menu.slint
+#: ui/components/now-playing/lyrics-panel.slint
+#: ui/components/now-playing/timing-editor/timing-editor.slint
+#: ui/components/now-playing/timing-editor/timing-row.slint ui/settings.slint
 #: ui/views/now-playing-view.slint ui/views/settings-view.slint
 #: ui/views/settings/lyrics-section.slint
 #: ui/views/settings/pages/lyrics-page.slint
@@ -1163,10 +1250,21 @@ msgstr "Diubah"
 msgid "BLAKE3"
 msgstr "BLAKE3"
 
+#: ui/components/grid/album-grid.slint ui/views/my-library-view.slint
+#: ui/views/my-library/artist-detail.slint ui/views/my-library/tab-pills.slint
+#: ui/views/search-view.slint
+msgid "Albums"
+msgstr "Album"
+
 #: ui/components/grid/album-grid.slint
 #: ui/components/track-list/track-list-row.slint ui/globals/player.slint
 msgid "Unknown artist"
 msgstr "Artis tidak dikenal"
+
+#: ui/components/grid/artist-grid.slint ui/views/my-library-view.slint
+#: ui/views/search-view.slint ui/views/settings/artists-section.slint
+msgid "Artists"
+msgstr "Artis"
 
 #: ui/components/grid/artist-grid.slint ui/globals/hero-chips.slint
 #: ui/globals/search.slint ui/views/my-library-view.slint
@@ -1186,12 +1284,14 @@ msgstr "Artis - Album"
 #: ui/components/grid/station-context-menu.slint
 #: ui/components/now-playing/play-button.slint
 #: ui/components/track-list/track-context-menu.slint
-#: ui/views/radio/tab-pills.slint
+#: ui/views/radio/station-card.slint ui/views/radio/tab-pills.slint
 msgid "Play"
 msgstr "Putar"
 
 #: ui/components/grid/card-context-menu.slint
-#: ui/components/now-playing/overflow-menu.slint ui/views/favorites-view.slint
+#: ui/components/mini-player/mini-controls.slint
+#: ui/components/now-playing/overflow-menu.slint
+#: ui/layout/now-playing-bar.slint ui/views/favorites-view.slint
 #: ui/views/my-library/tab-pills.slint ui/views/recently-played-view.slint
 #: ui/views/settings/overflow-menu-section.slint
 msgid "Shuffle"
@@ -1306,11 +1406,33 @@ msgstr "Hapus {} Playlist"
 msgid "Delete Playlist"
 msgstr "Hapus Playlist"
 
+#: ui/components/grid/genre-grid.slint ui/views/my-library-view.slint
+msgid "Genres"
+msgstr "Genre"
+
+#: ui/components/grid/playlist-grid.slint ui/views/my-library-view.slint
+#: ui/views/settings/undo-section.slint
+msgid "Playlists"
+msgstr "Playlist"
+
 #: ui/components/grid/playlist-grid.slint
 msgid "0 tracks"
 msgstr "0 lagu"
 
+#: ui/components/grid/playlist-grid.slint ui/views/my-library/tab-pills.slint
+msgid "Delete playlist"
+msgstr "Hapus playlist"
+
+#: ui/components/grid/playlist-grid.slint ui/views/my-library/tab-pills.slint
+msgid "Edit artwork"
+msgstr "Edit sampul"
+
+#: ui/components/grid/playlist-grid.slint ui/views/my-library/tab-pills.slint
+msgid "Rename"
+msgstr "Ganti nama"
+
 #: ui/components/grid/station-context-menu.slint
+#: ui/views/radio/station-card.slint
 msgid "Open Website"
 msgstr "Buka Situs Web"
 
@@ -1327,6 +1449,11 @@ msgstr "Hapus {} dari Terakhir Diputar"
 msgid "Remove from Recently Played"
 msgstr "Hapus dari Terakhir Diputar"
 
+#. Translators: read out for a scan the user started, for screen readers
+#: ui/components/live-announcer.slint
+msgid "Library scan finished"
+msgstr "Pemindaian pustaka selesai"
+
 #: ui/components/mini-player/mini-captions.slint
 msgid "Full Player"
 msgstr "Pemutar Penuh"
@@ -1340,6 +1467,16 @@ msgstr "Tampilkan Berikutnya"
 #: ui/views/settings/lyrics-section.slint
 msgid "Show lyrics"
 msgstr "Tampilkan lirik"
+
+#: ui/components/mini-player/mini-controls.slint ui/globals/player.slint
+#: ui/layout/now-playing-bar.slint
+msgid "Previous"
+msgstr "Sebelumnya"
+
+#: ui/components/mini-player/mini-controls.slint ui/globals/player.slint
+#: ui/layout/now-playing-bar.slint
+msgid "Next"
+msgstr "Berikutnya"
 
 #: ui/components/mini-player/mini-controls.slint
 #: ui/components/now-playing/overflow-menu.slint
@@ -1363,6 +1500,18 @@ msgid "Album Backdrop: on"
 msgstr "Latar Album: aktif"
 
 #: ui/components/mini-player/mini-controls.slint
+#: ui/views/settings/mini-player-section.slint
+msgid "Album Backdrop"
+msgstr "Latar Album"
+
+#: ui/components/mini-player/mini-controls.slint
+#: ui/components/now-playing/overflow-menu.slint
+#: ui/layout/now-playing-bar.slint
+#: ui/views/settings/overflow-menu-section.slint
+msgid "Favorite"
+msgstr "Favorit"
+
+#: ui/components/mini-player/mini-controls.slint
 #: ui/components/now-playing/overflow-menu.slint
 #: ui/layout/now-playing-bar.slint
 msgid "Unfavorite"
@@ -1377,21 +1526,6 @@ msgstr "Acak: nonaktif"
 #: ui/layout/now-playing-bar.slint
 msgid "Shuffle: on"
 msgstr "Acak: aktif"
-
-#: ui/components/mini-player/mini-controls.slint
-#: ui/layout/now-playing-bar.slint
-msgid "Repeat: off"
-msgstr "Ulangi: nonaktif"
-
-#: ui/components/mini-player/mini-controls.slint
-#: ui/layout/now-playing-bar.slint
-msgid "Repeat: one"
-msgstr "Ulangi: satu"
-
-#: ui/components/mini-player/mini-controls.slint
-#: ui/layout/now-playing-bar.slint
-msgid "Repeat: all"
-msgstr "Ulangi: semua"
 
 #: ui/components/now-playing/flyout-presets.slint
 #: ui/components/now-playing/overflow-menu.slint
@@ -1436,6 +1570,16 @@ msgstr "Cermin"
 msgid "Waveform"
 msgstr "Bentuk gelombang"
 
+#. Translators: a stepper's minus button, for the speed or the sleep timer
+#: ui/components/now-playing/flyout-stepper.slint
+msgid "Decrease"
+msgstr "Kurangi"
+
+#. Translators: a stepper's plus button, for the speed or the sleep timer
+#: ui/components/now-playing/flyout-stepper.slint
+msgid "Increase"
+msgstr "Tambah"
+
 #. Translators: lyrics timing; {} is seconds, each line lit that much sooner.
 #: ui/components/now-playing/lyrics-menu.slint
 msgid "{} s earlier"
@@ -1455,6 +1599,16 @@ msgstr "Sesuai aslinya"
 #: ui/views/settings/lyrics-section.slint
 msgid "Show romanization"
 msgstr "Tampilkan romanisasi"
+
+#: ui/components/now-playing/lyrics-menu.slint
+#: ui/components/now-playing/timing-editor/step-button.slint
+msgid "Earlier"
+msgstr "Lebih awal"
+
+#: ui/components/now-playing/lyrics-menu.slint
+#: ui/components/now-playing/timing-editor/step-button.slint
+msgid "Later"
+msgstr "Lebih lambat"
 
 #: ui/components/now-playing/lyrics-menu.slint
 #: ui/components/onboarding/features-panel.slint
@@ -1483,6 +1637,11 @@ msgstr "Edit lirik…"
 #: ui/components/now-playing/timing-editor/timing-editor.slint
 msgid "Edit timing"
 msgstr "Edit Waktu"
+
+#. Translators: a stretch with no singing, between two lines of lyrics
+#: ui/components/now-playing/lyrics-panel.slint
+msgid "Instrumental break"
+msgstr "Jeda instrumental"
 
 #: ui/components/now-playing/lyrics-panel.slint
 msgid "Looking for lyrics…"
@@ -1554,6 +1713,10 @@ msgid "Queue"
 msgstr "Antrean"
 
 #: ui/components/now-playing/play-button.slint
+msgid "Pause"
+msgstr "Jeda"
+
+#: ui/components/now-playing/play-button.slint
 msgid "Pause (hold to stop)"
 msgstr "Jeda (tahan untuk berhenti)"
 
@@ -1561,21 +1724,19 @@ msgstr "Jeda (tahan untuk berhenti)"
 msgid "Play (hold to stop)"
 msgstr "Putar (tahan untuk berhenti)"
 
-#: ui/components/now-playing/play-button.slint
-msgid "Pause"
-msgstr "Jeda"
+#. Translators: the playing track's seek bar, as a screen reader names it
+#: ui/components/now-playing/seek-row.slint
+msgid "Position"
+msgstr "Posisi"
 
 #: ui/components/now-playing/sleep-timer-flyout.slint
 msgid "Start"
 msgstr "Mulai"
 
-#: ui/components/now-playing/timing-editor/step-button.slint
-msgid "Earlier"
-msgstr "Lebih awal"
-
-#: ui/components/now-playing/timing-editor/step-button.slint
-msgid "Later"
-msgstr "Lebih lambat"
+#. Translators: the field for when a lyrics line or word starts
+#: ui/components/now-playing/timing-editor/time-field.slint
+msgid "Time"
+msgstr "Waktu"
 
 #. Translators: lines of a lyrics sheet that have no time yet.
 #: ui/components/now-playing/timing-editor/timing-editor.slint
@@ -1637,6 +1798,10 @@ msgstr "Sembunyikan kata"
 msgid "Show words"
 msgstr "Tampilkan kata"
 
+#: ui/components/now-playing/up-next-list.slint ui/views/now-playing-view.slint
+msgid "Up Next"
+msgstr "Berikutnya"
+
 #: ui/components/now-playing/up-next-list.slint
 msgid "No tracks up next"
 msgstr "Tidak ada lagu berikutnya"
@@ -1645,6 +1810,17 @@ msgstr "Tidak ada lagu berikutnya"
 #: ui/views/settings/animations-section.slint
 msgid "Visualizer"
 msgstr "Visualizer"
+
+#: ui/components/now-playing/volume-slider.slint
+#: ui/components/now-playing/volume-trigger.slint
+#: ui/views/settings/output-section.slint
+msgid "Volume"
+msgstr "Volume"
+
+#: ui/components/now-playing/volume-trigger.slint
+#: ui/views/settings/output-section.slint
+msgid "Muted"
+msgstr "Dibisukan"
 
 #: ui/components/onboarding/appearance-panel.slint ui/views/settings-view.slint
 #: ui/views/settings/appearance-section.slint
@@ -1785,10 +1961,6 @@ msgstr "Empat langkah singkat untuk menyiapkan Tunebirch. Semuanya dapat diubah 
 msgid "Skip"
 msgstr "Lewati"
 
-#: ui/components/onboarding/onboarding-overlay.slint ui/globals/player.slint
-msgid "Next"
-msgstr "Berikutnya"
-
 #: ui/components/onboarding/startup-panel.slint
 msgid "Startup"
 msgstr "Saat Memulai"
@@ -1901,6 +2073,11 @@ msgstr "Preamp"
 msgid "Mode"
 msgstr "Mode"
 
+#. Translators: an equalizer preset, such as Rock or Jazz
+#: ui/components/settings/equalizer-controls.slint
+msgid "Preset"
+msgstr "Preset"
+
 #: ui/components/settings/equalizer-controls.slint
 msgid "Parametric"
 msgstr "Parametrik"
@@ -1992,6 +2169,20 @@ msgstr "Shelf rendah"
 #: ui/components/settings/parametric-bands.slint
 msgid "Peak"
 msgstr "Puncak"
+
+#. Translators: a parametric equalizer band's kind, such as Peak or Low shelf
+#: ui/components/settings/parametric-bands.slint
+msgid "Filter type"
+msgstr "Jenis filter"
+
+#: ui/components/settings/parametric-bands.slint
+msgid "Frequency"
+msgstr "Frekuensi"
+
+#. Translators: how far an equalizer band raises or lowers the sound
+#: ui/components/settings/parametric-bands.slint
+msgid "Gain"
+msgstr "Penguatan"
 
 #: ui/components/settings/parametric-bands.slint
 msgid "No bands yet. Add one, or import a parametric EQ file."
@@ -2162,11 +2353,6 @@ msgid "{n} vote"
 msgid_plural "{n} votes"
 msgstr[0] "{n} suara"
 
-#: ui/components/station-facts.slint ui/globals/hero-chips.slint
-msgid "{n} play"
-msgid_plural "{n} plays"
-msgstr[0] "{n} kali diputar"
-
 #: ui/components/station-facts.slint
 msgid "Recently played on this station"
 msgstr "Baru diputar di stasiun ini"
@@ -2251,12 +2437,19 @@ msgid "Remove {} from Queue"
 msgstr "Hapus {} dari Antrean"
 
 #: ui/components/track-list/track-context-menu.slint
+#: ui/views/queue-panel/queue-row.slint
 msgid "Remove from Queue"
 msgstr "Hapus dari Antrean"
 
 #: ui/components/track-list/track-list-row.slint
 msgid "Unknown album"
 msgstr "Album tidak dikenal"
+
+#: ui/components/track-list/track-list.slint ui/views/favorites-view.slint
+#: ui/views/my-library-view.slint ui/views/recently-played-view.slint
+#: ui/views/search/songs-section.slint
+msgid "Songs"
+msgstr "Lagu"
 
 #: ui/globals/artist-images-text.slint
 msgid "Look up artist pictures online"
@@ -2525,12 +2718,25 @@ msgid "LIVE"
 msgstr "LIVE"
 
 #: ui/globals/player.slint
-msgid "Previous (hold to rewind)"
-msgstr "Sebelumnya (tahan untuk mundur)"
+msgid "Repeat: off"
+msgstr "Ulangi: nonaktif"
 
 #: ui/globals/player.slint
-msgid "Previous"
-msgstr "Sebelumnya"
+msgid "Repeat: all"
+msgstr "Ulangi: semua"
+
+#: ui/globals/player.slint
+msgid "Repeat: one"
+msgstr "Ulangi: satu"
+
+#. Translators: the area with the playback controls, for screen readers
+#: ui/globals/player.slint
+msgid "Player"
+msgstr "Pemutar"
+
+#: ui/globals/player.slint
+msgid "Previous (hold to rewind)"
+msgstr "Sebelumnya (tahan untuk mundur)"
 
 #: ui/globals/player.slint
 msgid "Next (hold to fast-forward)"
@@ -2579,6 +2785,24 @@ msgstr "Lossy"
 #: ui/globals/signal-path.slint
 msgid "Converted"
 msgstr "Dikonversi"
+
+#: ui/globals/sort-direction.slint
+msgid "Sorted ascending"
+msgstr "Diurutkan naik"
+
+#: ui/globals/sort-direction.slint
+msgid "Sorted descending"
+msgstr "Diurutkan turun"
+
+#. Translators: joins two parts a screen reader says, as a title and an artist
+#: ui/globals/spoken-text.slint
+msgid "{0}, {1}"
+msgstr "{0}, {1}"
+
+#. Translators: read out for the row of the track that is playing
+#: ui/globals/track-speech.slint
+msgid "Playing"
+msgstr "Sedang diputar"
 
 #: ui/globals/undo-text.slint ui/views/settings/undo-section.slint
 msgid "Undo"
@@ -2671,14 +2895,19 @@ msgstr "Terlalu banyak untuk diurungkan"
 msgid "Couldn't undo"
 msgstr "Tidak dapat mengurungkan"
 
-#. Translators: the action a click takes, expanding the sidebar
+#. Translators: the area with the sidebar, for screen readers
 #: ui/layout/sidebar.slint
-msgid "Expand"
-msgstr "Perluas"
+msgid "Navigation"
+msgstr "Navigasi"
 
 #: ui/layout/sidebar.slint
 msgid "Collapse"
 msgstr "Ciutkan"
+
+#. Translators: the action a click takes, expanding the sidebar
+#: ui/layout/sidebar.slint
+msgid "Expand"
+msgstr "Perluas"
 
 #: ui/settings.slint
 msgid "File watching disabled"
@@ -2982,6 +3211,22 @@ msgstr "Tidak dapat menyimpan tag"
 msgid "No tracks were updated."
 msgstr "Tidak ada lagu yang diperbarui."
 
+#: ui/views/browse-view.slint ui/views/settings/library-section.slint
+msgid "Library Folders"
+msgstr "Folder Pustaka"
+
+#: ui/views/browse-view.slint
+msgid "Card view"
+msgstr "Tampilan kartu"
+
+#: ui/views/browse-view.slint
+msgid "List view"
+msgstr "Tampilan daftar"
+
+#: ui/views/browse-view.slint
+msgid "Folders"
+msgstr "Folder"
+
 #: ui/views/browse-view.slint
 msgid "No library folders configured"
 msgstr "Belum ada folder pustaka yang diatur"
@@ -3002,14 +3247,6 @@ msgstr "Tidak dapat memuat folder"
 msgid "Empty folder"
 msgstr "Folder kosong"
 
-#: ui/views/browse-view.slint
-msgid "Card view"
-msgstr "Tampilan kartu"
-
-#: ui/views/browse-view.slint
-msgid "List view"
-msgstr "Tampilan daftar"
-
 #: ui/views/favorites-view.slint ui/views/recently-played-view.slint
 msgid "Filter most played…"
 msgstr "Saring yang paling sering diputar…"
@@ -3022,18 +3259,15 @@ msgstr "Saring artis…"
 msgid "Filter favorites…"
 msgstr "Saring favorit…"
 
-#: ui/views/favorites-view.slint
+#: ui/views/favorites-view.slint ui/views/favorites/artists-tab.slint
 msgid "Favorite Artists"
 msgstr "Artis Favorit"
 
-#: ui/views/favorites-view.slint ui/views/recently-played-view.slint
+#: ui/views/favorites-view.slint ui/views/favorites/most-played-tab.slint
+#: ui/views/recently-played-view.slint
+#: ui/views/recently-played/most-played-tab.slint
 msgid "Most Played"
 msgstr "Paling Sering Diputar"
-
-#: ui/views/favorites-view.slint ui/views/my-library-view.slint
-#: ui/views/recently-played-view.slint ui/views/search/songs-section.slint
-msgid "Songs"
-msgstr "Lagu"
 
 #: ui/views/favorites-view.slint
 msgid "No favorites yet"
@@ -3065,29 +3299,6 @@ msgstr[0] "{n} lagu"
 msgid "{n} genre"
 msgid_plural "{n} genres"
 msgstr[0] "{n} genre"
-
-#: ui/views/my-library-view.slint
-msgid "{n} playlist"
-msgid_plural "{n} playlists"
-msgstr[0] "{n} playlist"
-
-#: ui/views/my-library-view.slint ui/views/my-library/artist-detail.slint
-#: ui/views/my-library/tab-pills.slint ui/views/search-view.slint
-msgid "Albums"
-msgstr "Album"
-
-#: ui/views/my-library-view.slint ui/views/search-view.slint
-#: ui/views/settings/artists-section.slint
-msgid "Artists"
-msgstr "Artis"
-
-#: ui/views/my-library-view.slint
-msgid "Genres"
-msgstr "Genre"
-
-#: ui/views/my-library-view.slint ui/views/settings/undo-section.slint
-msgid "Playlists"
-msgstr "Playlist"
 
 #: ui/views/my-library-view.slint
 msgid "Filter tracks & albums…"
@@ -3165,24 +3376,12 @@ msgid "Tracks"
 msgstr "Lagu"
 
 #: ui/views/my-library/tab-pills.slint
-msgid "Edit artwork"
-msgstr "Edit sampul"
-
-#: ui/views/my-library/tab-pills.slint
-msgid "Rename"
-msgstr "Ganti nama"
-
-#: ui/views/my-library/tab-pills.slint
 msgid "Edit rules"
 msgstr "Edit aturan"
 
 #: ui/views/my-library/tab-pills.slint
 msgid "Convert to regular playlist"
 msgstr "Ubah ke playlist biasa"
-
-#: ui/views/my-library/tab-pills.slint
-msgid "Delete playlist"
-msgstr "Hapus playlist"
 
 #: ui/views/my-library/tab-pills.slint
 msgid "Create an empty playlist"
@@ -3204,10 +3403,6 @@ msgstr "Beri suara"
 #: ui/views/now-playing-view.slint
 msgid "Station"
 msgstr "Stasiun"
-
-#: ui/views/now-playing-view.slint
-msgid "Up Next"
-msgstr "Berikutnya"
 
 #: ui/views/placeholder-view.slint
 msgid "Coming soon"
@@ -3268,7 +3463,8 @@ msgstr "Antrean kosong"
 msgid "Drop to add to queue"
 msgstr "Lepaskan untuk menambahkan ke antrean"
 
-#: ui/views/radio-view.slint ui/views/radio/suggestion-pill.slint
+#: ui/views/radio-view.slint ui/views/radio/facet-chip.slint
+#: ui/views/radio/suggestion-pill.slint
 msgid "{n} station"
 msgid_plural "{n} stations"
 msgstr[0] "{n} stasiun"
@@ -3333,6 +3529,10 @@ msgstr "Saring…"
 msgid "Nothing to pick from"
 msgstr "Tidak ada yang bisa dipilih"
 
+#: ui/views/radio/station-card.slint ui/views/radio/tab-pills.slint
+msgid "Edit"
+msgstr "Edit"
+
 #: ui/views/radio/station-detail.slint
 msgid "The directory reached this station on its last check."
 msgstr "Direktori berhasil menjangkau stasiun ini pada pemeriksaan terakhir."
@@ -3360,10 +3560,6 @@ msgstr "Ditambahkan"
 #: ui/views/radio/tab-pills.slint
 msgid "More station actions"
 msgstr "Tindakan stasiun lainnya"
-
-#: ui/views/radio/tab-pills.slint
-msgid "Edit"
-msgstr "Edit"
 
 #: ui/views/recently-played-view.slint
 msgid "Filter recently played…"
@@ -3687,11 +3883,6 @@ msgstr "Berkas di Luar Pustaka"
 msgid "Copies you removed as duplicates. Their files stay where they are, and scans leave them out until you bring them back."
 msgstr "Salinan yang dihapus sebagai duplikat. Berkasnya tetap di tempatnya, dan pemindaian melewatinya sampai dikembalikan."
 
-#. Translators: an equalizer preset, such as Rock or Jazz
-#: ui/views/settings/equalizer-section.slint
-msgid "Preset"
-msgstr "Preset"
-
 #. Translators: the equalizer's frequency bands
 #: ui/views/settings/equalizer-section.slint
 msgid "Bands"
@@ -3720,10 +3911,6 @@ msgstr "Koreksi dari AutoEq, satu pengukuran untuk tiap model."
 #: ui/views/settings/library-section.slint
 msgid "Manage Folders"
 msgstr "Kelola Folder"
-
-#: ui/views/settings/library-section.slint
-msgid "Library Folders"
-msgstr "Folder Pustaka"
 
 #: ui/views/settings/library-section.slint
 msgid "Remove Folder?"
@@ -3777,10 +3964,6 @@ msgstr "Tombol Jendela"
 #: ui/views/settings/mini-player-section.slint
 msgid "The minimize, full player and close buttons in the miniplayer's corner."
 msgstr "Tombol perkecil, pemutar penuh, dan tutup di sudut pemutar mini."
-
-#: ui/views/settings/mini-player-section.slint
-msgid "Album Backdrop"
-msgstr "Latar Album"
 
 #: ui/views/settings/mini-player-section.slint
 msgid "Paint the miniplayer with the colors of the album that is playing, as the Now Playing view does."
@@ -4009,14 +4192,6 @@ msgstr "{}, dibulatkan agar muat dalam float 32-bit"
 #: ui/views/settings/output-section.slint
 msgid "Normal"
 msgstr "Normal"
-
-#: ui/views/settings/output-section.slint
-msgid "Volume"
-msgstr "Volume"
-
-#: ui/views/settings/output-section.slint
-msgid "Muted"
-msgstr "Dibisukan"
 
 #: ui/views/settings/output-section.slint
 msgid "{}% (the device muted)"

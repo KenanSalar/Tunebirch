@@ -12,6 +12,10 @@ import { DataCell } from "track-list-cell.slint";
 import { Checkbox } from "../checkbox.slint";
 import { SelectionPill } from "selection-pill.slint";
 import { SkeletonBar, SkeletonTile } from "../skeleton.slint";
+import { HoverButton } from "../hover-button.slint";
+import { ScreenReaderFocus } from "../screen-reader-focus.slint";
+import { SpokenText } from "../../globals/spoken-text.slint";
+import { TrackSpeech } from "../../globals/track-speech.slint";
 
 // One body row in a track table. The outer slot is what the ListView measures, `row-gap` of
 // transparent space under the visible `chrome` pill; anything deriving a row pitch reads
@@ -37,7 +41,9 @@ export component TrackListRowItem inherits Rectangle {
     in property <bool> prev-selected;
     in property <bool> next-selected;
 
-    property <bool> playing: root.row-data.id == root.playing-track-id;
+    // Nothing playing is id 0 too, which a disk-only row holds.
+    property <bool> playing: root.row-data.id != 0
+        && root.row-data.id == root.playing-track-id;
     property <bool> selected: root.row-data.selected;
     property <bool> pending: root.row-data.pending;
     // The tag's number waits for the fetch; the position is the row's own.
@@ -45,8 +51,8 @@ export component TrackListRowItem inherits Rectangle {
     // Every hover binding reads this, so the row stays lit under its own menu.
     property <bool> hovered: touch.has-hover || ctx-menu.is-open;
     // Not on a pending row, whose heart would state a flag it hasn't loaded.
-    property <bool> favorite-button-shown: root.hovered && root.columns.show_favorite_button
-        && !root.pending;
+    property <bool> favorite-button-offered: root.columns.show_favorite_button && !root.pending;
+    property <bool> favorite-button-shown: root.hovered && root.favorite-button-offered;
     // The body picks only once the view holds a selection: the first pick is the box's, which
     // keeps an idle list from selecting by accident.
     property <bool> selecting: root.view-selected-ids.length > 0;
@@ -108,6 +114,30 @@ export component TrackListRowItem inherits Rectangle {
     min-height: root.pitch;
     max-height: root.pitch;
     vertical-stretch: 0;
+
+    accessible-role: list-item;
+    accessible-label: root.pending
+        ? @tr("Loading…")
+        : TrackSpeech.row-label(root.row-data.title, root.row-data.artist, root.playing);
+    accessible-description: root.pending
+        ? ""
+        : SpokenText.joined(root.row-data.album, root.row-data.display_duration);
+    accessible-enabled: root.enabled;
+    accessible-item-index: root.row-index;
+    // Only while picked, or each unpicked row is read as "not selected".
+    accessible-item-selectable: root.selected;
+    accessible-item-selected: root.selected;
+    accessible-action-default => {
+        if (root.enabled) { root.double-clicked-row(); }
+    }
+
+    reader-focus := ScreenReaderFocus {}
+
+    changed playing => {
+        if (self.playing && reader-focus.has-focus) {
+            TrackSpeech.said-by-focus = TrackSpeech.label(root.row-data.title, root.row-data.artist);
+        }
+    }
 
     // A free `width: 100%` chrome under a free Rectangle is the height-100% cycle that hands every
     // row ~0 height.
@@ -183,6 +213,7 @@ export component TrackListRowItem inherits Rectangle {
                         color: root.ink;
                         font-size: Theme.font-size-row;
                         horizontal-alignment: left;
+                        accessible-role: none;
                     }
                     if !root.hovered && !root.selected && root.number-pending: SkeletonBar {
                         ink: root.ink;
@@ -309,6 +340,7 @@ export component TrackListRowItem inherits Rectangle {
                         text: root.row-data.year > 0 ? root.row-data.year : "";
                         color: root.ink;
                         font-size: Theme.font-size-row;
+                        accessible-role: none;
                     }
                     if root.pending: SkeletonBar {
                         ink: root.ink;
@@ -336,6 +368,7 @@ export component TrackListRowItem inherits Rectangle {
                         color: root.ink;
                         font-size: Theme.font-size-row;
                         horizontal-alignment: left;
+                        accessible-role: none;
                     }
                     if root.pending: SkeletonBar {
                         ink: root.ink;
@@ -361,6 +394,19 @@ export component TrackListRowItem inherits Rectangle {
                             clicked => { if (root.enabled) { root.toggle-favorite(); } }
                         }
                     }
+                }
+
+                HoverButton {
+                    visible: root.favorite-button-offered;
+                    x: 0px;
+                    y: 0px;
+                    width: 26px;
+                    height: 100%;
+                    button-enabled: root.enabled;
+                    accessible-label: @tr("In Favorites");
+                    accessible-checkable: true;
+                    accessible-checked: root.row-data.is_favorite;
+                    clicked => { root.toggle-favorite(); }
                 }
             }
         }

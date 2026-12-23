@@ -16,6 +16,7 @@ export component GenreDetailBody inherits Rectangle {
         height: 100%;
 
         rows: GenreDetail.tracks;
+        spoken-label: GenreDetail.genre.name;
         columns <=> GenreDetail.track-columns;
 
         sort-field: GenreDetail.sort-field;

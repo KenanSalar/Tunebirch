@@ -66,6 +66,7 @@ export component BrowseView inherits Rectangle {
                 icon-size: 20px;
                 diameter: 32px;
                 button-enabled: Browse.can-go-back;
+                accessible-label: @tr("Back");
                 clicked => { Browse.go-back(); }
             }
 
@@ -75,6 +76,7 @@ export component BrowseView inherits Rectangle {
                 filled: true;
                 icon-size: 20px;
                 diameter: 32px;
+                accessible-label: @tr("Library Folders");
                 clicked => { Browse.navigate-to(""); }
             }
 
@@ -90,6 +92,7 @@ export component BrowseView inherits Rectangle {
                 // the state.
                 view-toggle := PillButton {
                     icon: root.card-mode ? "view_list" : "grid_view";
+                    tooltip-text: root.card-mode ? @tr("List view") : @tr("Card view");
                     tooltip-overlay: true;
                     clicked => { Browse.toggle-view-mode(); }
                 }
@@ -148,8 +151,12 @@ export component BrowseView inherits Rectangle {
                                 // card does; argument on `views/radio/station-grid.slint`.
                                 mouse-drag-pan-enabled: false;
 
-                                for folder in Browse.folders : BrowseFolderRowItem {
+                                accessible-label: @tr("Folders");
+                                accessible-item-count: Browse.folders.length;
+
+                                for folder[i] in Browse.folders : BrowseFolderRowItem {
                                     name: folder.name;
+                                    row-index: i;
                                     clicked => { Browse.open-folder(folder.path); }
                                 }
                             }
@@ -297,7 +304,7 @@ export component BrowseView inherits Rectangle {
         y: view-toggle.absolute-position.y - root.absolute-position.y;
         width: view-toggle.width;
         height: view-toggle.height;
-        label: root.card-mode ? @tr("List view") : @tr("Card view");
+        label: view-toggle.tip-text;
         shown: view-toggle.hovered;
         // Off the pill, which knows when card mode leaves it at the chip's trailing edge.
         align-end: view-toggle.icon-only;

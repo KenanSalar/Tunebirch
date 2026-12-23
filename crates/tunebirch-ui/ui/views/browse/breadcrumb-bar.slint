@@ -1,6 +1,7 @@
 import { Theme } from "../../theme.slint";
 import { BreadcrumbRow } from "../../models.slint";
 import { MaterialIcon } from "../../components/material-icon.slint";
+import { ScreenReaderFocus } from "../../components/screen-reader-focus.slint";
 
 component BreadcrumbPill inherits Rectangle {
     in property <string> label;
@@ -12,6 +13,12 @@ component BreadcrumbPill inherits Rectangle {
     border-radius: self.height / 2;
     background: touch.has-hover ? Theme.surface0 : transparent;
     animate background { duration: Theme.dur-fast; easing: ease-in-out; enabled: !Theme.recoloring; }
+
+    accessible-role: button;
+    accessible-label: root.label;
+    accessible-action-default => { root.clicked(); }
+
+    ScreenReaderFocus {}
 
     layout := HorizontalLayout {
         padding-left: 8px;
@@ -26,6 +33,7 @@ component BreadcrumbPill inherits Rectangle {
             // For the ink, not the elision: the bound width keeps the segment whole, and this
             // drops the line-box scissor that would cut Arabic marks.
             overflow: elide;
+            accessible-role: none;
         }
     }
 

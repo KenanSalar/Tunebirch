@@ -138,6 +138,10 @@ export component MiniPlayerView inherits Rectangle {
         padding: root.edge-pad;
         spacing: 0;
 
+        // Not on the root, itself the root of an `if` (`hover-button.slint`).
+        accessible-role: region;
+        accessible-label: Player.region-label;
+
         block := VerticalLayout {
             vertical-stretch: 0;
             spacing: 0;

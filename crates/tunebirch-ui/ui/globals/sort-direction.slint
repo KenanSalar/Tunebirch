@@ -1,0 +1,14 @@
+// A sort's `"asc"` or `"desc"`, as the arrow a control draws and the words it is read with. A control
+// whose field isn't the sorted one passes `""`.
+export global SortDirection {
+    public pure function arrow(direction: string) -> string {
+        return direction == "asc" ? "arrow_drop_up" : "arrow_drop_down";
+    }
+
+    public pure function spoken(direction: string) -> string {
+        if (direction == "") {
+            return "";
+        }
+        return direction == "asc" ? @tr("Sorted ascending") : @tr("Sorted descending");
+    }
+}

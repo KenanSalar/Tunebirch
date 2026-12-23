@@ -11,17 +11,20 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
-#: ui/app-window.slint ui/layout/sidebar.slint
+#: ui/app-window.slint ui/components/search-bar.slint ui/layout/sidebar.slint
 #: ui/views/settings/settings-nav.slint
 msgid "Search"
 msgstr "Ara"
 
-#: ui/app-window.slint ui/layout/sidebar.slint ui/views/radio-view.slint
+#: ui/app-window.slint ui/components/grid/browse-card-grid.slint
+#: ui/layout/sidebar.slint ui/views/radio-view.slint
+#: ui/views/radio/browse-tab.slint
 msgid "Browse"
 msgstr "Gözat"
 
 #: ui/app-window.slint ui/layout/sidebar.slint ui/views/favorites-view.slint
-#: ui/views/radio-view.slint ui/views/settings/undo-section.slint
+#: ui/views/radio-view.slint ui/views/radio/kept-stations-tab.slint
+#: ui/views/settings/undo-section.slint
 msgid "Favorites"
 msgstr "Favoriler"
 
@@ -30,11 +33,12 @@ msgid "My Library"
 msgstr "Kitaplığım"
 
 #: ui/app-window.slint ui/layout/sidebar.slint ui/views/radio-view.slint
-#: ui/views/recently-played-view.slint
+#: ui/views/radio/kept-stations-tab.slint ui/views/recently-played-view.slint
 msgid "Recently Played"
 msgstr "Son Çalınanlar"
 
 #: ui/app-window.slint ui/layout/sidebar.slint
+#: ui/views/settings/settings-nav.slint
 msgid "Settings"
 msgstr "Ayarlar"
 
@@ -43,6 +47,12 @@ msgstr "Ayarlar"
 #: ui/views/settings/radio-section.slint
 msgid "Radio"
 msgstr "Radyo"
+
+#. Translators: on the copy that is the current track, playing or paused.
+#: ui/app-window.slint ui/components/dialog/duplicate-row.slint
+#: ui/layout/now-playing-bar.slint
+msgid "Now Playing"
+msgstr "Şimdi Çalıyor"
 
 #: ui/components/caption-buttons.slint
 #: ui/components/macos-titlebar-cluster.slint
@@ -60,7 +70,9 @@ msgid "Restore"
 msgstr "Geri Yükle"
 
 #: ui/components/caption-buttons.slint
+#: ui/components/dialog/notification-card.slint
 #: ui/components/macos-titlebar-cluster.slint
+#: ui/views/queue-panel/queue-panel.slint
 #: ui/views/settings/duplicates-section.slint
 msgid "Close"
 msgstr "Kapat"
@@ -143,6 +155,11 @@ msgstr "Bu istasyonun adı ve yayını dizine ait. Boş bıraktıklarını sen d
 msgid "Checking the stream…"
 msgstr "Yayın denetleniyor…"
 
+#. Translators: what goes between two credited artists, such as & or feat.
+#: ui/components/dialog/credit-editor.slint
+msgid "Joining phrase"
+msgstr "Bağlayıcı metin"
+
 #: ui/components/dialog/credit-editor.slint
 #: ui/components/dialog/name-list-editor.slint ui/globals/dialog.slint
 #: ui/views/radio/tab-pills.slint
@@ -195,6 +212,8 @@ msgstr "Açıklama ekle…"
 
 #: ui/components/dialog/dialog.slint
 #: ui/components/onboarding/onboarding-overlay.slint ui/views/browse-view.slint
+#: ui/views/my-library-view.slint ui/views/now-playing-view.slint
+#: ui/views/radio-view.slint
 msgid "Back"
 msgstr "Geri"
 
@@ -215,11 +234,15 @@ msgid "Connect"
 msgstr "Bağlan"
 
 #: ui/components/dialog/dialog.slint
+#: ui/components/onboarding/onboarding-overlay.slint
 msgid "Continue"
 msgstr "Devam"
 
-#: ui/components/dialog/dialog.slint ui/components/dialog/tag-editor-body.slint
+#: ui/components/dialog/dialog.slint
+#: ui/components/dialog/remove-row-button.slint
+#: ui/components/dialog/tag-editor-body.slint
 #: ui/components/settings/folder-row.slint ui/globals/dialog.slint
+#: ui/views/radio/station-card.slint ui/views/search/recent-searches.slint
 #: ui/views/settings/library-section.slint
 msgid "Remove"
 msgstr "Kaldır"
@@ -272,10 +295,15 @@ msgid_plural "{n} copies"
 msgstr[0] "{n} kopya"
 msgstr[1] "{n} kopya"
 
-#. Translators: on the copy that is the current track, playing or paused.
 #: ui/components/dialog/duplicate-row.slint
-msgid "Now Playing"
-msgstr "Şimdi Çalıyor"
+#: ui/components/dialog/headphone-picker-body.slint
+#: ui/components/dialog/kept-out-body.slint
+#: ui/components/grid/entity-card.slint
+#: ui/components/track-list/track-list-row.slint
+#: ui/views/queue-panel/queue-row.slint ui/views/radio/browse-tab.slint
+#: ui/views/radio/facet-chip.slint
+msgid "Loading…"
+msgstr "Yükleniyor…"
 
 #: ui/components/dialog/duplicate-row.slint
 msgid "From a cue sheet"
@@ -285,6 +313,40 @@ msgstr "CUE dosyasından"
 #: ui/components/dialog/duplicate-row.slint
 msgid "Added {}"
 msgstr "Eklenme: {}"
+
+# Turkish doesn't pluralize a noun after a numeral, so both forms are the same.
+#: ui/components/dialog/duplicate-row.slint
+#: ui/components/grid/entity-card.slint ui/components/station-facts.slint
+#: ui/globals/hero-chips.slint
+msgid "{n} play"
+msgid_plural "{n} plays"
+msgstr[0] "{n} dinlenme"
+msgstr[1] "{n} dinlenme"
+
+# Turkish doesn't pluralize a noun after a numeral, so both forms are the same.
+#. Translators: a copy's rating, as a screen reader says it
+#: ui/components/dialog/duplicate-row.slint
+msgid "{n} star"
+msgid_plural "{n} stars"
+msgstr[0] "{n} yıldız"
+msgstr[1] "{n} yıldız"
+
+#. Translators: a state, not an action
+#: ui/components/dialog/duplicate-row.slint
+#: ui/components/dialog/smart-playlist-editor-body.slint
+#: ui/components/grid/card-favorite-button.slint
+#: ui/components/mini-player/mini-controls.slint
+#: ui/components/now-playing/overflow-menu.slint
+#: ui/components/track-list/track-list-row.slint
+#: ui/layout/now-playing-bar.slint ui/views/now-playing-view.slint
+msgid "In Favorites"
+msgstr "Favorilerde"
+
+#: ui/components/dialog/duplicate-row.slint ui/views/my-library-view.slint
+msgid "{n} playlist"
+msgid_plural "{n} playlists"
+msgstr[0] "{n} çalma listesi"
+msgstr[1] "{n} çalma listesi"
 
 #: ui/components/dialog/duplicate-row.slint
 #: ui/components/dialog/kept-out-body.slint
@@ -401,12 +463,6 @@ msgstr "Birden fazla çalma listesi tek bir .zip dosyası olarak kaydedilir; bu 
 #: ui/components/dialog/headphone-picker-body.slint
 msgid "Find a model…"
 msgstr "Model bul…"
-
-#: ui/components/dialog/headphone-picker-body.slint
-#: ui/components/dialog/kept-out-body.slint ui/views/radio/browse-tab.slint
-#: ui/views/radio/facet-chip.slint
-msgid "Loading…"
-msgstr "Yükleniyor…"
 
 #: ui/components/dialog/headphone-picker-body.slint
 msgid "Couldn't reach AutoEq"
@@ -593,6 +649,11 @@ msgstr "AutoEq'in yazdığı biçimde bir parametrik EQ profili yapıştır ya d
 msgid "Choose File…"
 msgstr "Dosya Seç…"
 
+#. Translators: the box a parametric EQ profile is pasted into
+#: ui/components/dialog/parametric-import-body.slint
+msgid "Profile"
+msgstr "Profil"
+
 #: ui/components/dialog/parametric-import-body.slint
 msgid "The file couldn't be read."
 msgstr "Dosya okunamadı."
@@ -638,6 +699,7 @@ msgstr[0] "{n} satır kullanılmayacak:"
 msgstr[1] "{n} satır kullanılmayacak:"
 
 #: ui/components/dialog/playlist-mosaic-picker.slint
+#: ui/components/now-playing/now-playing-cover.slint
 msgid "No artwork"
 msgstr "Görsel yok"
 
@@ -646,7 +708,7 @@ msgid "{} / 4 selected"
 msgstr "{} / 4 seçili"
 
 #: ui/components/dialog/playlist-mosaic-picker.slint
-#: ui/views/queue-panel/queue-panel.slint
+#: ui/components/search-bar.slint ui/views/queue-panel/queue-panel.slint
 #: ui/views/settings/headphones-section.slint
 msgid "Clear"
 msgstr "Temizle"
@@ -662,6 +724,11 @@ msgstr "Görsel seçmek için bu çalma listesine parça ekle."
 #: ui/components/dialog/playlist-mosaic-picker.slint
 msgid "Select up to 4 tracks"
 msgstr "En fazla 4 parça seç"
+
+#. Translators: {} numbers a cover offered as a playlist's artwork
+#: ui/components/dialog/playlist-mosaic-picker.slint
+msgid "Cover {}"
+msgstr "Kapak {}"
 
 #: ui/components/dialog/playlist-picker.slint
 msgid "Already added"
@@ -698,6 +765,10 @@ msgid "Find your token on your ListenBrainz profile settings page."
 msgstr "Belirtecini ListenBrainz profil ayarları sayfanda bulabilirsin."
 
 #: ui/components/dialog/selectable-picker.slint
+msgid "{} selected"
+msgstr "{} seçili"
+
+#: ui/components/dialog/selectable-picker.slint
 #: ui/components/grid/card-context-menu.slint
 #: ui/components/grid/station-context-menu.slint
 #: ui/components/text-edit-menu.slint
@@ -705,9 +776,20 @@ msgstr "Belirtecini ListenBrainz profil ayarları sayfanda bulabilirsin."
 msgid "Select all"
 msgstr "Tümünü seç"
 
-#: ui/components/dialog/selectable-picker.slint
-msgid "{} selected"
-msgstr "{} seçili"
+#. Translators: what a smart playlist rule compares with
+#: ui/components/dialog/smart-playlist-editor-body.slint
+msgid "Value"
+msgstr "Değer"
+
+#. Translators: what a smart playlist rule looks at, such as Artist or Year
+#: ui/components/dialog/smart-playlist-editor-body.slint
+msgid "Field"
+msgstr "Alan"
+
+#. Translators: how a smart playlist rule compares, such as contains
+#: ui/components/dialog/smart-playlist-editor-body.slint
+msgid "Condition"
+msgstr "Koşul"
 
 #: ui/components/dialog/smart-playlist-editor-body.slint
 msgid "value"
@@ -803,7 +885,8 @@ msgid "Bitrate (kbps)"
 msgstr "Bit hızı (kbps)"
 
 #: ui/components/dialog/smart-playlist-editor-body.slint
-#: ui/components/rating-menu-row.slint ui/settings.slint
+#: ui/components/rating-menu-row.slint ui/components/rating-slider.slint
+#: ui/settings.slint
 msgid "Rating"
 msgstr "Derecelendirme"
 
@@ -818,14 +901,6 @@ msgstr "Atlanan"
 #: ui/components/dialog/smart-playlist-editor-body.slint
 msgid "Date added"
 msgstr "Eklenme tarihi"
-
-#: ui/components/dialog/smart-playlist-editor-body.slint
-#: ui/components/mini-player/mini-controls.slint
-#: ui/components/now-playing/overflow-menu.slint
-#: ui/layout/now-playing-bar.slint
-#: ui/views/settings/overflow-menu-section.slint
-msgid "Favorite"
-msgstr "Favoriye Ekle"
 
 #: ui/components/dialog/smart-playlist-editor-body.slint
 msgid "File size (bytes)"
@@ -961,12 +1036,21 @@ msgid "Limit to"
 msgstr "Sınırla:"
 
 #: ui/components/dialog/smart-playlist-editor-body.slint
+msgid "Number of tracks"
+msgstr "Parça sayısı"
+
+#: ui/components/dialog/smart-playlist-editor-body.slint
 msgid "N"
 msgstr "N"
 
 #: ui/components/dialog/smart-playlist-editor-body.slint
 msgid "tracks by"
 msgstr "parça, şuna göre:"
+
+#. Translators: a smart playlist's sort order, such as most played
+#: ui/components/dialog/smart-playlist-editor-body.slint
+msgid "Order"
+msgstr "Sıralama"
 
 #: ui/components/dialog/tag-editor-body.slint ui/settings.slint
 msgid "Arranger"
@@ -1024,12 +1108,20 @@ msgstr "Bu parçanın CUE dosyası, FLAC dosyasının içindeki parça listesidi
 msgid "Changes are saved to the cue sheet, where album, album artist, disc and barcode apply to every track it lists. Fields a cue sheet can't hold are read-only."
 msgstr "Değişiklikler CUE dosyasına kaydedilir; albüm, albüm sanatçısı, disk ve barkod dosyada listelenen her parçaya uygulanır. Bir CUE dosyasının tutamayacağı alanlar salt okunurdur."
 
+#. Translators: a part of the tag editor, such as Credits or Lyrics
+#: ui/components/dialog/tag-editor-body.slint
+msgid "Section"
+msgstr "Bölüm"
+
 #: ui/components/dialog/tag-editor-body.slint ui/settings.slint
 msgid "Details"
 msgstr "Ayrıntılar"
 
 #: ui/components/dialog/tag-editor-body.slint
-#: ui/components/now-playing/lyrics-menu.slint ui/settings.slint
+#: ui/components/now-playing/lyrics-menu.slint
+#: ui/components/now-playing/lyrics-panel.slint
+#: ui/components/now-playing/timing-editor/timing-editor.slint
+#: ui/components/now-playing/timing-editor/timing-row.slint ui/settings.slint
 #: ui/views/now-playing-view.slint ui/views/settings-view.slint
 #: ui/views/settings/lyrics-section.slint
 #: ui/views/settings/pages/lyrics-page.slint
@@ -1179,10 +1271,21 @@ msgstr "Değiştirilme"
 msgid "BLAKE3"
 msgstr "BLAKE3"
 
+#: ui/components/grid/album-grid.slint ui/views/my-library-view.slint
+#: ui/views/my-library/artist-detail.slint ui/views/my-library/tab-pills.slint
+#: ui/views/search-view.slint
+msgid "Albums"
+msgstr "Albümler"
+
 #: ui/components/grid/album-grid.slint
 #: ui/components/track-list/track-list-row.slint ui/globals/player.slint
 msgid "Unknown artist"
 msgstr "Bilinmeyen sanatçı"
+
+#: ui/components/grid/artist-grid.slint ui/views/my-library-view.slint
+#: ui/views/search-view.slint ui/views/settings/artists-section.slint
+msgid "Artists"
+msgstr "Sanatçılar"
 
 #: ui/components/grid/artist-grid.slint ui/globals/hero-chips.slint
 #: ui/globals/search.slint ui/views/my-library-view.slint
@@ -1203,12 +1306,14 @@ msgstr "Sanatçı - Albüm"
 #: ui/components/grid/station-context-menu.slint
 #: ui/components/now-playing/play-button.slint
 #: ui/components/track-list/track-context-menu.slint
-#: ui/views/radio/tab-pills.slint
+#: ui/views/radio/station-card.slint ui/views/radio/tab-pills.slint
 msgid "Play"
 msgstr "Çal"
 
 #: ui/components/grid/card-context-menu.slint
-#: ui/components/now-playing/overflow-menu.slint ui/views/favorites-view.slint
+#: ui/components/mini-player/mini-controls.slint
+#: ui/components/now-playing/overflow-menu.slint
+#: ui/layout/now-playing-bar.slint ui/views/favorites-view.slint
 #: ui/views/my-library/tab-pills.slint ui/views/recently-played-view.slint
 #: ui/views/settings/overflow-menu-section.slint
 msgid "Shuffle"
@@ -1323,11 +1428,33 @@ msgstr "{} çalma listesini sil"
 msgid "Delete Playlist"
 msgstr "Çalma listesini sil"
 
+#: ui/components/grid/genre-grid.slint ui/views/my-library-view.slint
+msgid "Genres"
+msgstr "Türler"
+
+#: ui/components/grid/playlist-grid.slint ui/views/my-library-view.slint
+#: ui/views/settings/undo-section.slint
+msgid "Playlists"
+msgstr "Çalma Listeleri"
+
 #: ui/components/grid/playlist-grid.slint
 msgid "0 tracks"
 msgstr "0 parça"
 
+#: ui/components/grid/playlist-grid.slint ui/views/my-library/tab-pills.slint
+msgid "Delete playlist"
+msgstr "Çalma listesini sil"
+
+#: ui/components/grid/playlist-grid.slint ui/views/my-library/tab-pills.slint
+msgid "Edit artwork"
+msgstr "Görseli düzenle"
+
+#: ui/components/grid/playlist-grid.slint ui/views/my-library/tab-pills.slint
+msgid "Rename"
+msgstr "Yeniden adlandır"
+
 #: ui/components/grid/station-context-menu.slint
+#: ui/views/radio/station-card.slint
 msgid "Open Website"
 msgstr "Web Sitesini Aç"
 
@@ -1344,6 +1471,11 @@ msgstr "{} Son Çalınanlardan Çıkar"
 msgid "Remove from Recently Played"
 msgstr "Son Çalınanlardan Kaldır"
 
+#. Translators: read out for a scan the user started, for screen readers
+#: ui/components/live-announcer.slint
+msgid "Library scan finished"
+msgstr "Kitaplık taraması tamamlandı"
+
 #: ui/components/mini-player/mini-captions.slint
 msgid "Full Player"
 msgstr "Tam oynatıcı"
@@ -1357,6 +1489,16 @@ msgstr "Sıradakileri göster"
 #: ui/views/settings/lyrics-section.slint
 msgid "Show lyrics"
 msgstr "Şarkı sözlerini göster"
+
+#: ui/components/mini-player/mini-controls.slint ui/globals/player.slint
+#: ui/layout/now-playing-bar.slint
+msgid "Previous"
+msgstr "Önceki"
+
+#: ui/components/mini-player/mini-controls.slint ui/globals/player.slint
+#: ui/layout/now-playing-bar.slint
+msgid "Next"
+msgstr "Sonraki"
 
 #: ui/components/mini-player/mini-controls.slint
 #: ui/components/now-playing/overflow-menu.slint
@@ -1380,6 +1522,18 @@ msgid "Album Backdrop: on"
 msgstr "Albüm arka planı: açık"
 
 #: ui/components/mini-player/mini-controls.slint
+#: ui/views/settings/mini-player-section.slint
+msgid "Album Backdrop"
+msgstr "Albüm arka planı"
+
+#: ui/components/mini-player/mini-controls.slint
+#: ui/components/now-playing/overflow-menu.slint
+#: ui/layout/now-playing-bar.slint
+#: ui/views/settings/overflow-menu-section.slint
+msgid "Favorite"
+msgstr "Favoriye Ekle"
+
+#: ui/components/mini-player/mini-controls.slint
 #: ui/components/now-playing/overflow-menu.slint
 #: ui/layout/now-playing-bar.slint
 msgid "Unfavorite"
@@ -1394,21 +1548,6 @@ msgstr "Karıştır: kapalı"
 #: ui/layout/now-playing-bar.slint
 msgid "Shuffle: on"
 msgstr "Karıştır: açık"
-
-#: ui/components/mini-player/mini-controls.slint
-#: ui/layout/now-playing-bar.slint
-msgid "Repeat: off"
-msgstr "Tekrarla: kapalı"
-
-#: ui/components/mini-player/mini-controls.slint
-#: ui/layout/now-playing-bar.slint
-msgid "Repeat: one"
-msgstr "Tekrarla: bir"
-
-#: ui/components/mini-player/mini-controls.slint
-#: ui/layout/now-playing-bar.slint
-msgid "Repeat: all"
-msgstr "Tekrarla: tümü"
 
 #: ui/components/now-playing/flyout-presets.slint
 #: ui/components/now-playing/overflow-menu.slint
@@ -1453,6 +1592,16 @@ msgstr "Aynalı"
 msgid "Waveform"
 msgstr "Dalga formu"
 
+#. Translators: a stepper's minus button, for the speed or the sleep timer
+#: ui/components/now-playing/flyout-stepper.slint
+msgid "Decrease"
+msgstr "Azalt"
+
+#. Translators: a stepper's plus button, for the speed or the sleep timer
+#: ui/components/now-playing/flyout-stepper.slint
+msgid "Increase"
+msgstr "Artır"
+
 #. Translators: lyrics timing; {} is seconds, each line lit that much sooner.
 #: ui/components/now-playing/lyrics-menu.slint
 msgid "{} s earlier"
@@ -1472,6 +1621,16 @@ msgstr "Yazıldığı gibi"
 #: ui/views/settings/lyrics-section.slint
 msgid "Show romanization"
 msgstr "Latin harfli okunuşu göster"
+
+#: ui/components/now-playing/lyrics-menu.slint
+#: ui/components/now-playing/timing-editor/step-button.slint
+msgid "Earlier"
+msgstr "Daha erken"
+
+#: ui/components/now-playing/lyrics-menu.slint
+#: ui/components/now-playing/timing-editor/step-button.slint
+msgid "Later"
+msgstr "Daha geç"
 
 #: ui/components/now-playing/lyrics-menu.slint
 #: ui/components/onboarding/features-panel.slint
@@ -1500,6 +1659,11 @@ msgstr "Şarkı sözlerini düzenle…"
 #: ui/components/now-playing/timing-editor/timing-editor.slint
 msgid "Edit timing"
 msgstr "Zamanlamayı Düzenle"
+
+#. Translators: a stretch with no singing, between two lines of lyrics
+#: ui/components/now-playing/lyrics-panel.slint
+msgid "Instrumental break"
+msgstr "Enstrümantal ara"
 
 #: ui/components/now-playing/lyrics-panel.slint
 msgid "Looking for lyrics…"
@@ -1571,6 +1735,10 @@ msgid "Queue"
 msgstr "Sıra"
 
 #: ui/components/now-playing/play-button.slint
+msgid "Pause"
+msgstr "Duraklat"
+
+#: ui/components/now-playing/play-button.slint
 msgid "Pause (hold to stop)"
 msgstr "Duraklat (durdurmak için basılı tut)"
 
@@ -1578,21 +1746,19 @@ msgstr "Duraklat (durdurmak için basılı tut)"
 msgid "Play (hold to stop)"
 msgstr "Çal (durdurmak için basılı tut)"
 
-#: ui/components/now-playing/play-button.slint
-msgid "Pause"
-msgstr "Duraklat"
+#. Translators: the playing track's seek bar, as a screen reader names it
+#: ui/components/now-playing/seek-row.slint
+msgid "Position"
+msgstr "Konum"
 
 #: ui/components/now-playing/sleep-timer-flyout.slint
 msgid "Start"
 msgstr "Başlat"
 
-#: ui/components/now-playing/timing-editor/step-button.slint
-msgid "Earlier"
-msgstr "Daha erken"
-
-#: ui/components/now-playing/timing-editor/step-button.slint
-msgid "Later"
-msgstr "Daha geç"
+#. Translators: the field for when a lyrics line or word starts
+#: ui/components/now-playing/timing-editor/time-field.slint
+msgid "Time"
+msgstr "Zaman"
 
 #. Translators: lines of a lyrics sheet that have no time yet.
 #: ui/components/now-playing/timing-editor/timing-editor.slint
@@ -1655,6 +1821,10 @@ msgstr "Kelimeleri gizle"
 msgid "Show words"
 msgstr "Kelimeleri göster"
 
+#: ui/components/now-playing/up-next-list.slint ui/views/now-playing-view.slint
+msgid "Up Next"
+msgstr "Sıradaki"
+
 #: ui/components/now-playing/up-next-list.slint
 msgid "No tracks up next"
 msgstr "Sırada başka parça yok"
@@ -1663,6 +1833,17 @@ msgstr "Sırada başka parça yok"
 #: ui/views/settings/animations-section.slint
 msgid "Visualizer"
 msgstr "Görselleştirici"
+
+#: ui/components/now-playing/volume-slider.slint
+#: ui/components/now-playing/volume-trigger.slint
+#: ui/views/settings/output-section.slint
+msgid "Volume"
+msgstr "Ses Düzeyi"
+
+#: ui/components/now-playing/volume-trigger.slint
+#: ui/views/settings/output-section.slint
+msgid "Muted"
+msgstr "Sessiz"
 
 #: ui/components/onboarding/appearance-panel.slint ui/views/settings-view.slint
 #: ui/views/settings/appearance-section.slint
@@ -1805,10 +1986,6 @@ msgstr "Tunebirch uygulamasını kurmak için dört kısa adım. Hepsini daha so
 msgid "Skip"
 msgstr "Atla"
 
-#: ui/components/onboarding/onboarding-overlay.slint ui/globals/player.slint
-msgid "Next"
-msgstr "Sonraki"
-
 #: ui/components/onboarding/startup-panel.slint
 msgid "Startup"
 msgstr "Başlangıç"
@@ -1921,6 +2098,11 @@ msgstr "Ön yükseltici"
 msgid "Mode"
 msgstr "Mod"
 
+#. Translators: an equalizer preset, such as Rock or Jazz
+#: ui/components/settings/equalizer-controls.slint
+msgid "Preset"
+msgstr "Ön ayar"
+
 #: ui/components/settings/equalizer-controls.slint
 msgid "Parametric"
 msgstr "Parametrik"
@@ -2012,6 +2194,20 @@ msgstr "Bas raf"
 #: ui/components/settings/parametric-bands.slint
 msgid "Peak"
 msgstr "Tepe"
+
+#. Translators: a parametric equalizer band's kind, such as Peak or Low shelf
+#: ui/components/settings/parametric-bands.slint
+msgid "Filter type"
+msgstr "Filtre türü"
+
+#: ui/components/settings/parametric-bands.slint
+msgid "Frequency"
+msgstr "Frekans"
+
+#. Translators: how far an equalizer band raises or lowers the sound
+#: ui/components/settings/parametric-bands.slint
+msgid "Gain"
+msgstr "Kazanç"
 
 #: ui/components/settings/parametric-bands.slint
 msgid "No bands yet. Add one, or import a parametric EQ file."
@@ -2189,13 +2385,6 @@ msgid_plural "{n} votes"
 msgstr[0] "{n} oy"
 msgstr[1] "{n} oy"
 
-# Turkish doesn't pluralize a noun after a numeral, so both forms are the same.
-#: ui/components/station-facts.slint ui/globals/hero-chips.slint
-msgid "{n} play"
-msgid_plural "{n} plays"
-msgstr[0] "{n} dinlenme"
-msgstr[1] "{n} dinlenme"
-
 #: ui/components/station-facts.slint
 msgid "Recently played on this station"
 msgstr "Bu istasyonda yakın zamanda çalanlar"
@@ -2280,12 +2469,19 @@ msgid "Remove {} from Queue"
 msgstr "{} Sıradan Çıkar"
 
 #: ui/components/track-list/track-context-menu.slint
+#: ui/views/queue-panel/queue-row.slint
 msgid "Remove from Queue"
 msgstr "Sıradan çıkar"
 
 #: ui/components/track-list/track-list-row.slint
 msgid "Unknown album"
 msgstr "Bilinmeyen albüm"
+
+#: ui/components/track-list/track-list.slint ui/views/favorites-view.slint
+#: ui/views/my-library-view.slint ui/views/recently-played-view.slint
+#: ui/views/search/songs-section.slint
+msgid "Songs"
+msgstr "Şarkılar"
 
 #: ui/globals/artist-images-text.slint
 msgid "Look up artist pictures online"
@@ -2568,12 +2764,25 @@ msgid "LIVE"
 msgstr "CANLI"
 
 #: ui/globals/player.slint
-msgid "Previous (hold to rewind)"
-msgstr "Önceki (geri sarmak için basılı tut)"
+msgid "Repeat: off"
+msgstr "Tekrarla: kapalı"
 
 #: ui/globals/player.slint
-msgid "Previous"
-msgstr "Önceki"
+msgid "Repeat: all"
+msgstr "Tekrarla: tümü"
+
+#: ui/globals/player.slint
+msgid "Repeat: one"
+msgstr "Tekrarla: bir"
+
+#. Translators: the area with the playback controls, for screen readers
+#: ui/globals/player.slint
+msgid "Player"
+msgstr "Oynatıcı"
+
+#: ui/globals/player.slint
+msgid "Previous (hold to rewind)"
+msgstr "Önceki (geri sarmak için basılı tut)"
 
 #: ui/globals/player.slint
 msgid "Next (hold to fast-forward)"
@@ -2622,6 +2831,24 @@ msgstr "Kayıplı"
 #: ui/globals/signal-path.slint
 msgid "Converted"
 msgstr "Dönüştürülmüş"
+
+#: ui/globals/sort-direction.slint
+msgid "Sorted ascending"
+msgstr "Artan sırada"
+
+#: ui/globals/sort-direction.slint
+msgid "Sorted descending"
+msgstr "Azalan sırada"
+
+#. Translators: joins two parts a screen reader says, as a title and an artist
+#: ui/globals/spoken-text.slint
+msgid "{0}, {1}"
+msgstr "{0}, {1}"
+
+#. Translators: read out for the row of the track that is playing
+#: ui/globals/track-speech.slint
+msgid "Playing"
+msgstr "Çalıyor"
 
 #: ui/globals/undo-text.slint ui/views/settings/undo-section.slint
 msgid "Undo"
@@ -2720,14 +2947,19 @@ msgstr "Geri alınamayacak kadar çok"
 msgid "Couldn't undo"
 msgstr "Geri alınamadı"
 
-#. Translators: the action a click takes, expanding the sidebar
+#. Translators: the area with the sidebar, for screen readers
 #: ui/layout/sidebar.slint
-msgid "Expand"
-msgstr "Genişlet"
+msgid "Navigation"
+msgstr "Gezinme"
 
 #: ui/layout/sidebar.slint
 msgid "Collapse"
 msgstr "Daralt"
+
+#. Translators: the action a click takes, expanding the sidebar
+#: ui/layout/sidebar.slint
+msgid "Expand"
+msgstr "Genişlet"
 
 #: ui/settings.slint
 msgid "File watching disabled"
@@ -3043,6 +3275,22 @@ msgstr "Etiketler kaydedilemedi"
 msgid "No tracks were updated."
 msgstr "Hiçbir parça güncellenmedi."
 
+#: ui/views/browse-view.slint ui/views/settings/library-section.slint
+msgid "Library Folders"
+msgstr "Kitaplık Klasörleri"
+
+#: ui/views/browse-view.slint
+msgid "Card view"
+msgstr "Kart görünümü"
+
+#: ui/views/browse-view.slint
+msgid "List view"
+msgstr "Liste görünümü"
+
+#: ui/views/browse-view.slint
+msgid "Folders"
+msgstr "Klasörler"
+
 #: ui/views/browse-view.slint
 msgid "No library folders configured"
 msgstr "Yapılandırılmış kütüphane klasörü yok"
@@ -3063,14 +3311,6 @@ msgstr "Klasör yüklenemedi"
 msgid "Empty folder"
 msgstr "Boş klasör"
 
-#: ui/views/browse-view.slint
-msgid "Card view"
-msgstr "Kart görünümü"
-
-#: ui/views/browse-view.slint
-msgid "List view"
-msgstr "Liste görünümü"
-
 #: ui/views/favorites-view.slint ui/views/recently-played-view.slint
 msgid "Filter most played…"
 msgstr "En çok çalınanları filtrele…"
@@ -3083,18 +3323,15 @@ msgstr "Sanatçıları filtrele…"
 msgid "Filter favorites…"
 msgstr "Favorileri filtrele…"
 
-#: ui/views/favorites-view.slint
+#: ui/views/favorites-view.slint ui/views/favorites/artists-tab.slint
 msgid "Favorite Artists"
 msgstr "Favori sanatçılar"
 
-#: ui/views/favorites-view.slint ui/views/recently-played-view.slint
+#: ui/views/favorites-view.slint ui/views/favorites/most-played-tab.slint
+#: ui/views/recently-played-view.slint
+#: ui/views/recently-played/most-played-tab.slint
 msgid "Most Played"
 msgstr "En çok çalınanlar"
-
-#: ui/views/favorites-view.slint ui/views/my-library-view.slint
-#: ui/views/recently-played-view.slint ui/views/search/songs-section.slint
-msgid "Songs"
-msgstr "Şarkılar"
 
 #: ui/views/favorites-view.slint
 msgid "No favorites yet"
@@ -3128,30 +3365,6 @@ msgid "{n} genre"
 msgid_plural "{n} genres"
 msgstr[0] "{n} tür"
 msgstr[1] "{n} tür"
-
-#: ui/views/my-library-view.slint
-msgid "{n} playlist"
-msgid_plural "{n} playlists"
-msgstr[0] "{n} çalma listesi"
-msgstr[1] "{n} çalma listesi"
-
-#: ui/views/my-library-view.slint ui/views/my-library/artist-detail.slint
-#: ui/views/my-library/tab-pills.slint ui/views/search-view.slint
-msgid "Albums"
-msgstr "Albümler"
-
-#: ui/views/my-library-view.slint ui/views/search-view.slint
-#: ui/views/settings/artists-section.slint
-msgid "Artists"
-msgstr "Sanatçılar"
-
-#: ui/views/my-library-view.slint
-msgid "Genres"
-msgstr "Türler"
-
-#: ui/views/my-library-view.slint ui/views/settings/undo-section.slint
-msgid "Playlists"
-msgstr "Çalma Listeleri"
 
 #: ui/views/my-library-view.slint
 msgid "Filter tracks & albums…"
@@ -3230,24 +3443,12 @@ msgid "Tracks"
 msgstr "Parçalar"
 
 #: ui/views/my-library/tab-pills.slint
-msgid "Edit artwork"
-msgstr "Görseli düzenle"
-
-#: ui/views/my-library/tab-pills.slint
-msgid "Rename"
-msgstr "Yeniden adlandır"
-
-#: ui/views/my-library/tab-pills.slint
 msgid "Edit rules"
 msgstr "Kuralları düzenle"
 
 #: ui/views/my-library/tab-pills.slint
 msgid "Convert to regular playlist"
 msgstr "Normal çalma listesine dönüştür"
-
-#: ui/views/my-library/tab-pills.slint
-msgid "Delete playlist"
-msgstr "Çalma listesini sil"
 
 #: ui/views/my-library/tab-pills.slint
 msgid "Create an empty playlist"
@@ -3269,10 +3470,6 @@ msgstr "Oy ver"
 #: ui/views/now-playing-view.slint
 msgid "Station"
 msgstr "İstasyon"
-
-#: ui/views/now-playing-view.slint
-msgid "Up Next"
-msgstr "Sıradaki"
 
 #: ui/views/placeholder-view.slint
 msgid "Coming soon"
@@ -3339,7 +3536,8 @@ msgid "Drop to add to queue"
 msgstr "Sıraya eklemek için bırak"
 
 # Turkish doesn't pluralize a noun after a numeral, so both forms are the same.
-#: ui/views/radio-view.slint ui/views/radio/suggestion-pill.slint
+#: ui/views/radio-view.slint ui/views/radio/facet-chip.slint
+#: ui/views/radio/suggestion-pill.slint
 msgid "{n} station"
 msgid_plural "{n} stations"
 msgstr[0] "{n} istasyon"
@@ -3405,6 +3603,10 @@ msgstr "Filtrele…"
 msgid "Nothing to pick from"
 msgstr "Seçilecek bir şey yok"
 
+#: ui/views/radio/station-card.slint ui/views/radio/tab-pills.slint
+msgid "Edit"
+msgstr "Düzenle"
+
 #: ui/views/radio/station-detail.slint
 msgid "The directory reached this station on its last check."
 msgstr "Dizin son denetiminde bu istasyona ulaştı."
@@ -3432,10 +3634,6 @@ msgstr "Eklenme"
 #: ui/views/radio/tab-pills.slint
 msgid "More station actions"
 msgstr "Diğer istasyon işlemleri"
-
-#: ui/views/radio/tab-pills.slint
-msgid "Edit"
-msgstr "Düzenle"
 
 #: ui/views/recently-played-view.slint
 msgid "Filter recently played…"
@@ -3760,11 +3958,6 @@ msgstr "Kitaplık Dışında Tutulan Dosyalar"
 msgid "Copies you removed as duplicates. Their files stay where they are, and scans leave them out until you bring them back."
 msgstr "Yinelenen olarak kaldırdığınız kopyalar. Dosyaları oldukları yerde kalır ve siz geri getirene kadar taramalar onları atlar."
 
-#. Translators: an equalizer preset, such as Rock or Jazz
-#: ui/views/settings/equalizer-section.slint
-msgid "Preset"
-msgstr "Ön ayar"
-
 #. Translators: the equalizer's frequency bands
 #: ui/views/settings/equalizer-section.slint
 msgid "Bands"
@@ -3793,10 +3986,6 @@ msgstr "AutoEq'in düzeltmeleri, her model için bir ölçüm."
 #: ui/views/settings/library-section.slint
 msgid "Manage Folders"
 msgstr "Klasörleri Yönet"
-
-#: ui/views/settings/library-section.slint
-msgid "Library Folders"
-msgstr "Kitaplık Klasörleri"
 
 #: ui/views/settings/library-section.slint
 msgid "Remove Folder?"
@@ -3850,10 +4039,6 @@ msgstr "Pencere düğmeleri"
 #: ui/views/settings/mini-player-section.slint
 msgid "The minimize, full player and close buttons in the miniplayer's corner."
 msgstr "Mini oynatıcının köşesindeki simge durumuna küçültme, tam oynatıcı ve kapatma düğmeleri."
-
-#: ui/views/settings/mini-player-section.slint
-msgid "Album Backdrop"
-msgstr "Albüm arka planı"
 
 #: ui/views/settings/mini-player-section.slint
 msgid "Paint the miniplayer with the colors of the album that is playing, as the Now Playing view does."
@@ -4082,14 +4267,6 @@ msgstr "{}, 32 bit kayan noktaya yuvarlanır"
 #: ui/views/settings/output-section.slint
 msgid "Normal"
 msgstr "Normal"
-
-#: ui/views/settings/output-section.slint
-msgid "Volume"
-msgstr "Ses Düzeyi"
-
-#: ui/views/settings/output-section.slint
-msgid "Muted"
-msgstr "Sessiz"
 
 #: ui/views/settings/output-section.slint
 msgid "{}% (the device muted)"

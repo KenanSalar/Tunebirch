@@ -30,6 +30,7 @@ export component TrackTitle inherits HorizontalLayout {
         color: root.ink;
         font-size: Theme.font-size-row;
         overflow: elide;
+        accessible-role: none;
     }
     if root.favorite-shown: MaterialIcon {
         name: "favorite";

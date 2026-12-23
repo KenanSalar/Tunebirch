@@ -18,6 +18,7 @@ export component AlbumDetailBody inherits Rectangle {
         height: 100%;
 
         rows: AlbumDetail.tracks;
+        spoken-label: AlbumDetail.album.name;
         columns <=> AlbumDetail.track-columns;
         number-mode: "track_number";
 

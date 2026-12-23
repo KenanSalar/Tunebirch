@@ -441,6 +441,95 @@ there, never in the `.slint`.
   anywhere**: `DragArea`/`DropArea` is in-process, with no `PathBuf`. The vendored fork reports the
   pointer and Rust routes the drop (`window_chrome::file_drop`); winit #4571 is the upstream fix.
 
+## Accessibility
+
+- **A `Text` is read unless told otherwise**, `apply_builtin` (`passes/lower_accessibility.rs`)
+  giving every one a role and its own string as the name, and an `Image` a role with no name. So a
+  ligature is spoken as written, and a control's own label is read once more inside it.
+
+- **`accessible-role: none` hides an element and not its children**: `accessible_descendents`
+  (`i-slint-core/accessibility.rs`) walks on through it. The role is a constant expression, so it
+  can't switch on a property.
+
+- **`accessible-role: none` at a mount doesn't silence a component that sets its own role.** The
+  compiler ORs the two (`is_accessible |=`, `llr/lower_to_item_tree.rs`), so the element stays,
+  with its label and press and no role: "Custom" on Windows. Another role does override. So a
+  component read at some mounts and silent at others takes its role at the mount (`MetaChip`,
+  `UpNextRow`), and `none` goes only on a builtin.
+
+- **A clip hides an element from a screen reader and transparency doesn't.** The winit backend marks
+  hidden what `is_visible` (`i-slint-core/item_tree.rs`) finds outside the clips above it,
+  `visible: false` being one such clip. Alpha, `fade` and `opacity` at 0 all stay exposed, which is
+  what lets a hover-only card button be reached. One mounted by an `if` on the hover can't be: there
+  is no element until the pointer is over it. So text that rests transparent is still read, and
+  binds `visible` to its fade as well (`library-tab-band.slint`).
+
+- **`accessible-expanded` says nothing on Linux and can't be undone from Windows.**
+  `accesskit_atspi_common` has no mapping for it. On Windows it takes the plain press away
+  (`is_invocable`, `accesskit_consumer`), leaving Expand and Collapse, and the backend's
+  `handle_request` answers only Expand. An element that carries it anyway owes an
+  `accessible-action-expand`.
+
+- **`accessible-item-selectable` costs a list item something on each platform while it isn't
+  selected.** Orca says "not selected" on every one (`speech_generator.py`), a tab excepted, and
+  Windows takes the plain press away for a Select (`is_invocable`, `accesskit_consumer`). So a row
+  binds it to the condition `accessible-item-selected` reads. On a selected one AccessKit drops a
+  Select (`set_selected`, `accesskit_windows`), but Narrator sends RemoveFromSelection, which
+  arrives as the plain press. For a client that sends only Select, a nav row whose press still does
+  something isn't selected to a screen reader (`NavRow.spoken-selected`).
+
+- **Narrator reads a list item's `accessible-description` only on Insert+0**, at every verbosity
+  level, and a checkbox's or button's on landing. State a list item must be heard to have goes in
+  its label (`TrackSpeech.row-label`).
+
+- **A screen reader can focus a role, not an element.** The winit backend offers focus on every
+  button, checkbox, combobox, list item, slider, spin box, tab and text input
+  (`build_node_without_children`, `accesskit.rs`), and Narrator sends such a request at each move
+  while it syncs its cursor with the focus. `screen-reader-focus.slint` says what happens to one
+  nothing takes. On a control already focused it still runs `focus-lost` then `focus-gained`, so
+  state a `focus-gained` resets is gone before the action behind it lands (`spoken-slider.slint`).
+
+- **A screen reader's press reaches no `close-policy`**, which answers only the mouse and Escape
+  (`WindowInner`, `i-slint-core/window.rs`), so a popup entry leaning on it acts and leaves its menu
+  up. The entry closes the popup itself, a second `close()` doing nothing.
+
+- **Orca speaks every change of the focused control's `accessible-description` and Narrator none.**
+  So Orca reads a countdown bound there each second: freeze one that moves by itself
+  (`OverflowMenu.sleep-left-at-open`). Bind there what a press should be heard to change, and show it
+  in a `Text` that is a live region on Windows only, or Orca says it twice (`FlyoutStepper`).
+
+- **Narrator says a slider's value as a percentage of its range**, 3 of 5 stars as "60%", whatever
+  the unit.
+
+- **An announcement is lost when it comes too close to another, or too early.** Orca drops one within
+  0.1 s of the app's last (`_ignore_by_spam_filter`, `event_manager.py`), so what is said together is
+  one live region's label (`notification-card.slint`), and what can land beside a notice waits it out
+  (`live-announcer.slint`). Emptying a live region's label is itself announced, and leaves a nameless
+  element to stop on, so hide the region while it is empty: it is announced when it reappears with
+  words. And AccessKit announces nothing in the first tree a reader is handed (`register_tree`,
+  `accesskit_atspi_common`'s `adapter.rs`), so what is up at launch changes its label later
+  (`onboarding-overlay.slint`).
+
+- **Narrator reads a focused control again when its `accessible-label` changes**, and Orca a
+  list item but not a button. So a control newly named for what is playing writes
+  `TrackSpeech.said-by-focus` when it has the focus, and `LiveAnnouncer` leaves those words out on
+  Windows only.
+
+- **A slider goes through `SpokenSlider`, its bounds and step whole**, as its header argues.
+
+- **Nothing in a `Dropdown` but its value text is `accessible-item-selected`** (`dropdown.slint`).
+
+- **An element with a role and children can leave visible ones unreachable on Linux as its page
+  closes.** The winit backend hands a dropped component's id to the next one built
+  (`free_component_ids`, `accesskit.rs`), and `remove_subtree` (`accesskit_atspi_common`'s
+  `adapter.rs`) unregisters the old children of a container going hidden by id, one a visible
+  element now holds included. That element stays listed and answers "Unknown object", which no
+  screenshot or MCP query shows: walk the AT-SPI tree after a page change.
+- **The root of an `if` takes no role when the nearest role above it is on the root of a row or of
+  another branch**, the same id reuse swapping the two (`hover-button.slint` argues it): hide the
+  inner one with `visible`, or silence it. A list behind an `if` puts its role on a child of the
+  branch, its rows being roots too (`horizontal-card-strip.slint`).
+
 ## Filter boxes
 
 - **A filter box binds `text <=> SomeGlobal.filter` and `blur-trigger: SomeGlobal.blur-search-tick`,

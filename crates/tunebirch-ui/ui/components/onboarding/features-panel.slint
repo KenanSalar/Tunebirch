@@ -16,6 +16,8 @@ component UpdateCheckRow inherits OnboardingFeatureRow {
     label: @tr("Check for updates automatically");
     description: @tr("Once a day, Tunebirch asks GitHub whether a newer version is out.");
     ToggleSwitch {
+        accessible-label: parent.label;
+        accessible-description: parent.description;
         checked <=> UpdaterUi.auto-check-enabled;
         toggled(v) => { UpdaterUi.auto-check-changed(v); }
     }
@@ -35,6 +37,8 @@ export component OnboardingFeaturesPanel inherits OnboardingCard {
         label: @tr("Internet radio");
         description: @tr("Browse and play live stations from radio-browser.info");
         ToggleSwitch {
+            accessible-label: parent.label;
+            accessible-description: parent.description;
             checked <=> Settings.radio-enabled;
             toggled(v) => { Settings.radio-enabled-changed(v); }
         }
@@ -45,6 +49,8 @@ export component OnboardingFeaturesPanel inherits OnboardingCard {
         label: "Discord Rich Presence";
         description: @tr("Show the track you're playing on your Discord profile");
         ToggleSwitch {
+            accessible-label: parent.label;
+            accessible-description: parent.description;
             checked <=> Settings.discord-rpc-enabled;
             toggled(v) => { Settings.discord-rpc-enabled-changed(v); }
         }
@@ -55,6 +61,8 @@ export component OnboardingFeaturesPanel inherits OnboardingCard {
         label: @tr("Look up lyrics online");
         description: @tr("Let Tunebirch ask lrclib.net for lyrics");
         ToggleSwitch {
+            accessible-label: parent.label;
+            accessible-description: parent.description;
             checked <=> Settings.lyrics-online-enabled;
             toggled(v) => { Settings.lyrics-online-enabled-changed(v); }
         }
@@ -65,6 +73,8 @@ export component OnboardingFeaturesPanel inherits OnboardingCard {
         label: ArtistImagesText.online-label;
         description: ArtistImagesText.online-desc;
         ToggleSwitch {
+            accessible-label: parent.label;
+            accessible-description: parent.description;
             checked <=> Settings.artist-images-online;
             toggled(v) => { Settings.artist-images-online-changed(v); }
         }
@@ -75,6 +85,8 @@ export component OnboardingFeaturesPanel inherits OnboardingCard {
         label: CorrectionText.online-label;
         description: CorrectionText.online-desc;
         ToggleSwitch {
+            accessible-label: parent.label;
+            accessible-description: parent.description;
             checked <=> HeadphoneCorrection.online;
             toggled(v) => { HeadphoneCorrection.set-online(v); }
         }

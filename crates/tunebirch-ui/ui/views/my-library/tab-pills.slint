@@ -214,7 +214,7 @@ export component MyLibraryTabPills inherits Rectangle {
                     MenuItem {
                         label: @tr("Import");
                         icon: "download";
-                        clicked => { Playlists.import-playlists(); }
+                        clicked => { Playlists.import-playlists(); om.dismiss(); }
                     }
                     MenuItem {
                         label: @tr("Export");
@@ -222,6 +222,7 @@ export component MyLibraryTabPills inherits Rectangle {
                         clicked => {
                             Dialog.prepare-export-playlists();
                             Playlists.request-export-playlists();
+                            om.dismiss();
                         }
                     }
                 }

@@ -1,0 +1,21 @@
+import { SettingRow } from "setting-row.slint";
+import { ToggleSwitch } from "toggle-switch.slint";
+
+// A `SettingRow` whose control is a switch, wired to the row once: `disabled` stops only the
+// pointer there, so a switch left enabled would still answer a screen reader's press.
+export component SettingToggleRow inherits SettingRow {
+    in-out property <bool> checked;
+    // `ToggleSwitch`'s, for a `checked` bound one way.
+    in property <bool> manual: false;
+
+    callback toggled(bool /* requested new value */);
+
+    ToggleSwitch {
+        accessible-label: root.label;
+        accessible-description: root.description;
+        enabled: !root.disabled;
+        checked <=> root.checked;
+        manual: root.manual;
+        toggled(v) => { root.toggled(v); }
+    }
+}

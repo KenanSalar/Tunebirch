@@ -1,0 +1,86 @@
+import { ScreenReaderFocus } from "screen-reader-focus.slint";
+
+// What a screen reader hears of a slider and can do to it, the host drawing the slider itself.
+//
+// `reading` is a bare number in the setting's own unit, since AT-SPI carries a slider's value only
+// as one and drops a readout like "2.5 s". The bounds and the step have to be whole: Slint writes
+// them with the locale's decimal separator, and its winit backend parses them with a point.
+export component SpokenSlider inherits Rectangle {
+    in property <float> reading;
+    in property <float> minimum;
+    in property <float> maximum;
+    in property <float> step: 1;
+    in property <bool> is-disabled: false;
+    // For a value that moves by itself: a screen reader speaks every change of the slider it is on.
+    in property <bool> holds-while-focused: false;
+    // The value it says while held. The host sets it too, so a move made elsewhere is heard.
+    in-out property <float> held-reading;
+
+    callback moved-to(float);
+
+    property <float> spoken-reading:
+        root.holds-while-focused && reader-focus.has-focus ? root.held-reading : root.reading;
+
+    function move-to(target: float) {
+        if (root.is-disabled) {
+            return;
+        }
+        let landing = clamp(target, root.minimum, root.maximum);
+        root.held-reading = landing;
+        root.moved-to(landing);
+    }
+
+    // The request is written with a point whatever the locale, and `to-float` reads the locale's
+    // separator only.
+    function move-to-written(number: string) {
+        let localized = number.is-float() ? number : number.replace-all(".", ",");
+        if (localized.is-float()) {
+            root.move-to-asked(localized.to-float());
+        }
+    }
+
+    // AccessKit's Linux and Windows layers send no increment: a step arrives as the value last
+    // spoken plus or minus `step`, stopped at a bound, and a held one lags the live value.
+    function move-to-asked(asked: float) {
+        let step-back = max(root.minimum, root.spoken-reading - root.step);
+        let step-on = min(root.maximum, root.spoken-reading + root.step);
+        if (asked == step-back) {
+            root.move-to(root.reading - root.step);
+        } else if (asked == step-on) {
+            root.move-to(root.reading + root.step);
+        } else {
+            root.move-to(asked);
+        }
+    }
+
+    accessible-role: slider;
+    accessible-enabled: !root.is-disabled;
+    accessible-value: root.spoken-reading.to-string-unlocalized();
+    accessible-value-minimum: root.minimum;
+    accessible-value-maximum: root.maximum;
+    accessible-value-step: root.step;
+    accessible-action-increment => { root.move-to(root.reading + root.step); }
+    accessible-action-decrement => { root.move-to(root.reading - root.step); }
+    accessible-action-set-value(number) => { root.move-to-written(number); }
+
+    // A UI Automation client refocuses the slider before each value it sets, and Slint sends a loss
+    // and a gain at once. The step asked for starts from the held value, which must survive both.
+    property <bool> focus-just-left: false;
+
+    reader-focus := ScreenReaderFocus {
+        focus-lost(reason) => { root.focus-just-left = true; }
+        focus-gained(reason) => {
+            if (!root.focus-just-left) {
+                root.held-reading = root.reading;
+            }
+        }
+    }
+
+    Timer {
+        interval: 1ms;
+        running: root.focus-just-left;
+        triggered => { root.focus-just-left = false; }
+    }
+
+    @children
+}

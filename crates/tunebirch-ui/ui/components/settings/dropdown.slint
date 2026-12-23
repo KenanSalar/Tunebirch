@@ -4,6 +4,7 @@ import { PopupColumn } from "../popup-column.slint";
 import { PopupFit } from "../popup-fit.slint";
 import { PopupSurface } from "../popup-surface.slint";
 import { FocusLossWatcher } from "../focus-loss-watcher.slint";
+import { ScreenReaderFocus } from "../screen-reader-focus.slint";
 
 // One option row inside the dropdown popup.
 component DropdownOption inherits Rectangle {
@@ -16,6 +17,13 @@ component DropdownOption inherits Rectangle {
     background: touch.has-hover ? Theme.surface2 : transparent;
     animate background { duration: 100ms; easing: ease-in-out; enabled: !Theme.recoloring; }
 
+    // Checked rather than selected, which would make it a second value of the combo box.
+    accessible-role: radio-button;
+    accessible-label: root.label;
+    accessible-checkable: true;
+    accessible-checked: root.active;
+    accessible-action-default => { root.clicked(); }
+
     HorizontalLayout {
         padding-left: Theme.pad-sm;
         padding-right: Theme.pad-sm;
@@ -25,6 +33,7 @@ component DropdownOption inherits Rectangle {
         // Elided, not clipped: a clipped label's layout minimum is the whole string, and
         // Slint widens a popup to its content's minimum past the width bound on it.
         Text {
+            accessible-role: none;
             horizontal-stretch: 1;
             text: root.label;
             color: Theme.text;
@@ -88,6 +97,24 @@ export component Dropdown inherits Rectangle {
     width: root.trigger-width;
     height: trigger.height;
 
+    accessible-role: combobox;
+    accessible-value: root.current-label();
+    accessible-expandable: true;
+    accessible-expanded: popup.is-open;
+    accessible-item-count: root.options.length;
+    accessible-action-default => { root.open(); }
+    accessible-action-expand => { root.open(); }
+
+    function open() {
+        root.awaited-revision = root.about-to-open();
+        if root.options-revision >= root.awaited-revision {
+            popup.show();
+        } else {
+            root.waited = 0ms;
+            root.awaiting = true;
+        }
+    }
+
     function has-selection() -> bool {
         return root.selected-index >= 0 && root.selected-index < root.options.length;
     }
@@ -128,7 +155,12 @@ export component Dropdown inherits Rectangle {
             spacing: Theme.pad-sm;
             cross-axis-alignment: center;
 
+            // Orca reads a combo box's value off its one selected child, AT-SPI carrying no text
+            // for one.
             Text {
+                accessible-role: list-item;
+                accessible-item-selectable: true;
+                accessible-item-selected: true;
                 horizontal-stretch: 1;
                 text: root.current-label();
                 color: root.has-selection() ? Theme.text : Theme.overlay2;
@@ -142,17 +174,12 @@ export component Dropdown inherits Rectangle {
             }
         }
 
+        // After the value, whose role takes focus too: a request on either lands here.
+        ScreenReaderFocus {}
+
         touch := TouchArea {
             mouse-cursor: pointer;
-            clicked => {
-                root.awaited-revision = root.about-to-open();
-                if root.options-revision >= root.awaited-revision {
-                    popup.show();
-                } else {
-                    root.waited = 0ms;
-                    root.awaiting = true;
-                }
-            }
+            clicked => { root.open(); }
         }
     }
 
@@ -189,6 +216,7 @@ export component Dropdown inherits Rectangle {
                 reveal-h: root.option-h;
 
                 for option[i] in root.options: DropdownOption {
+                    accessible-item-index: i;
                     height: root.option-h;
                     label: option;
                     active: i == root.selected-index;

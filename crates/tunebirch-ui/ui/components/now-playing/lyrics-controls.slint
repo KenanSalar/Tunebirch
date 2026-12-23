@@ -44,6 +44,7 @@ export component LyricsControls inherits Rectangle {
         }
 
         lyrics-switch := ToggleSwitch {
+            accessible-label: tip.text;
             height: menu.glyph-size;
             // The property swaps the column on the click, the callback persists it.
             checked <=> Lyrics.enabled;
@@ -58,7 +59,7 @@ export component LyricsControls inherits Rectangle {
             on-backdrop: true;
 
             // Below and end-aligned, on the panel's top and right edges.
-            Tooltip {
+            tip := Tooltip {
                 text: @tr("Show lyrics");
                 hovered: lyrics-switch.has-hover;
                 host-width: lyrics-switch.width;

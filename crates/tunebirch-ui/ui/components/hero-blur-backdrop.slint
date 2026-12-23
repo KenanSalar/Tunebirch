@@ -48,6 +48,7 @@ export component HeroBlurBackdrop inherits Rectangle {
         height: 100%;
         source: root.blur-a;
         image-fit: ImageFit.cover;
+        accessible-role: none;
         opacity: (root.has-blur && root.use-a) ? 1.0 : 0.0;
         animate opacity { duration: Theme.dur-med; easing: ease-in-out; }
     }
@@ -58,6 +59,7 @@ export component HeroBlurBackdrop inherits Rectangle {
         height: 100%;
         source: root.blur-b;
         image-fit: ImageFit.cover;
+        accessible-role: none;
         opacity: (root.has-blur && !root.use-a) ? 1.0 : 0.0;
         animate opacity { duration: Theme.dur-med; easing: ease-in-out; }
     }

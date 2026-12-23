@@ -11,10 +11,17 @@ component Chip inherits FilledChip {
     idle-fill: Theme.card-control;
     hover-fill: Theme.card-control-hover;
 
+    accessible-role: radio-button;
+    accessible-label: root.label;
+    accessible-checkable: true;
+    accessible-checked: root.selected;
+    accessible-action-default => { root.clicked(); }
+
     HorizontalLayout {
         padding-left: Theme.pad-md;
         padding-right: Theme.pad-md;
         Text {
+            accessible-role: none;
             text: root.label;
             vertical-alignment: center;
             color: root.ink;
@@ -41,10 +48,14 @@ export component ChipGroup inherits Rectangle {
     // with height to spare would spread the rows apart.
     height: flow.preferred-height;
 
+    accessible-role: radio-group;
+    accessible-item-count: root.options.length;
+
     flow := FlexboxLayout {
         spacing: Theme.pad-sm;
 
         for option[idx] in root.options: Chip {
+            accessible-item-index: idx;
             label: option;
             selected: idx == root.selected-index;
             clicked => {

@@ -6,9 +6,9 @@ use super::*;
 const CHROME_SECTION: &str =
     include_str!("../../../../../tunebirch-ui/ui/views/settings/window-chrome-section.slint");
 
-const TOGGLE_ROW: &str = "if root.show-window-border: SettingRow {";
-const SYSTEM_ROW: &str = "if root.show-border-system: SettingRow {";
-const TINT_ROW: &str = "if root.show-border-tint: SettingRow {";
+const TOGGLE_ROW: &str = "if root.show-window-border: SettingToggleRow {";
+const SYSTEM_ROW: &str = "if root.show-border-system: SettingToggleRow {";
+const TINT_ROW: &str = "if root.show-border-tint: SettingToggleRow {";
 const COLOR_ROW: &str = "if root.show-border-color: SettingRowStacked {";
 
 /// A shipped theme, so the slots are the real grid rather than a fixture that could drift from it.
