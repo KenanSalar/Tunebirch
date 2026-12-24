@@ -117,6 +117,26 @@ fn a_container_without_scale_on_decode_falls_back() -> TestResult {
     Ok(())
 }
 
+// ── memory_reader ──
+
+/// Embedded covers and station logos arrive as bytes, on a reader the path decodes don't share.
+/// Each edge has a cap of its own, so each takes a turn as the long one.
+#[test]
+fn a_source_in_memory_over_the_cap_is_refused() -> TestResult {
+    for (width, height) in [(64, 32), (32, 64)] {
+        let (_tmp, path) = write_test_jpeg_sized(width, height)?;
+        let bytes = std::fs::read(&path)?;
+        let whole = Some((width, height));
+
+        for (cap, expected) in [(63, None), (64, whole), (65, whole)] {
+            let decoded = decode_memory_capped(&bytes, cap).map(|img| (img.width(), img.height()));
+            assert_eq!(memory_dimensions(&bytes, cap), expected, "the header, capped at {cap}px");
+            assert_eq!(decoded, expected, "the decode, capped at {cap}px");
+        }
+    }
+    Ok(())
+}
+
 // ── fit_within ──
 
 /// The rule every tier depends on: a cover smaller than the tile is drawn at the tile's size

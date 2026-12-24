@@ -656,6 +656,23 @@ async fn play_over_a_paused_station_re_opens_it_rather_than_resuming() -> Result
     Ok(())
 }
 
+/// The refusal comes after the connecting transition, so returning it early would leave the player
+/// connecting to a station nothing is opening.
+#[tokio::test]
+async fn a_station_refused_with_radio_off_stops_rather_than_connecting() -> Result<(), AppError> {
+    let fx = TestPlayback::empty().await?;
+    fx.ctx.radio_enabled.flag().set(false);
+
+    let played = player_play_station(&fx.ctx, &test_station("Example FM")).await;
+
+    assert!(matches!(played, Err(AppError::Settings { .. })), "the switch refuses, not the host");
+    assert!(fx.ctx.http.get().is_none(), "a refused station has no use for a client");
+    let state = lock_state(&fx.ctx.player_state);
+    assert_eq!(state.status, PlaybackStatus::Stopped);
+    assert!(state.station().is_none(), "a play button left on it would only be refused again");
+    Ok(())
+}
+
 /// What the Radio switch owes when it goes off, and what it must not do to a library track. The
 /// check is inside the state lock so a read-then-stop pair cannot stop a track that started in
 /// between.
