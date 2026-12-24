@@ -125,7 +125,7 @@ tunebirch-testkit = { path = "../tunebirch-testkit" }
 # thing in this package that reaches below `tunebirch-engine`.
 tunebirch-audio = { path = "../tunebirch-audio" }
 tunebirch-playback = { path = "../tunebirch-playback" }
-# `tests/cross_tier.rs` holds every tier's decode size under the store's cap.
+# `tests/cross_tier.rs` reads the store's cap.
 tunebirch-artwork = { path = "../tunebirch-artwork" }
 tempfile.workspace = true
 # The rules pin asks whether each `.claude/rules` `paths:` entry still matches anything, and half

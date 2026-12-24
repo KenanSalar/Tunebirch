@@ -1,11 +1,11 @@
 //! The coordinator's decision layer: what one wake does with the appearance snapshot, the OS
 //! signal and whatever is on the deck.
 //!
-//! Nothing here needs Slint. `repaint_tx` carries a `SystemColorState` to a subscriber installed
-//! somewhere else entirely, which is what lets the whole decision run without a window, and what
-//! makes its two failure modes silent from the outside: a variant string that resolves the wrong
-//! way paints the app in the opposite polarity, and a gate that stops holding republishes a
-//! palette on every position tick.
+//! Nothing here needs a window. `repaint_tx` carries a `SystemColorState` to a subscriber `install`
+//! spawns on the UI thread, which is what lets the whole decision run alone, and what makes its
+//! two failure modes silent from the outside: a variant string that resolves the wrong way paints
+//! the app in the opposite polarity, and a gate that stops holding republishes a palette on every
+//! position tick.
 
 use std::path::PathBuf;
 
@@ -19,9 +19,8 @@ use tunebirch_core::player::fixtures::{test_track, test_view_model};
 /// switch and has its own case.
 const STYLE: &str = "tonal_spot";
 
-/// The page background and the accent, which is as much of a generated palette as a decision test
-/// has any business knowing. `Palette` is 16 packed colours with no `PartialEq`, and what
-/// separates a dark scheme from a light one is `base`.
+/// The page background and the accent, as much of a generated palette as a decision test has any
+/// business knowing: `base` is what separates a dark scheme from a light one.
 type Look = (u32, u32);
 
 /// The cover fixture's own error, which isn't `Send + Sync` and so can't ride as an `AppError`

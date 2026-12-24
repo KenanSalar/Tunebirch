@@ -243,8 +243,7 @@ pub fn rust_sources() -> Vec<(String, String)> {
 /// one crate, so `utils/exe.rs` is still `utils/exe.rs` whichever crate it ended up in, and
 /// every exemption table naming one reads the same. Files sitting *directly* in a crate's
 /// `src/` are the exception, every crate having a `lib.rs`, so those take their crate's
-/// directory name in front, a flat crate's modules included
-/// (`tunebirch-thumbnails/cover_thumbs.rs`).
+/// directory name in front (`tunebirch-thumbnails/cover_thumbs.rs`).
 ///
 /// # Panics
 ///

@@ -15,10 +15,7 @@ doctest = false
 tunebirch-core = { path = "../tunebirch-core" }
 tunebirch-artwork = { path = "../tunebirch-artwork" }
 
-# A refcounted pixel buffer and nothing else: `cover_thumbs` holds `SharedPixelBuffer`s because
-# `slint::Image` is deliberately not `Send`, and builds the handle at the edge.
 slint.workspace = true
-
 image.workspace = true
 lru.workspace = true
 material-colors = { workspace = true, features = ["quantize"] }

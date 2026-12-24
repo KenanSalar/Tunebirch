@@ -1,4 +1,4 @@
-//! The appearance cards' boot: their rows seeded, the palette painted, every picker wired.
+//! The appearance cards' boot.
 
 use std::sync::Arc;
 
