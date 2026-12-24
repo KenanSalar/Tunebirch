@@ -2,7 +2,7 @@
 //! was typed changed, every stamp the change leaves alone still on its word.
 
 use super::*;
-use crate::library::lyrics::timing::tests::helpers::{document, draft, saved};
+use crate::draft::tests::helpers::{document, draft, saved};
 
 /// Two words, each behind its own stamp.
 const ONE_TWO: &str = "[00:01.00]<00:01.00>one <00:01.50>two";

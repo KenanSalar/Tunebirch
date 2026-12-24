@@ -6764,7 +6764,6 @@ dependencies = [
  "futures-util",
  "image",
  "jiff",
- "kakasi",
  "lofty",
  "log",
  "natord",
@@ -6773,7 +6772,6 @@ dependencies = [
  "rand 0.10.5",
  "rayon",
  "reqwest",
- "roxmltree",
  "serde",
  "serde_json",
  "tempfile",
@@ -6785,6 +6783,7 @@ dependencies = [
  "tunebirch-core",
  "tunebirch-engine",
  "tunebirch-integrations",
+ "tunebirch-lyrics",
  "tunebirch-media",
  "tunebirch-net",
  "tunebirch-platform",
@@ -6792,8 +6791,6 @@ dependencies = [
  "tunebirch-store",
  "tunebirch-testkit",
  "tunebirch-updater",
- "unicode-script",
- "uroman",
  "windows-sys 0.61.2",
  "zip",
 ]
@@ -6897,6 +6894,21 @@ dependencies = [
  "tunebirch-testkit",
  "windows",
  "zbus",
+]
+
+[[package]]
+name = "tunebirch-lyrics"
+version = "0.28.0"
+dependencies = [
+ "blake3",
+ "kakasi",
+ "log",
+ "roxmltree",
+ "thiserror 2.0.21",
+ "tunebirch-core",
+ "tunebirch-testkit",
+ "unicode-script",
+ "uroman",
 ]
 
 [[package]]
@@ -7089,6 +7101,7 @@ dependencies = [
  "tunebirch-core",
  "tunebirch-engine",
  "tunebirch-integrations",
+ "tunebirch-lyrics",
  "tunebirch-platform",
  "tunebirch-playback",
  "tunebirch-testkit",

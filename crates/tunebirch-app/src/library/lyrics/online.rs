@@ -2,14 +2,15 @@
 
 use std::sync::Arc;
 
+use super::lookup_client;
 use super::store::{self, Fetched, LyricsKey};
-use super::{lookup_client, sheet};
 use crate::state::AppState;
 use tunebirch_core::entities::artist::ArtistCredit;
 use tunebirch_core::entities::lyrics::{LyricsAnswer, LyricsOutcome, LyricsSource};
 use tunebirch_core::entities::track::TrackSummary;
 use tunebirch_core::error::{AppError, describe};
 use tunebirch_core::utils::text::filled;
+use tunebirch_lyrics::sheet;
 use tunebirch_net::services::net::lyrics_directory as directory;
 use tunebirch_store::database::{DbPool, queries};
 

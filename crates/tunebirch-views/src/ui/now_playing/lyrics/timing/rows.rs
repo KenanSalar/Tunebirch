@@ -3,9 +3,9 @@
 
 use slint::SharedString;
 
-use tunebirch_app::library::lyrics::timing::{Draft, DraftRow, DraftWord};
 use tunebirch_core::entities::lyrics::NudgeStep;
 use tunebirch_core::error::AppError;
+use tunebirch_lyrics::draft::{Draft, DraftRow, DraftWord};
 use tunebirch_ui::TimingRow;
 
 /// What a listed row is: a line by its row in the draft, or one of that line's words.

@@ -9,13 +9,14 @@ use std::time::Duration;
 
 use super::online::credit_for;
 use super::store::{self, Fetched, LyricsKey};
-use super::{Local, ensure_enabled, local, lookup_client, sheet};
+use super::{Local, ensure_enabled, local, lookup_client};
 use crate::state::AppState;
 use tunebirch_core::entities::artist::ArtistCredit;
 use tunebirch_core::entities::lyrics::{LyricsCandidate, LyricsSource, Timing};
 use tunebirch_core::entities::track::TrackSummary;
 use tunebirch_core::error::AppError;
 use tunebirch_core::utils::text::filled;
+use tunebirch_lyrics::sheet;
 use tunebirch_net::services::net::lyrics_directory::{self as directory, LookupError};
 
 /// What a candidate carries, which is what a person tells candidates apart by.

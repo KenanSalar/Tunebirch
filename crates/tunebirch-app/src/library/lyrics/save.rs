@@ -8,13 +8,15 @@ use std::io::Write as _;
 use std::path::PathBuf;
 
 use super::nudge::{self, KeptNudge, SheetPrint};
-use super::{LocalText, LyricsKey, TextHome, ensure_enabled, local_text, reload_if_playing, sheet};
+use super::{LocalText, LyricsKey, TextHome, ensure_enabled, local_text, reload_if_playing};
 use crate::state::AppState;
 use tunebirch_core::entities::lyrics::{Lyrics, LyricsSource, Nudge};
 use tunebirch_core::entities::tags::{FieldEdit, TagEdit};
 use tunebirch_core::entities::track::TrackSummary;
 use tunebirch_core::error::AppError;
 use tunebirch_core::utils::atomic_file;
+use tunebirch_lyrics::sheet;
+use tunebirch_lyrics::text_print::TextPrint;
 
 /// Whether the menu offers Save to file for a sheet, asked again as its nudge moves.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -79,18 +81,6 @@ impl Expected {
     /// sheet on screen, so a reload would close the timing editor.
     fn reloads_on_mismatch(&self) -> bool {
         matches!(self, Self::Sheet(_))
-    }
-}
-
-/// What a sheet's text hashes to, held in place of a second copy of the text.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub(super) struct TextPrint([u8; 16]);
-
-impl TextPrint {
-    pub(super) fn of(text: &str) -> Self {
-        let mut print = [0; 16];
-        blake3::Hasher::new().update(text.as_bytes()).finalize_xof().fill(&mut print);
-        Self(print)
     }
 }
 

@@ -1,4 +1,5 @@
-//! Lyrics for the playing track, and the one door onto them.
+//! Lyrics for the playing track, and the one door onto them: which text answers and where one is
+//! written back. What a text says is `tunebirch-lyrics`' to read, which can reach none of this.
 //!
 //! A sidecar, the lyrics tag, a store of past directory answers and the directory itself resolve
 //! through [`for_track`], so each switch has one place to guard: the feature's in front of all
@@ -22,9 +23,7 @@ mod embedded;
 pub mod finder;
 mod nudge;
 mod online;
-mod romanize;
 mod save;
-mod sheet;
 mod sidecar;
 mod store;
 pub mod timing;
@@ -44,6 +43,7 @@ use tunebirch_core::entities::track::TrackSummary;
 use tunebirch_core::error::AppError;
 use tunebirch_core::utils::online_switch::LyricsLookup;
 use tunebirch_engine::player::engine::state::is_playing_one_of;
+use tunebirch_lyrics::{romanize, sheet};
 use tunebirch_net::services::net::switched_client::SwitchedClient;
 
 /// What this track has, from whichever source has it, ready to draw, in at most four blocking

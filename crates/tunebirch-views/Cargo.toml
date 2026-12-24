@@ -26,6 +26,8 @@ tunebirch-engine = { path = "../tunebirch-engine" }
 # Discord's status inline, so this edge is real rather than routed through a facade.
 tunebirch-integrations = { path = "../tunebirch-integrations" }
 tunebirch-updater = { path = "../tunebirch-updater" }
+# The timing editor edits the draft in place.
+tunebirch-lyrics = { path = "../tunebirch-lyrics" }
 tunebirch-app = { path = "../tunebirch-app" }
 tunebirch-ui = { path = "../tunebirch-ui" }
 

@@ -4,7 +4,7 @@
 use std::ops::Range;
 
 use super::Draft;
-use super::sheet::{
+use crate::sheet::{
     self, Layout, LineLayout, LineText, NodeChar, NodeText, Run, TextMap, escape_text,
 };
 use tunebirch_core::entities::lyrics::TRANSLATION_MARK;

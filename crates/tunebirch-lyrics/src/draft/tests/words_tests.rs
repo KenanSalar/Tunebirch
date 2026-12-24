@@ -2,7 +2,7 @@
 //! respelled, the line's too where the word moves it.
 
 use super::*;
-use crate::library::lyrics::timing::tests::helpers::{document, draft, saved};
+use crate::draft::tests::helpers::{document, draft, saved};
 
 /// Three timed words, the last bounded by the next line at 5 s.
 const THREE_WORDS: &str = "[00:01.00]<00:01.00>a <00:01.50>b <00:02.00>c\n[00:05.00]d";

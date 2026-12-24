@@ -1,5 +1,5 @@
-//! What a lyric sheet is, independent of where it came from: `library::lyrics` resolves one and
-//! the Now Playing panel draws it, and the panel's crate can name neither.
+//! What a lyric sheet is, independent of where it came from: `tunebirch-lyrics` reads one from
+//! text, `library::lyrics` picks which text, and the Now Playing panel draws it.
 
 use std::fmt::Write as _;
 
@@ -11,7 +11,7 @@ use crate::utils::text::filled;
 /// which is how the panel tells a pause from a long line. `words` runs in time order from `at_ms`,
 /// empty for a line lit whole.
 /// `translation` is a bilingual sheet's gloss, apart because the panel draws it smaller;
-/// `romanization` is derived by `library::lyrics::romanize`. The panel draws the three in
+/// `romanization` is derived by `tunebirch_lyrics::romanize`. The panel draws the three in
 /// declaration order.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct LyricLine {

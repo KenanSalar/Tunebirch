@@ -1,5 +1,4 @@
-//! The LRC format, pure and IO-free, hand-rolled for `playlist_files::m3u`'s reason: the format is
-//! small and settled.
+//! The LRC format, pure and IO-free, hand-rolled because it is small and settled.
 //!
 //! [`parse`] is total and tolerant: text with no stamp reads as plain lyrics. Enhanced LRC's word
 //! stamps are read with their lines, and a line whose word times don't add up lights whole rather

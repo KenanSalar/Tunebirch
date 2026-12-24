@@ -1,6 +1,5 @@
-//! Lyrics text to a sheet, whichever format it holds. Every parse in `library::lyrics` comes
-//! through here, so no caller asks which format it was handed; whether the sheet came back timed
-//! is [`Lyrics::is_synced`]'s question.
+//! Lyrics text to a sheet, whichever format it holds. The formats stay private, so no caller asks
+//! which one it was handed; whether the sheet came back timed is [`Lyrics::is_synced`]'s question.
 
 mod layout;
 mod lrc;
@@ -22,13 +21,13 @@ pub(super) use ttml::{NodeChar, NodeText, escape_text};
 /// Parses a sheet, or `None` where there is nothing to show; no input is an error. A TTML that
 /// doesn't read shows nothing rather than its markup, so another source can answer, and is logged.
 #[must_use]
-pub(super) fn parse(text: &str, source: LyricsSource) -> Option<Lyrics> {
+pub fn parse(text: &str, source: LyricsSource) -> Option<Lyrics> {
     parse_named(text, source, &format_args!("{source:?} TTML"))
 }
 
 /// [`parse`] for text read from `file`, which the log line names.
 #[must_use]
-pub(super) fn parse_file(text: &str, source: LyricsSource, file: &Path) -> Option<Lyrics> {
+pub fn parse_file(text: &str, source: LyricsSource, file: &Path) -> Option<Lyrics> {
     parse_named(text, source, &file.display())
 }
 
@@ -44,12 +43,12 @@ fn parse_named(text: &str, source: LyricsSource, name: &dyn fmt::Display) -> Opt
 
 /// Whether `text` parses to a sheet the panel follows.
 #[must_use]
-pub(super) fn is_timed(text: &str, source: LyricsSource) -> bool {
+pub fn is_timed(text: &str, source: LyricsSource) -> bool {
     parse(text, source).is_some_and(|sheet| sheet.is_synced())
 }
 
 /// `text` with its times moved by `nudge`, refused where a TTML time can't be moved in place.
-pub(super) fn shifted(text: &str, nudge: Nudge) -> Result<String, AppError> {
+pub fn shifted(text: &str, nudge: Nudge) -> Result<String, AppError> {
     if !ttml::is_ttml(text) {
         return Ok(lrc::shifted(text, nudge));
     }
@@ -82,17 +81,17 @@ pub(super) fn layout(text: &str) -> Result<Layout, AppError> {
 }
 
 /// One of a track's texts. `origin` says where it was read, for a source with more than one place.
-pub(super) struct Entry<'a, Origin = ()> {
-    pub(super) text: &'a str,
-    pub(super) sheet: Option<Lyrics>,
-    pub(super) origin: Origin,
+pub struct Entry<'a, Origin = ()> {
+    pub text: &'a str,
+    pub sheet: Option<Lyrics>,
+    pub origin: Origin,
 }
 
 impl<Origin> Entry<'_, Origin> {
     /// The text as written and its origin, only where a sheet parsed from it: Save to file writes
     /// what a text read answers, so one the panel draws nothing from would replace lyrics it draws.
     #[must_use]
-    pub(super) fn text_if_drawn(self) -> Option<(String, Origin)> {
+    pub fn text_if_drawn(self) -> Option<(String, Origin)> {
         self.sheet.is_some().then(|| (self.text.to_owned(), self.origin))
     }
 }
@@ -100,7 +99,7 @@ impl<Origin> Entry<'_, Origin> {
 /// Which of several texts for one track shows: word times over line times over plain text, the
 /// first on a tie, and a text nothing parses from last.
 #[must_use]
-pub(super) fn best<'a, Origin>(
+pub fn best<'a, Origin>(
     entries: impl IntoIterator<Item = Entry<'a, Origin>>,
 ) -> Option<Entry<'a, Origin>> {
     let mut chosen: Option<(Option<Timing>, Entry<'a, Origin>)> = None;

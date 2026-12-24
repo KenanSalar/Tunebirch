@@ -5,8 +5,8 @@
 //! Whether Han is Japanese is a question about the whole sheet, kana being the only evidence and a
 //! line able to carry none while its sheet does, which is why [`apply`] takes all of it.
 //!
-//! Runs inside the resolver's `spawn_blocking`. The result is stored per line and filtered at draw
-//! time, which is what makes the toggle instant.
+//! Too slow for the thread that draws. The result is stored per line and filtered at draw time,
+//! which is what makes the toggle instant.
 
 mod hangul;
 mod japanese;
@@ -25,9 +25,8 @@ const HOMOGLYPHS: [char; 32] = [
 ];
 
 /// Fill in each line's romanization, where its script wants one.
-pub(super) fn apply(lines: &mut [LyricLine]) {
-    // The resolver asks this before the hop. Kept for a direct caller: past it every line walks
-    // kakasi's sniffer.
+pub fn apply(lines: &mut [LyricLine]) {
+    // Past this every line walks kakasi's sniffer.
     if lines.iter().all(|line| line.text.is_ascii()) {
         return;
     }

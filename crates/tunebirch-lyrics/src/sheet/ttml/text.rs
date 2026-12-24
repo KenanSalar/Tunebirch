@@ -7,31 +7,27 @@ use std::ops::Range;
 use super::Fold;
 
 #[derive(Clone)]
-pub(in crate::library::lyrics) struct NodeText {
+pub(crate) struct NodeText {
     /// Its stretch of the line's shown text, a space carried in from before it included.
-    pub(in crate::library::lyrics) shown: Range<usize>,
+    pub(crate) shown: Range<usize>,
     /// The node's bytes: in the markup as read, in the whole text once laid out.
-    pub(in crate::library::lyrics) source: Range<usize>,
+    pub(crate) source: Range<usize>,
     /// The whitespace rule's state as the node was reached, which its characters are replayed
     /// under.
     pub(super) fold: Fold,
 }
 
-pub(in crate::library::lyrics) struct NodeChar {
-    pub(in crate::library::lyrics) shown: Range<usize>,
+pub(crate) struct NodeChar {
+    pub(crate) shown: Range<usize>,
     /// `None` for a space carried in from whitespace before the node, which isn't its to edit.
-    pub(in crate::library::lyrics) source: Option<Range<usize>>,
+    pub(crate) source: Option<Range<usize>>,
 }
 
 impl NodeText {
     /// The node's characters, read from `text`, the whole sheet. `None` where they don't read back
     /// to the node's stretch of `shown`: roxmltree joins text and CDATA into one node but keeps
     /// only the first part's range.
-    pub(in crate::library::lyrics) fn chars(
-        &self,
-        text: &str,
-        shown: &str,
-    ) -> Option<Vec<NodeChar>> {
+    pub(crate) fn chars(&self, text: &str, shown: &str) -> Option<Vec<NodeChar>> {
         let raw = text.get(self.source.clone())?;
         let mut fold = self.fold;
         let mut carried = fold.space_due;
@@ -63,7 +59,7 @@ impl NodeText {
 }
 
 /// `text` as a text node writes it: the characters markup would take, as references.
-pub(in crate::library::lyrics) fn escape_text(text: &str) -> Cow<'_, str> {
+pub(crate) fn escape_text(text: &str) -> Cow<'_, str> {
     if !text.contains(['&', '<', '>']) {
         return Cow::Borrowed(text);
     }

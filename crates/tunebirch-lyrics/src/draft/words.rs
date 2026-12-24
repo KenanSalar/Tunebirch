@@ -1,8 +1,8 @@
 //! A draft's words, each moved alone: held between the words either side within its part, and its
 //! line's start, or stamped where the song is.
 
-use super::sheet::WordLayout;
 use super::{Bounds, Draft, no_time_yet, settable, step_ms};
+use crate::sheet::WordLayout;
 use tunebirch_core::entities::lyrics::NudgeStep;
 use tunebirch_core::error::AppError;
 

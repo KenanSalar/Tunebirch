@@ -27,11 +27,12 @@ use crate::ui::undo::{Removal, UndoWindow};
 use crate::ui::util::{index_as_i32, len_as_i32, spawn_on_ui};
 use rows::Listed;
 use tunebirch_app::library;
-use tunebirch_app::library::lyrics::timing::{Draft, LineId};
+use tunebirch_app::library::lyrics::timing::OpenDraft;
 use tunebirch_app::state::AppState;
 use tunebirch_core::entities::track::TrackSummary;
 use tunebirch_core::error::{AppError, describe};
 use tunebirch_core::utils::toast::{self, ToastKind};
+use tunebirch_lyrics::draft::{Draft, LineId};
 use tunebirch_ui::{AppWindow, LyricsState, LyricsTiming, Player, TimingRow};
 
 pub(crate) use wire::wire_timing;
@@ -39,7 +40,7 @@ pub(crate) use wire::wire_timing;
 pub(crate) struct TimingUi {
     session: RefCell<Option<Session>>,
     /// A save in flight whose editor has gone, kept for its track if the save fails.
-    landing: RefCell<Option<(Arc<TrackSummary>, Draft)>>,
+    landing: RefCell<Option<(Arc<TrackSummary>, OpenDraft)>>,
     /// A track whose editor opens once the panel's lookup of its sheet lands. Set before the
     /// reload's `sheet::release`, which leaves it.
     awaited: Cell<Option<i64>>,
@@ -53,7 +54,7 @@ pub(crate) struct TimingUi {
 
 struct Session {
     track: Arc<TrackSummary>,
-    draft: Draft,
+    opened: OpenDraft,
     picked: Option<Listed>,
     /// The lines listing their words under them, by line, so a line re-sorted by its new time
     /// takes its words along.
@@ -68,7 +69,7 @@ struct Session {
 
 impl Session {
     fn is_expanded(&self, row: usize) -> bool {
-        self.draft.line_at(row).is_some_and(|line| self.expanded.contains(&line))
+        self.opened.draft.line_at(row).is_some_and(|line| self.expanded.contains(&line))
     }
 
     fn listed_row(&self, entry: Listed) -> Option<usize> {
@@ -78,7 +79,7 @@ impl Session {
     /// Stamps the line where the song is, then picks the line listed after it before the stamp,
     /// wherever the stamp moved it.
     fn stamp_line(&mut self, row: usize, at_ms: i64) -> Result<(), AppError> {
-        let draft = &mut self.draft;
+        let draft = &mut self.opened.draft;
         let (stamped, next) = (draft.line_at(row), draft.line_at(row + 1));
         draft.stamp(row, at_ms)?;
         self.picked = next.or(stamped).and_then(|line| draft.listed_at(line)).map(Listed::Line);
@@ -88,7 +89,7 @@ impl Session {
     /// Stamps the word where the song is, then picks the next word, else the next line's first
     /// word, or that line itself where it has none.
     fn stamp_word(&mut self, row: usize, word: usize, at_ms: i64) -> Result<(), AppError> {
-        let draft = &mut self.draft;
+        let draft = &mut self.opened.draft;
         let (stamped, next) = (draft.line_at(row), draft.line_at(row + 1));
         draft.stamp_word(row, word, at_ms)?;
         let here = stamped.and_then(|line| draft.listed_at(line));
@@ -124,7 +125,7 @@ impl Session {
 /// What a session leaves once it ends.
 struct Ended {
     track: Arc<TrackSummary>,
-    draft: Draft,
+    opened: OpenDraft,
     saving: bool,
 }
 
@@ -158,16 +159,16 @@ impl TimingUi {
 
     /// Closes the editor on any way out but Cancel and Save, keeping its changes for the track.
     pub(super) fn suspend(&self, ui: &AppWindow, ly: &LyricsUi) {
-        let Some(Ended { track, draft, saving }) = self.end(ui, ly, PanelAfter::Restored) else {
+        let Some(Ended { track, opened, saving }) = self.end(ui, ly, PanelAfter::Restored) else {
             return;
         };
         if saving {
-            *self.landing.borrow_mut() = Some((track, draft));
+            *self.landing.borrow_mut() = Some((track, opened));
             return;
         }
-        if draft.is_edited() {
+        if opened.draft.is_edited() {
             toast::notify(ToastKind::LyricsTimingKept, track.title.clone());
-            self.kept.keep(track, draft);
+            self.kept.keep(track, opened);
         }
     }
 
@@ -189,7 +190,7 @@ impl TimingUi {
             let Some(session) = session.as_ref() else {
                 return;
             };
-            let draft = &session.draft;
+            let draft = &session.opened.draft;
             let line = last_due(draft.rows().map(|row| row.at_ms), position_ms);
             let word = line.filter(|&row| session.is_expanded(row)).and_then(|row| {
                 let word = last_due(draft.words(row).map(|word| word.at_ms), position_ms)?;
@@ -211,13 +212,13 @@ impl TimingUi {
         }
     }
 
-    fn begin(&self, ui: &AppWindow, ly: &LyricsUi, track: Arc<TrackSummary>, draft: Draft) {
+    fn begin(&self, ui: &AppWindow, ly: &LyricsUi, track: Arc<TrackSummary>, opened: OpenDraft) {
         sheet::end_lookup(ly);
-        let picked = first_pick(&draft, follow::song_position(ui, ly)).map(Listed::Line);
+        let picked = first_pick(&opened.draft, follow::song_position(ui, ly)).map(Listed::Line);
         let shown = Shown::of(ui, ly);
         let session = Session {
             track,
-            draft,
+            opened,
             picked,
             expanded: HashSet::new(),
             walk_opened: None,
@@ -236,8 +237,8 @@ impl TimingUi {
     async fn loaded(
         &self,
         track: &Arc<TrackSummary>,
-        kept: Option<Draft>,
-    ) -> Result<Draft, AppError> {
+        kept: Option<OpenDraft>,
+    ) -> Result<OpenDraft, AppError> {
         if let Some(kept) = kept {
             match kept.matches_disk(&self.state, track).await {
                 Ok(true) => return Ok(kept),
@@ -248,7 +249,7 @@ impl TimingUi {
                 }
             }
         }
-        Draft::open(&self.state, track).await
+        OpenDraft::open(&self.state, track).await
     }
 
     /// Writes the session's rows and flags, then shows its draft in the panel.
@@ -259,11 +260,12 @@ impl TimingUi {
                 return;
             };
             self.publish_rows(ui, session);
+            let draft = &session.opened.draft;
             let global = ui.global::<LyricsTiming>();
-            global.set_unsaved(session.draft.is_edited());
+            global.set_unsaved(draft.is_edited());
             global.set_saving(session.saving);
-            global.set_untimed_count(len_as_i32(session.draft.untimed_count()));
-            session.draft.preview()
+            global.set_untimed_count(len_as_i32(draft.untimed_count()));
+            draft.preview()
         };
         // Past the borrow: publishing re-enters `follow` above.
         if let Some(sheet) = preview {
@@ -272,7 +274,7 @@ impl TimingUi {
     }
 
     fn publish_rows(&self, ui: &AppWindow, session: &mut Session) {
-        let (listed, rows) = rows::listing(&session.draft, |row| session.is_expanded(row));
+        let (listed, rows) = rows::listing(&session.opened.draft, |row| session.is_expanded(row));
         session.listed = listed;
         model_diff::splice_rows(&self.model, rows);
         let selected = index_as_i32(session.picked.and_then(|picked| session.listed_row(picked)));
@@ -315,7 +317,7 @@ impl TimingUi {
         self.edit(ui, ly, |session| {
             let Some(&picked) = session.listed.get(row) else { return Ok(()) };
             session.picked = Some(picked);
-            edit(picked, &mut session.draft)
+            edit(picked, &mut session.opened.draft)
         });
     }
 
@@ -334,7 +336,7 @@ impl TimingUi {
             let mut session = self.session.borrow_mut();
             let Some(session) = session.as_mut() else { return };
             let Some(Listed::Line(line_row)) = session.listed.get(row).copied() else { return };
-            let Some(line) = session.draft.line_at(line_row) else { return };
+            let Some(line) = session.opened.draft.line_at(line_row) else { return };
             if session.expanded.remove(&line) {
                 if session.picked.is_some_and(|picked| picked.row() == line_row) {
                     session.picked = Some(Listed::Line(line_row));
@@ -386,7 +388,9 @@ impl TimingUi {
         self.select(ui, row);
         let at_ms = {
             let session = self.session.borrow();
-            session.as_ref().and_then(|session| session.listed.get(row)?.at_ms(&session.draft))
+            session
+                .as_ref()
+                .and_then(|session| session.listed.get(row)?.at_ms(&session.opened.draft))
         };
         let Some(at_ms) = at_ms else { return };
         let song_ms = millis(at_ms);
@@ -405,23 +409,24 @@ impl TimingUi {
         if saving {
             return;
         }
-        let Some(Ended { track, draft, .. }) = self.end(ui, ly, PanelAfter::Restored) else {
+        let Some(Ended { track, opened, .. }) = self.end(ui, ly, PanelAfter::Restored) else {
             return;
         };
-        if draft.is_edited() {
-            undo.offer(Removal::LyricsTiming(TimingUndo { track, draft, np }));
+        if opened.draft.is_edited() {
+            undo.offer(Removal::LyricsTiming(TimingUndo { track, opened, np }));
         }
     }
 
     fn save(&self, ui: &AppWindow, np: &Rc<NowPlayingState>) {
         let (save, track) = {
             let mut session = self.session.borrow_mut();
-            let Some(session) = session.as_mut().filter(|s| !s.saving && s.draft.is_edited())
+            let Some(session) =
+                session.as_mut().filter(|s| !s.saving && s.opened.draft.is_edited())
             else {
                 return;
             };
             session.saving = true;
-            (session.draft.to_save(), session.track.clone())
+            (session.opened.to_save(), session.track.clone())
         };
         ui.global::<LyricsTiming>().set_saving(true);
 
@@ -459,16 +464,16 @@ impl TimingUi {
                         session.saving = false;
                     }
                     self.refresh(ui, ly);
-                } else if let Some((track, draft)) = gone {
+                } else if let Some((track, opened)) = gone {
                     toast::notify(ToastKind::LyricsTimingKept, track.title.clone());
-                    self.kept.keep(track, draft);
+                    self.kept.keep(track, opened);
                 }
             }
         }
     }
 
     fn end(&self, ui: &AppWindow, ly: &LyricsUi, after: PanelAfter) -> Option<Ended> {
-        let Session { track, draft, shown, saving, .. } = self.session.borrow_mut().take()?;
+        let Session { track, opened, shown, saving, .. } = self.session.borrow_mut().take()?;
         self.stop_at_track_end(false);
         self.model.set_vec(Vec::new());
         self.sung.set((-1, -1));
@@ -481,7 +486,7 @@ impl TimingUi {
         if after == PanelAfter::Restored {
             sheet::show(ui, ly, shown);
         }
-        Some(Ended { track, draft, saving })
+        Some(Ended { track, opened, saving })
     }
 
     /// Held for as long as the editor is open, so a song being timed stops at its end rather than
@@ -498,7 +503,7 @@ impl TimingUi {
 /// that track's sheet is still in Now Playing.
 pub struct TimingUndo {
     track: Arc<TrackSummary>,
-    draft: Draft,
+    opened: OpenDraft,
     np: RcWeak<NowPlayingState>,
 }
 
@@ -506,7 +511,7 @@ impl TimingUndo {
     pub fn restore(self, ui: &Weak<AppWindow>) {
         let Some(np) = self.np.upgrade() else { return };
         let track_id = self.track.id;
-        np.lyrics.timing.kept.keep(self.track, self.draft);
+        np.lyrics.timing.kept.keep(self.track, self.opened);
         open_editor(ui, &np, track_id);
     }
 }
@@ -548,20 +553,20 @@ fn open_editor(weak: &Weak<AppWindow>, np: &Rc<NowPlayingState>, track_id: i64) 
 
     let (weak, np) = (weak.clone(), np.clone());
     spawn_on_ui("lyrics timing open", async move {
-        let draft = match np.lyrics.timing.loaded(&track, kept).await {
-            Ok(draft) => draft,
+        let opened = match np.lyrics.timing.loaded(&track, kept).await {
+            Ok(opened) => opened,
             Err(e) => return refused(&e),
         };
         let Some(ui) = weak.upgrade() else { return };
         let ly = &np.lyrics;
         // The file was read off this thread, and the song or its sheet may have moved on meanwhile.
         match openable(&ui, &np, track.id) {
-            Openable::Now(current) => return ly.timing.begin(&ui, ly, current, draft),
+            Openable::Now(current) => return ly.timing.begin(&ui, ly, current, opened),
             Openable::OnLanding => ly.timing.await_sheet(track.id),
             Openable::No => {}
         }
-        if draft.is_edited() {
-            ly.timing.kept.keep(track, draft);
+        if opened.draft.is_edited() {
+            ly.timing.kept.keep(track, opened);
         }
     });
 }

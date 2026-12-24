@@ -3,10 +3,10 @@
 
 use std::path::Path;
 
-use super::sheet;
 use crate::library::tags;
 use tunebirch_core::entities::lyrics::{Lyrics, LyricsSource};
 use tunebirch_core::error::AppError;
+use tunebirch_lyrics::sheet;
 
 /// Reads the lyrics tag and parses its best entry, the tag declaring no format.
 pub(super) fn read(path: &Path) -> Result<Option<Lyrics>, AppError> {

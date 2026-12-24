@@ -44,3 +44,8 @@ the vertical slice refused above. That refusal is about cutting a feature out fr
 tables, and this crate has no UI, no table and no playback source, so it needs none of the three
 inversions. Its panel stays in the UI crate, and what a check records stays with the settings in the
 app crate. The workspace still has zero features, and the condition for the first one is unchanged.
+
+`tunebirch-lyrics` is a crate on the same ground: it holds the parsers, the romanizer and the timing
+editor's draft, and which text to read and where one is written back stay in the library layer. The
+layer itself still stays whole. The count above has moved, forty-one of its eighty-three files naming
+the application state, but extracting it would still mean extracting that too.

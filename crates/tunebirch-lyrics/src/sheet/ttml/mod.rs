@@ -20,7 +20,7 @@ use tunebirch_core::entities::lyrics::{LyricLine, Lyrics, LyricsSource, WordStam
 
 pub(super) use layout::layout;
 pub(super) use rewrite::{retimed, shifted};
-pub(in crate::library::lyrics) use text::{NodeChar, NodeText, escape_text};
+pub(crate) use text::{NodeChar, NodeText, escape_text};
 
 /// Longest text read as TTML, refused before it is parsed: a document's whole tree is held while
 /// it is read, and nothing else bounds the attributes in it.

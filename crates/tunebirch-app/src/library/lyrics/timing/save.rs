@@ -1,10 +1,11 @@
 //! A draft written back where its text was read.
 
-use super::super::save::{Expected, TextPrint, write_home};
+use super::super::save::{Expected, write_home};
 use super::super::{ensure_enabled, nudge};
 use crate::state::AppState;
 use tunebirch_core::entities::track::TrackSummary;
 use tunebirch_core::error::AppError;
+use tunebirch_lyrics::text_print::TextPrint;
 
 /// What a draft's save writes, owned so the draft can stay open while the write lands.
 pub struct DraftSave {
