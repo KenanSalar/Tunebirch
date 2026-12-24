@@ -22,7 +22,7 @@ pub(super) fn spawn_manual_check(
     paint(PanelPaint::CheckStarted);
     let runtime = state.runtime.clone();
     runtime.spawn(async move {
-        let checked = run_check(state.http_client(), &state.paths).await;
+        let checked = run_check(&state).await;
         paint(PanelPaint::CheckEnded);
 
         match checked {

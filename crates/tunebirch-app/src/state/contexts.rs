@@ -27,7 +27,7 @@ pub struct PlaybackContext {
     /// [`AppState::http_client_cell`], so a station opens on the one pool with its User-Agent.
     /// Carried rather than passed per call, resuming a paused station being a transport command
     /// like any other and `player_play` having only this.
-    pub http: Arc<OnceLock<reqwest::Client>>,
+    pub(crate) http: Arc<OnceLock<reqwest::Client>>,
     /// [`AppState::radio_enabled`], which a station's client is handed out against.
     pub(crate) radio_enabled: OnlineSwitch<Radio>,
     /// [`AppState::output_changed`], carried so the one function that aims the engine bumps it.

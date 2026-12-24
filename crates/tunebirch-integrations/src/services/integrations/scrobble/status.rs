@@ -26,6 +26,16 @@ pub enum LoveTarget {
     ListenBrainz,
 }
 
+impl LoveTarget {
+    /// The service's own spelling, untranslated.
+    pub fn name(self) -> &'static str {
+        match self {
+            Self::Lastfm => "Last.fm",
+            Self::ListenBrainz => "ListenBrainz",
+        }
+    }
+}
+
 pub(super) fn build_status(
     credentials: &ScrobbleCredentials,
     flags: &ScrobbleFlags,

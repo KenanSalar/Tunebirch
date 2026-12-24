@@ -1,7 +1,7 @@
 //! The Scrobbling card and its two login dialogs. The rows are seeded from
 //! `ScrobbleService::status()` and kept current by a `watch<ScrobbleStatus>` subscriber, so an
 //! auto-disconnect, which the submitter reports by clearing an invalid credential, flips the row
-//! live. Each connect runs the provider call on the runtime and leaves the repaint to that watch.
+//! live. Each sign-in runs on the service, off the UI thread, and leaves the repaint to that watch.
 //!
 //! A keyless build shows Last.fm as not configured and never opens its dialog, so
 //! `lastfm-open-auth` / `lastfm-finish` return early on the missing keys.
@@ -19,9 +19,8 @@ use tunebirch_core::config::Paths;
 use tunebirch_core::entities::integrations::ScrobbleFlags;
 use tunebirch_core::error::{AppError, describe};
 use tunebirch_core::utils::toast::{self, ToastKind};
-use tunebirch_integrations::services::integrations::scrobble::providers::{lastfm, listenbrainz};
 use tunebirch_integrations::services::integrations::scrobble::{
-    ListenBrainzCredentials, LoveTarget, ScrobbleService, ScrobbleStatus,
+    LastfmApproval, LoginError, LoveTarget, ScrobbleService, ScrobbleStatus, lastfm_configured,
 };
 use tunebirch_ui::{AppWindow, Dialog, ScrobbleUi, Settings};
 
@@ -95,7 +94,7 @@ fn enable_listenbrainz_love(state: &AppState) {
 /// owned `Arc<ScrobbleService>` so the future owns everything it awaits.
 fn spawn_disconnect<F, Fut>(
     state: &AppState,
-    provider: &'static str,
+    target: LoveTarget,
     disconnect: F,
 ) -> impl Fn() + 'static
 where
@@ -109,6 +108,7 @@ where
         let disconnect = disconnect.clone();
         rt.spawn(async move {
             if let Err(e) = disconnect(scrobble).await {
+                let provider = target.name();
                 log::warn!("{provider} disconnect: {}", describe(&e));
                 toast::notify(ToastKind::OperationFailed, format!("{provider}: {}", describe(&e)));
             }
@@ -134,7 +134,7 @@ fn finish_connected(weak: &slint::Weak<AppWindow>, state: &AppState, target: Lov
 }
 
 pub fn install_scrobbling(ui: &AppWindow, state: &AppState) {
-    ui.global::<Settings>().set_scrobble_lastfm_configured(lastfm::is_configured());
+    ui.global::<Settings>().set_scrobble_lastfm_configured(lastfm_configured());
 
     // Subscribed ahead of the seed, so a change between the two still wakes `changed()`.
     let mut rx = state.scrobble.subscribe_status();
@@ -196,12 +196,12 @@ fn wire_disconnect(ui: &AppWindow, state: &AppState) {
 
     settings.on_scrobble_lastfm_disconnect(spawn_disconnect(
         state,
-        "Last.fm",
+        LoveTarget::Lastfm,
         |s: Arc<ScrobbleService>| async move { s.set_lastfm_credentials(None).await },
     ));
     settings.on_scrobble_listenbrainz_disconnect(spawn_disconnect(
         state,
-        "ListenBrainz",
+        LoveTarget::ListenBrainz,
         |s: Arc<ScrobbleService>| async move { s.set_listenbrainz_credentials(None).await },
     ));
 }
@@ -228,25 +228,8 @@ fn wire_listenbrainz_verify(ui: &AppWindow, state: &AppState) {
         let state = state.clone();
         let weak = weak.clone();
         rt.spawn(async move {
-            match listenbrainz::validate_token(
-                state.http_client(),
-                listenbrainz::LB_API_BASE,
-                &token,
-            )
-            .await
-            {
-                Ok(v) if v.valid => {
-                    let credentials = ListenBrainzCredentials {
-                        token,
-                        username: v.user_name.unwrap_or_default(),
-                    };
-                    let saved =
-                        state.scrobble.set_listenbrainz_credentials(Some(credentials)).await;
-                    connected_or_save_failed(&weak, &state, LoveTarget::ListenBrainz, saved);
-                }
-                Ok(_) => show_inline_error(&weak, InlineError::InvalidToken),
-                Err(e) => network_failed(&weak, "ListenBrainz", &e),
-            }
+            let outcome = state.scrobble.connect_listenbrainz(token).await;
+            settle_login(&weak, &state, LoveTarget::ListenBrainz, outcome);
         });
     });
 }
@@ -256,19 +239,17 @@ fn wire_lastfm_open_auth(ui: &AppWindow, state: &AppState) {
     let state = state.clone();
     let weak = ui.as_weak();
     ui.global::<ScrobbleUi>().on_lastfm_open_auth(move || {
-        let Some((api_key, secret)) = lastfm::keys() else {
+        if !lastfm_configured() {
             return;
-        };
+        }
         begin_busy(&weak);
         let rt = state.runtime.clone();
         let state = state.clone();
         let weak = weak.clone();
         rt.spawn(async move {
-            match lastfm::get_token(state.http_client(), api_key, secret).await {
-                Ok(token) => {
-                    let url =
-                        format!("https://www.last.fm/api/auth/?api_key={api_key}&token={token}");
-                    launcher::open_target(url, "Last.fm auth").await;
+            match state.scrobble.begin_lastfm_login().await {
+                Ok(LastfmApproval { token, page }) => {
+                    launcher::open_target(page, "Last.fm auth").await;
                     let _ = weak.upgrade_in_event_loop(move |ui| {
                         let su = ui.global::<ScrobbleUi>();
                         su.set_lastfm_token(token.into());
@@ -276,7 +257,7 @@ fn wire_lastfm_open_auth(ui: &AppWindow, state: &AppState) {
                         su.set_busy(false);
                     });
                 }
-                Err(e) => network_failed(&weak, "Last.fm", &e),
+                Err(e) => login_failed(&weak, LoveTarget::Lastfm, e),
             }
         });
     });
@@ -287,9 +268,9 @@ fn wire_lastfm_finish(ui: &AppWindow, state: &AppState) {
     let state = state.clone();
     let weak = ui.as_weak();
     ui.global::<ScrobbleUi>().on_lastfm_finish(move |token| {
-        let Some((api_key, secret)) = lastfm::keys() else {
+        if !lastfm_configured() {
             return;
-        };
+        }
         let token = token.to_string();
         if token.is_empty() {
             return;
@@ -299,74 +280,45 @@ fn wire_lastfm_finish(ui: &AppWindow, state: &AppState) {
         let state = state.clone();
         let weak = weak.clone();
         rt.spawn(async move {
-            match lastfm::get_session(state.http_client(), api_key, secret, &token).await {
-                Ok(credentials) => {
-                    let saved = state.scrobble.set_lastfm_credentials(Some(credentials)).await;
-                    connected_or_save_failed(&weak, &state, LoveTarget::Lastfm, saved);
-                }
-                // Usually not approved yet, so the dialog stays open for another Finish.
-                Err(e) => {
-                    log::info!("Last.fm get_session failed: {}", describe(&e));
-                    show_inline_error(&weak, InlineError::NotAuthorized);
-                }
-            }
+            let outcome = state.scrobble.finish_lastfm_login(&token).await;
+            settle_login(&weak, &state, LoveTarget::Lastfm, outcome);
         });
     });
 }
 
-/// The credential a provider just issued has been written, or failed to be.
-fn connected_or_save_failed(
+fn settle_login(
     weak: &slint::Weak<AppWindow>,
     state: &AppState,
     target: LoveTarget,
-    saved: Result<(), AppError>,
+    outcome: Result<(), LoginError>,
 ) {
-    match saved {
+    match outcome {
         Ok(()) => finish_connected(weak, state, target),
-        Err(e) => {
-            let provider = match target {
-                LoveTarget::Lastfm => "Last.fm",
-                LoveTarget::ListenBrainz => "ListenBrainz",
-            };
-            save_failed(weak, provider, &e);
-        }
+        Err(e) => login_failed(weak, target, e),
     }
 }
 
-/// Report a transport-level connect failure: toast + inline "couldn't reach the
-/// service" line, clear busy, keep the dialog open.
-fn network_failed(weak: &slint::Weak<AppWindow>, provider: &str, error: &impl std::error::Error) {
-    log::info!("{provider} connect failed: {}", describe(error));
-    toast::notify(ToastKind::OperationFailed, format!("{provider}: {}", describe(error)));
-    show_inline_error(weak, InlineError::Network);
-}
+/// Shows `error` inline and leaves the dialog open for another try. An unreachable service and a
+/// failed save are toasted too, their inline lines leaving out the cause.
+fn login_failed(weak: &slint::Weak<AppWindow>, target: LoveTarget, error: LoginError) {
+    let provider = target.name();
+    let reason = describe(&error);
+    if matches!(error, LoginError::NotSaved(_)) {
+        log::warn!("{provider} connect: save failed: {reason}");
+    } else {
+        log::info!("{provider} connect failed: {reason}");
+    }
+    if matches!(error, LoginError::Unreachable(_) | LoginError::NotSaved(_)) {
+        toast::notify(ToastKind::OperationFailed, format!("{provider}: {reason}"));
+    }
 
-/// Report a credential-persist failure after a successful auth: toast + inline
-/// "couldn't save" line, clear busy, keep the dialog open.
-fn save_failed(weak: &slint::Weak<AppWindow>, provider: &str, error: &impl std::error::Error) {
-    log::warn!("{provider} connect: save failed: {}", describe(error));
-    toast::notify(ToastKind::OperationFailed, format!("{provider}: {}", describe(error)));
-    show_inline_error(weak, InlineError::SaveFailed);
-}
-
-/// The connect dialog's inline errors, each a localized line on `ScrobbleUi`.
-#[derive(Clone, Copy)]
-enum InlineError {
-    InvalidToken,
-    NotAuthorized,
-    Network,
-    SaveFailed,
-}
-
-/// Show `error` inline, with busy cleared and the dialog left open.
-fn show_inline_error(weak: &slint::Weak<AppWindow>, error: InlineError) {
     let _ = weak.upgrade_in_event_loop(move |ui| {
         let su = ui.global::<ScrobbleUi>();
         let message = match error {
-            InlineError::InvalidToken => su.invoke_err_invalid_token(),
-            InlineError::NotAuthorized => su.invoke_err_not_authorized(),
-            InlineError::Network => su.invoke_err_network(),
-            InlineError::SaveFailed => su.invoke_err_save_failed(),
+            LoginError::InvalidToken => su.invoke_err_invalid_token(),
+            LoginError::NotApproved(_) => su.invoke_err_not_authorized(),
+            LoginError::Unreachable(_) => su.invoke_err_network(),
+            LoginError::NotSaved(_) => su.invoke_err_save_failed(),
         };
         su.set_error(message);
         su.set_busy(false);

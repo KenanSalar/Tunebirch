@@ -54,9 +54,9 @@ cargo llvm-cov --workspace --html          # coverage → target/llvm-cov/html/
 - **No crate re-exports another member's items**, generated Slint types included
   (`tunebirch_ui::AppWindow`). Every member carries `[lints] workspace = true`, sits directly under
   `crates/` and depends on what `GRAPH` lists. `workspace_shape.rs` holds all four; ADRs carry why.
-- **The UI reaches the database only through `tunebirch-app`'s `library/`**: `tunebirch-views` names
-  neither `tunebirch-store` nor `tunebirch-net` in its manifest. A library API returning a type
-  views can't name means an entity missing from `tunebirch-core`, never a re-export.
+- **The UI reaches the database only through `tunebirch-app`'s `library/`, the HTTP client never**:
+  `tunebirch-views`' manifest names neither `tunebirch-store` nor `tunebirch-net`. A library API
+  returning a type views can't name means an entity missing from `tunebirch-core`, not a re-export.
 - **A write transaction opens only in `tunebirch-store`**, each unit of work a store function taking
   plain data, every query that takes a transaction `pub(crate)`.
 - **`tasks/` names no `ui::*` and no Slint**, its manifest holding both; a task that needs the UI

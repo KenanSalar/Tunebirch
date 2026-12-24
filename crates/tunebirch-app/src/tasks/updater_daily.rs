@@ -98,7 +98,7 @@ async fn run_one_iteration(
 
     log::info!("updater_daily: checking for updates");
     paint(PanelPaint::CheckStarted);
-    let checked = run_check(state.http_client(), &state.paths).await;
+    let checked = run_check(state).await;
     paint(PanelPaint::CheckEnded);
 
     match checked {

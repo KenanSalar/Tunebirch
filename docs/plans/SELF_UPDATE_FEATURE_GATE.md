@@ -71,7 +71,8 @@ default:
 [features]
 self-update = ["dep:tunebirch-updater"]
 
-# crates/tunebirch-views/Cargo.toml, whose updater callbacks call the app's `run_check`
+# crates/tunebirch-views/Cargo.toml, whose updater callbacks call the app's `run_check` and
+# `run_install`
 [features]
 self-update = ["dep:tunebirch-updater", "tunebirch-app/self-update"]
 
@@ -116,8 +117,8 @@ build still won't perform any update network I/O.)
 
 Already made. `tunebirch-updater` holds everything that fetches, verifies or replaces a binary, and
 `install_kind` in `tunebirch-platform` everything that only asks what kind of install this is, so no
-module inside either needs a gate. Two files in `tunebirch-app` do, both naming the new crate:
-`services/update_check.rs` and `tasks/updater_daily.rs`.
+module inside either needs a gate. Three files in `tunebirch-app` do, each naming the new crate:
+`services/update_check.rs`, `services/update_install.rs` and `tasks/updater_daily.rs`.
 
 ## Rust touch points
 
@@ -141,7 +142,7 @@ module inside either needs a gate. Two files in `tunebirch-app` do, both naming 
   - the imports only those sites use: `watch`, `UpdaterEvent` and `prune_stale_staging`
 
 `crates/tunebirch-app/src/tasks/mod.rs` and `src/services/mod.rs`
-- Gate `pub mod updater_daily;` and `pub mod update_check;`.
+- Gate `pub mod updater_daily;`, `pub mod update_check;` and `pub mod update_install;`.
 
 `crates/tunebirch-views/src/ui/callbacks/mod.rs`
 - Gate `mod updater;` and `pub use updater::{check_painter, wire as wire_updater};`. The

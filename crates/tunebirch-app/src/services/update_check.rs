@@ -6,6 +6,7 @@
 use tokio::sync::watch;
 
 use crate::services::settings::{self, UpdateFlags};
+use crate::state::AppState;
 use tunebirch_core::config::Paths;
 use tunebirch_core::error::describe;
 use tunebirch_core::utils::now_unix;
@@ -77,7 +78,9 @@ impl Finding {
 /// The fetch's or the manifest's failure, recorded first as a failed check so the daily backoff
 /// counts it. Failing to *record* a check is logged rather than returned: what it found is still
 /// true.
-pub async fn run_check(http: &reqwest::Client, paths: &Paths) -> UpdateResult<Finding> {
+pub async fn run_check(state: &AppState) -> UpdateResult<Finding> {
+    let http = state.http_client();
+    let paths = &state.paths;
     let flags = match settings::read_settings(paths) {
         Ok(settings) => settings.updates,
         Err(e) => {

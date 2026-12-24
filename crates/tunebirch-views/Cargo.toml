@@ -22,8 +22,8 @@ tunebirch-thumbnails = { path = "../tunebirch-thumbnails" }
 tunebirch-platform = { path = "../tunebirch-platform" }
 tunebirch-playback = { path = "../tunebirch-playback" }
 tunebirch-engine = { path = "../tunebirch-engine" }
-# The Settings page drives the Last.fm and ListenBrainz connect flows and reads
-# Discord's status inline, so this edge is real rather than routed through a facade.
+# The Settings page signs in to Last.fm and ListenBrainz and reads Discord's status on
+# the services themselves, so this edge is real rather than routed through a facade.
 tunebirch-integrations = { path = "../tunebirch-integrations" }
 tunebirch-updater = { path = "../tunebirch-updater" }
 # The timing editor edits the draft in place.

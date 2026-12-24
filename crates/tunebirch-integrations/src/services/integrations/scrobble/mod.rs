@@ -1,19 +1,23 @@
-//! Last.fm and `ListenBrainz`: now-playing, the durable listen and love queue, and the drain that
-//! submits it. A read-only tap on the player (`docs/adr/0023-scrobbling-is-a-read-only-tap.md`):
-//! [`detector`] and [`live_detector`] decide, and `tasks::scrobble` drives them and calls in here.
+//! Last.fm and `ListenBrainz`: signing in, now-playing, the durable listen and love queue, and the
+//! drain that submits it. A read-only tap on the player
+//! (`docs/adr/0023-scrobbling-is-a-read-only-tap.md`): [`detector`] and [`live_detector`] decide,
+//! and `tasks::scrobble` drives them and calls in here.
 
 pub mod credentials;
 pub mod detector;
 pub mod live_detector;
 pub mod model;
-pub mod providers;
 pub mod queue;
 
+mod login;
+mod providers;
 mod status;
 mod submit;
 
 pub use credentials::{LastfmCredentials, ListenBrainzCredentials, ScrobbleCredentials};
+pub use login::{LastfmApproval, LoginError};
 pub use model::{ScrobbleTrack, scrobble_threshold_ms};
+pub use providers::lastfm::is_configured as lastfm_configured;
 pub use queue::{LoveItem, QueuedItem, ScrobbleQueue};
 pub use status::{LoveTarget, ProviderStatus, ScrobbleStatus};
 

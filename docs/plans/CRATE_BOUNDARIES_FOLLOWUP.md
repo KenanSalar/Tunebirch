@@ -1,9 +1,9 @@
 # Plan: tighter crate boundaries, the follow-up
 
-Status: Phase 1 done, Phase 2 next. Each phase is ticked here in its own change.
+Status: Phases 1 and 2 done, Phase 3 next. Each phase is ticked here in its own change.
 
 - [x] Phase 1: the player, read from above and driven only below
-- [ ] Phase 2: the network client, kept inside `tunebirch-app`
+- [x] Phase 2: the network client, kept inside `tunebirch-app`
 - [ ] Phase 3: the outside crates in the graph test
 - [ ] Phase 4: the edges one call or three types hold
 - [ ] Phase 5: `tunebirch-stream`
@@ -212,16 +212,19 @@ Duplication collapsed on the way:
    - `SELF_UPDATE_FEATURE_GATE.md`: a third file in `tunebirch-app` names the updater, and the UI's
      `install.rs` names less of it.
 
-**Hand checks:**
-- Last.fm: open the dialog, approve in the browser, finish. Finishing before approving says so and
-  keeps the dialog open.
-- ListenBrainz: a wrong token says so inline, a right one connects.
-- With the network off, opening Last.fm's page and checking a ListenBrainz token both say the
-  service can't be reached, inline and as a toast.
+**Hand checks, passed** (Linux, debug build):
+- Last.fm: opening its page moves the dialog to Finish. Finishing before approving says so and keeps
+  the dialog open.
+- ListenBrainz: a wrong token says so inline.
+- With both services unreachable, opening Last.fm's page and checking a ListenBrainz token both say
+  so, inline and as a toast.
+
+**Hand checks, still open:**
+- Last.fm: finishing after approving connects. ListenBrainz: a right token connects.
 - Connecting either one still sends the existing favorites when its love switch is on.
-- On a release build below the live version, with its own `XDG_*` folders: Check now finds the
-  release, Install downloads it with the progress moving, and it restarts into the new version.
-  Cancelling the password prompt hands the button back with no toast.
+- At the next release's QA, on a release build below the live version, with its own `XDG_*` folders:
+  Check now finds the release, Install downloads it with the progress moving, and it restarts into
+  the new version. Cancelling the password prompt hands the button back with no toast.
 
 ## Phase 3: the outside crates in the graph test
 

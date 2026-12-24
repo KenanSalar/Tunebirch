@@ -319,14 +319,23 @@ impl AppState {
     /// The shared `reqwest::Client`, built on first call so rustls and the connection pool never
     /// load at boot or idle. The pool lives on the client, so every remote call reuses this rather
     /// than building one.
-    pub fn http_client(&self) -> &reqwest::Client {
+    pub(crate) fn http_client(&self) -> &reqwest::Client {
         self.http_client.get_or_init(tunebirch_net::services::net::build_http_client)
     }
 
     /// The cell behind [`Self::http_client`], which a `SwitchedClient` is handed out of. The cell
     /// rather than the client, so one that is refused, its switch being off, never loads rustls.
-    pub fn http_client_cell(&self) -> Arc<OnceLock<reqwest::Client>> {
+    pub(crate) fn http_client_cell(&self) -> Arc<OnceLock<reqwest::Client>> {
         self.http_client.clone()
+    }
+
+    /// Puts `client` in [`Self::http_client`]'s place, for a suite outside this crate that routes
+    /// every request somewhere local. Fails once a client is built, the pool being shared by then.
+    #[doc(hidden)]
+    pub fn set_http_client(&self, client: reqwest::Client) -> AppResult<()> {
+        self.http_client
+            .set(client)
+            .map_err(|_| AppError::validation_msg("the shared client is already built"))
     }
 }
 
