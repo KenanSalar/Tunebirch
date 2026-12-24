@@ -371,7 +371,7 @@ Duplication collapsed first:
 - A station paused, Radio switched off, then the desktop's play key: nothing opens.
 - A station playing through a dropped connection reconnects by itself.
 - Artist pictures switched off part way through a pass stop within a batch, and on again they resume.
-- AutoEq off: the list says it's switched off and nothing is fetched. On, a profile applies.
+- AutoEq off: Find Headphones is greyed out and nothing is fetched. On, a profile applies.
 - Lyrics on with the lookup off: a sidecar shows and nothing is fetched, and the finder says the
   lookup is off. On, both the automatic lookup and the finder answer.
 
@@ -407,7 +407,8 @@ Duplication collapsed first:
   there. The same from Windows' media panel.
 - The tray's tooltip, and Discord's card for a track and for a station.
 - A track and a station song each scrobble once.
-- A restart brings back the queue, the shuffle and repeat modes, and a station.
+- A restart brings back the queue in the order it played, the repeat mode, and a station. Shuffle
+  comes back off, the order before it not being saved.
 
 ## Phase 5: `tunebirch-thumbnails`, and a backend without Slint
 
