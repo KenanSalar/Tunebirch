@@ -5,7 +5,7 @@ edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
 repository.workspace = true
-description = "Reading and writing a music file's tags, cue sheets, and finding and watching music files"
+description = "Music files on disk: their tags, their cue sheets, and the walk and watcher that find them"
 publish = false
 
 [lib]

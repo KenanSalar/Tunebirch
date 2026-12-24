@@ -25,7 +25,7 @@ pub enum ArtworkEdit {
     #[default]
     Keep,
     Remove,
-    /// Embed the picture the caller built with `cover_embed::cover_picture_from_path`.
+    /// Embed the picture `tunebirch_media::cover_embed::cover_picture_from_path` built.
     Replace,
 }
 

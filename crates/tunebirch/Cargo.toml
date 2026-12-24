@@ -125,7 +125,7 @@ tunebirch-testkit = { path = "../tunebirch-testkit" }
 # thing in this package that reaches below `tunebirch-engine`.
 tunebirch-audio = { path = "../tunebirch-audio" }
 tunebirch-playback = { path = "../tunebirch-playback" }
-# `tests/cross_tier.rs` reads the store's cap, and builds its libraries on the metadata fixture.
+# `tests/cross_tier.rs` reads `STORE_MAX_DIM`, and builds its libraries on the metadata fixture.
 tunebirch-artwork = { path = "../tunebirch-artwork" }
 tunebirch-media = { path = "../tunebirch-media" }
 tempfile.workspace = true
