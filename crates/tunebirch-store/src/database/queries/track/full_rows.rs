@@ -4,7 +4,7 @@
 use std::collections::HashMap;
 use std::sync::LazyLock;
 
-use super::list::TRACK_LIST_ORDER;
+use crate::database::queries::fixtures::TRACK_LIST_ORDER;
 use crate::database::{DbPool, chunked_in_query, sql};
 use tunebirch_core::entities::track;
 use tunebirch_core::error::AppError;

@@ -204,12 +204,6 @@ impl LyricsAnswer {
     pub fn is_synced(&self) -> bool {
         filled(self.synced.as_deref()).is_some()
     }
-
-    /// Read off the text, the directories carrying no such column.
-    #[must_use]
-    pub fn has_gloss(&self) -> bool {
-        self.text().is_some_and(carries_gloss)
-    }
 }
 
 /// What a bilingual sheet puts between a line and its gloss, no part of the format. Here because

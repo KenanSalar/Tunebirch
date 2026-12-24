@@ -6,15 +6,20 @@
 //! [`DbPool::test_pool`] is the same shape for the same reason, and `lto = "fat"` is what makes
 //! either cost the shipped binary nothing.
 
+use std::sync::LazyLock;
+
 use rusqlite::Transaction;
 
 use crate::database::DbPool;
 use crate::database::queries;
+use crate::database::queries::track::columns;
+use crate::database::queries::track::file_rows::IN_LIBRARY;
 use crate::database::rows::FromRow;
-use crate::database::sql::Sql;
+use crate::database::sql::{self, Sql};
 use tunebirch_core::entities::artist::ArtistCredit;
 use tunebirch_core::entities::genre::GenreList;
 use tunebirch_core::entities::scan::ExtractedMetadata;
+use tunebirch_core::entities::track::TrackListRow;
 use tunebirch_core::error::AppError;
 use tunebirch_media::fixtures::make_test_metadata;
 // For the `listed_*` helpers below, which only this crate's suites call.
@@ -197,6 +202,21 @@ pub async fn setup_seeded_db() -> Result<DbPool, AppError> {
         .await?;
 
     Ok(db)
+}
+
+/// The scan-time natural key, a fixed order for the suites that index into a whole-table fetch.
+pub(crate) const TRACK_LIST_ORDER: &str = "sort_key COLLATE NOCASE ASC";
+
+static ALL_TRACK_LIST_ROWS: LazyLock<String> = LazyLock::new(|| {
+    format!(
+        "SELECT {} FROM tracks WHERE {IN_LIBRARY} ORDER BY {TRACK_LIST_ORDER}",
+        columns::TRACK_LIST.joined()
+    )
+});
+
+/// Every library track as a list row, where production fetches a list's rows by id.
+pub async fn get_all_tracks_for_list(db: &DbPool) -> Result<Vec<TrackListRow>, AppError> {
+    db.read(|conn| sql::fetch_all(conn, ALL_TRACK_LIST_ROWS.as_str(), ())).await
 }
 
 /// Runs `sql` on the writer, for a state no store function seeds. Values are written into the

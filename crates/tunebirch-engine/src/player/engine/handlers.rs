@@ -13,10 +13,10 @@ use super::signal_path::{SignalPath, Transport};
 use super::silence_scan::SilenceScan;
 use super::sinks::PlayerSinks;
 use super::state::{
-    PlayerState, PlayerStateHandle, ReleaseDecision, StagedTrack, lock_state, lock_state_mut,
-    with_state_emit,
+    PlaybackSnapshot, PlayerState, PlayerStateHandle, ReleaseDecision, StagedTrack, lock_state,
+    lock_state_mut, with_state_emit,
 };
-use super::types::{PersistedPlayback, PlaybackSource};
+use super::types::PlaybackSource;
 use tunebirch_audio::player::source::decode_ahead;
 use tunebirch_audio::player::source::prebuffer::StreamShared;
 use tunebirch_core::entities::track::TrackSummary;
@@ -328,13 +328,6 @@ fn reconcile_live_stream(
     });
 }
 
-/// What the monitor knows at a save point, for whoever owns the writing.
-pub struct PlaybackSnapshot {
-    /// What a restart resumes, [`PlayerState::resume_point`].
-    pub track: Option<(i64, u64)>,
-    pub playback: PersistedPlayback,
-}
-
 /// A sink rather than a `DbPool`, where playback is written down being a question one layer up.
 /// Awaited inline, so an in-flight save completes before shutdown wins the next select.
 pub type SnapshotSink =
@@ -587,10 +580,7 @@ impl Monitor {
         if self.save_tick_counter != 0 {
             return;
         }
-        let snapshot = {
-            let state = lock_state(&self.player_state);
-            PlaybackSnapshot { track: state.resume_point(), playback: state.to_persisted() }
-        };
+        let snapshot = lock_state(&self.player_state).playback_snapshot();
         (self.save)(snapshot).await;
     }
 }

@@ -14,8 +14,6 @@ doctest = false
 [dependencies]
 tunebirch-core = { path = "../tunebirch-core" }
 tunebirch-media = { path = "../tunebirch-media" }
-# The loudness types the store records.
-tunebirch-audio = { path = "../tunebirch-audio" }
 
 rusqlite.workspace = true
 tokio.workspace = true

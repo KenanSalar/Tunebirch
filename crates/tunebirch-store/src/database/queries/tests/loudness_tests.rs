@@ -10,10 +10,9 @@ use crate::database::queries::fixtures::{
 };
 use crate::database::queries::scan::{RetaggedFile, commit_retag};
 use crate::database::queries::{self, loudness};
-use tunebirch_audio::loudness::{AlbumOutcome, Gain, TrackOutcome};
 use tunebirch_core::entities::artist::ArtistCredit;
 use tunebirch_core::entities::genre::GenreList;
-use tunebirch_core::entities::loudness::GainOrigin;
+use tunebirch_core::entities::loudness::{AlbumOutcome, Gain, GainOrigin, TrackOutcome};
 use tunebirch_core::entities::tags::TagEdit;
 use tunebirch_core::entities::track::TrackSummary;
 use tunebirch_core::error::AppError;

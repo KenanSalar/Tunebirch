@@ -97,7 +97,6 @@ tunebirch-views = { path = "../tunebirch-views" }
 tunebirch-core = { path = "../tunebirch-core" }
 tunebirch-thumbnails = { path = "../tunebirch-thumbnails" }
 tunebirch-platform = { path = "../tunebirch-platform" }
-tunebirch-store = { path = "../tunebirch-store" }
 tunebirch-integrations = { path = "../tunebirch-integrations" }
 tunebirch-updater = { path = "../tunebirch-updater" }
 tunebirch-app = { path = "../tunebirch-app" }
@@ -126,6 +125,8 @@ tunebirch-testkit = { path = "../tunebirch-testkit" }
 tunebirch-engine = { path = "../tunebirch-engine" }
 tunebirch-audio = { path = "../tunebirch-audio" }
 tunebirch-playback = { path = "../tunebirch-playback" }
+# The libraries `tests/headless.rs` and `tests/cross_tier.rs` seed and read back.
+tunebirch-store = { path = "../tunebirch-store" }
 # `tests/cross_tier.rs` reads `STORE_MAX_DIM`, and builds its libraries on the metadata fixture.
 tunebirch-artwork = { path = "../tunebirch-artwork" }
 tunebirch-media = { path = "../tunebirch-media" }

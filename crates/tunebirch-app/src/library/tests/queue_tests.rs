@@ -243,7 +243,7 @@ fn a_repeat_request_lands_on_the_mode_it_names_rather_than_the_next_one() {
 use tempfile::TempDir;
 use tunebirch_core::player::fixtures::test_station;
 use tunebirch_engine::player::engine::types::PersistableQueue;
-use tunebirch_store::database::queries::fixtures::insert_test_track;
+use tunebirch_store::database::queries::fixtures::{fetch_one, insert_test_track};
 
 use crate::services::settings::read_settings;
 use crate::state::fixtures::seeded_root_with;
@@ -452,6 +452,59 @@ async fn a_restore_with_no_tracks_leaves_the_shuffle_setting_alone() -> Result<(
 
     assert!(plan.queue.shuffle_enabled, "nothing was restored, so nothing was overridden");
     assert!(read_settings(&paths)?.queue.shuffle_enabled);
+    Ok(())
+}
+
+// --- The save the restart reads back ---------------------------------------
+
+/// A library of one track, and the root its `queue.json` is written under.
+async fn one_track_library() -> Result<(TempDir, Paths, DbPool, i64), AppError> {
+    let tmp = TempDir::new()?;
+    let paths = Paths::rooted_at(tmp.path().to_path_buf());
+    let db = DbPool::test_pool().await?;
+    queries::folder::insert_folder(&db, "/music", true).await?;
+    let id = insert_test_track(&db, "/music/song.mp3", "Song", "Artist", "Album", "Rock").await?;
+    Ok((tmp, paths, db, id))
+}
+
+async fn last_position(db: &DbPool, id: i64) -> Result<i64, AppError> {
+    fetch_one(db, &format!("SELECT last_position FROM tracks WHERE id = {id}")).await
+}
+
+#[tokio::test]
+async fn the_snapshot_position_lands_on_the_track_row() -> Result<(), AppError> {
+    let (_tmp, paths, db, id) = one_track_library().await?;
+    let snapshot =
+        PlaybackSnapshot { track: Some((id, 42_000)), playback: persisted(vec![id], 0, None) };
+
+    save_playback(&db, &paths, snapshot).await;
+
+    assert_eq!(last_position(&db, id).await?, 42_000);
+    Ok(())
+}
+
+/// A save can land with nothing on the deck, and a restart owes back the queue either way.
+#[tokio::test]
+async fn a_snapshot_with_nothing_playing_still_writes_the_queue_file() -> Result<(), AppError> {
+    let (_tmp, paths, db, id) = one_track_library().await?;
+    let playback = persisted(vec![id], 0, None);
+
+    save_playback(&db, &paths, PlaybackSnapshot { track: None, playback: playback.clone() }).await;
+
+    assert_eq!(last_position(&db, id).await?, 0, "there was no track to write a position for");
+    assert_eq!(load_persisted_playback(&paths), Some(playback));
+    Ok(())
+}
+
+/// A station leaves the queue seated underneath it, so a restart owes both.
+#[tokio::test]
+async fn the_station_over_the_queue_is_written_with_it() -> Result<(), AppError> {
+    let (_tmp, paths, db, id) = one_track_library().await?;
+    let playback = persisted(vec![id], 0, Some(7));
+
+    save_playback(&db, &paths, PlaybackSnapshot { track: None, playback: playback.clone() }).await;
+
+    assert_eq!(load_persisted_playback(&paths), Some(playback));
     Ok(())
 }
 

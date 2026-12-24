@@ -9,29 +9,7 @@ use crate::database::{
 };
 use tunebirch_core::error::AppError;
 
-pub async fn update_play_count(db: &DbPool, id: i64) -> Result<(), AppError> {
-    let now = tunebirch_core::utils::now_rfc3339();
-    db.write(move |conn| {
-        sql::execute(
-            conn,
-            "UPDATE tracks SET play_count = play_count + 1, last_played = ? WHERE id = ?",
-            (now, id),
-        )
-    })
-    .await?;
-    Ok(())
-}
-
-pub async fn update_skip_count(db: &DbPool, id: i64) -> Result<(), AppError> {
-    db.write(move |conn| {
-        sql::execute(conn, "UPDATE tracks SET skip_count = skip_count + 1 WHERE id = ?", (id,))
-    })
-    .await?;
-    Ok(())
-}
-
-/// [`update_play_count`] over many tracks at once: each `(track id, plays)` adds its plays, and
-/// every one of them is stamped `last_played = now`.
+/// Adds each `(track id, plays)` to its track's count, stamping the track `last_played = now`.
 pub async fn add_play_counts(
     db: &DbPool,
     increments: &[(i64, u32)],
@@ -40,7 +18,7 @@ pub async fn add_play_counts(
     add_counts(db, "play_count", increments, Some(now)).await
 }
 
-/// [`update_skip_count`] over many tracks at once.
+/// Adds each `(track id, skips)` to its track's count. A skip is no play, so nothing is stamped.
 pub async fn add_skip_counts(db: &DbPool, increments: &[(i64, u32)]) -> Result<(), AppError> {
     add_counts(db, "skip_count", increments, None).await
 }

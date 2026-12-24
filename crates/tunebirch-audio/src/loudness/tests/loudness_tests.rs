@@ -7,9 +7,10 @@ use std::path::Path;
 
 use tempfile::TempDir;
 
-use super::{AlbumOutcome, Gain, Stopped, TrackOutcome, measure_album, measure_track};
+use super::{Stopped, measure_album, measure_track};
 use crate::player::source::tests::helpers::pcm_wav;
 use tunebirch_core::entities::cue::{CueFrames, CueSpan};
+use tunebirch_core::entities::loudness::{AlbumOutcome, Gain, TrackOutcome};
 use tunebirch_core::entities::track::TrackAudio;
 use tunebirch_core::error::AppError;
 

@@ -10,9 +10,21 @@ use tunebirch_core::entities::track::TrackSummary;
 use tunebirch_core::player::now_playing::RadioNowPlaying;
 use tunebirch_core::player::status::PlaybackStatus;
 
+/// What a save writes down, in two halves for the two places that hold them.
+pub struct PlaybackSnapshot {
+    /// The track a restart resumes and the milliseconds into it, kept on its row.
+    pub track: Option<(i64, u64)>,
+    /// What `queue.json` holds.
+    pub playback: PersistedPlayback,
+}
+
 impl PlayerState {
+    pub fn playback_snapshot(&self) -> PlaybackSnapshot {
+        PlaybackSnapshot { track: self.resume_point(), playback: self.to_persisted() }
+    }
+
     /// Takes the whole state, a station riding beside the queue rather than in it.
-    pub fn to_persisted(&self) -> PersistedPlayback {
+    pub(super) fn to_persisted(&self) -> PersistedPlayback {
         PersistedPlayback {
             queue: self.queue.to_persistable(),
             // A station with no row cannot be looked back up, so there is nothing to write down.
@@ -22,7 +34,7 @@ impl PlayerState {
 
     /// The track a restart seats and how far into it. With the playing track gone from the queue
     /// that is the row which took its place, from the top, the position being the gone track's.
-    pub fn resume_point(&self) -> Option<(i64, u64)> {
+    pub(super) fn resume_point(&self) -> Option<(i64, u64)> {
         if self.queue.playing_left() {
             return self.queue.current_id().map(|id| (id, 0));
         }

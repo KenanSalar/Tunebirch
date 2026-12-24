@@ -21,7 +21,7 @@ mod transport;
 mod view_model;
 
 pub use action::{AwaitedStart, PlayerAction};
-pub use persistence::{restore_queue, restore_station};
+pub use persistence::{PlaybackSnapshot, restore_queue, restore_station};
 pub use replaced::ReplacedQueue;
 pub use summary_sync::{
     WindowFill, is_playing_one_of, seat_window_records, sync_current_track_if_in, window_ungained,

@@ -7014,7 +7014,6 @@ dependencies = [
  "tempfile",
  "tokio",
  "tunebirch-artwork",
- "tunebirch-audio",
  "tunebirch-core",
  "tunebirch-media",
  "tunebirch-testkit",

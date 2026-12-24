@@ -35,7 +35,6 @@ rand.workspace = true
 rayon.workspace = true
 blake3.workspace = true
 natord.workspace = true
-image.workspace = true
 serde.workspace = true
 serde_json.workspace = true
 jiff.workspace = true
@@ -54,6 +53,8 @@ windows-sys.workspace = true
 tunebirch-testkit = { path = "../tunebirch-testkit" }
 tokio = { workspace = true, features = ["test-util"] }
 tempfile.workspace = true
+# The cover the playlist suite paints.
+image.workspace = true
 
 [lints]
 workspace = true

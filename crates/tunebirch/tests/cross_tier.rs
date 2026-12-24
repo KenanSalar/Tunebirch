@@ -454,7 +454,8 @@ async fn keyset(
 async fn every_row_by_id(
     db: &tunebirch_store::database::DbPool,
 ) -> Result<Vec<TrackListRow>, AppError> {
-    let mut rows = tunebirch_store::database::queries::track::get_all_tracks_for_list(db).await?;
+    let mut rows =
+        tunebirch_store::database::queries::fixtures::get_all_tracks_for_list(db).await?;
     rows.sort_by_key(|r| r.id);
     Ok(rows)
 }

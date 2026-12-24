@@ -1,11 +1,11 @@
 # Plan: tighter crate boundaries, the follow-up
 
-Status: Phases 1 to 3 done, Phase 4 next. Each phase is ticked here in its own change.
+Status: Phases 1 to 4 done, Phase 5 next. Each phase is ticked here in its own change.
 
 - [x] Phase 1: the player, read from above and driven only below
 - [x] Phase 2: the network client, kept inside `tunebirch-app`
 - [x] Phase 3: the outside crates in the graph test
-- [ ] Phase 4: the edges one call or three types hold
+- [x] Phase 4: the edges one call or three types hold
 - [ ] Phase 5: `tunebirch-stream`
 - [ ] Phase 6: Tests
 
@@ -93,6 +93,7 @@ Paths are under `crates/`, `clippy.toml` aside.
 | `tunebirch-app/src/services/update_check.rs` | `run_check`, taking the state |
 | `tunebirch-app/src/services/update_install.rs` (new) | one install: the fresh manifest, the cached asset behind it, the download |
 | `tunebirch/tests/workspace_shape.rs` | the outside crates that mark a boundary, and who may declare each |
+| `tunebirch-engine/src/player/engine/state/persistence.rs` | `PlaybackSnapshot` and the one place it is built, beside the restore it feeds |
 | `tunebirch-app/src/library/queue.rs` | `save_playback`, beside the `restore_persisted_playback` that reads it back |
 | `tunebirch-core/src/entities/loudness.rs` | `Gain`, `TrackOutcome` and `AlbumOutcome`, beside the targets they are measured against |
 | `tunebirch-stream/` (new) | opening, probing and feeding a live station: `stream_source`, `hls`, `stall_watch` |
@@ -263,20 +264,21 @@ Duplication collapsed on the way:
 
 ## Phase 4: the edges one call or three types hold
 
-1. **`save_playback`** in `library/queue.rs` takes the resume point and the persisted queue. The
-   monitor's `persist` goes and its suite follows the function. `shutdown.rs` runs it to its end
-   with `block_on`, so nothing is left on the runtime when that goes. The binary then names no
-   query.
+1. **`save_playback`** in `library/queue.rs` takes the engine's `PlaybackSnapshot`, the resume point
+   and the persisted queue. `PlayerState::playback_snapshot` builds it for the monitor and the exit
+   path alike, the binary having no engine type to name. The monitor's `persist` goes and its suite
+   follows the function. `shutdown.rs` runs it to its end with `block_on`, so nothing is left on the
+   runtime when that goes. The binary then names no query.
 2. **`Gain`, `TrackOutcome` and `AlbumOutcome`** move to `tunebirch-core`. `Stopped` stays, being
    how a measurement or a silence scan was cut short rather than anything the store records. The
    store's record, its suite and the app's pass follow.
 3. **`image` becomes a dev-dependency of `tunebirch-app`**, only `playlists_tests.rs` naming it.
 4. **What `pub` hides from the dead-code lint**:
    - `LyricsAnswer::has_gloss`, which nothing calls, is deleted;
-   - `full_rows.rs` holds six fetches kept for the store's own suites, so the module becomes
-     `cfg(test)`;
-   - `update_play_count` and `update_skip_count` go, their tests taking the batch writes production
-     uses;
+   - `full_rows.rs`, six fetches kept for the store's own suites, is `cfg(test)` already and stays
+     as it is;
+   - `update_play_count` and `update_skip_count` go. The play test takes the batch write production
+     uses, and the skip one goes with its function, a batch test covering it;
    - `get_all_tracks_for_list` moves to `queries/fixtures.rs`, only two suites outside the store
      reading it. `TRACK_LIST_ORDER` goes with it as `pub(crate)`, `full_rows.rs` being its one other
      reader.
@@ -284,7 +286,7 @@ Duplication collapsed on the way:
    - `tunebirch-store`'s `//!` and its manifest comment, both giving the loudness types as the
      reason for an edge that is gone;
    - `save_state_on_exit`'s doc comment, which promises synchronous writes only;
-   - the comment in `queries/mod.rs` whose example, `get_track_by_id`, becomes `cfg(test)`.
+   - the comment in `queries/mod.rs` whose example, `get_track_by_id`, is `cfg(test)`.
 
 **Hand checks:**
 - Quit in the middle of a track and start again: it resumes where it was, with the same queue.

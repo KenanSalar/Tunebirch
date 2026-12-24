@@ -242,32 +242,6 @@ async fn count_tracks_on_an_empty_library_is_zero() -> Result<(), AppError> {
 }
 
 #[tokio::test]
-async fn update_play_count_increments() -> Result<(), AppError> {
-    let db = seed_db().await?;
-    let id = first_track_id(&db).await?;
-
-    queries::track::update_play_count(&db, id).await?;
-    queries::track::update_play_count(&db, id).await?;
-
-    let t = queries::track::get_track_by_id(&db, id).await?;
-    assert_eq!(t.play_count, 2);
-    assert!(t.last_played.is_some());
-    Ok(())
-}
-
-#[tokio::test]
-async fn update_skip_count_increments() -> Result<(), AppError> {
-    let db = seed_db().await?;
-    let id = first_track_id(&db).await?;
-
-    queries::track::update_skip_count(&db, id).await?;
-
-    let t = queries::track::get_track_by_id(&db, id).await?;
-    assert_eq!(t.skip_count, 1);
-    Ok(())
-}
-
-#[tokio::test]
 async fn update_last_position() -> Result<(), AppError> {
     let db = seed_db().await?;
     let id = first_track_id(&db).await?;
@@ -1188,6 +1162,18 @@ async fn each_track_in_a_play_batch_gets_its_own_increment() -> Result<(), AppEr
 
     let counts: Vec<i32> = play_stats(&db).await?.into_iter().map(|(plays, _)| plays).collect();
     assert_eq!(counts, [1, 4, 2]);
+    Ok(())
+}
+
+#[tokio::test]
+async fn a_play_batch_adds_to_the_plays_a_track_already_has() -> Result<(), AppError> {
+    let db = seed_db().await?;
+    let id = first_track_id(&db).await?;
+
+    queries::track::add_play_counts(&db, &[(id, 1)], FLUSHED_AT).await?;
+    queries::track::add_play_counts(&db, &[(id, 1)], FLUSHED_AT).await?;
+
+    assert_eq!(queries::track::get_track_by_id(&db, id).await?.play_count, 2);
     Ok(())
 }
 

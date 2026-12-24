@@ -479,8 +479,7 @@ async fn ingest_moved_file_preserves_playback_state() -> Result<(), AppError> {
     let old_id = insert_test_track(&db, "/music/old.mp3", "Song", "Art", "Alb", "Rock").await?;
 
     // Set playback state on the existing track
-    queries::track::update_play_count(&db, old_id).await?;
-    queries::track::update_play_count(&db, old_id).await?;
+    queries::track::add_play_counts(&db, &[(old_id, 2)], "2026-01-01T00:00:00+00:00").await?;
 
     let hash = stored_hash(&db, old_id).await?;
 
