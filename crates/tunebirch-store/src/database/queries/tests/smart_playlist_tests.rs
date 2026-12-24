@@ -4,9 +4,7 @@ use jiff::{SignedDuration, Timestamp};
 
 use crate::database::DbPool;
 use crate::database::queries;
-use crate::database::queries::fixtures::{
-    insert_tagged_track, insert_test_track, make_test_metadata,
-};
+use crate::database::queries::fixtures::{insert_tagged_track, insert_test_track};
 use crate::database::sql::{self, Sql};
 use tunebirch_core::entities::credits::{CreditRole, RoleCredit, RoleCredits};
 use tunebirch_core::entities::genre::GenreList;
@@ -19,6 +17,7 @@ use tunebirch_core::entities::track_list::{SortDir, TrackListScope, TrackOrder, 
 use tunebirch_core::error::AppError;
 use tunebirch_core::utils::needle::Needle;
 use tunebirch_core::utils::rfc3339;
+use tunebirch_media::fixtures::make_test_metadata;
 
 /// RFC 3339 timestamp `n` days before now, for staging `last_played`. Its own arithmetic rather
 /// than `days_before`, which the cutoff under test goes through.

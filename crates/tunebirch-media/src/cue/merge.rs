@@ -13,7 +13,7 @@ use lofty::tag::items::Timestamp;
 
 use super::layout::{FileLayout, MIN_CLAIMED_ROWS};
 use super::parse::{Sheet, SheetTrack, rem};
-use crate::media::ingest::metadata::{
+use crate::metadata::{
     parse_replaygain_gain, parse_replaygain_peak, plausible_ms, split_genres, split_list,
 };
 use tunebirch_core::entities::artist::ArtistCredit;
@@ -23,10 +23,24 @@ use tunebirch_core::entities::scan::ExtractedMetadata;
 use tunebirch_core::entities::tags::FileTags;
 
 /// One row a sheet carves out of an image.
-pub(crate) struct CueRow {
-    pub(crate) track: CueTrack,
-    pub(crate) span: CueSpan,
-    pub(crate) meta: ExtractedMetadata,
+pub struct CueRow {
+    track: CueTrack,
+    span: CueSpan,
+    meta: ExtractedMetadata,
+}
+
+impl CueRow {
+    pub fn track(&self) -> CueTrack {
+        self.track
+    }
+
+    pub fn span(&self) -> CueSpan {
+        self.span
+    }
+
+    pub fn meta(&self) -> &ExtractedMetadata {
+        &self.meta
+    }
 }
 
 /// The rows `layout` carves out of the image at `image`, whose own read is `disc`, or `None` where

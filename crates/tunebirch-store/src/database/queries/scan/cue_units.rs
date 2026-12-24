@@ -25,10 +25,10 @@ use crate::database::queries::track::file_rows::{
     CARVED_BY_CUE, CARVED_INSIDE, SHEET_TRACK, WHOLE_FILE,
 };
 use crate::database::{chunked_in_execute, chunked_in_query, sql};
-use crate::media::cue::{CueRow, SheetJob, SheetRead, rows};
 use tunebirch_core::entities::cue::CueTrack;
 use tunebirch_core::entities::scan::{FileStamp, ScannedFile};
 use tunebirch_core::error::AppError;
+use tunebirch_media::cue::{CueRow, SheetJob, SheetRead};
 
 /// What a batch's sheets wrote.
 #[derive(Default)]
@@ -93,10 +93,10 @@ impl<'a, 'conn> SheetWriter<'a, 'conn> {
     /// Runs after the batch's ordinary ingest, which wrote the whole-file row a released image
     /// takes its playlist places back onto.
     pub(crate) fn apply(&mut self, job: &SheetJob, folder: TrackFolder) -> Result<(), AppError> {
-        if let Some(read) = &job.read {
+        if let Some(read) = job.read() {
             self.apply_read_sheet(job, read, folder)?;
         }
-        for image in &job.releases {
+        for image in job.releases() {
             if release_rows(self.tx, &image.to_string_lossy(), Carver::Cue)? {
                 self.writes.updated += 1;
             }
@@ -125,18 +125,18 @@ impl<'a, 'conn> SheetWriter<'a, 'conn> {
         folder: TrackFolder,
     ) -> Result<(), AppError> {
         let carved: Vec<(&ScannedFile, Vec<CueRow>)> = job
-            .claims
+            .claims()
             .iter()
             .filter_map(|claim| {
-                let image = *self.images.get(claim.image.as_path())?;
-                let rows = rows(&read.sheet, &claim.layout, &claim.image, &image.metadata)?;
+                let image = *self.images.get(claim.image())?;
+                let rows = claim.carve(read, &image.metadata)?;
                 Some((image, rows))
             })
             .collect();
         // An image that couldn't be read, or that is too short for the sheet to split, keeps its
         // rows and leaves the sheet unstamped, so the next scan reads both again.
-        let stamp = (carved.len() == job.claims.len()).then_some(&read.stamp);
-        let sheet_id = upsert_sheet(self.tx, &job.path.to_string_lossy(), folder.id(), stamp)?;
+        let stamp = (carved.len() == job.claims().len()).then_some(read.stamp());
+        let sheet_id = upsert_sheet(self.tx, &job.path().to_string_lossy(), folder.id(), stamp)?;
         let filing = Filing { sheet_id: Some(sheet_id), folder };
         for (image, rows) in &carved {
             self.apply_cue_unit(&CueUnit { image, rows }, filing)?;
@@ -162,19 +162,20 @@ impl<'a, 'conn> SheetWriter<'a, 'conn> {
         let mut new_rows = Vec::new();
         let mut new_tracks = Vec::new();
         for row in carved {
-            let ids = resolve_track_context(tx, filing.folder, &row.meta, &mut self.names)?;
-            let cue = CuePlacement { track: row.track, span: row.span, sheet_id: filing.sheet_id };
-            if let Some(id) = earlier.remove(&row.track) {
-                update_cue_track(tx, id, cue, &row.meta, &ids, &mut self.names)?;
-                placed.push((row.track, id));
+            let (track, meta) = (row.track(), row.meta());
+            let ids = resolve_track_context(tx, filing.folder, meta, &mut self.names)?;
+            let cue = CuePlacement { track, span: row.span(), sheet_id: filing.sheet_id };
+            if let Some(id) = earlier.remove(&track) {
+                update_cue_track(tx, id, cue, meta, &ids, &mut self.names)?;
+                placed.push((track, id));
                 continue;
             }
-            new_tracks.push(row.track);
+            new_tracks.push(track);
             new_rows.push(NewTrackRow {
                 file_path: path.clone().into_owned(),
                 file_name: file_name_of(&image.path),
                 cue: Some(cue),
-                meta: &row.meta,
+                meta,
                 ids,
             });
         }

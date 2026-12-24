@@ -8,9 +8,7 @@
 use std::collections::HashSet;
 use std::path::Path;
 
-use crate::database::queries::fixtures::{
-    insert_tagged_track, make_test_metadata, set_test_artwork, setup_seeded_db,
-};
+use crate::database::queries::fixtures::{insert_tagged_track, set_test_artwork, setup_seeded_db};
 use crate::database::{DbPool, queries, sql};
 use tunebirch_core::entities::artist::ArtistCredit;
 use tunebirch_core::entities::genre::GenreList;
@@ -21,6 +19,7 @@ use tunebirch_core::entities::track_list::{
 };
 use tunebirch_core::error::AppError;
 use tunebirch_core::utils::needle::Needle;
+use tunebirch_media::fixtures::make_test_metadata;
 
 const LIBRARY_ROOT: &str = "/music";
 

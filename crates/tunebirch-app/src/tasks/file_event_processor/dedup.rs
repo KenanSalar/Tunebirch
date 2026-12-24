@@ -3,7 +3,7 @@
 use std::collections::HashMap;
 use std::path::PathBuf;
 
-use tunebirch_store::media::ingest::watcher::FileEvent;
+use tunebirch_media::watcher::FileEvent;
 
 /// Collapses a batch to one event per path: a create then a remove cancel, a remove then a create
 /// is a modify, and a create or a rename absorbs any modify. The path is the map key, so it moves

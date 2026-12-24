@@ -1,7 +1,7 @@
 use std::path::{Path, PathBuf};
 
 use tunebirch_core::utils::self_writes::SelfWrites;
-use tunebirch_store::media::ingest::watcher::FileEvent;
+use tunebirch_media::watcher::FileEvent;
 
 use super::{BatchPlan, deduplicate_events, plan_batch, suppress_self_writes};
 

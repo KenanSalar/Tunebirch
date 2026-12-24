@@ -8,15 +8,16 @@ use std::path::PathBuf;
 
 use tempfile::TempDir;
 
-use crate::database::queries::fixtures::{keep_out, make_test_metadata};
+use crate::database::queries::fixtures::keep_out;
 use crate::database::queries::ingest::{Ingested, ScanChunk, commit_scan_chunk};
 use crate::database::queries::{self, scan};
 use crate::database::{DbPool, sql};
-use crate::media::cue::{CueChunk, PlanInput, settle};
-use crate::media::ingest::scan_pool::ScanPool;
-use crate::media::ingest::scanner::{Unobserved, WalkIndex, collect_media_files};
 use tunebirch_core::entities::scan::ScannedFile;
 use tunebirch_core::error::AppError;
+use tunebirch_media::cue::{CueChunk, PlanInput, settle};
+use tunebirch_media::fixtures::make_test_metadata;
+use tunebirch_media::scan_pool::ScanPool;
+use tunebirch_media::scanner::{Unobserved, WalkIndex, collect_media_files};
 
 const SCAN_TIMESTAMP: &str = "2026-11-11T00:00:00+00:00";
 

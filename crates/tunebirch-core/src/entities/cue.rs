@@ -145,8 +145,8 @@ impl SheetFile {
     }
 }
 
-/// What a file's read found of a sheet inside it, carried as read: the store parses it where the
-/// file's rows are written.
+/// What a file's read found of a sheet inside it, carried as read: it is parsed where the file's
+/// rows are written.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub enum EmbeddedCue {
     /// No sheet inside, or a format that can't hold one.

@@ -185,11 +185,10 @@ struct Sorted {
 async fn sorted_library() -> Result<Sorted, AppError> {
     use tunebirch_core::entities::artist::ArtistCredit;
     use tunebirch_core::entities::genre::GenreList;
+    use tunebirch_media::fixtures::make_test_metadata;
     use tunebirch_store::database::DbPool;
     use tunebirch_store::database::queries;
-    use tunebirch_store::database::queries::fixtures::{
-        fetch_one, insert_tagged_track, make_test_metadata,
-    };
+    use tunebirch_store::database::queries::fixtures::{fetch_one, insert_tagged_track};
 
     let db = DbPool::test_pool().await?;
     queries::folder::insert_folder(&db, "/music", true).await?;
@@ -348,9 +347,10 @@ type ParityTrack = (
 async fn parity_library() -> Result<tunebirch_store::database::DbPool, AppError> {
     use tunebirch_core::entities::artist::ArtistCredit;
     use tunebirch_core::entities::genre::GenreList;
+    use tunebirch_media::fixtures::make_test_metadata;
     use tunebirch_store::database::DbPool;
     use tunebirch_store::database::queries;
-    use tunebirch_store::database::queries::fixtures::{insert_tagged_track, make_test_metadata};
+    use tunebirch_store::database::queries::fixtures::insert_tagged_track;
 
     let db = DbPool::test_pool().await?;
     queries::folder::insert_folder(&db, "/music", true).await?;

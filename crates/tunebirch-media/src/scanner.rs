@@ -6,10 +6,10 @@ use std::path::{Path, PathBuf};
 use rayon::prelude::*;
 use walkdir::{DirEntry, WalkDir};
 
-use crate::database::queries::{case_folded, names_one_file};
-use crate::media::ingest::metadata::extract_or_filename_row;
+use crate::metadata::{date_modified_from_metadata, extract_or_filename_row};
 use tunebirch_core::entities::scan::{FileStamp, FileStampRef, ScannedFile};
 use tunebirch_core::utils::audio_ext::{is_audio_extension, is_cue_sheet};
+use tunebirch_core::utils::path_case::{case_folded, names_one_file};
 use tunebirch_core::utils::trash_dir::is_trash_dir;
 
 /// What a library walk and parse report while they run, and how they learn to stop.
@@ -427,7 +427,7 @@ pub fn file_is_current(path: &Path, stamp: FileStampRef<'_>) -> bool {
         return false;
     };
     let on_disk_size = i64::try_from(meta.len()).unwrap_or(i64::MAX);
-    let on_disk_mtime = crate::media::ingest::metadata::date_modified_from_metadata(&meta);
+    let on_disk_mtime = date_modified_from_metadata(&meta);
     stamp.matches(on_disk_size, on_disk_mtime.as_deref())
 }
 

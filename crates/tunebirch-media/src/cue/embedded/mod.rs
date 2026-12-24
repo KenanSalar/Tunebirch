@@ -21,8 +21,8 @@ use super::layout::{self, FileLayout};
 use super::merge::{self, CueRow};
 use super::parse::{self, Files, Sheet};
 use super::write::{self, SheetEdit, SheetRows};
-use crate::media::ingest::metadata::{self, TagScope};
-use crate::media::ingest::tag_writer::{self, file_tags_of};
+use crate::metadata::{self, TagScope};
+use crate::tag_writer::{self, file_tags_of};
 use tunebirch_core::entities::cue::{CueTrack, EmbeddedCue, EmbeddedSheet, EmbeddedSource};
 use tunebirch_core::entities::scan::ExtractedMetadata;
 use tunebirch_core::entities::tags::{EmbeddedSheetTags, FileTags};
@@ -68,7 +68,7 @@ pub(crate) fn read(path: &Path, comments: Option<&VorbisComments>) -> EmbeddedCu
 
 /// The rows the sheet inside the image at `path` carves out of it, whose own read is `disc`, or
 /// `None` where it carries no sheet that splits it.
-pub(crate) fn carve(path: &Path, disc: &ExtractedMetadata) -> Option<Vec<CueRow>> {
+pub fn carve_embedded(path: &Path, disc: &ExtractedMetadata) -> Option<Vec<CueRow>> {
     let EmbeddedCue::Present(embedded) = &disc.embedded_cue else {
         return None;
     };

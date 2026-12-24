@@ -14,11 +14,12 @@ use crate::database::queries::scan::{
 use crate::database::queries::track::file_rows::{LINKED_STAMP, WHOLE_FILE};
 use crate::database::sql::Sql;
 use crate::database::{DbPool, MAX_BINDS_PER_STATEMENT, placeholders, values_placeholders};
-use crate::media::cue::{CueChunk, CueRow, embedded};
-use crate::media::ingest::scan_pool::ScanPool;
 use tunebirch_core::entities::cue::EmbeddedCue;
 use tunebirch_core::entities::scan::{ExtractedMetadata, FileStamp, ScannedFile};
 use tunebirch_core::error::AppError;
+use tunebirch_core::utils::path_case::{case_folded, names_one_file};
+use tunebirch_media::cue::{CueChunk, CueRow, carve_embedded};
+use tunebirch_media::scan_pool::ScanPool;
 
 /// Who is ingesting, which decides where each file is filed and what a kept-out file means to it.
 pub(crate) enum IngestSource {
@@ -211,7 +212,7 @@ fn ingest_chunk(
         }
     }
     for job in cue.jobs() {
-        if let Some(folder) = source.folder_of(tx, &job.path, &mut folders)? {
+        if let Some(folder) = source.folder_of(tx, job.path(), &mut folders)? {
             sheets.apply(job, folder)?;
         }
     }
@@ -235,7 +236,7 @@ fn sort_unclaimed(tx: &Transaction<'_>, files: Vec<ScannedFile>) -> Result<Uncla
     let mut carved = Vec::new();
     let mut whole = Vec::with_capacity(files.len());
     for file in files {
-        match embedded::carve(&file.path, &file.metadata) {
+        match carve_embedded(&file.path, &file.metadata) {
             Some(rows) => carved.push((file, rows)),
             None => whole.push(file),
         }
@@ -517,14 +518,12 @@ fn forget_respelled(still_present: &mut HashSet<String>, new_paths: &[&Path]) {
         .iter()
         .map(|path| {
             let spelling = path.to_string_lossy();
-            (queries::case_folded(&spelling), spelling)
+            (case_folded(&spelling), spelling)
         })
         .collect();
     still_present.retain(|old_path| {
-        let new_path = spelling_by_fold.get(&queries::case_folded(old_path));
-        new_path.is_none_or(|new_path| {
-            new_path == old_path || !queries::names_one_file(old_path, new_path)
-        })
+        let new_path = spelling_by_fold.get(&case_folded(old_path));
+        new_path.is_none_or(|new_path| new_path == old_path || !names_one_file(old_path, new_path))
     });
 }
 

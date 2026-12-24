@@ -6,7 +6,7 @@ use std::path::Path;
 use tunebirch_testkit::random_input::{Corpus, Sweep, UNCAPPED};
 
 use super::*;
-use crate::media::cue::layout::lay_out;
+use crate::cue::layout::lay_out;
 
 /// Every line the reader takes, across two files, with a hidden track, a pregap and a data track.
 const FULL_SHEET: &str = "REM GENRE \"Sheet Genre\"

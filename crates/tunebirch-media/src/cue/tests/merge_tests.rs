@@ -4,9 +4,9 @@
 use std::path::Path;
 
 use super::*;
-use crate::database::queries::fixtures::make_test_metadata;
-use crate::media::cue::layout::lay_out;
-use crate::media::cue::parse::{Files, parse};
+use crate::cue::layout::lay_out;
+use crate::cue::parse::{Files, parse};
+use crate::fixtures::make_test_metadata;
 use tunebirch_core::entities::album::ReleaseTagRow;
 use tunebirch_core::entities::genre::GenreList;
 

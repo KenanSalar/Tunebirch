@@ -17,7 +17,7 @@ use tempfile::TempDir;
 use super::*;
 use tunebirch_core::entities::lyrics::LyricsSource;
 use tunebirch_core::entities::tags::{FieldEdit, TagEdit};
-use tunebirch_store::media::ingest::tag_writer;
+use tunebirch_media::tag_writer;
 use tunebirch_testkit::ASSETS_DIR;
 
 /// A sheet the panel can follow, and one it cannot. The difference decides most of this module.

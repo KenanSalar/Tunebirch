@@ -6,7 +6,7 @@ use std::path::Path;
 use super::merge::track_tags;
 use super::parse::{Files, parse};
 use super::text::read_sheet;
-use crate::media::ingest::tag_writer::read_file_tags;
+use crate::tag_writer::read_file_tags;
 use tunebirch_core::entities::cue::CueTrack;
 use tunebirch_core::entities::tags::FileTags;
 use tunebirch_core::error::AppError;

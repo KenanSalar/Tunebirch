@@ -7,10 +7,10 @@ use std::path::{Path, PathBuf};
 
 use tunebirch_core::entities::scan::{ExtractedMetadata, ScannedFile};
 use tunebirch_core::error::{AppError, describe};
+use tunebirch_media::cue::{self, CueChunk, CuePlan, SheetsAround};
+use tunebirch_media::watcher::{FileEvent, is_sheet_file};
 use tunebirch_store::database::DbPool;
-use tunebirch_store::database::queries::scan::{self, SheetsAround, WatchedChange};
-use tunebirch_store::media::cue::{self, CueChunk, CuePlan};
-use tunebirch_store::media::ingest::watcher::{FileEvent, is_sheet_file};
+use tunebirch_store::database::queries::scan::{self, WatchedChange};
 
 /// A batch with its cue sheets settled.
 pub(super) struct SheetBatch {

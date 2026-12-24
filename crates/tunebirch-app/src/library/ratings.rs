@@ -10,9 +10,9 @@ use tunebirch_core::utils::self_writes::SelfWrites;
 use tunebirch_engine::player::engine::state::{
     lock_state, sync_current_track_if_in, with_state_emit,
 };
+use tunebirch_media::rating_tags;
 use tunebirch_store::database::DbPool;
 use tunebirch_store::database::queries;
-use tunebirch_store::media::ingest::rating_tags;
 
 /// 0 is unrated. The bound is [`rating_tags`]'s, so what reaches the database and what reaches a
 /// file can't drift apart.

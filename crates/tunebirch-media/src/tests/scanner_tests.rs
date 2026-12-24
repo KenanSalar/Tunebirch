@@ -319,7 +319,7 @@ fn a_cancelled_parse_reads_nothing() -> Result<(), AppError> {
 fn row_for(path: &Path) -> Result<FileStamp, AppError> {
     let meta = std::fs::metadata(path)?;
     let size = i64::try_from(meta.len()).unwrap_or(i64::MAX);
-    let mtime = crate::media::ingest::metadata::date_modified_from_metadata(&meta);
+    let mtime = date_modified_from_metadata(&meta);
     Ok(FileStamp { file_size: Some(size), date_modified: mtime })
 }
 

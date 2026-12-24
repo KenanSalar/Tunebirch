@@ -10,7 +10,6 @@ paths:
   - crates/tunebirch-app/src/library/**/*.rs
   - crates/tunebirch-app/src/state/**/*.rs
   - crates/tunebirch-engine/src/player/engine/**/*.rs
-  - crates/tunebirch-store/src/media/ingest/**/*.rs
   - crates/tunebirch-core/src/utils/atomic_file.rs
   - crates/tunebirch-core/src/error.rs
 ---

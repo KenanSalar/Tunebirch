@@ -18,11 +18,11 @@ use super::{
 use crate::database::queries::ingest;
 use crate::database::queries::{excluded_files, stats};
 use crate::database::{DbPool, sql};
-use crate::media::cue::{CueChunk, CueRow, SheetJob, embedded};
-use crate::media::ingest::watcher::is_sheet_file;
 use tunebirch_core::entities::cue::EmbeddedCue;
 use tunebirch_core::entities::scan::{ExtractedMetadata, ScannedFile};
 use tunebirch_core::error::{AppError, describe};
+use tunebirch_media::cue::{CueChunk, CueRow, SheetJob, carve_embedded};
+use tunebirch_media::watcher::is_sheet_file;
 
 /// One watcher event, with what extraction read off the file.
 pub enum WatchedChange {
@@ -274,7 +274,7 @@ fn handle_embedded(
     meta: &ExtractedMetadata,
     batch: &mut Batch,
 ) -> Result<Option<bool>, AppError> {
-    if let Some(rows) = embedded::carve(path, meta) {
+    if let Some(rows) = carve_embedded(path, meta) {
         return write_embedded(tx, path, meta, &rows, batch).map(Some);
     }
     let path_str = path.to_string_lossy();
@@ -524,7 +524,7 @@ fn handle_sheets(
             Ok(job_wrote) => wrote |= job_wrote,
             Err(e) if tx.is_autocommit() => return Err(e),
             Err(e) => {
-                log::warn!("Failed to apply cue sheet {}: {}", job.path.display(), describe(&e));
+                log::warn!("Failed to apply cue sheet {}: {}", job.path().display(), describe(&e));
             }
         }
     }
@@ -540,13 +540,13 @@ fn apply_sheet_job(
     images: &[ScannedFile],
     batch: &mut Batch,
 ) -> Result<bool, AppError> {
-    let Some(folder) = library_folder(tx, &job.path, &job.path.to_string_lossy(), "Cue")? else {
+    let Some(folder) = library_folder(tx, job.path(), &job.path().to_string_lossy(), "Cue")? else {
         return Ok(false);
     };
     let mut wrote = false;
     let mut carved = Vec::new();
-    for image in images.iter().filter(|image| job.releases.contains(&image.path)) {
-        match embedded::carve(&image.path, &image.metadata) {
+    for image in images.iter().filter(|image| job.releases().contains(&image.path)) {
+        match carve_embedded(&image.path, &image.metadata) {
             Some(rows) => carved.push((image, rows)),
             None => wrote |= create_track(tx, &image.path, &image.metadata, batch)?,
         }

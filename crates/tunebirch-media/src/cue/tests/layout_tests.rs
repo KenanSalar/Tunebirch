@@ -5,7 +5,7 @@
 use std::path::Path;
 
 use super::*;
-use crate::media::cue::parse::{Files, parse};
+use crate::cue::parse::{Files, parse};
 
 /// A row as `(number, start, end)` in cue frames.
 type Row = (u8, i64, Option<i64>);

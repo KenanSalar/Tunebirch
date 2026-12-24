@@ -8,8 +8,8 @@ use std::path::Path;
 use tempfile::TempDir;
 
 use super::*;
-use crate::database::queries::fixtures::make_test_metadata;
-use crate::media::cue::parse::rem;
+use crate::cue::parse::rem;
+use crate::fixtures::make_test_metadata;
 use tunebirch_core::entities::cue::CueFrames;
 use tunebirch_core::error::AppError;
 
@@ -347,7 +347,7 @@ fn a_flac_with_no_native_block_reads_none() -> Result<(), AppError> {
     Ok(())
 }
 
-/// `ingest::sort_unclaimed` says why this is an error rather than no sheet.
+/// The store's `ingest::sort_unclaimed` says why this is an error rather than no sheet.
 #[test]
 fn a_native_block_that_does_not_parse_fails_the_read() -> Result<(), AppError> {
     let tmp = TempDir::new()?;
@@ -430,8 +430,8 @@ fn carved_titles(source: EmbeddedSource, overrides: &[(&str, &str)]) -> Option<V
     disc.duration_ms = 600_000;
     let overrides = overrides.iter().map(|(k, v)| ((*k).to_owned(), (*v).to_owned())).collect();
     disc.embedded_cue = EmbeddedCue::Present(EmbeddedSheet { source, overrides });
-    let rows = carve(Path::new("album.flac"), &disc)?;
-    Some(rows.into_iter().map(|row| row.meta.title).collect())
+    let rows = carve_embedded(Path::new("album.flac"), &disc)?;
+    Some(rows.iter().map(|row| row.meta().title.clone()).collect())
 }
 
 #[test]

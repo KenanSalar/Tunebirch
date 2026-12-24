@@ -8,8 +8,8 @@ use rayon::prelude::*;
 use crate::state::{AppState, Hold, HoldCount};
 use tunebirch_core::config::Paths;
 use tunebirch_core::error::AppError;
+use tunebirch_media::scan_pool::ScanPool;
 use tunebirch_store::database::{DbPool, queries};
-use tunebirch_store::media::ingest::scan_pool::ScanPool;
 
 /// Clears every library reference whose file is gone, answering with a hold on `restoring` to keep
 /// while the scan puts the cleared covers back, or `None` when nothing was cleared.

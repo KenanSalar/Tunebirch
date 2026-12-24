@@ -8,7 +8,7 @@ use std::path::{Path, PathBuf};
 use tempfile::TempDir;
 
 use super::*;
-use crate::media::ingest::scanner::{Unobserved, collect_media_files};
+use crate::scanner::{Unobserved, collect_media_files};
 
 fn splitting(image: &str) -> String {
     format!(

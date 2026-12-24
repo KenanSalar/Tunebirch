@@ -12,8 +12,8 @@ use lofty::prelude::Accessor;
 use tempfile::TempDir;
 
 use super::*;
-use crate::media::ingest::metadata::{TagScope, read_tags};
-use crate::media::ingest::tag_writer::apply_to_file;
+use crate::metadata::{TagScope, read_tags};
+use crate::tag_writer::apply_to_file;
 use tunebirch_core::entities::tags::{FieldEdit, TagEdit};
 use tunebirch_core::error::AppError;
 use tunebirch_testkit::random_input::{Corpus, Sweep, UNCAPPED};

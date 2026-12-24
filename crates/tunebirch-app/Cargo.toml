@@ -21,6 +21,7 @@ tunebirch-platform = { path = "../tunebirch-platform" }
 tunebirch-audio = { path = "../tunebirch-audio" }
 tunebirch-playback = { path = "../tunebirch-playback" }
 tunebirch-engine = { path = "../tunebirch-engine" }
+tunebirch-media = { path = "../tunebirch-media" }
 tunebirch-store = { path = "../tunebirch-store" }
 tunebirch-integrations = { path = "../tunebirch-integrations" }
 

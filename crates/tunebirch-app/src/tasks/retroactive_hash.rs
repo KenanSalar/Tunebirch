@@ -7,9 +7,10 @@ use std::path::Path;
 use crate::state::AppState;
 use crate::tasks::TaskSpawner;
 use tunebirch_core::error::{AppResult, describe};
+use tunebirch_media::metadata::{compute_file_hash, date_modified_from_metadata};
+use tunebirch_media::scan_pool::ScanPool;
 use tunebirch_store::database::DbPool;
 use tunebirch_store::database::queries;
-use tunebirch_store::media::ingest::scan_pool::ScanPool;
 
 pub fn spawn(spawner: &TaskSpawner, state: &AppState) {
     let db = state.db.clone();
@@ -79,7 +80,7 @@ fn hash_file(path_str: &str) -> Option<(String, Option<String>)> {
         return None;
     };
 
-    let hash = match tunebirch_store::media::ingest::metadata::compute_file_hash(path) {
+    let hash = match compute_file_hash(path) {
         Ok(h) => h,
         Err(e) => {
             log::warn!("Failed to hash {path_str}: {}", describe(&e));
@@ -87,7 +88,7 @@ fn hash_file(path_str: &str) -> Option<(String, Option<String>)> {
         }
     };
 
-    let mtime = tunebirch_store::media::ingest::metadata::date_modified_from_metadata(&meta);
+    let mtime = date_modified_from_metadata(&meta);
     Some((hash, mtime))
 }
 

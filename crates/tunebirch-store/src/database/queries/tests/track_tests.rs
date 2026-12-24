@@ -1553,12 +1553,8 @@ async fn filed(db: &DbPool, fixture: &str, file_name: &str) -> Result<i64, AppEr
     let artwork = tempfile::tempdir()?;
     let fixture = std::path::Path::new(tunebirch_testkit::ASSETS_DIR).join(fixture);
     let cover_cache = tunebirch_artwork::media::image::artwork::new_cover_cache();
-    let meta = crate::media::ingest::metadata::extract_metadata(
-        &fixture,
-        artwork.path(),
-        &cover_cache,
-        true,
-    )?;
+    let meta =
+        tunebirch_media::metadata::extract_metadata(&fixture, artwork.path(), &cover_cache, true)?;
     insert_tagged_track(db, &format!("/music/{file_name}"), &meta).await
 }
 

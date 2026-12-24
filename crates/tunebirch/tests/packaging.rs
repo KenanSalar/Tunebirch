@@ -30,10 +30,10 @@ const MIN_THREAD_NAMES: usize = 5;
 const RUNTIME_NAMED: [&str; 5] = [
     // `tag-write-{i}` over `TAG_WRITE_THREADS`.
     "library/tags.rs",
-    // `scan-{i}`, sized to the core count, which leaves the index ten digits.
-    "media/ingest/scan_pool.rs",
     // `loudness-{i}` over `MEASURE_WORKERS`, which leaves the index six digits.
     "tasks/loudness/pool.rs",
+    // `scan-{i}`, sized to the core count, which leaves the index ten digits.
+    "tunebirch-media/scan_pool.rs",
     // `cover-decode-{i}`, whose budget is the prefix plus the widest index the decode pool's
     // clamp can reach; raising that clamp is a thread-name change.
     "tunebirch-thumbnails/cover_thumbs.rs",

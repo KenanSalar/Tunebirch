@@ -1,6 +1,6 @@
 //! The scan pipeline's boundary values, assembled rather than decoded, so none carries `FromRow`.
-//! Here because the store's two halves both name them: `media/` produces [`ExtractedMetadata`]
-//! and [`ScannedFile`] and reads [`FileStamp`], and `database/queries/scan` the reverse.
+//! Here because two crates name them: `tunebirch-media` produces [`ExtractedMetadata`] and
+//! [`ScannedFile`] and reads [`FileStamp`], and `tunebirch-store` the reverse.
 
 use std::path::PathBuf;
 

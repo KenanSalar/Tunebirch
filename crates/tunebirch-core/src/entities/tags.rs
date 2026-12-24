@@ -1,5 +1,5 @@
 //! What a tag edit is, independent of writing one: the dialog builds it and
-//! `media::ingest::tag_writer` consumes it, so the dialog names it without naming the writer.
+//! `tunebirch_media::tag_writer` consumes it, so the dialog names it without naming the writer.
 
 use super::album::ReleaseTagRow;
 use super::artist::ArtistCredit;
@@ -25,7 +25,7 @@ pub enum ArtworkEdit {
     #[default]
     Keep,
     Remove,
-    /// Embed the picture the caller built with `media::ingest::cover_embed::cover_picture_from_path`.
+    /// Embed the picture the caller built with `cover_embed::cover_picture_from_path`.
     Replace,
 }
 
@@ -73,7 +73,7 @@ impl RoleCreditEdit {
 pub struct TagEdit {
     pub title: FieldEdit<String>,
     /// The whole credit, not a display string: the dialog edits names and join phrases separately
-    /// and `media::ingest::tag_writer` needs both halves to write the pair of tags.
+    /// and `tunebirch_media::tag_writer` needs both halves to write the pair of tags.
     pub artist: FieldEdit<ArtistCredit>,
     pub album_artist: FieldEdit<ArtistCredit>,
     pub album: FieldEdit<String>,

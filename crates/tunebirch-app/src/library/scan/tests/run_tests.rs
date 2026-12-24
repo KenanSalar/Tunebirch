@@ -6,7 +6,7 @@ use tokio_util::sync::CancellationToken;
 
 use super::ScanRun;
 use crate::state::{ScanControl, ScanPhase};
-use tunebirch_store::media::ingest::scanner::ScanObserver;
+use tunebirch_media::scanner::ScanObserver;
 
 fn control() -> Arc<ScanControl> {
     Arc::new(ScanControl::new(&CancellationToken::new()))

@@ -23,12 +23,13 @@ use std::path::{Path, PathBuf};
 use rayon::prelude::*;
 
 use super::layout::{self, FileLayout};
+use super::merge::{self, CueRow};
 use super::parse::{self, Sheet};
 use super::resolve::resolve;
 use super::text::read_sheet;
-use crate::media::ingest::metadata::date_modified_from_metadata;
-use crate::media::ingest::scanner::WalkIndex;
-use tunebirch_core::entities::scan::FileStamp;
+use crate::metadata::date_modified_from_metadata;
+use crate::scanner::WalkIndex;
+use tunebirch_core::entities::scan::{ExtractedMetadata, FileStamp};
 use tunebirch_core::error::{AppError, describe};
 
 /// What one folder's walk and rows say about its sheets.
@@ -119,27 +120,44 @@ impl CueChunk {
         claimed.chain(jobs.flat_map(|job| &job.releases)).cloned().collect()
     }
 
-    pub(crate) fn jobs(&self) -> &[SheetJob] {
+    pub fn jobs(&self) -> &[SheetJob] {
         &self.jobs
     }
 
     /// Whether a sheet here claims `image`.
-    pub(crate) fn claims(&self, image: &Path) -> bool {
+    pub fn claims(&self, image: &Path) -> bool {
         self.jobs.iter().any(|job| job.claims.iter().any(|claim| claim.image == image))
     }
 }
 
-/// One sheet and what the scan owes for it.
-pub(crate) struct SheetJob {
-    pub(crate) path: PathBuf,
-    /// `None` for a sheet gone from disk, whose stamp row the scan's commit deletes.
-    pub(crate) read: Option<SheetRead>,
-    pub(crate) claims: Vec<Claim>,
-    /// Images the sheet held and gives back.
-    pub(crate) releases: Vec<PathBuf>,
+/// One sheet and what the scan owes for it. Its fields are read-only outside this module, so
+/// [`settle`] stays the one way to a job.
+pub struct SheetJob {
+    path: PathBuf,
+    read: Option<SheetRead>,
+    claims: Vec<Claim>,
+    releases: Vec<PathBuf>,
 }
 
 impl SheetJob {
+    pub fn path(&self) -> &Path {
+        &self.path
+    }
+
+    /// `None` for a sheet gone from disk, whose stamp row the scan's commit deletes.
+    pub fn read(&self) -> Option<&SheetRead> {
+        self.read.as_ref()
+    }
+
+    pub fn claims(&self) -> &[Claim] {
+        &self.claims
+    }
+
+    /// Images the sheet held and gives back.
+    pub fn releases(&self) -> &[PathBuf] {
+        &self.releases
+    }
+
     fn images(&self) -> usize {
         self.claims.len() + self.releases.len()
     }
@@ -150,14 +168,34 @@ impl SheetJob {
     }
 }
 
-pub(crate) struct SheetRead {
-    pub(crate) stamp: FileStamp,
-    pub(crate) sheet: Sheet,
+/// A sheet as it was read, and the stamp its file had then.
+pub struct SheetRead {
+    stamp: FileStamp,
+    sheet: Sheet,
 }
 
-pub(crate) struct Claim {
-    pub(crate) image: PathBuf,
-    pub(crate) layout: FileLayout,
+impl SheetRead {
+    pub fn stamp(&self) -> &FileStamp {
+        &self.stamp
+    }
+}
+
+/// An image a sheet splits.
+pub struct Claim {
+    image: PathBuf,
+    layout: FileLayout,
+}
+
+impl Claim {
+    pub fn image(&self) -> &Path {
+        &self.image
+    }
+
+    /// The rows the claiming sheet, as `read`, carves out of the image, whose own read is `disc`,
+    /// or `None` where the image is too short to split.
+    pub fn carve(&self, read: &SheetRead, disc: &ExtractedMetadata) -> Option<Vec<CueRow>> {
+        merge::rows(&read.sheet, &self.layout, &self.image, disc)
+    }
 }
 
 /// Plans the cue work for one folder, reading only the images `owns` admits.

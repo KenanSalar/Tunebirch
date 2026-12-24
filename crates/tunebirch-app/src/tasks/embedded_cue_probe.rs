@@ -12,9 +12,9 @@ use crate::library;
 use crate::state::AppState;
 use crate::tasks::{TaskSpawner, one_shot};
 use tunebirch_core::error::AppResult;
+use tunebirch_media::cue;
 use tunebirch_store::database::DbPool;
 use tunebirch_store::database::queries;
-use tunebirch_store::media::cue;
 
 /// [`one_shot::OnFailure::Retry`]: nothing else marks these rows stale, and a pass run again only
 /// reads headers.

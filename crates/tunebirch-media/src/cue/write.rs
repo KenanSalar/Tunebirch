@@ -16,7 +16,7 @@ use super::parse::{
     Command, Files, Scope, Sheet, SheetTrack, Statement, rem, stated_value, statements,
 };
 use super::text::{EncodedSheet, LineEnding, OutLine, RawLine};
-use crate::media::ingest::metadata::LIST_SEPARATOR;
+use crate::metadata::LIST_SEPARATOR;
 use tunebirch_core::entities::artist::ArtistCredit;
 use tunebirch_core::entities::credits::CreditRole;
 use tunebirch_core::entities::cue::CueTrack;

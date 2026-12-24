@@ -10,9 +10,10 @@ use super::{Discovery, ScanRun, ScanScope, discover};
 use crate::library::settings::folders::NestedFolder;
 use crate::state::ScanControl;
 use tunebirch_core::error::AppError;
-use tunebirch_store::database::queries::fixtures::{insert_tagged_track, make_test_metadata};
+use tunebirch_media::fixtures::make_test_metadata;
+use tunebirch_media::metadata::date_modified_from_metadata;
+use tunebirch_store::database::queries::fixtures::insert_tagged_track;
 use tunebirch_store::database::{DbPool, queries};
-use tunebirch_store::media::ingest::metadata::date_modified_from_metadata;
 
 /// A library folder nested inside this one is scanned by its own scan until a completed one here
 /// absorbs it. The folder an import filed loose tracks under is scanned by nothing, so its files

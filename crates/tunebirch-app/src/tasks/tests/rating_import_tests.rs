@@ -13,7 +13,7 @@ use tempfile::TempDir;
 use super::*;
 use tunebirch_core::entities::tags::{FieldEdit, TagEdit};
 use tunebirch_core::error::AppError;
-use tunebirch_store::media::ingest::tag_writer;
+use tunebirch_media::tag_writer;
 use tunebirch_testkit::ASSETS_DIR;
 
 /// Stage a fixture and, when `stars` is given, put a rating in it through the production writer.

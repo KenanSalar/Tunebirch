@@ -16,13 +16,13 @@ use tunebirch_core::entities::scan::FileStamp;
 use tunebirch_core::entities::tags::{ArtworkEdit, FieldEdit, TagEdit};
 use tunebirch_core::error::AppError;
 use tunebirch_core::utils::self_writes::SelfWrites;
+use tunebirch_media::metadata::{compute_file_hash, date_modified_from_metadata};
+use tunebirch_media::scanner::file_is_current;
 use tunebirch_store::database::DbPool;
 use tunebirch_store::database::queries;
 use tunebirch_store::database::queries::fixtures::{
     execute, fetch_one, insert_test_track, set_test_artwork,
 };
-use tunebirch_store::media::ingest::metadata::{compute_file_hash, date_modified_from_metadata};
-use tunebirch_store::media::ingest::scanner::file_is_current;
 use tunebirch_testkit::ASSETS_DIR;
 
 fn assets_dir() -> PathBuf {

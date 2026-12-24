@@ -1,6 +1,6 @@
 ---
 paths:
-  - crates/tunebirch-store/src/media/ingest/**/*.rs
+  - crates/tunebirch-media/src/**/*.rs
   - crates/tunebirch-artwork/src/media/image/**/*.rs
   - crates/tunebirch-app/src/tasks/**/*.rs
   - crates/tunebirch-app/src/library/playlist_files.rs

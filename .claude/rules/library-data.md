@@ -3,13 +3,13 @@ paths:
   - crates/tunebirch-app/src/library/**/*.rs
   - crates/tunebirch-app/src/tasks/file_event_processor/**/*.rs
   - crates/tunebirch-store/src/database/**/*.rs
-  - crates/tunebirch-store/src/media/ingest/**/*.rs
-  - crates/tunebirch-store/src/media/cue/**/*.rs
+  - crates/tunebirch-media/src/**/*.rs
   - crates/tunebirch-artwork/src/media/image/**/*.rs
   - crates/tunebirch-thumbnails/src/**/*.rs
   - crates/tunebirch-core/src/config.rs
   - crates/tunebirch-core/src/utils/audio_ext.rs
   - crates/tunebirch-core/src/utils/fold.rs
+  - crates/tunebirch-core/src/utils/path_case.rs
   - crates/tunebirch-core/src/utils/trash_dir.rs
   - crates/tunebirch-net/src/services/net/lyrics_directory/recording.rs
   - crates/tunebirch-platform/src/services/platform/single_instance.rs
@@ -37,13 +37,13 @@ paths:
 - **`utils::audio_ext::is_audio_extension` is the one audio-extension predicate**, and
   `is_cue_sheet` the one cue-sheet one; never re-roll a lowercase-and-contains at a new call site.
 - **An image a cue sheet claims never reaches the ordinary ingest**: the planner
-  (`media::cue::plan`) takes it out of a scan's files, a watcher batch's events
+  (`tunebirch_media::cue::plan`) takes it out of a scan's files, a watcher batch's events
   (`file_event_processor::sheets`) and an import's files (`library::import`), and its sheet's job
   writes its tracks (`queries::scan::cue_units`). A sheet claims a file it carves into two or more
   rows, one sheet wins an image, and a sheet that fails to read keeps its claim. A new path that
   ingests a file a sheet may claim asks the planner, or the image gets a whole-file row beside its
   tracks.
-- **A sheet inside a FLAC is carved where the file's read is written** (`media::cue::embedded::carve`),
+- **A sheet inside a FLAC is carved where the file's read is written** (`cue::carve_embedded`),
   after a `.cue`'s images are taken out and ahead of its jobs (`ingest::ingest_chunk`, the
   watcher's `handle_embedded`), so a `.cue` wins and one letting go hands the rows to the sheet
   inside by number. A new path writing a file's read asks it too, or the image keeps a whole-file
@@ -68,7 +68,7 @@ paths:
   disc. A write into a file reaches only rows that play it whole (`get_whole_file_paths_by_ids`),
   and a read of a file's tags or lyrics for one track skips a sheet's (`TagEditRow::is_sheet_track`,
   `lyrics::LyricsKey`) or lays its sheet over them (`cue::read_track_tags`).
-- **A sheet track's tags live in its sheet**: a tag edit writes what `media::cue::SheetEdit` carries
+- **A sheet track's tags live in its sheet**: a tag edit writes what `cue::SheetEdit` carries
   into the `.cue`, or the FLAC's `CUESHEET` comment where the sheet is inside the image
   (`library::sheet_tags`), and drops the rest. What Edit Tags leaves open for a sheet track is
   `tag-editor-body.slint`'s `SheetField`s, the editors bound to `TagEditor.read-only` alone and the

@@ -17,6 +17,7 @@ use tunebirch_core::entities::artist::ArtistCredit;
 use tunebirch_core::entities::genre::GenreList;
 use tunebirch_core::entities::scan::ExtractedMetadata;
 use tunebirch_core::error::AppError;
+use tunebirch_media::fixtures::make_test_metadata;
 
 const LIBRARY_ROOT: &str = "/music";
 

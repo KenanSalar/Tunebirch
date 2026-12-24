@@ -1,13 +1,13 @@
 # Plan: tighter crate boundaries
 
-Status: Phases 1 to 5 are done, Phase 6 is next. Each phase is ticked here in its own change.
+Status: Phases 1 to 6 are done, Phase 7 is next. Each phase is ticked here in its own change.
 
 - [x] Phase 1: banned calls, held by Clippy
 - [x] Phase 2: the crate graph and the player's lock rule
 - [x] Phase 3: online clients handed out behind their switch
 - [x] Phase 4: the player's vocabulary in `tunebirch-core`
 - [x] Phase 5: `tunebirch-thumbnails`, and a backend without Slint
-- [ ] Phase 6: `tunebirch-media`, and a database only its own crate can open
+- [x] Phase 6: `tunebirch-media`, and a database only its own crate can open
 - [ ] Phase 7: `tunebirch-updater`
 - [ ] Phase 8: `tunebirch-lyrics`
 - [ ] Phase 9: Tests
@@ -471,7 +471,8 @@ Duplication collapsed first:
    with private fields, and a read-only method for each one the store uses. `Claim` carves its own
    rows given the `SheetRead`, in place of the `merge::rows` the store calls today, so `Sheet` and
    `FileLayout` stay private. `CueChunk`'s `jobs` and `claims`, `embedded::carve` and `codec_name`
-   become public too, `carve` through a re-export as its module stays private.
+   become public too. `carve` becomes `carve_embedded`, beside `read_embedded` and
+   `rewritten_embedded`, and goes out through a re-export as its module stays private.
 4. **`tunebirch-store`'s manifest** loses `walkdir`, `notify`, `notify-debouncer-full`, `image`,
    `chardetng` and `encoding_rs`. `tunebirch-artwork` becomes a dev-dependency, for one test, and
    `blake3` one for the suites, the build script keeping its own entry. `lofty` stays for the
@@ -479,18 +480,22 @@ Duplication collapsed first:
 5. **`make_test_metadata`** moves to the new crate, two of the moved suites building on it. Not to
    `tunebirch-core`: the fixture hashes the title, and core has no `blake3`.
 6. **The callers**: 27 files in `tunebirch-app`, and `packaging.rs`, whose `RUNTIME_NAMED` names
-   `scan_pool.rs` and is reordered again. The fixture's are 17 suites in the store, 3 in the app and
+   `scan_pool.rs` and is reordered again. The fixture's are 16 suites in the store, 2 in the app and
    `cross_tier.rs`, for which the binary takes the new crate as a dev-dependency.
 7. **Docs**:
    - the globs of `lofty.md`, `library-data.md`, `blake3.md`, `serde.md` and `rayon.md`, and the
-     paths the second and the last give in their text. `serde.md`'s is dropped rather than moved,
+     paths the first two and the last give in their text. `serde.md`'s is dropped rather than moved,
      nothing under `ingest/` using it. `library-data.md` gains `path_case.rs`;
+   - the reasons of `clippy.toml`'s seven lofty bans, which give `read_tags`' old path;
    - `tunebirch-store`'s `//!`, manifest description and the manifest comments on `artwork`, `audio`
-     and `tempfile`, and the new crate's `//!`;
+     and `tempfile`, and the new crate's `//!`. `tunebirch-artwork`'s says the database builds on
+     it, and `README.md`'s Architecture gives the tag writer no database;
    - the comments giving an old path: `entities/tags.rs` in core, `file_decode.rs` in audio,
      `queries/scan/finish.rs`, the root manifest's on `R128_*_GAIN` (`Cargo.toml:140`) and
      `tag-editor-body.slint:41`. `queries/loudness/mod.rs:72` links an item that stays private to the
-     new crate, so it says it in words;
+     new crate, so it says it in words. In core, `entities/scan.rs` calls the two crates the store's
+     two halves, and `entities/cue.rs` has the store parse a sheet. A migration's comment gives an
+     old path too and stays, being checksummed;
    - ADR 16's amendment gains the crate.
 
 **Hand checks:**

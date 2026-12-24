@@ -4,10 +4,11 @@
 //! merge rule is pinned on its own.
 
 use super::*;
-use crate::database::queries::fixtures::{insert_test_track, make_test_metadata, numbered_library};
+use crate::database::queries::fixtures::{insert_test_track, numbered_library};
 use crate::database::queries::ingest::BULK_THRESHOLD;
 use crate::database::rows::FromRow;
 use crate::database::sql::{self, Sql};
+use tunebirch_media::fixtures::make_test_metadata;
 
 /// Spares past [`BULK_THRESHOLD`], so the merge runs with the stats triggers dropped.
 const BULK_SPARES: usize = BULK_THRESHOLD + 1;

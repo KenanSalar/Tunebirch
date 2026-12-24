@@ -6742,6 +6742,7 @@ dependencies = [
  "tunebirch-core",
  "tunebirch-engine",
  "tunebirch-integrations",
+ "tunebirch-media",
  "tunebirch-platform",
  "tunebirch-playback",
  "tunebirch-store",
@@ -6787,6 +6788,7 @@ dependencies = [
  "tunebirch-core",
  "tunebirch-engine",
  "tunebirch-integrations",
+ "tunebirch-media",
  "tunebirch-net",
  "tunebirch-platform",
  "tunebirch-playback",
@@ -6900,6 +6902,29 @@ dependencies = [
 ]
 
 [[package]]
+name = "tunebirch-media"
+version = "0.28.0"
+dependencies = [
+ "blake3",
+ "chardetng",
+ "encoding_rs",
+ "image",
+ "jiff",
+ "lofty",
+ "log",
+ "notify",
+ "notify-debouncer-full",
+ "rayon",
+ "tempfile",
+ "tokio",
+ "tunebirch-artwork",
+ "tunebirch-audio",
+ "tunebirch-core",
+ "tunebirch-testkit",
+ "walkdir",
+]
+
+[[package]]
 name = "tunebirch-net"
 version = "0.28.0"
 dependencies = [
@@ -6971,14 +6996,9 @@ name = "tunebirch-store"
 version = "0.28.0"
 dependencies = [
  "blake3",
- "chardetng",
- "encoding_rs",
- "image",
  "jiff",
  "lofty",
  "log",
- "notify",
- "notify-debouncer-full",
  "rayon",
  "rusqlite",
  "tempfile",
@@ -6986,8 +7006,8 @@ dependencies = [
  "tunebirch-artwork",
  "tunebirch-audio",
  "tunebirch-core",
+ "tunebirch-media",
  "tunebirch-testkit",
- "walkdir",
 ]
 
 [[package]]

@@ -9,12 +9,12 @@ use tunebirch_artwork::media::image::artwork::CoverCache;
 use tunebirch_core::config::Paths;
 use tunebirch_core::entities::scan::ExtractedMetadata;
 use tunebirch_core::error::{AppResult, describe};
+use tunebirch_media::metadata::{extract_date_modified, extract_or_filename_row};
+use tunebirch_media::scan_pool::ScanPool;
+use tunebirch_media::watcher::{FileEvent, is_sheet_file};
 use tunebirch_store::database::DbPool;
 use tunebirch_store::database::queries;
 use tunebirch_store::database::queries::scan::WatchedChange;
-use tunebirch_store::media::ingest::metadata::{extract_date_modified, extract_or_filename_row};
-use tunebirch_store::media::ingest::scan_pool::ScanPool;
-use tunebirch_store::media::ingest::watcher::{FileEvent, is_sheet_file};
 
 use super::sheets::{self, SheetBatch};
 

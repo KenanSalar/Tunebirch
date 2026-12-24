@@ -11,7 +11,7 @@ use tunebirch_core::entities::folder::Folder;
 use tunebirch_core::error::AppError;
 
 /// What a folder's complete walk didn't find, from
-/// [`WalkIndex`](crate::media::ingest::scanner::WalkIndex).
+/// [`WalkIndex`](tunebirch_media::scanner::WalkIndex).
 #[derive(Default)]
 pub struct Unwalked {
     /// The folder's rows, which the commit purges.

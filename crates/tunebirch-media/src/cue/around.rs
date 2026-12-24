@@ -2,16 +2,33 @@
 //! the user opens. Only those directories are listed, so a saved or opened sheet costs a few
 //! listings rather than the folder scan's `stat` of every file.
 
-use std::collections::{BTreeSet, HashSet};
+use std::collections::{BTreeSet, HashMap, HashSet};
 use std::path::{Path, PathBuf};
 
 use super::plan::{CuePlan, PlanInput, read_cue, settle};
 use super::resolve::resolve;
-use crate::database::queries::scan::SheetsAround;
-use crate::media::ingest::scan_pool::ScanPool;
-use crate::media::ingest::scanner::{MediaWalk, WalkIndex, list_media_files};
-use crate::media::ingest::watcher::is_sheet_file;
+use crate::scan_pool::ScanPool;
+use crate::scanner::{MediaWalk, WalkIndex, list_media_files};
+use crate::watcher::is_sheet_file;
 use tunebirch_core::error::AppError;
+
+/// The cue sheets on record around a watcher batch or the files an import opens, and the claims a
+/// re-plan of them starts from.
+pub struct SheetsAround {
+    /// The directories asked about.
+    pub dirs: Vec<String>,
+    /// The sheets directly inside `dirs`.
+    pub sheets: Vec<String>,
+    /// Each image those sheets claim, and each claimed image among the audio asked about, mapped
+    /// to its sheet's path.
+    pub claims: HashMap<String, String>,
+}
+
+impl SheetsAround {
+    pub fn is_empty(&self) -> bool {
+        self.sheets.is_empty() && self.claims.is_empty()
+    }
+}
 
 /// Settles the sheets `around` was read for against what the library holds there, `written` being
 /// the paths left with new content. Only the images `owns` admits are claimed or given back.

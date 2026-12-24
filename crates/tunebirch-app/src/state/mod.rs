@@ -41,6 +41,7 @@ use tunebirch_engine::player::engine::state::{PlayerStateHandle, lock_state};
 use tunebirch_integrations::services::integrations::discord::DiscordPresenceService;
 use tunebirch_integrations::services::integrations::media_controls::{self, MediaControlsHandle};
 use tunebirch_integrations::services::integrations::scrobble::ScrobbleService;
+use tunebirch_media::watcher::{FileEvent, FolderWatcher};
 use tunebirch_net::services::net::lyrics_directory;
 use tunebirch_net::services::net::pacer::RequestPacer;
 use tunebirch_platform::services::platform::always_on_top::{self, AlwaysOnTopCapability};
@@ -48,7 +49,6 @@ use tunebirch_playback::player::playback::decks::DECK_COUNT;
 use tunebirch_playback::player::playback::output::{AudioOutput, OutputMode};
 use tunebirch_playback::player::playback::stream_health::AudioStreamHealth;
 use tunebirch_store::database::{self, DbPool};
-use tunebirch_store::media::ingest::watcher::{FileEvent, FolderWatcher};
 
 #[derive(Clone)]
 pub struct AppState {

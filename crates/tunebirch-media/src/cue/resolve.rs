@@ -4,7 +4,7 @@
 
 use std::path::{Path, PathBuf};
 
-use crate::media::ingest::scanner::WalkIndex;
+use crate::scanner::WalkIndex;
 use tunebirch_core::utils::fold::fold;
 
 /// The audio file `name` means, from a sheet in `sheet_dir`: the path as written, then the same

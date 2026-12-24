@@ -12,8 +12,8 @@ use lofty::properties::FileProperties;
 use lofty::tag::Tag;
 use lofty::tag::items::Timestamp;
 
-use super::{rating_tags, role_tags};
-use crate::media::cue::embedded;
+use crate::cue::embedded;
+use crate::{rating_tags, role_tags};
 use tunebirch_artwork::media::image::artwork;
 use tunebirch_core::config::stored_artwork_path;
 use tunebirch_core::entities::artist::ArtistCredit;
@@ -359,7 +359,7 @@ fn open_tags(
 
 /// What the `codec` column holds for a file lofty reads as `file_type`, so a query by codec spells
 /// it as the ingest wrote it.
-pub(crate) fn codec_name(file_type: FileType) -> String {
+pub fn codec_name(file_type: FileType) -> String {
     format!("{file_type:?}")
 }
 
@@ -475,11 +475,11 @@ fn read_timestamp(tag: Option<&Tag>, key: ItemKey) -> Option<Timestamp> {
 /// answer, `TDRC`/`DATE` the one Picard writes, and `YEAR` a Vorbis spelling some rippers emit
 /// alone. [`super::tag_writer`] clears all three before writing, so an edit can't land behind a
 /// key read first.
-pub(super) const RELEASE_DATE_KEYS: [ItemKey; 3] =
+pub(crate) const RELEASE_DATE_KEYS: [ItemKey; 3] =
     [ItemKey::ReleaseDate, ItemKey::RecordingDate, ItemKey::Year];
 
 /// The release date a file carries, under whichever of [`RELEASE_DATE_KEYS`] it used.
-pub(super) fn release_timestamp(tag: Option<&Tag>) -> Option<Timestamp> {
+pub(crate) fn release_timestamp(tag: Option<&Tag>) -> Option<Timestamp> {
     RELEASE_DATE_KEYS.into_iter().find_map(|key| read_timestamp(tag, key))
 }
 
@@ -592,7 +592,7 @@ fn unflattened(values: Vec<String>) -> Vec<String> {
 /// Every value under `key`, trimmed, blanks dropped; [`super::role_tags`] reads through it too.
 /// Ripped libraries carry whitespace-only artist fields, and a NUL-terminated UTF-8 frame leaves an
 /// empty tail value.
-pub(super) fn trimmed_values(tag: &Tag, key: ItemKey) -> Vec<String> {
+pub(crate) fn trimmed_values(tag: &Tag, key: ItemKey) -> Vec<String> {
     tag.get_strings(key).map(str::trim).filter(|s| !s.is_empty()).map(str::to_owned).collect()
 }
 

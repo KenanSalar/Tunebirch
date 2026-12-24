@@ -6,7 +6,7 @@
 //! stays in `Ilst`'s remainder and imports unrated; we write text, so our own round trip holds.
 //!
 //! No `FMPS_Rating`: it buys precision a whole-star strip can't show, and lofty has no mapping, so
-//! reading it would take a second parse past [`crate::media::ingest::metadata::read_tags`].
+//! reading it would take a second parse past [`crate::metadata::read_tags`].
 
 use std::path::Path;
 
@@ -14,7 +14,7 @@ use lofty::file::TaggedFileExt;
 use lofty::prelude::ItemKey;
 use lofty::tag::{Tag, TagType};
 
-use crate::media::ingest::metadata::{self, TagScope};
+use crate::metadata::{self, TagScope};
 use tunebirch_core::error::AppError;
 
 /// The top of the scale, matching the strip `components/star-rating.slint` draws.

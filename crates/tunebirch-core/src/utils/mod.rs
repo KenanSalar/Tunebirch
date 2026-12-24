@@ -7,6 +7,7 @@ pub mod fold;
 pub mod missing_artwork;
 pub mod needle;
 pub mod online_switch;
+pub mod path_case;
 pub mod play_counts;
 pub mod reach;
 pub mod redact;

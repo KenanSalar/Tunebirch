@@ -15,8 +15,8 @@ use lofty::tag::{ItemValue, Tag, TagItem, TagType};
 use tempfile::TempDir;
 
 use super::*;
-use crate::media::ingest::cover_embed::cover_picture_from_path;
-use crate::media::ingest::metadata::{TagScope, extract_metadata, read_tags};
+use crate::cover_embed::cover_picture_from_path;
+use crate::metadata::{TagScope, extract_metadata, read_tags};
 use tunebirch_artwork::media::image::artwork;
 use tunebirch_core::entities::credits::{CreditRole, ROLES, RoleCredit, RoleCredits};
 use tunebirch_core::entities::genre::GenreList;

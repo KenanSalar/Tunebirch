@@ -49,3 +49,6 @@ place to edit when an edge is meant.
 There are also more crates than the fourteen decided here. `tunebirch-thumbnails` holds the decoded
 cover cache and the palette read from a cover, on Slint's buffers, so that `tunebirch-app` and
 everything below it build without Slint ([ADR 33](0033-artwork-depends-on-slint.md)).
+`tunebirch-media` holds what reads, writes, finds and watches music files, and the cue sheets. It
+sits below the store, which carves a sheet's tracks inside its own transaction, so none of that code
+can open one.

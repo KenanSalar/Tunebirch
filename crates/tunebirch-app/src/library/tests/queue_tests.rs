@@ -534,7 +534,7 @@ fn opened_file(dir: &std::path::Path, file_name: &str, title: &str) -> Result<St
         &dest,
     )?;
     let edit = TagEdit { title: FieldEdit::Set(title.to_owned()), ..TagEdit::default() };
-    tunebirch_store::media::ingest::tag_writer::apply_to_file(&dest, &edit, None)?;
+    tunebirch_media::tag_writer::apply_to_file(&dest, &edit, None)?;
     Ok(dest.to_string_lossy().into_owned())
 }
 
