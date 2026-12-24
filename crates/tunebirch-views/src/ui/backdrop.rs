@@ -18,7 +18,7 @@ use slint::{Brush, ComponentHandle};
 use crate::ui::appearance::rgb::{brush, brush_to_rgb, brush_with_alpha};
 use crate::ui::appearance::theme_paint;
 use crate::ui::artwork_cache::BlurSpec;
-use tunebirch_artwork::media::image::material_you::{
+use tunebirch_thumbnails::material_you::{
     clamp_to_tone_band, population_seeds, to_tone_capped_chroma,
 };
 use tunebirch_ui::{AppWindow, Theme as ThemeGlobal};

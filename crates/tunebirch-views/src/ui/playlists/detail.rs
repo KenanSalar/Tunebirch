@@ -18,10 +18,10 @@ use crate::ui::track_list_view::view_id;
 use crate::ui::util::clamp_i64_to_i32;
 use tunebirch_app::library;
 use tunebirch_app::state::AppState;
-use tunebirch_artwork::media::image::cover_thumbs::CoverThumbs;
 use tunebirch_core::entities::playlist::PlaylistStats;
 use tunebirch_core::entities::track_list::TrackListScope;
 use tunebirch_core::error::{AppResult, describe};
+use tunebirch_thumbnails::cover_thumbs::CoverThumbs;
 use tunebirch_ui::{AppWindow, DragOrigin, MiniPlayer, Nav, NavEnterFrom, PlaylistDetail};
 
 /// The playlist's own order, which no column header asks for, so the sort cycle hands it back

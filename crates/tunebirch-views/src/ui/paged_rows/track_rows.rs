@@ -25,11 +25,11 @@ use crate::ui::tracks::to_slint_track_list_row;
 use crate::ui::util::{StringPool, clamp_i64_to_i32};
 use tunebirch_app::library;
 use tunebirch_app::state::AppState;
-use tunebirch_artwork::media::image::cover_thumbs::CoverThumbs;
 use tunebirch_core::entities::track::TrackListRow as RsTrackListRow;
 use tunebirch_core::entities::track_list::{TrackListScope, TrackOrder};
 use tunebirch_core::error::{AppError, AppResult, describe};
 use tunebirch_core::utils::needle::Needle;
+use tunebirch_thumbnails::cover_thumbs::CoverThumbs;
 use tunebirch_ui::TrackListRow as UiTrackListRow;
 
 pub type TrackRows = PagedRows<UiTrackListRow>;

@@ -6746,6 +6746,7 @@ dependencies = [
  "tunebirch-playback",
  "tunebirch-store",
  "tunebirch-testkit",
+ "tunebirch-thumbnails",
  "tunebirch-ui",
  "tunebirch-views",
  "unicode-normalization",
@@ -6802,17 +6803,13 @@ name = "tunebirch-artwork"
 version = "0.28.0"
 dependencies = [
  "blake3",
- "color-thief",
  "fast_image_resize",
  "image",
  "jpeg-decoder",
  "lofty",
  "log",
  "lru",
- "material-colors",
  "parking_lot",
- "rayon",
- "slint",
  "tempfile",
  "tunebirch-core",
  "tunebirch-testkit",
@@ -7002,6 +6999,23 @@ dependencies = [
 ]
 
 [[package]]
+name = "tunebirch-thumbnails"
+version = "0.28.0"
+dependencies = [
+ "color-thief",
+ "image",
+ "lru",
+ "material-colors",
+ "parking_lot",
+ "rayon",
+ "slint",
+ "tempfile",
+ "tunebirch-artwork",
+ "tunebirch-core",
+ "tunebirch-testkit",
+]
+
+[[package]]
 name = "tunebirch-ui"
 version = "0.28.0"
 dependencies = [
@@ -7035,6 +7049,7 @@ dependencies = [
  "tunebirch-platform",
  "tunebirch-playback",
  "tunebirch-testkit",
+ "tunebirch-thumbnails",
  "tunebirch-ui",
 ]
 

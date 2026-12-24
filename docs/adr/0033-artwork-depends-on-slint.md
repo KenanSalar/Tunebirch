@@ -33,3 +33,10 @@ absent, and that the toolkit's version is now pinned by two layers instead of on
 
 This ADR was written in September 2026 from the workspace split working doc and the cache's own
 module documentation.
+
+**Amendment, 2026-12-24:** the crate that depends on the toolkit is `tunebirch-thumbnails`, which
+took the cache and the palette read from a cover out of the artwork crate. The cache still stores
+the toolkit's buffers, for the reason above. What changed is who builds on them: only the UI and the
+binary, where the database and every background task did. So decoding, the artwork store and the
+database can be reused where the toolkit is absent, and the cost left is the toolkit's version
+pinned in one more place.

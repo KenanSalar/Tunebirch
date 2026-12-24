@@ -1,7 +1,7 @@
 ---
 paths:
   - crates/tunebirch-store/src/media/ingest/**/*.rs
-  - crates/tunebirch-artwork/src/media/image/**/*.rs
+  - crates/tunebirch-thumbnails/src/**/*.rs
   - crates/tunebirch-app/src/tasks/**/*.rs
   - crates/tunebirch-app/src/library/**/*.rs
   - crates/tunebirch-store/src/database/queries/**/*.rs

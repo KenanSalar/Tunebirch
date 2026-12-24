@@ -29,7 +29,7 @@ fn a_scaled_decode_still_covers_its_target() -> TestResult {
 /// The same contract on a source that isn't square, which is the half a square fixture cannot
 /// fail. `jpeg-decoder` takes the first scale where *either* axis clears the request, always the
 /// long one — so a request of `target` alone comes back under it on the short edge, and
-/// [`crate::media::image::cover_thumbs`]'s square resize enlarges what it was handed.
+/// the thumbnail cache's square resize enlarges what it was handed.
 #[test]
 fn a_scaled_decode_covers_its_target_on_the_short_edge_too() -> TestResult {
     // 16:9 and a banner, either side of the ratio where a long-edge bound starts falling short.

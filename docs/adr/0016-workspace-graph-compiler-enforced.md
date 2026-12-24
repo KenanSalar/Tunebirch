@@ -45,3 +45,7 @@ exist was left to review. `workspace_shape.rs` now lists what each crate may dep
 included, and fails on an edge the list doesn't have and on a listed one the crate's source never
 uses. Dev-dependencies are left out, tests being free to reach further. What it costs is a second
 place to edit when an edge is meant.
+
+There are also more crates than the fourteen decided here. `tunebirch-thumbnails` holds the decoded
+cover cache and the palette read from a cover, on Slint's buffers, so that nothing below the UI
+builds with Slint ([ADR 33](0033-artwork-depends-on-slint.md)).

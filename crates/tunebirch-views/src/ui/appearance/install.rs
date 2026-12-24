@@ -9,21 +9,28 @@ use tokio::sync::watch;
 
 use super::repaint::{apply_settings, repaint_from_settings};
 use super::{
-    AppearanceHandles, PersistedAccent, accent_picker, login_start, material_you_sync,
+    PersistedAccent, accent_picker, cover_palette, login_start, material_you_sync,
     read_initial_system_state, seed_theme_registry, system_watcher, theme_picker, window_border,
     window_settings,
 };
 use tunebirch_app::library;
 use tunebirch_app::services::settings::SettingsData;
 use tunebirch_app::state::{AppState, Signal};
+use tunebirch_app::tasks::TaskSpawner;
 use tunebirch_core::error::{AppError, describe};
 use tunebirch_core::themes::SystemColorState;
 use tunebirch_platform::services::platform::desktop;
+use tunebirch_thumbnails::cover_thumbs::CoverThumbs;
 use tunebirch_ui::{AppWindow, MiniPlayer, Settings, Theme};
 
-/// Seeds the cards, paints the palette and wires the pickers, ahead of `hydrate_ui_from_settings`
-/// so the first frame paints the persisted theme.
-pub fn install(ui: &AppWindow, state: &AppState) -> Result<AppearanceHandles, AppError> {
+/// Seeds the cards, paints the palette, wires the pickers and starts the Material You coordinator,
+/// ahead of `hydrate_ui_from_settings` so the first frame paints the persisted theme.
+pub fn install(
+    ui: &AppWindow,
+    state: &AppState,
+    spawner: &TaskSpawner,
+    cover_thumbs: &Arc<CoverThumbs>,
+) -> Result<(), AppError> {
     let settings = library::settings::get_settings(&state.paths)?;
 
     // Synchronously: ahead of the event loop, one D-Bus and file read wants no async plumbing.
@@ -58,7 +65,15 @@ pub fn install(ui: &AppWindow, state: &AppState) -> Result<AppearanceHandles, Ap
     wire_pickers(ui, state, &os_state, &kick, &persisted_accent);
     wire_window_rows(ui, state);
 
-    Ok(AppearanceHandles { os_state, kick, repaint_tx })
+    cover_palette::spawn(
+        spawner,
+        state.clone(),
+        os_state,
+        kick.subscribe(),
+        repaint_tx,
+        cover_thumbs.clone(),
+    );
+    Ok(())
 }
 
 fn spawn_repaint_subscriber(

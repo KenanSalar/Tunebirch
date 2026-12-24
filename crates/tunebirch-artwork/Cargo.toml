@@ -5,7 +5,7 @@ edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
 repository.workspace = true
-description = "Image decode, resize, the artwork store and the thumbnail cache for Tunebirch"
+description = "Image decode, resize and the artwork store for Tunebirch"
 publish = false
 
 [lib]
@@ -13,10 +13,6 @@ doctest = false
 
 [dependencies]
 tunebirch-core = { path = "../tunebirch-core" }
-
-# A refcounted pixel buffer and nothing else — `cover_thumbs` holds `SharedPixelBuffer`s because
-# `slint::Image` is deliberately not `Send`, and builds the handle at the edge.
-slint.workspace = true
 
 image.workspace = true
 fast_image_resize.workspace = true
@@ -26,11 +22,7 @@ blake3.workspace = true
 lofty.workspace = true
 jpeg-decoder.workspace = true
 lru.workspace = true
-material-colors = { workspace = true, features = ["quantize"] }
-color-thief.workspace = true
 parking_lot.workspace = true
-# The decode pool behind `cover_thumbs`.
-rayon.workspace = true
 # The composite's staging file, written then renamed like everything else in the store.
 tempfile.workspace = true
 log.workspace = true

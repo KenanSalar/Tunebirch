@@ -6,6 +6,7 @@ paths:
   - crates/tunebirch-store/src/media/ingest/**/*.rs
   - crates/tunebirch-store/src/media/cue/**/*.rs
   - crates/tunebirch-artwork/src/media/image/**/*.rs
+  - crates/tunebirch-thumbnails/src/**/*.rs
   - crates/tunebirch-core/src/config.rs
   - crates/tunebirch-core/src/utils/audio_ext.rs
   - crates/tunebirch-core/src/utils/fold.rs

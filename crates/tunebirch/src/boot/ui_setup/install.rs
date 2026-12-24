@@ -77,17 +77,8 @@ fn install_shell(
     ui::radio::wire_files(app, state, &views.radio_ui, &notifications);
     ui::callbacks::wire_tags(app, state, &notifications);
 
-    match ui::appearance::install(app, state) {
-        Ok(h) => tasks::material_you::spawn(
-            spawner,
-            state.clone(),
-            h.os_state.clone(),
-            state.sinks.view_model.subscribe(),
-            h.kick.subscribe(),
-            h.repaint_tx.clone(),
-            views.cover_thumbs.clone(),
-        ),
-        Err(e) => log::warn!("appearance::install: {}", describe(&e)),
+    if let Err(e) = ui::appearance::install(app, state, spawner, &views.cover_thumbs) {
+        log::warn!("appearance::install: {}", describe(&e));
     }
 
     hydrate_ui_from_settings(app, state, settings, view_state);

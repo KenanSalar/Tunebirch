@@ -2,7 +2,7 @@ use std::path::Path;
 
 use slint::{Rgb8Pixel, SharedPixelBuffer};
 
-use crate::media::image::material_you::{
+use crate::material_you::{
     SchemeStyle, SeedCache, clamp_to_tone_band, extract_source_rgb_from_rgb8, generate_palette,
     to_tone_capped_chroma,
 };

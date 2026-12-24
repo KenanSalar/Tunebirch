@@ -13,8 +13,8 @@ use crate::ui::landing::spawn_landing;
 use crate::ui::nav_transition;
 use crate::ui::paged_rows::queue_rows::{self, QueueRows};
 use tunebirch_app::state::AppState;
-use tunebirch_artwork::media::image::cover_thumbs::CoverThumbs;
 use tunebirch_core::error::describe;
+use tunebirch_thumbnails::cover_thumbs::CoverThumbs;
 use tunebirch_ui::{AppWindow, Nav, NavEnterFrom, Queue};
 
 /// How long a hidden panel keeps its rows and covers: past its ease out, so they don't vanish

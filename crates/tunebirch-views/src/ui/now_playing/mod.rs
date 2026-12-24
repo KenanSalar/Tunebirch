@@ -18,12 +18,12 @@ use crate::ui::now_playing_artwork::NowPlayingArtwork;
 use crate::ui::undo::UndoWindow;
 use crate::ui::util::item_at;
 use tunebirch_app::state::AppState;
-use tunebirch_artwork::media::image::cover_thumbs::CoverThumbs;
 use tunebirch_core::entities::track::TrackSummary;
 use tunebirch_core::error::describe;
 use tunebirch_core::player::now_playing::SourceId;
 use tunebirch_core::player::view_model::{PlayerViewModel, QueueViewModel};
 use tunebirch_engine::player::engine::state::lock_state;
+use tunebirch_thumbnails::cover_thumbs::CoverThumbs;
 use tunebirch_ui::{AppWindow, MiniLayout, MiniPlayer, Nav, NowPlaying, Player, QueueRow, Theme};
 
 use async_compat::Compat;

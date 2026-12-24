@@ -8,13 +8,14 @@ use async_compat::Compat;
 use slint::{ComponentHandle, Image, Rgb8Pixel, SharedPixelBuffer};
 
 use crate::ui::file_dialog;
-use crate::ui::util::{COVER_SIZE, buffer_from_rgb};
+use crate::ui::util::COVER_SIZE;
 use tunebirch_app::state::AppState;
 use tunebirch_artwork::media::image::image_decode::{
     FilterType, MAX_SOURCE_DIM, decode_capped_to, fit_within, large_decode_guard, resize_rgb8,
     source_pixels,
 };
 use tunebirch_core::entities::tags::ArtworkEdit;
+use tunebirch_thumbnails::cover_thumbs::buffer_from_rgb;
 use tunebirch_ui::{AppWindow, TagEditor};
 
 use super::session::TagSession;

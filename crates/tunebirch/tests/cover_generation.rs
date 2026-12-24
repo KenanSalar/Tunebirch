@@ -148,10 +148,6 @@ fn only_the_named_cover_tiers_are_built() {
         if path.split('/').any(|segment| segment == "tests") {
             continue;
         }
-        // The type's own module, which names its constructors without calling them.
-        if path == "media/image/cover_thumbs.rs" {
-            continue;
-        }
         if code.contains("CoverThumbs::with_config(")
             || code.contains("CoverThumbs::new(")
             || code.contains("CoverThumbs::backed_by(")

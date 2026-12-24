@@ -1,10 +1,10 @@
 //! Material 3 theme: 2 variants (Dark / Light), 8 accents.
 //!
 //! The two variants are generated rather than picked: each is
-//! `media::image::material_you::generate_palette` over the M3 baseline seed `#6750a4` (the Purple
-//! accent's light value) in Tonal Spot, at the colour spec that module pins. So before any artwork
-//! lands, Material You's Tonal Spot paints exactly this. The accents are key colours, which the
-//! spec doesn't define, so they stay as picked.
+//! `tunebirch_thumbnails::material_you::generate_palette` over the M3 baseline seed `#6750a4` (the
+//! Purple accent's light value) in Tonal Spot, at the colour spec that module pins. So before any
+//! artwork lands, Material You's Tonal Spot paints exactly this. The accents are key colours, which
+//! the spec doesn't define, so they stay as picked.
 
 #![expect(
     clippy::unreadable_literal,
@@ -19,7 +19,7 @@ use super::{AccentDef, Palette, ThemeDef, Variant};
 // slots, which are too washed to signal anything at these tones.
 //
 // Exported because the Material You dynamic palette reuses them verbatim
-// (`media::image::material_you::generate_palette`), from another crate. A dynamic
+// (`tunebirch_thumbnails::material_you::generate_palette`). A dynamic
 // scheme has no green or yellow role to map, and deriving one from the album seed
 // puts a moving colour on the three surfaces that need a fixed one — maximize, the
 // success/warning toasts, and the star rating.

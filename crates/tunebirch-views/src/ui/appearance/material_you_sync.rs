@@ -7,10 +7,10 @@ use slint::ComponentHandle;
 
 use tunebirch_app::library;
 use tunebirch_app::state::{AppState, Signal};
-use tunebirch_artwork::media::image::material_you::SchemeStyle;
 use tunebirch_core::error::describe;
 use tunebirch_core::themes::MATERIAL_YOU_ACCENT_ID;
 use tunebirch_core::themes::material3::MATERIAL3;
+use tunebirch_thumbnails::material_you::SchemeStyle;
 use tunebirch_ui::{AppWindow, Settings};
 
 use super::accent_picker::seat_accent;

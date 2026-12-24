@@ -24,9 +24,9 @@ use crate::ui::detail_artwork;
 use crate::ui::paged_rows::track_rows::ListLoads;
 use crate::ui::section_state::{SectionState, impl_section_state_helpers};
 use crate::ui::view_ctx::ViewCtx;
-use tunebirch_artwork::media::image::cover_thumbs::CoverThumbs;
 use tunebirch_core::entities::track::FavoriteStats;
 use tunebirch_core::entities::track_list::MostPlayedTotals;
+use tunebirch_thumbnails::cover_thumbs::CoverThumbs;
 use tunebirch_ui::Favorites;
 
 use rows::Scrolls;

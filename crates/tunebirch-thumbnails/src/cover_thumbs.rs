@@ -19,13 +19,13 @@ use lru::LruCache;
 use parking_lot::Mutex;
 use rayon::prelude::*;
 use slint::{Image, Rgb8Pixel, SharedPixelBuffer};
-use tunebirch_core::config::Paths;
-
-use super::decoded::Decoded;
-use super::image_decode::{
+use tunebirch_artwork::media::image::image_decode::{
     FilterType, MAX_SOURCE_DIM, decode_capped_to, large_decode_guard, resize_rgb8,
     resize_rgb8_image, source_pixels,
 };
+use tunebirch_core::config::Paths;
+
+use crate::decoded::Decoded;
 
 /// The row tier at 1×: just over the now-playing bar's tile, the larger of its two consumers.
 const ROW_THUMB_SIZE: u32 = 48;
@@ -549,8 +549,8 @@ fn decode_thumb_buffer(path: &Path, thumb_size: u32) -> Option<SharedPixelBuffer
     Some(buffer_from_rgb(&thumb))
 }
 
-/// An RGB8 image as the refcounted buffer the cache and `FemtoVG` both take.
-fn buffer_from_rgb(img: &RgbImage) -> SharedPixelBuffer<Rgb8Pixel> {
+/// An RGB8 image as the refcounted buffer every cover cache holds and `FemtoVG` takes.
+pub fn buffer_from_rgb(img: &RgbImage) -> SharedPixelBuffer<Rgb8Pixel> {
     let (w, h) = img.dimensions();
     let mut buf = SharedPixelBuffer::<Rgb8Pixel>::new(w, h);
     buf.make_mut_bytes().copy_from_slice(img.as_raw());

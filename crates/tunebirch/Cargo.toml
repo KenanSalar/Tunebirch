@@ -95,7 +95,7 @@ tunebirch-ui = { path = "../tunebirch-ui" }
 # The UI layer, whose `ui` module is what `boot/` wires.
 tunebirch-views = { path = "../tunebirch-views" }
 tunebirch-core = { path = "../tunebirch-core" }
-tunebirch-artwork = { path = "../tunebirch-artwork" }
+tunebirch-thumbnails = { path = "../tunebirch-thumbnails" }
 tunebirch-platform = { path = "../tunebirch-platform" }
 tunebirch-engine = { path = "../tunebirch-engine" }
 tunebirch-store = { path = "../tunebirch-store" }
@@ -125,6 +125,8 @@ tunebirch-testkit = { path = "../tunebirch-testkit" }
 # thing in this package that reaches below `tunebirch-engine`.
 tunebirch-audio = { path = "../tunebirch-audio" }
 tunebirch-playback = { path = "../tunebirch-playback" }
+# `tests/cross_tier.rs` holds every tier's decode size under the store's cap.
+tunebirch-artwork = { path = "../tunebirch-artwork" }
 tempfile.workspace = true
 # The rules pin asks whether each `.claude/rules` `paths:` entry still matches anything, and half
 # of them are globs. Hand-rolling `**` inside the one test that exists to catch silent drift is

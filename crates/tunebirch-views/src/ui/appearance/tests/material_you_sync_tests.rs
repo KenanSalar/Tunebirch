@@ -1,5 +1,5 @@
-use tunebirch_artwork::media::image::material_you::SchemeStyle;
 use tunebirch_core::themes::MATERIAL_YOU_ACCENT_ID;
+use tunebirch_thumbnails::material_you::SchemeStyle;
 
 use super::{AccentChange, accent_change};
 

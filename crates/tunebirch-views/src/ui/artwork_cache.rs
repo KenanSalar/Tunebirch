@@ -18,11 +18,12 @@ use parking_lot::Mutex;
 use slint::{Rgb8Pixel, SharedPixelBuffer};
 
 use crate::ui::backdrop::BackdropSample;
-use crate::ui::util::{BLUR_TARGET, COVER_SIZE, buffer_from_rgb};
-use tunebirch_artwork::media::image::decoded::Decoded;
+use crate::ui::util::{BLUR_TARGET, COVER_SIZE};
 use tunebirch_artwork::media::image::image_decode::{
     FilterType, MAX_SOURCE_DIM, decode_capped_to, fit_within, resize_rgb8,
 };
+use tunebirch_thumbnails::cover_thumbs::buffer_from_rgb;
+use tunebirch_thumbnails::decoded::Decoded;
 
 /// The blurred half's shape: [`BLUR_TARGET`] wide by `height`, softened at `sigma`. A tier holds it
 /// as an `Option`, `None` under the aurora, where building a blur is the cost the setting avoids.

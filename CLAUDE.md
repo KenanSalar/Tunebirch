@@ -60,7 +60,7 @@ cargo llvm-cov --workspace --html          # coverage → target/llvm-cov/html/
 - **A write transaction opens only in `tunebirch-store`**, each unit of work a store function taking
   plain data, every query that takes a transaction `pub(crate)`.
 - **`tasks/` names no `ui::*` and no Slint**, its manifest holding both; a task that needs the UI
-  takes it from its caller.
+  takes it from its caller, and one that reads a thumbnail lives in `tunebirch-views`.
 - **An engine or cover cache that raises a toast, counts a play or reports a missing file** goes
   through `tunebirch-core`'s `utils` bridges (`toast`, `play_counts`, `missing_artwork`).
 - **No Rust or `.slint` file under `crates/` runs past 800 lines** (`tests/` excepted): split by

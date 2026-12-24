@@ -12,30 +12,29 @@ use parking_lot::RwLock;
 use tokio::sync::watch;
 use tokio_util::sync::CancellationToken;
 
-use crate::library;
-use crate::state::AppState;
-use crate::tasks::TaskSpawner;
-use tunebirch_artwork::media::image::cover_thumbs::CoverThumbs;
-use tunebirch_artwork::media::image::material_you::{
-    SchemeStyle, SeedCache, extract_source_rgb_from_rgb8, generate_palette,
-};
+use tunebirch_app::library;
+use tunebirch_app::state::AppState;
+use tunebirch_app::tasks::TaskSpawner;
 use tunebirch_core::config::Paths;
 use tunebirch_core::error::describe;
 use tunebirch_core::player::view_model::PlayerViewModel;
 use tunebirch_core::themes::material3::MATERIAL3;
 use tunebirch_core::themes::{Palette, SystemColorState};
+use tunebirch_thumbnails::cover_thumbs::CoverThumbs;
+use tunebirch_thumbnails::material_you::{
+    SchemeStyle, SeedCache, extract_source_rgb_from_rgb8, generate_palette,
+};
 
-/// `repaint_tx` carries each snapshot to `ui::appearance::install`'s subscriber, `tasks/` naming no
-/// `ui::*`.
-pub fn spawn(
+/// `repaint_tx` carries each snapshot to [`fn@super::install`]'s subscriber on the UI thread.
+pub(super) fn spawn(
     spawner: &TaskSpawner,
     state: AppState,
     os_state: Arc<RwLock<SystemColorState>>,
-    view_model_rx: watch::Receiver<Option<PlayerViewModel>>,
     kick_rx: watch::Receiver<u64>,
     repaint_tx: watch::Sender<SystemColorState>,
     cover_thumbs: Arc<CoverThumbs>,
 ) {
+    let view_model_rx = state.sinks.view_model.subscribe();
     spawner.spawn_cancellable(move |shutdown| {
         run(state, os_state, view_model_rx, kick_rx, repaint_tx, cover_thumbs, shutdown)
     });
@@ -252,5 +251,5 @@ impl Coordinator {
 }
 
 #[cfg(test)]
-#[path = "tests/material_you_tests.rs"]
+#[path = "tests/cover_palette_tests.rs"]
 mod tests;

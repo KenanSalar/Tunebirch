@@ -18,6 +18,7 @@ doctest = false
 [dependencies]
 tunebirch-core = { path = "../tunebirch-core" }
 tunebirch-artwork = { path = "../tunebirch-artwork" }
+tunebirch-thumbnails = { path = "../tunebirch-thumbnails" }
 tunebirch-platform = { path = "../tunebirch-platform" }
 tunebirch-playback = { path = "../tunebirch-playback" }
 tunebirch-engine = { path = "../tunebirch-engine" }

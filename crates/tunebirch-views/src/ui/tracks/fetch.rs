@@ -11,10 +11,10 @@ use crate::ui::paged_rows::track_rows::{self, ListLoads, ListQuery, PagedTrackLi
 use crate::ui::paged_rows::unfiltered_total;
 use tunebirch_app::library;
 use tunebirch_app::state::AppState;
-use tunebirch_artwork::media::image::cover_thumbs::CoverThumbs;
 use tunebirch_core::entities::track_list::{SortDir, TrackListScope, TrackOrder};
 use tunebirch_core::error::AppResult;
 use tunebirch_core::utils::needle::{Needle, fold_needle};
+use tunebirch_thumbnails::cover_thumbs::CoverThumbs;
 use tunebirch_ui::Tracks;
 
 /// The sort and the filter a load runs under, as the `Tracks` global spells them.

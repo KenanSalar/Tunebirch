@@ -23,7 +23,7 @@ use tunebirch_views::ui::track_sort::TrackSortFields;
 #[test]
 fn every_cover_tier_decodes_within_the_store_cap() {
     use tunebirch_artwork::media::image::artwork::STORE_MAX_DIM;
-    use tunebirch_artwork::media::image::cover_thumbs::row_cover_size;
+    use tunebirch_thumbnails::cover_thumbs::row_cover_size;
     use tunebirch_views::ui::grid_prewarm::{GRID_COVER_FALLBACK, cover_size};
     use tunebirch_views::ui::util::COVER_SIZE;
 

@@ -10,8 +10,8 @@ use std::sync::Arc;
 use slint::ComponentHandle;
 
 use crate::ui::grid_prewarm;
-use tunebirch_artwork::media::image::cover_thumbs::CoverThumbs;
 use tunebirch_core::config::Paths;
+use tunebirch_thumbnails::cover_thumbs::CoverThumbs;
 use tunebirch_ui::{AppWindow, Radio};
 
 use super::RadioUi;

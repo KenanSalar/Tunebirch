@@ -1,12 +1,12 @@
 # Plan: tighter crate boundaries
 
-Status: Phases 1 to 4 are done, Phase 5 is next. Each phase is ticked here in its own change.
+Status: Phases 1 to 5 are done, Phase 6 is next. Each phase is ticked here in its own change.
 
 - [x] Phase 1: banned calls, held by Clippy
 - [x] Phase 2: the crate graph and the player's lock rule
 - [x] Phase 3: online clients handed out behind their switch
 - [x] Phase 4: the player's vocabulary in `tunebirch-core`
-- [ ] Phase 5: `tunebirch-thumbnails`, and a backend without Slint
+- [x] Phase 5: `tunebirch-thumbnails`, and a backend without Slint
 - [ ] Phase 6: `tunebirch-media`, and a database only its own crate can open
 - [ ] Phase 7: `tunebirch-updater`
 - [ ] Phase 8: `tunebirch-lyrics`

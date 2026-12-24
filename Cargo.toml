@@ -191,7 +191,7 @@ fast_image_resize = { version = "6.2.0", features = ["image"] }
 # IDCTs by coefficient content, not by request). Every tier draws a cover far smaller
 # than the store holds; `image_decode::decode_capped_to` falls back to `image`.
 jpeg-decoder = "0.3.2"
-# Material 3 dynamic colour. `quantize` is turned on by tunebirch-artwork alone, the one
+# Material 3 dynamic colour. `quantize` is turned on by tunebirch-thumbnails alone, the one
 # crate that picks a seed from pixels; `serde` and `libm` stay off.
 material-colors = "0.5.0"
 # The backdrop's quantizer, beside rather than instead of the one above: median-cut

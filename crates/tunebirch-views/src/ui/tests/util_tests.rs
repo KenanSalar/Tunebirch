@@ -71,17 +71,6 @@ fn the_hero_band_stays_landscape_and_lighter_than_now_playing() {
     assert!(band.sigma < BLUR_SIGMA, "band wash {} is not lighter than {BLUR_SIGMA}", band.sigma);
 }
 
-#[test]
-fn buffer_from_rgb_round_trips_dimensions_and_bytes() {
-    use image::{ImageBuffer, Rgb};
-    let mut img = ImageBuffer::from_pixel(3, 2, Rgb([1u8, 2, 3]));
-    img.put_pixel(2, 1, Rgb([9, 8, 7]));
-    let buf = buffer_from_rgb(&img);
-    assert_eq!(buf.width(), 3);
-    assert_eq!(buf.height(), 2);
-    assert_eq!(buf.as_bytes(), img.as_raw().as_slice());
-}
-
 /// An album's tracks repeat its artist, album, genre and cover on every row, and one buffer per
 /// text is the saving the pool is for.
 #[test]
