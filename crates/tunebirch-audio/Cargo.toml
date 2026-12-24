@@ -12,7 +12,7 @@ publish = false
 doctest = false
 
 # No `cpal`. Everything under the DSP chain is `tunebirch-playback`'s, and `workspace_shape.rs`
-# fails if this manifest declares it.
+# fails if any but a dev table declares it.
 [dependencies]
 tunebirch-core = { path = "../tunebirch-core" }
 # The HTTP primitives the live trio and HLS take: `is_http`, `is_http_url`, and `get_capped` and

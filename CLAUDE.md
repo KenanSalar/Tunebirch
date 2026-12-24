@@ -51,9 +51,9 @@ cargo llvm-cov --workspace --html          # coverage → target/llvm-cov/html/
 
 ### Crates and layering
 
-- **No crate re-exports another member's items**, generated Slint types included
-  (`tunebirch_ui::AppWindow`). Every member carries `[lints] workspace = true`, sits directly under
-  `crates/`, and declares what `GRAPH` and `OUTSIDE_CRATES` list (`workspace_shape.rs`; ADRs why).
+- **No crate re-exports another member's items**, generated Slint types (`tunebirch_ui::AppWindow`)
+  included. Every member carries `[lints] workspace = true`, sits directly under `crates/` and
+  takes members by `GRAPH` and boundary crates by `OUTSIDE_CRATES` (`workspace_shape.rs`; ADRs why).
 - **The UI reaches the database only through `tunebirch-app`'s `library/`, the HTTP client never**:
   `tunebirch-views`' manifest names neither `tunebirch-store` nor `tunebirch-net`, and `AppState`
   keeps its client `pub(crate)`. A returned type views can't name goes in `tunebirch-core`.
@@ -77,7 +77,7 @@ cargo llvm-cov --workspace --html          # coverage → target/llvm-cov/html/
   `read_capped`** (`clippy.toml`), the updater's download to a file excepted.
 - **An image decodes and resizes through `image_decode`'s primitives**, the tray icon we ship
   excepted (`clippy.toml`).
-- **Only `services::platform::allocator` names `libc`**, `OUTSIDE_CRATES` holding it to that crate,
+- **Only `services::platform::allocator` names `libc`**, held to its crate by `OUTSIDE_CRATES`,
   **and only `ui::file_dialog::parented` names `rfd`**, every dialog through it (`clippy.toml`).
 - **`open::that_detached`, never `open::that`**, which waits on the launcher (`clippy.toml`).
 - **`utils::exe::current_exe`, never `std::env::current_exe()`**, for a path you execute, install

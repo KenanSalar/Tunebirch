@@ -1,12 +1,13 @@
 //! The workspace's own shape, in the parts nothing else is looking at.
 //!
-//! Five properties the split rests on and no compile can answer: each crate depends on the members
-//! [`GRAPH`] lists for it, an outside crate in [`OUTSIDE_CRATES`] is declared only by the members
-//! beside it, no member re-exports another, every member sits under the lint table, and every one
-//! sits where the corpus walks can reach it. Each is violable from a single line in a `lib.rs` or a
-//! `Cargo.toml`, and breaking any of them costs nothing and shows up nowhere: a new edge that
-//! closes no cycle compiles, so do a re-export and a member without `[lints]`, and a member outside
-//! `crates/` takes every walk in `crates/tunebirch/tests/` out of its own source.
+//! Five properties the split rests on and no compile can answer: dev-dependencies aside, each crate
+//! depends on the members [`GRAPH`] lists for it and an outside crate in [`OUTSIDE_CRATES`] is
+//! declared only by the members beside it, no member re-exports another, every member sits under
+//! the lint table, and every one sits where the corpus walks can reach it. Each is violable from a
+//! single line in a `lib.rs` or a `Cargo.toml`, and breaking any of them costs nothing and shows up
+//! nowhere: a new edge that closes no cycle compiles, so do a re-export and a member without
+//! `[lints]`, and a member outside `crates/` takes every walk in `crates/tunebirch/tests/` out of
+//! its own source.
 //!
 //! `clippy.toml`'s bans are checked here too, each having to name a crate that exists.
 
@@ -237,12 +238,14 @@ fn every_edge_in_the_graph_is_used() {
     );
 }
 
-/// Whether `code` names `krate` at the head of a path. Further along one it is a module of ours, as
-/// in `super::alsa::Card`.
+/// Whether `code` names `krate` at the head of a path, rooted or not. Further along one it is a
+/// module of ours, as in `super::alsa::Card`.
 fn names_crate(code: &str, krate: &str) -> bool {
     let path = format!("{}::", krate.replace('-', "_"));
     code.match_indices(&path).any(|(at, _)| {
-        !code[..at].ends_with(|c: char| c.is_alphanumeric() || matches!(c, '_' | ':'))
+        let before = &code[..at];
+        let before = before.strip_suffix("::").unwrap_or(before);
+        !before.ends_with(|c: char| c.is_alphanumeric() || c == '_')
     })
 }
 
