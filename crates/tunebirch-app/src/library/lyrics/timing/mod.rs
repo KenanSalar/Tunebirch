@@ -41,7 +41,7 @@ impl OpenDraft {
     }
 
     /// Opens on `local`, `kept` baked into its times where it was set on this sheet. Refused where
-    /// [`Draft::new`] refuses.
+    /// [`sheet::shifted`] or [`Draft::new`] refuses.
     fn opened_on(local: LocalText, kept: Option<KeptNudge>) -> Result<Self, AppError> {
         let source = local.home.source();
         let on_disk = TextPrint::of(&local.text);

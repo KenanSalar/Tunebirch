@@ -223,7 +223,7 @@ Files: none in this repository -- linked from crates.io at build time.
 
 uroman
 ------
-Version 0.7.0, by fulm-o, after the uroman project.
+Version 0.7.1, by fulm-o, after the uroman project.
 https://github.com/stellanomia/uroman-rs
 
 Licensed under the Apache License, Version 2.0 -- full text in Apache-2.0.txt,

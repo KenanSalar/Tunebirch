@@ -1,5 +1,5 @@
 //! Lyrics for the playing track, and the one door onto them: which text answers and where one is
-//! written back. What a text says is `tunebirch-lyrics`' to read, which can reach none of this.
+//! written back. What a text says is `tunebirch-lyrics`' to read.
 //!
 //! A sidecar, the lyrics tag, a store of past directory answers and the directory itself resolve
 //! through [`for_track`], so each switch has one place to guard: the feature's in front of all

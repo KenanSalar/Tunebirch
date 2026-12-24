@@ -55,4 +55,4 @@ can open one. `tunebirch-updater` holds what checks for, downloads, verifies and
 so the code that replaces the running binary can't reach the library, its database or the settings.
 `tunebirch-lyrics` holds what reads and rewrites a lyric sheet, romanizes it and edits its times. Its
 text comes from tags and uploads anyone could have written, and it depends on `tunebirch-core` alone,
-so a parser handed one can't reach the app state, the database or the network.
+so a parser handed such text can't reach the app state, the database or the network.
