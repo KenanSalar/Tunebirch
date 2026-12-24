@@ -5,7 +5,7 @@ use tunebirch_core::error::{AppError, describe};
 use tunebirch_core::utils::play_counts::{PlayCountEvent, try_send};
 
 use super::backend::PlayerBackend;
-use super::event_sink::PlayerSinks;
+use super::sinks::PlayerSinks;
 use super::state::{
     AwaitedStart, PlayerAction, PlayerState, PlayerStateHandle, lock_state, stop_end_of_queue,
     with_state_emit,

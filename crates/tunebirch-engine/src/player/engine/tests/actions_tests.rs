@@ -5,8 +5,8 @@ use tokio::sync::watch;
 
 use crate::player::engine::actions::{emit_and_execute, execute_actions, start_awaited};
 use crate::player::engine::backend::{PlayerBackend, TrackStart};
-use crate::player::engine::event_sink::PlayerSinks;
 use crate::player::engine::fixtures::{test_start, whole_file};
+use crate::player::engine::sinks::PlayerSinks;
 use crate::player::engine::state::{
     AwaitedStart, PlayerAction, PlayerState, PlayerStateHandle, lock_state, with_state_emit,
 };

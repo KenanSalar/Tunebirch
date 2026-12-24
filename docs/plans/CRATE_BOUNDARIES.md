@@ -153,7 +153,7 @@ Paths are under `crates/` unless they start at the root.
 | `tunebirch-core/src/player/events.rs` (new) | `PlayerEvent`, `EventSink`, `MediaControlsSync` |
 | `tunebirch-core/src/player/levels.rs` (new) | the volume and speed bounds, the volume conversion both ways |
 | `tunebirch-core/src/player/fixtures.rs` (new) | `test_track`, `test_station`, `test_view_model`, `#[doc(hidden)]` as the engine's are |
-| `tunebirch-engine/src/player/engine/{types,event_sink,fixtures,state/view_model}.rs` | what's left: `PlaybackSource`, the persisted queue, `PlayerSinks`, the queue fixtures, building a view model from the state. `now_playing.rs` empties and goes |
+| `tunebirch-engine/src/player/engine/{types,sinks,fixtures,state/view_model}.rs` | what's left: `PlaybackSource`, the persisted queue, `PlayerSinks`, the queue fixtures, building a view model from the state. `sinks.rs` is `event_sink.rs` renamed, and `now_playing.rs` empties and goes |
 | `tunebirch-thumbnails/` (new) | the decoded cover cache and the palette read from a cover, on Slint's pixel buffers |
 | `tunebirch-artwork/` | decoding, resizing, storing and sweeping covers, with no toolkit |
 | `tunebirch-views/src/ui/appearance/cover_palette.rs` (from `tasks/material_you.rs`) | the task that turns the playing cover into a palette |

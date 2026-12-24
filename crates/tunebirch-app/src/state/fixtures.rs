@@ -27,7 +27,7 @@ use tunebirch_core::config::Paths;
 use tunebirch_core::error::AppError;
 use tunebirch_core::utils::online_switch::OnlineSwitch;
 use tunebirch_engine::player::engine::backend::PlaybackEngine;
-use tunebirch_engine::player::engine::event_sink::PlayerSinks;
+use tunebirch_engine::player::engine::sinks::PlayerSinks;
 use tunebirch_engine::player::engine::state::PlayerStateHandle;
 use tunebirch_playback::player::playback::decks::DECK_COUNT;
 use tunebirch_playback::player::playback::output::mixer;

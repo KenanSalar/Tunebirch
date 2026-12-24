@@ -5,7 +5,7 @@
 use std::sync::Arc;
 
 use super::{PlayerStateHandle, lock_state, with_state_emit};
-use crate::player::engine::event_sink::PlayerSinks;
+use crate::player::engine::sinks::PlayerSinks;
 use tunebirch_core::entities::track::TrackSummary;
 
 /// Applies a list-row edit (a heart, the stars) to the playing track where it is one of `ids`,

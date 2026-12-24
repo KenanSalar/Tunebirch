@@ -2,9 +2,9 @@ use std::sync::Arc;
 use std::sync::atomic::{AtomicU8, Ordering};
 use std::sync::{MutexGuard, TryLockError};
 
-use super::event_sink::PlayerSinks;
 use super::queue::{ClearedQueue, QueueCut, QueueEntry, QueueState};
 use super::queue_window::TrackWindow;
+use super::sinks::PlayerSinks;
 use super::types::PlaybackSource;
 use transport::SeatedStart;
 use tunebirch_core::entities::track::TrackSummary;

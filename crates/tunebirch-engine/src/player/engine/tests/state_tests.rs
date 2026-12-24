@@ -927,7 +927,7 @@ fn crossfade_is_dropped_when_a_seek_landed_since_the_decision() {
 fn seated_records_refresh_the_playing_track_and_the_window_and_republish() {
     use tokio::sync::watch;
 
-    use crate::player::engine::event_sink::PlayerSinks;
+    use crate::player::engine::sinks::PlayerSinks;
 
     let handle = PlayerStateHandle::default();
     let (vm_tx, mut vm_rx) = watch::channel(None);
@@ -983,7 +983,7 @@ fn seated_records_refresh_the_playing_track_and_the_window_and_republish() {
 fn every_emit_publishes_a_newer_position_stamp() {
     use tokio::sync::watch;
 
-    use crate::player::engine::event_sink::PlayerSinks;
+    use crate::player::engine::sinks::PlayerSinks;
 
     let handle = PlayerStateHandle::default();
     let (vm_tx, vm_rx) = watch::channel(None);
@@ -2419,13 +2419,13 @@ fn a_library_tick_asks_for_the_playing_track_a_cleared_queue_no_longer_names() {
 /// A handle playing track 1 off a one-track queue, its sinks, and a receiver on its view model.
 fn emitting_track_one() -> (
     PlayerStateHandle,
-    crate::player::engine::event_sink::PlayerSinks,
+    crate::player::engine::sinks::PlayerSinks,
     tokio::sync::watch::Receiver<Option<PlayerViewModel>>,
 ) {
     let (view_model, published) = tokio::sync::watch::channel(None);
     let (queue, _) = tokio::sync::watch::channel(None);
     let (awaited_start, _) = tokio::sync::watch::channel(None);
-    let sinks = crate::player::engine::event_sink::PlayerSinks {
+    let sinks = crate::player::engine::sinks::PlayerSinks {
         view_model,
         queue,
         media_controls: None,

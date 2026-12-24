@@ -6,7 +6,7 @@ use super::now_playing::RadioNowPlaying;
 use super::status::{PlaybackStatus, RepeatMode};
 use crate::entities::track::TrackSummary;
 
-/// The 500 ms position tick, on its own channel so a tick doesn't republish the view model.
+/// The position tick, on its own channel so a tick doesn't republish the view model.
 #[derive(Debug, Clone)]
 pub struct PositionTick {
     pub position_ms: u64,

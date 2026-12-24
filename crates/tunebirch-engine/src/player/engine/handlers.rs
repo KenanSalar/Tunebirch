@@ -9,9 +9,9 @@ use tokio_util::task::TaskTracker;
 
 use super::actions::emit_and_execute;
 use super::backend::{DeckClock, PlaybackCheck, PlaybackEngine};
-use super::event_sink::PlayerSinks;
 use super::signal_path::{SignalPath, Transport};
 use super::silence_scan::SilenceScan;
+use super::sinks::PlayerSinks;
 use super::state::{
     PlayerState, PlayerStateHandle, ReleaseDecision, StagedTrack, lock_state, with_state_emit,
 };
@@ -318,7 +318,6 @@ fn reconcile_live_stream(
 
     with_state_emit(player_state, sinks, |state| {
         if let Some(radio) = state.station_mut() {
-            // The one in-flight mutation, so the copy-on-write lands here, once a song.
             let radio = std::sync::Arc::make_mut(radio);
             radio.buffering = buffering;
             if let Some(title) = title {

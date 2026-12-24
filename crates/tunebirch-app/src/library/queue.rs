@@ -9,10 +9,10 @@ use tunebirch_core::error::{AppError, AppResult};
 use tunebirch_core::player::now_playing::RadioNowPlaying;
 use tunebirch_core::player::status::RepeatMode;
 use tunebirch_engine::player::engine::actions::emit_and_execute;
-use tunebirch_engine::player::engine::event_sink::PlayerSinks;
 use tunebirch_engine::player::engine::queue::{
     ClearedQueue, QueueCut, QueueEntry, QueueState, current_index_from_i32,
 };
+use tunebirch_engine::player::engine::sinks::PlayerSinks;
 use tunebirch_engine::player::engine::state::{
     PlayerAction, PlayerState, PlayerStateHandle, ReplacedQueue, lock_state, restore_queue,
     restore_station, with_state_emit,

@@ -8,7 +8,7 @@ use crate::state::{AppState, Signal};
 use tunebirch_core::entities::track;
 use tunebirch_core::error::{AppError, describe};
 use tunebirch_core::utils::toast::{self, ToastKind};
-use tunebirch_engine::player::engine::event_sink::PlayerSinks;
+use tunebirch_engine::player::engine::sinks::PlayerSinks;
 use tunebirch_engine::player::engine::state::{
     PlayerStateHandle, lock_state, sync_current_track_if_in, with_state_emit,
 };

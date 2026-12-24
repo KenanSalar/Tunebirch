@@ -187,8 +187,6 @@ fn the_station_wins_when_both_halves_are_set() {
     );
 }
 
-// ---- what a stored station looks like to the player ----
-
 /// A directory station carrying no overrides. The `local_*` columns are what each case sets.
 fn directory_station() -> RadioStation {
     RadioStation {
@@ -260,9 +258,9 @@ fn a_station_with_no_codec_carries_none_rather_than_an_empty_one() {
     assert_eq!(RadioNowPlaying::from(&station).codec, None);
 }
 
-/// The identity and playback fields, which is the half a transposition would silently swap: the
-/// stream URL and the logo path are both `Option<String>`-ish strings that render nowhere near
-/// each other, and `live_title` and `buffering` describe a stream nobody has opened yet.
+/// The identity and playback fields, where a transposition compiles: the name and the stream URL
+/// share a type, as the bitrate and the play count do. `live_title` and `buffering` describe a
+/// stream nobody has opened yet.
 #[test]
 fn a_freshly_tuned_station_carries_the_row_and_no_stream_state() {
     let playing = RadioNowPlaying::from(&directory_station());

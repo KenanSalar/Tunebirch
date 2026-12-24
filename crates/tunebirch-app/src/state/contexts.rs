@@ -10,7 +10,7 @@ use std::sync::{Arc, OnceLock};
 use tunebirch_core::config::Paths;
 use tunebirch_core::utils::online_switch::{OnlineSwitch, Radio};
 use tunebirch_engine::player::engine::backend::PlaybackEngine;
-use tunebirch_engine::player::engine::event_sink::PlayerSinks;
+use tunebirch_engine::player::engine::sinks::PlayerSinks;
 use tunebirch_engine::player::engine::state::{PlayerAction, PlayerState, PlayerStateHandle};
 use tunebirch_store::database::DbPool;
 

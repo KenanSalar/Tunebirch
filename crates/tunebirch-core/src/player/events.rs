@@ -1,7 +1,7 @@
 use super::status::RepeatMode;
 use super::view_model::PlayerViewModel;
 
-/// Events that come *from* OS media controls (MPRIS, SMTC, `MediaPlayer`) into the player.
+/// Transport commands into the player, from the OS media controls and the tray.
 #[derive(Debug, Clone)]
 pub enum PlayerEvent {
     Play,

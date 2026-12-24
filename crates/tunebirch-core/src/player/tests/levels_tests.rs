@@ -1,9 +1,6 @@
 use super::*;
 
-/// souvlaki states that a host may send a value outside `[0, 1]`, so the clamp is the whole of
-/// what stands between an OS panel and a volume of 200. Half a percent is the other half:
-/// rounding is what makes the quietest step reachable, where a truncating cast needs a full
-/// percent before anything moves.
+/// The top end pins the clamp; half a percent pins rounding against a truncating cast.
 #[test]
 fn the_volume_scale_clamps_its_input_and_rounds_its_output() {
     assert_eq!(amplitude_to_volume(-0.5), 0, "below the floor");

@@ -375,7 +375,7 @@ fn spawn_state_subscriber_linux(spawner: &TaskSpawner, state: &AppState, tray: t
 
 /// On the UI thread, the `tray-icon` handle being `!Send`; `install` spawns it from there.
 #[cfg(any(target_os = "windows", target_os = "macos"))]
-fn spawn_state_subscriber_local(sinks: &tunebirch_engine::player::engine::event_sink::PlayerSinks) {
+fn spawn_state_subscriber_local(sinks: &tunebirch_engine::player::engine::sinks::PlayerSinks) {
     let mut rx = sinks.view_model.subscribe();
     let res = slint::spawn_local(async_compat::Compat::new(async move {
         let mut last = snapshot_from_vm(rx.borrow_and_update().as_ref());

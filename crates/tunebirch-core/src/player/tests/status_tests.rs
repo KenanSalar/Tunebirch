@@ -20,7 +20,7 @@ fn playback_status_equality() {
     assert_ne!(PlaybackStatus::Stopped, PlaybackStatus::Loading);
 }
 
-/// Both enums reach the view model the same way, as whatever `as_str` returns, so each takes the
+/// Both enums reach Slint the same way, as whatever `as_str` returns, so each takes the
 /// same case. `crates/tunebirch/tests/view_model_strings.rs` holds the other half: that the sheet
 /// compares against these strings and not some others.
 #[test]

@@ -17,7 +17,7 @@ use tunebirch_core::entities::track::TrackSummary;
 use tunebirch_core::player::now_playing::RadioNowPlaying;
 use tunebirch_core::player::status::PlaybackStatus;
 use tunebirch_core::player::view_model::{PlayerViewModel, PositionTick, QueueViewModel};
-use tunebirch_engine::player::engine::event_sink::PlayerSinks;
+use tunebirch_engine::player::engine::sinks::PlayerSinks;
 use tunebirch_ui::{AppWindow, Player, PlayerVm, QueueVm, RadioVm, TrackSummaryRow};
 
 /// How near a reported position has to land to a held seek target to release it. The seek's own

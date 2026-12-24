@@ -15,8 +15,8 @@ use crate::entities::radio::RadioStation;
 /// fields, which every surface would have to learn to disbelieve. `station_id` is `0` for a
 /// station only browsed to.
 ///
-/// Behind an `Arc` for `current_track`'s reason, cloned into the view model on every emit; its
-/// two in-place writers pay one clone a song through `Arc::make_mut`.
+/// Behind an `Arc` as `current_track` is, the view model cloning it on every emit. An in-place
+/// write goes through `Arc::make_mut`.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct RadioNowPlaying {
     pub station_id: i64,
@@ -35,7 +35,7 @@ pub struct RadioNowPlaying {
     // What the Now Playing surfaces state about the station, carried from the row in hand at the
     // tune and read through `RadioStation`'s accessors, so the bar and the station's page agree.
     pub country: Option<String>,
-    /// The directory's comma-separated list, verbatim; the UI trims and joins it.
+    /// Comma-separated, the user's list over the directory's; the UI trims and joins it.
     pub tags: Option<String>,
     pub homepage: Option<String>,
     pub codec: Option<String>,

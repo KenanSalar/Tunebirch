@@ -35,8 +35,8 @@ use tunebirch_core::utils::online_switch::{
 use tunebirch_core::utils::self_writes::SelfWrites;
 use tunebirch_core::utils::shared_flag::SharedFlag;
 use tunebirch_engine::player::engine::backend::{OutputChoice, PlaybackEngine};
-use tunebirch_engine::player::engine::event_sink::PlayerSinks;
 use tunebirch_engine::player::engine::signal_path::SignalPath;
+use tunebirch_engine::player::engine::sinks::PlayerSinks;
 use tunebirch_engine::player::engine::state::{PlayerStateHandle, lock_state};
 use tunebirch_integrations::services::integrations::discord::DiscordPresenceService;
 use tunebirch_integrations::services::integrations::media_controls::{self, MediaControlsHandle};

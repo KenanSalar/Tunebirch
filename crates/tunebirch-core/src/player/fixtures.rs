@@ -9,8 +9,7 @@ use super::view_model::PlayerViewModel;
 use crate::entities::loudness::GainOrigin;
 use crate::entities::track::TrackSummary;
 
-/// A station with only what the transport tests assert on. The display facts stay empty, nothing
-/// below the UI reading them.
+/// A station with only what the transport tests assert on, the display facts left empty.
 pub fn test_station(name: &str) -> Arc<RadioNowPlaying> {
     Arc::new(RadioNowPlaying {
         station_id: 42,
