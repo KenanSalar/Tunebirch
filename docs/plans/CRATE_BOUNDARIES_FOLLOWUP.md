@@ -1,8 +1,8 @@
 # Plan: tighter crate boundaries, the follow-up
 
-Status: proposed, nothing started. Each phase is ticked here in its own change.
+Status: Phase 1 done, Phase 2 next. Each phase is ticked here in its own change.
 
-- [ ] Phase 1: the player, read from above and driven only below
+- [x] Phase 1: the player, read from above and driven only below
 - [ ] Phase 2: the network client, kept inside `tunebirch-app`
 - [ ] Phase 3: the outside crates in the graph test
 - [ ] Phase 4: the edges one call or three types hold

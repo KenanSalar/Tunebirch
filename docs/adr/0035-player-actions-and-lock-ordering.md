@@ -51,3 +51,9 @@ persistence stays off the action list.
 **Amendment, 2026-12-24:** two functions pair the halves, not one. `start_awaited` runs a start that
 had to wait for its track's record, and holds the same execution lock across both. Running a bare
 action list is private to the engine, so no other crate can pair the halves by hand.
+
+Outside the engine the state is also read-only: `lock_state` hands out a guard nothing can be
+written through, and a change goes through a call of the engine's that publishes what it moved.
+Above `tunebirch-app` not even those calls can be made, `AppState` keeping the engine, the state and
+the channels to itself. What it costs is a method on `AppState` for each new thing a view wants to
+read off the player.

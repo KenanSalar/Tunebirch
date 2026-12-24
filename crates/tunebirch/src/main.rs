@@ -135,7 +135,7 @@ fn main() -> AppResult<()> {
 
     // Before `process::exit(0)` skips destructors: an exclusive claim hands the device back with
     // the volume it had, rather than leaving it at ours.
-    state.engine.close_output();
+    state.close_output();
 
     // Likewise, or `tray-icon` ghosts in the Windows notification area. On the main thread, the
     // Win/mac handle being `!Send`; Linux's drops with its subscriber task.

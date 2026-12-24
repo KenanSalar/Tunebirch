@@ -97,8 +97,7 @@ tunebirch-views = { path = "../tunebirch-views" }
 tunebirch-core = { path = "../tunebirch-core" }
 tunebirch-thumbnails = { path = "../tunebirch-thumbnails" }
 tunebirch-platform = { path = "../tunebirch-platform" }
-tunebirch-engine = { path = "../tunebirch-engine" }
-tunebirch-store = { path = "../tunebirch-store" }
+tunebirch-store ={ path = "../tunebirch-store" }
 tunebirch-integrations = { path = "../tunebirch-integrations" }
 tunebirch-updater = { path = "../tunebirch-updater" }
 tunebirch-app = { path = "../tunebirch-app" }
@@ -122,8 +121,9 @@ winresource.workspace = true
 [dev-dependencies]
 tokio = { workspace = true, features = ["test-util"] }
 tunebirch-testkit = { path = "../tunebirch-testkit" }
-# The suites mounting `tests/common/` drive the two lower audio tiers directly, the only
-# thing in this package that reaches below `tunebirch-engine`.
+# The suites mounting `tests/common/` drive an engine they build themselves and the two audio
+# tiers below it, where the binary reaches the player only through `AppState`.
+tunebirch-engine = { path = "../tunebirch-engine" }
 tunebirch-audio = { path = "../tunebirch-audio" }
 tunebirch-playback = { path = "../tunebirch-playback" }
 # `tests/cross_tier.rs` reads `STORE_MAX_DIM`, and builds its libraries on the metadata fixture.

@@ -19,25 +19,29 @@ use super::{AppState, Signal};
 /// Dependency slice consumed by `library::playback::*`.
 #[derive(Clone)]
 pub struct PlaybackContext {
-    pub player_state: Arc<PlayerStateHandle>,
-    pub sinks: Arc<PlayerSinks>,
-    pub engine: Arc<PlaybackEngine>,
-    pub db: DbPool,
-    pub paths: Arc<Paths>,
+    pub(crate) player_state: Arc<PlayerStateHandle>,
+    pub(crate) sinks: Arc<PlayerSinks>,
+    pub(crate) engine: Arc<PlaybackEngine>,
+    pub(crate) db: DbPool,
+    pub(crate) paths: Arc<Paths>,
     /// [`AppState::http_client_cell`], so a station opens on the one pool with its User-Agent.
     /// Carried rather than passed per call, resuming a paused station being a transport command
     /// like any other and `player_play` having only this.
     pub http: Arc<OnceLock<reqwest::Client>>,
     /// [`AppState::radio_enabled`], which a station's client is handed out against.
-    pub radio_enabled: OnlineSwitch<Radio>,
+    pub(crate) radio_enabled: OnlineSwitch<Radio>,
     /// [`AppState::output_changed`], carried so the one function that aims the engine bumps it.
-    pub output_changed: Signal,
+    pub(crate) output_changed: Signal,
 }
 
 impl PlaybackContext {
+    pub fn is_playing(&self) -> bool {
+        self.player_state.is_playing()
+    }
+
     /// [`tunebirch_engine::player::engine::actions::emit_and_execute`] over this context's handles,
     /// so the call sites stay one-liners through the shared execution lock.
-    pub fn emit_and_execute<F>(&self, f: F)
+    pub(crate) fn emit_and_execute<F>(&self, f: F)
     where
         F: FnOnce(&mut PlayerState) -> Vec<PlayerAction>,
     {

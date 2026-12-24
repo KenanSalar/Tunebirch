@@ -30,7 +30,7 @@ pub(super) fn spawn_up_next_subscriber(
 ) -> Result<(), slint::EventLoopError> {
     let weak = ui.as_weak();
     let state = state.clone();
-    let mut queue_rx = state.sinks.queue.subscribe();
+    let mut queue_rx = state.subscribe_queue();
     let mut library_rx = state.library_changed.subscribe();
     slint::spawn_local(Compat::new(async move {
         loop {

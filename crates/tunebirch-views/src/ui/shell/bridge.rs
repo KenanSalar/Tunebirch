@@ -16,7 +16,6 @@ use tunebirch_core::entities::track::TrackSummary;
 use tunebirch_core::player::now_playing::RadioNowPlaying;
 use tunebirch_core::player::status::PlaybackStatus;
 use tunebirch_core::player::view_model::{PlayerViewModel, PositionTick, QueueViewModel};
-use tunebirch_engine::player::engine::sinks::PlayerSinks;
 use tunebirch_thumbnails::cover_thumbs::CoverThumbs;
 use tunebirch_ui::{AppWindow, Player, PlayerVm, QueueVm, RadioVm, TrackSummaryRow};
 
@@ -101,12 +100,11 @@ fn speak_position(player: &Player<'_>, position_ms: i32) {
 
 pub fn spawn_view_model_subscriber(
     ui: Weak<AppWindow>,
-    sinks: &PlayerSinks,
+    mut rx: watch::Receiver<Option<PlayerViewModel>>,
     cover_thumbs: Arc<CoverThumbs>,
     runtime: Handle,
     shown: ShownPosition,
 ) -> Result<(), slint::EventLoopError> {
-    let mut rx = sinks.view_model.subscribe();
     slint::spawn_local(Compat::new(async move {
         loop {
             if rx.changed().await.is_err() {
@@ -165,9 +163,8 @@ pub fn spawn_view_model_subscriber(
 
 pub fn spawn_queue_subscriber(
     ui: Weak<AppWindow>,
-    sinks: &PlayerSinks,
+    mut rx: watch::Receiver<Option<QueueViewModel>>,
 ) -> Result<(), slint::EventLoopError> {
-    let mut rx = sinks.queue.subscribe();
     slint::spawn_local(Compat::new(async move {
         loop {
             if rx.changed().await.is_err() {
@@ -187,10 +184,9 @@ pub fn spawn_queue_subscriber(
 /// Writes only the position scalars, never `Player.vm` (`models.slint` argues why).
 pub fn spawn_position_subscriber(
     ui: Weak<AppWindow>,
-    position_tx: &watch::Sender<Option<PositionTick>>,
+    mut rx: watch::Receiver<Option<PositionTick>>,
     shown: ShownPosition,
 ) -> Result<(), slint::EventLoopError> {
-    let mut rx = position_tx.subscribe();
     slint::spawn_local(Compat::new(async move {
         loop {
             if rx.changed().await.is_err() {

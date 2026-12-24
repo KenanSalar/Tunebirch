@@ -53,7 +53,7 @@ pub fn spawn_playing_links_subscriber(
     state: &AppState,
 ) -> Result<(), slint::EventLoopError> {
     let state = state.clone();
-    let mut playing_rx = state.sinks.view_model.subscribe();
+    let mut playing_rx = state.subscribe_player();
     let mut library_rx = state.library_changed.subscribe();
     slint::spawn_local(Compat::new(async move {
         let mut shown = None;

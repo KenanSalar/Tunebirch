@@ -1,7 +1,7 @@
 //! The session-only sleep timer behind the Now Playing overflow menu, in three modes off
 //! `Player.set-sleep-timer(minutes)` (the presets) and `set-sleep-timer-seconds` (the stepper):
 //! - **Duration**, a cancellable countdown that pauses playback when it runs out. It burns down
-//!   only while `Playing`, read off the lock-free status mirror, so a paused player holds it.
+//!   only while `Playing`, so a paused player holds it.
 //! - **End of current track** (`minutes < 0`), arming `TrackEndStop::sleep_timer` for the
 //!   playback monitor; `Player.vm.sleep_at_track_end` clears the UI when it fires.
 //! - **Off**, cancelling the countdown and disarming the flag.
@@ -11,7 +11,6 @@
 
 use std::cell::RefCell;
 use std::rc::Rc;
-use std::sync::atomic::Ordering;
 use std::time::Duration;
 
 use slint::ComponentHandle;
@@ -21,7 +20,6 @@ use tunebirch_app::library;
 use tunebirch_app::state::AppState;
 use tunebirch_app::tasks::TaskSpawner;
 use tunebirch_core::error::describe;
-use tunebirch_core::player::status::PlaybackStatus;
 use tunebirch_ui::{AppWindow, Player};
 
 /// Bounds on a custom duration, mirroring the stepper's own in `sleep-timer-flyout.slint`.
@@ -151,10 +149,7 @@ fn spawn_countdown(
                 () = shutdown.cancelled() => return,
                 () = token.cancelled() => return,
                 _ = ticker.tick() => {
-                    // The lock-free mirror, so the tick takes no `PlayerState` lock.
-                    let playing = ctx.player_state.status_atomic.load(Ordering::Relaxed)
-                        == PlaybackStatus::Playing as u8;
-                    if !playing {
+                    if !ctx.is_playing() {
                         continue;
                     }
                     remaining = remaining.saturating_sub(1);

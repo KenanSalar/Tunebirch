@@ -10,7 +10,6 @@ use tunebirch_app::state::AppState;
 use tunebirch_core::config::Paths;
 use tunebirch_core::entities::integrations::DiscordFlags;
 use tunebirch_core::error::AppError;
-use tunebirch_engine::player::engine::state::republish;
 use tunebirch_integrations::services::integrations::discord::DiscordStatus;
 use tunebirch_ui::{AppWindow, Settings};
 
@@ -41,7 +40,7 @@ fn discord_toggle_binding(
         set_field(&mut flags, on);
         state.discord.set_flags(flags);
         if nudge_detector {
-            republish(&state.player_state, &state.sinks);
+            state.republish_player();
         }
         state.persist_blocking(label, move |paths| persist(paths, on));
     }

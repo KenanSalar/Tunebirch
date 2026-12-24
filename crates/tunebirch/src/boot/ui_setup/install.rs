@@ -121,21 +121,21 @@ fn install_player_surfaces(
     let shown = ui::shell::bridge::ShownPosition::default();
     ui::shell::bridge::spawn_view_model_subscriber(
         weak.clone(),
-        &state.sinks,
+        state.subscribe_player(),
         views.cover_thumbs.clone(),
         state.runtime.clone(),
         shown.clone(),
     )
     .map_err(|e| AppError::io("view-model subscriber", e))?;
-    ui::shell::bridge::spawn_queue_subscriber(weak.clone(), &state.sinks)
+    ui::shell::bridge::spawn_queue_subscriber(weak.clone(), state.subscribe_queue())
         .map_err(|e| AppError::io("queue subscriber", e))?;
-    ui::shell::bridge::spawn_position_subscriber(weak.clone(), &state.position_tx, shown)
+    ui::shell::bridge::spawn_position_subscriber(weak.clone(), state.subscribe_position(), shown)
         .map_err(|e| AppError::io("position subscriber", e))?;
     ui::track_links::spawn_playing_links_subscriber(weak.clone(), state)
         .map_err(|e| AppError::io("playing-track links subscriber", e))?;
     // Here rather than in `radio::install`, so every player-channel subscriber is spawned in one
     // place.
-    ui::radio::install_history(weak, &views.radio_ui, &state.sinks)
+    ui::radio::install_history(weak, &views.radio_ui, state.subscribe_player())
         .map_err(|e| AppError::io("station history subscriber", e))?;
 
     if let Err(e) = ui::queue_panel::install(app, state, &views.cover_thumbs, undo) {
@@ -318,7 +318,7 @@ fn attach_media_controls(hwnd: *mut std::ffi::c_void, state: &AppState) {
     let Some(mc) = &state.media_controls else { return };
     if mc.attach_smtc(hwnd) {
         // `sync()` skipped every change while inert, leaving the OS panel empty.
-        tunebirch_engine::player::engine::state::republish(&state.player_state, &state.sinks);
+        state.republish_player();
     }
 }
 

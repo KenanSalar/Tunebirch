@@ -4,7 +4,7 @@
 
 use std::sync::Arc;
 
-use super::{PlayerStateHandle, lock_state, with_state_emit};
+use super::{PlayerStateHandle, lock_state, lock_state_mut, with_state_emit};
 use crate::player::engine::sinks::PlayerSinks;
 use tunebirch_core::entities::track::TrackSummary;
 
@@ -77,7 +77,7 @@ pub fn seat_window_records(
 ) {
     let fresh: Vec<Arc<TrackSummary>> = fresh.into_iter().map(Arc::new).collect();
     let playing_moved = {
-        let mut s = lock_state(state);
+        let mut s = lock_state_mut(state);
         let wanted = s.queue.window_ids();
         s.window.seat(&wanted, fresh.iter().cloned());
         s.current_track().and_then(|track| {

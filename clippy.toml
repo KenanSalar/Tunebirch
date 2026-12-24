@@ -67,3 +67,9 @@ disallowed-types = [
 disallowed-macros = [
     { path = "slint::slint", reason = "`.slint` files compile through `crates/tunebirch-ui/build.rs`" },
 ]
+
+# `await_holding_lock` knows the standard guards by their type and doesn't see one inside a type of
+# ours.
+await-holding-invalid-types = [
+    { path = "tunebirch_engine::player::engine::state::PlayerStateGuard", reason = "every reader and writer of the player waits on this lock: copy what you need out and drop it first" },
+]

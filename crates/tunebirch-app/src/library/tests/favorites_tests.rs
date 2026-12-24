@@ -86,7 +86,9 @@ impl Fixture {
         let mut track = (*test_track("Song", Some("Artist"), None)).clone();
         track.id = id;
         track.is_favorite = favorite;
-        lock_state(&self.write.player_state).source = Some(PlaybackSource::Track(Arc::new(track)));
+        with_state_emit(&self.write.player_state, &self.write.sinks, |s| {
+            s.source = Some(PlaybackSource::Track(Arc::new(track)));
+        });
     }
 
     fn deck_favorite(&self) -> Option<bool> {

@@ -9,6 +9,7 @@ pub mod contexts;
 #[cfg(test)]
 pub(crate) mod fixtures;
 pub mod loudness;
+mod player;
 pub mod scan;
 pub mod signal;
 pub use contexts::PlaybackContext;
@@ -37,7 +38,7 @@ use tunebirch_core::utils::shared_flag::SharedFlag;
 use tunebirch_engine::player::engine::backend::{OutputChoice, PlaybackEngine};
 use tunebirch_engine::player::engine::signal_path::SignalPath;
 use tunebirch_engine::player::engine::sinks::PlayerSinks;
-use tunebirch_engine::player::engine::state::{PlayerStateHandle, lock_state};
+use tunebirch_engine::player::engine::state::{PlayerState, PlayerStateHandle};
 use tunebirch_integrations::services::integrations::discord::DiscordPresenceService;
 use tunebirch_integrations::services::integrations::media_controls::{self, MediaControlsHandle};
 use tunebirch_integrations::services::integrations::scrobble::ScrobbleService;
@@ -50,21 +51,25 @@ use tunebirch_playback::player::playback::output::{AudioOutput, OutputMode};
 use tunebirch_playback::player::playback::stream_health::AudioStreamHealth;
 use tunebirch_store::database::{self, DbPool};
 
+/// The handles every layer above the engine shares.
+///
+/// A field is `pub` where the views or the binary name it and nothing its type offers changes the
+/// player or hands out the HTTP client. Any other stays in the crate, and what a caller above needs
+/// of it is a method, the player's in `state/player.rs`.
 #[derive(Clone)]
 pub struct AppState {
     pub paths: Arc<Paths>,
     pub runtime: Handle,
     pub db: DbPool,
-    pub cover_cache: CoverCache,
-    pub player_state: Arc<PlayerStateHandle>,
-    pub engine: Arc<PlaybackEngine>,
+    pub(crate) cover_cache: CoverCache,
+    pub(crate) player_state: Arc<PlayerStateHandle>,
+    pub(crate) engine: Arc<PlaybackEngine>,
     /// Fault counters the output's error callback writes on the audio thread, drained by
     /// `tasks::audio_health` and read by the output's reopen.
-    pub audio_health: Arc<AudioStreamHealth>,
-    pub sinks: Arc<PlayerSinks>,
-    pub position_tx: watch::Sender<Option<PositionTick>>,
-    /// What the playing source goes through on its way to the device, `None` while stopped.
-    pub signal_path_tx: watch::Sender<Option<SignalPath>>,
+    pub(crate) audio_health: Arc<AudioStreamHealth>,
+    pub(crate) sinks: Arc<PlayerSinks>,
+    pub(crate) position_tx: watch::Sender<Option<PositionTick>>,
+    pub(crate) signal_path_tx: watch::Sender<Option<SignalPath>>,
     /// Bumped after a write that changes what a library list shows. Each subscriber re-fetches
     /// what it shows, so a write that changes nothing on screen doesn't bump it.
     pub library_changed: Signal,
@@ -104,13 +109,13 @@ pub struct AppState {
     pub scan: Arc<ScanControl>,
     /// The loudness pass over untagged tracks: its progress, and its stop, resume and wake.
     pub loudness: Arc<LoudnessControl>,
-    pub play_count_flush: PlayCountFlush,
-    pub watcher: Arc<parking_lot::Mutex<FolderWatcher>>,
+    pub(crate) play_count_flush: PlayCountFlush,
+    pub(crate) watcher: Arc<parking_lot::Mutex<FolderWatcher>>,
     /// Files this process just wrote (tag edits), so the watcher drops the `Modified` events of
     /// its own writes. See [`SelfWrites`].
-    pub self_writes: Arc<SelfWrites>,
+    pub(crate) self_writes: Arc<SelfWrites>,
     pub always_on_top: AlwaysOnTopCapability,
-    pub search_history: Arc<SearchHistoryState>,
+    pub(crate) search_history: Arc<SearchHistoryState>,
     /// Scrobbling's credential and enabled shadow, and its durable offline queue.
     pub scrobble: Arc<ScrobbleService>,
     /// Discord Rich Presence, whose blocking IPC worker is spawned lazily;
@@ -141,7 +146,7 @@ pub struct AppState {
     pub lyrics_romanization_shown: SharedFlag,
     /// How often the lyrics directory may be asked, and the stop it can impose. State rather than a
     /// `static`, so a test builds one fresh; shared by every clone, the floor being per host.
-    pub lyrics_pacer: Arc<RequestPacer>,
+    pub(crate) lyrics_pacer: Arc<RequestPacer>,
     /// Whether a star rating is also written into the file's own tag, asked by
     /// `tasks::rating_writeback` once per coalesced burst.
     pub write_ratings_to_tags: SharedFlag,
@@ -149,19 +154,19 @@ pub struct AppState {
     pub artist_images_online: OnlineSwitch<ArtistPictures>,
     /// Up while the welcome card is owed, so a scan finished under it can't ask Deezer before the
     /// card has shown the switch. `services::artist_images::release_hold` lowers it on the close.
-    pub artist_images_held: SharedFlag,
+    pub(crate) artist_images_held: SharedFlag,
     /// Whether `library::correction` may reach `AutoEq`, read on a worker at each fetch.
     pub correction_online: OnlineSwitch<AutoEq>,
     /// Every device's headphone correction as last set. Each of `library::correction`'s writes
     /// edits this rather than the file's copy, so two in flight can't undo each other.
-    pub corrections: Arc<Shadowed<DeviceMap<Correction>>>,
+    pub(crate) corrections: Arc<Shadowed<DeviceMap<Correction>>>,
     /// Every device's crossfeed as last set, shadowed for [`Self::corrections`]' reason.
-    pub crossfeed: Arc<Shadowed<DeviceMap<CrossfeedSetting>>>,
+    pub(crate) crossfeed: Arc<Shadowed<DeviceMap<CrossfeedSetting>>>,
     /// Every device's equalizer curve as last set, shadowed for [`Self::corrections`]' reason.
-    pub eq_curves: Arc<Shadowed<DeviceMap<EqSetting>>>,
+    pub(crate) eq_curves: Arc<Shadowed<DeviceMap<EqSetting>>>,
     /// The hardware each output device was seen as, which `library::device_identity` moves a
     /// device's settings by.
-    pub device_records: Arc<Shadowed<DeviceRecords>>,
+    pub(crate) device_records: Arc<Shadowed<DeviceRecords>>,
     /// The output choice as last picked, written by the Output card, Make Bit-Perfect and the
     /// reclaim of a device listed under a new id, each aiming through `library::output_choice`.
     pub output_choice: Arc<Shadowed<OutputChoice>>,
@@ -351,19 +356,15 @@ fn seeded_player_state(
     engine: &PlaybackEngine,
     settings: &settings::SettingsData,
 ) -> Arc<PlayerStateHandle> {
-    let player_state = Arc::new(PlayerStateHandle::default());
-    let mut s = lock_state(&player_state);
-    s.volume = settings.volume.min(MAX_VOLUME);
-    s.is_muted = settings.playback.is_muted;
-    s.pre_mute_volume = s.volume;
-    s.gapless_enabled = settings.playback.gapless_playback;
-    s.playback_speed = settings.playback.playback_speed.clamp(MIN_SPEED, MAX_SPEED);
-    let vol = s.effective_volume();
-    let speed = s.playback_speed;
-    drop(s);
-    engine.set_volume(vol);
-    engine.set_speed(speed);
-    player_state
+    let mut seeded = PlayerState::default();
+    seeded.volume = settings.volume.min(MAX_VOLUME);
+    seeded.is_muted = settings.playback.is_muted;
+    seeded.pre_mute_volume = seeded.volume;
+    seeded.gapless_enabled = settings.playback.gapless_playback;
+    seeded.playback_speed = settings.playback.playback_speed.clamp(MIN_SPEED, MAX_SPEED);
+    engine.set_volume(seeded.effective_volume());
+    engine.set_speed(seeded.playback_speed);
+    Arc::new(PlayerStateHandle::new(seeded))
 }
 
 /// Both files, each falling back to its defaults, `eq.json` after the curve older files kept has

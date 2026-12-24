@@ -40,7 +40,7 @@ pub fn spawn_background_tasks(
     tasks::embedded_cue_probe::spawn(spawner, state);
     // Before any callback can set a rating.
     tasks::rating_writeback::spawn(spawner, state);
-    tasks::heap_trim::spawn(spawner, state.sinks.view_model.subscribe());
+    tasks::heap_trim::spawn(spawner, state.subscribe_player());
     tasks::audio_health::spawn(spawner, state);
     tasks::device_volume::spawn(spawner, state);
     // Before any playback can fire an `UpdatePlayCount`.
@@ -90,11 +90,8 @@ pub fn maybe_resume_on_startup(
     if !resume_enabled {
         return;
     }
-    // The guard drops before `player_play`, which re-enters this lock.
-    let has_source = {
-        let s = tunebirch_engine::player::engine::state::lock_state(&state.player_state);
-        s.source.is_some()
-    };
+    // A statement of its own, so the guard drops before `player_play` takes the same lock.
+    let has_source = state.player().source.is_some();
     if has_source && let Err(e) = library::playback::player_play(&state.playback_ctx()) {
         log::warn!("resume_on_startup: player_play failed: {}", describe(&e));
     }

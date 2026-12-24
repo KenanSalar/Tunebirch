@@ -13,7 +13,6 @@ use tunebirch_views::ui;
 /// about to go, and a spawned task could be dropped mid-write.
 pub fn save_state_on_exit(app: &AppWindow, state: &AppState, runtime: &tokio::runtime::Runtime) {
     use std::sync::atomic::{AtomicBool, Ordering};
-    use tunebirch_engine::player::engine::state::lock_state;
     use tunebirch_store::database::queries;
 
     static SAVED: AtomicBool = AtomicBool::new(false);
@@ -22,7 +21,7 @@ pub fn save_state_on_exit(app: &AppWindow, state: &AppState, runtime: &tokio::ru
     }
 
     let (track_data, persistable, volume, is_muted) = {
-        let s = lock_state(&state.player_state);
+        let s = state.player();
         (s.resume_point(), s.to_persisted(), s.volume, s.is_muted)
     };
 

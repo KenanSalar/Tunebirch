@@ -12,9 +12,7 @@ use tunebirch_views::ui;
 
 /// Shows the restored source in the player bar before the first view-model push.
 pub fn seed_initial_view_model(app: &AppWindow, state: &AppState, cover_thumbs: &Arc<CoverThumbs>) {
-    use tunebirch_engine::player::engine::state::lock_state;
-
-    let s = lock_state(&state.player_state);
+    let s = state.player();
     let vm = s.to_view_model();
     let qvm = s.to_queue_view_model();
     drop(s);

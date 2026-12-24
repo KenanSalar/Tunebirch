@@ -298,7 +298,7 @@ pub fn install_visualizer(ui: &AppWindow, state: &AppState) {
 }
 
 fn wire_tick(ui: &AppWindow, state: &AppState, style: &Rc<Cell<usize>>, session: &SessionSlot) {
-    let viz = state.engine.visualizer();
+    let viz = state.visualizer();
     let style = style.clone();
     let session = session.clone();
     let weak = ui.as_weak();
@@ -347,7 +347,7 @@ fn wire_bars_figure(ui: &AppWindow, session: &SessionSlot) {
 /// the tap on the way out; on the way in it arms optimistically and the next tick refines it. The
 /// session's buffers leave with it, being the feature's resident footprint.
 fn wire_set_active(ui: &AppWindow, state: &AppState, session: &SessionSlot) {
-    let viz = state.engine.visualizer();
+    let viz = state.visualizer();
     let session = session.clone();
     let weak = ui.as_weak();
     ui.global::<Visualizer>().on_set_active(move |active| {
@@ -371,7 +371,7 @@ fn wire_set_active(ui: &AppWindow, state: &AppState, session: &SessionSlot) {
 /// so a hide landing on an already-settled drawing stops it in the same pass as it drops the gate:
 /// `Timer::stop` takes effect at once and the disarming tick never runs.
 fn wire_window_hidden(ui: &AppWindow, state: &AppState) {
-    let viz = state.engine.visualizer();
+    let viz = state.visualizer();
     ui.global::<Visualizer>().on_window_hidden(move || viz.set_enabled(false));
 }
 

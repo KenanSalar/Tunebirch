@@ -1,3 +1,4 @@
+use std::ops::Deref;
 use std::sync::Arc;
 use std::sync::atomic::{AtomicU8, Ordering};
 use std::sync::{MutexGuard, TryLockError};
@@ -102,7 +103,7 @@ impl TrackEndStop {
 /// `PlayerState` behind its mutex, with a status mirror so an idle monitor skips the lock.
 pub struct PlayerStateHandle {
     mutex: std::sync::Mutex<PlayerState>,
-    pub status_atomic: AtomicU8,
+    pub(crate) status_atomic: AtomicU8,
     /// Held across a mutation and its side effects, so mutation order is side-effect order across
     /// tasks, and across the monitor's read and publish. Never held across an `.await`.
     exec_lock: std::sync::Mutex<()>,
@@ -114,16 +115,26 @@ pub struct PlayerStateHandle {
 
 impl Default for PlayerStateHandle {
     fn default() -> Self {
-        Self {
-            mutex: std::sync::Mutex::new(PlayerState::default()),
-            status_atomic: AtomicU8::new(PlaybackStatus::Stopped as u8),
-            exec_lock: std::sync::Mutex::new(()),
-            seek_target: parking_lot::Mutex::new(None),
-        }
+        Self::new(PlayerState::default())
     }
 }
 
 impl PlayerStateHandle {
+    /// The status mirror starts at `state`'s status, and only an emit moves it from there.
+    pub fn new(state: PlayerState) -> Self {
+        Self {
+            status_atomic: AtomicU8::new(state.status as u8),
+            mutex: std::sync::Mutex::new(state),
+            exec_lock: std::sync::Mutex::new(()),
+            seek_target: parking_lot::Mutex::new(None),
+        }
+    }
+
+    /// Off the status mirror, so a caller asking on a timer takes no lock.
+    pub fn is_playing(&self) -> bool {
+        self.status_atomic.load(Ordering::Relaxed) == PlaybackStatus::Playing as u8
+    }
+
     /// Recovers from poison: the guard carries no data, only the order.
     pub(crate) fn lock_exec(&self) -> MutexGuard<'_, ()> {
         self.exec_lock.lock().unwrap_or_else(|poisoned| {
@@ -230,8 +241,27 @@ impl PlayerState {
     }
 }
 
+/// The player state, locked and read-only: a change goes through [`with_state_emit`], which
+/// publishes it.
+#[must_use = "the state unlocks as soon as this drops"]
+pub struct PlayerStateGuard<'a>(MutexGuard<'a, PlayerState>);
+
+impl Deref for PlayerStateGuard<'_> {
+    type Target = PlayerState;
+
+    fn deref(&self) -> &PlayerState {
+        &self.0
+    }
+}
+
+pub fn lock_state(handle: &PlayerStateHandle) -> PlayerStateGuard<'_> {
+    PlayerStateGuard(lock_state_mut(handle))
+}
+
+/// For a writer that publishes its own change, or changes nothing a view model carries.
+///
 /// Recovers from poison: a possibly inconsistent state beats a media player that crashes.
-pub fn lock_state(handle: &PlayerStateHandle) -> MutexGuard<'_, PlayerState> {
+pub(crate) fn lock_state_mut(handle: &PlayerStateHandle) -> MutexGuard<'_, PlayerState> {
     handle.mutex.lock().unwrap_or_else(|poisoned| {
         log::error!("PlayerState mutex was poisoned, recovering");
         poisoned.into_inner()
@@ -245,7 +275,7 @@ pub fn with_state_emit<F, R>(state: &PlayerStateHandle, sinks: &PlayerSinks, f: 
 where
     F: FnOnce(&mut PlayerState) -> R,
 {
-    let mut guard = lock_state(state);
+    let mut guard = lock_state_mut(state);
     let queue_version_before = guard.queue.version;
     let result = f(&mut guard);
     guard.stamp_position();

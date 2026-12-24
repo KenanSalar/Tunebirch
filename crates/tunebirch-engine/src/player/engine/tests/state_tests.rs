@@ -2386,20 +2386,13 @@ fn a_handover_past_the_end_of_the_queue_stops() {
 
 // --- What the window task reads and seats ---
 
-/// `state` behind a handle, as the window task reaches it.
-fn handle_on(state: PlayerState) -> PlayerStateHandle {
-    let handle = PlayerStateHandle::default();
-    *lock_state(&handle) = state;
-    handle
-}
-
 /// A queue move fetches only what the window lacks, where a library tick may have rewritten any
 /// record it holds and reads them all again.
 #[test]
 fn only_a_library_tick_asks_again_for_the_records_the_window_holds() {
     let rows = [(WindowFill::Missing, vec![3, 4]), (WindowFill::All, vec![1, 2, 3, 4])];
     for (fill, expected) in rows {
-        let handle = handle_on(holding(queued(5), &[1, 2]));
+        let handle = PlayerStateHandle::new(holding(queued(5), &[1, 2]));
 
         assert_eq!(window_wanted(&handle, fill), expected, "{fill:?}");
     }
@@ -2411,7 +2404,7 @@ fn only_a_library_tick_asks_again_for_the_records_the_window_holds() {
 fn a_library_tick_asks_for_the_playing_track_a_cleared_queue_no_longer_names() {
     let mut state = playing_first_of(3);
     state.queue.clear();
-    let handle = handle_on(state);
+    let handle = PlayerStateHandle::new(state);
 
     assert_eq!(window_wanted(&handle, WindowFill::All), vec![1]);
 }
@@ -2431,7 +2424,7 @@ fn emitting_track_one() -> (
         media_controls: None,
         awaited_start,
     };
-    (handle_on(playing_first_of(1)), sinks, published)
+    (PlayerStateHandle::new(playing_first_of(1)), sinks, published)
 }
 
 /// Track 1's record titled `title`, as the database holds it once the save has written

@@ -627,10 +627,9 @@ async fn toggling_a_connecting_station_cancels_the_connect() -> Result<(), AppEr
 
     player_toggle_play_pause(&fx.ctx)?;
 
-    let mut state = lock_state(&fx.ctx.player_state);
-    assert_eq!(state.status, PlaybackStatus::Paused);
+    assert_eq!(lock_state(&fx.ctx.player_state).status, PlaybackStatus::Paused);
     assert_eq!(
-        state.build_station_connected_actions(generation),
+        seat(&fx, |s| s.build_station_connected_actions(generation)),
         vec![],
         "the session the connect was opened under is gone"
     );

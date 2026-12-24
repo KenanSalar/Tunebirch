@@ -34,7 +34,7 @@ pub(super) fn spawn(
     repaint_tx: watch::Sender<SystemColorState>,
     cover_thumbs: Arc<CoverThumbs>,
 ) {
-    let view_model_rx = state.sinks.view_model.subscribe();
+    let view_model_rx = state.subscribe_player();
     spawner.spawn_cancellable(move |shutdown| {
         run(state, os_state, view_model_rx, kick_rx, repaint_tx, cover_thumbs, shutdown)
     });

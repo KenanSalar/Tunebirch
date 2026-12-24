@@ -101,8 +101,8 @@ cargo llvm-cov --workspace --html          # coverage → target/llvm-cov/html/
 ### State, threads and process
 
 - **Lock discipline**: player actions run only under `exec_lock`, which `emit_and_execute` takes and
-  no `.await` crosses. The compiler holds other crates to it, but `with_state_emit` is public: never
-  carry its actions off to run later. `exec_lock → PlayerState → decks → output` never reverses.
+  no `.await` crosses. The compiler holds all above `tunebirch-app` to it; inside the app, never run
+  `with_state_emit`'s actions later. `exec_lock → PlayerState → decks → output` never reverses.
 - **A `Signal` moves only through `bump()`**, its subscribers taking `ui::signal::on_signal`, and a
   `SharedFlag`'s mirror is set before its persist is spawned.
 - **Kick after persist**: a `mutate_settings` consumer kicks inside the same `spawn_blocking`, after

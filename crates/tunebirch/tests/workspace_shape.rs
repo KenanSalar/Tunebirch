@@ -28,7 +28,6 @@ const GRAPH: [(&str, &[&str]); 18] = [
             "slint",
             "tunebirch-app",
             "tunebirch-core",
-            "tunebirch-engine",
             "tunebirch-integrations",
             "tunebirch-platform",
             "tunebirch-store",

@@ -13,7 +13,8 @@ use super::signal_path::{SignalPath, Transport};
 use super::silence_scan::SilenceScan;
 use super::sinks::PlayerSinks;
 use super::state::{
-    PlayerState, PlayerStateHandle, ReleaseDecision, StagedTrack, lock_state, with_state_emit,
+    PlayerState, PlayerStateHandle, ReleaseDecision, StagedTrack, lock_state, lock_state_mut,
+    with_state_emit,
 };
 use super::types::{PersistedPlayback, PlaybackSource};
 use tunebirch_audio::player::source::decode_ahead;
@@ -500,8 +501,7 @@ impl Monitor {
     /// Whether the deck is still dry under a playing transport, which a skip, stop or pause
     /// during [`Self::end_of_stream`]'s wait would have changed.
     fn still_ended(&self) -> bool {
-        let status = self.player_state.status_atomic.load(std::sync::atomic::Ordering::Relaxed);
-        status == PlaybackStatus::Playing as u8
+        self.player_state.is_playing()
             && self.engine.check_playback_state() == PlaybackCheck::EndOfStream
     }
 
@@ -555,7 +555,7 @@ impl Monitor {
         let _exec = self.player_state.try_lock_exec()?;
         let backend = self.read_backend(asked)?;
         let (decided, transport) = {
-            let mut state = lock_state(&self.player_state);
+            let mut state = lock_state_mut(&self.player_state);
             let transport = Transport {
                 volume: state.volume,
                 muted: state.is_muted,

@@ -10,9 +10,10 @@ use std::sync::Arc;
 
 use async_compat::Compat;
 use slint::ComponentHandle;
+use tokio::sync::watch;
 
 use tunebirch_core::player::now_playing::Announcement;
-use tunebirch_engine::player::engine::sinks::PlayerSinks;
+use tunebirch_core::player::view_model::PlayerViewModel;
 use tunebirch_ui::{AppWindow, StationHistoryRow};
 
 use super::{RadioUi, detail};
@@ -62,14 +63,13 @@ impl StationHistory {
     }
 }
 
-/// Subscribes to the player's view model and keeps the ring current, as its own subscriber so
+/// Keeps the ring current off the player's view model, on a receiver of its own so
 /// `ui::shell::bridge` stays ignorant of radio.
 pub fn install(
     weak: slint::Weak<AppWindow>,
     radio_ui: &Arc<RadioUi>,
-    sinks: &PlayerSinks,
+    mut rx: watch::Receiver<Option<PlayerViewModel>>,
 ) -> Result<(), slint::EventLoopError> {
-    let mut rx = sinks.view_model.subscribe();
     let radio_ui = radio_ui.clone();
 
     slint::spawn_local(Compat::new(async move {

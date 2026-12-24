@@ -22,7 +22,6 @@ use tunebirch_core::entities::track::TrackSummary;
 use tunebirch_core::error::describe;
 use tunebirch_core::player::now_playing::SourceId;
 use tunebirch_core::player::view_model::{PlayerViewModel, QueueViewModel};
-use tunebirch_engine::player::engine::state::lock_state;
 use tunebirch_thumbnails::cover_thumbs::CoverThumbs;
 use tunebirch_ui::{AppWindow, MiniLayout, MiniPlayer, Nav, NowPlaying, Player, QueueRow, Theme};
 
@@ -234,7 +233,7 @@ pub fn install(
 
     // Seeded from the state: the startup queue restore broadcast before anything subscribed.
     let (current_source, qvm) = {
-        let s = lock_state(&state.player_state);
+        let s = state.player();
         (NowPlayingSource::from_vm(&s.to_view_model()), s.to_queue_view_model())
     };
     let initial_key = current_source.as_ref().map(|s| s.key.clone());
