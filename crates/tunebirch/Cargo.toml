@@ -97,7 +97,7 @@ tunebirch-views = { path = "../tunebirch-views" }
 tunebirch-core = { path = "../tunebirch-core" }
 tunebirch-thumbnails = { path = "../tunebirch-thumbnails" }
 tunebirch-platform = { path = "../tunebirch-platform" }
-tunebirch-store ={ path = "../tunebirch-store" }
+tunebirch-store = { path = "../tunebirch-store" }
 tunebirch-integrations = { path = "../tunebirch-integrations" }
 tunebirch-updater = { path = "../tunebirch-updater" }
 tunebirch-app = { path = "../tunebirch-app" }

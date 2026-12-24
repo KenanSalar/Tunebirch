@@ -55,5 +55,5 @@ action list is private to the engine, so no other crate can pair the halves by h
 Outside the engine the state is also read-only: `lock_state` hands out a guard nothing can be
 written through, and a change goes through a call of the engine's that publishes what it moved.
 Above `tunebirch-app` not even those calls can be made, `AppState` keeping the engine, the state and
-the channels to itself. What it costs is a method on `AppState` for each new thing a view wants to
-read off the player.
+the channels to itself. What it costs is a method, on `AppState` or in `library`, for each new thing
+a view wants from the engine or a channel, the state itself being lent whole and read-only.

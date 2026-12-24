@@ -1,5 +1,4 @@
-//! What the views and the binary may do with the player beside asking `library` to drive it: read
-//! it, follow it, and close its output on the way out.
+//! What the views and the binary reach on the player directly; driving it goes through `library`.
 
 use std::sync::Arc;
 
@@ -12,7 +11,7 @@ use tunebirch_engine::player::engine::state::{PlayerStateGuard, lock_state, repu
 use tunebirch_playback::player::playback::visualizer::VisualizerShared;
 
 impl AppState {
-    /// The guard has to drop before any `library::playback` call, which takes the same lock.
+    /// Drop the guard before `republish_player` or a call into `library`, which may take this lock.
     pub fn player(&self) -> PlayerStateGuard<'_> {
         lock_state(&self.player_state)
     }
