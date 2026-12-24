@@ -2,8 +2,8 @@
 //!
 //! **Detached, not `open::that`**, which `waitpid`s the launcher: where `xdg-open` falls
 //! through to `$BROWSER` rather than handing off over D-Bus, that is the browser's whole
-//! lifetime, and `scrobbling_settings` awaits this call before it can offer the
-//! paste-token field. The trade is the late failure: `that_detached` watches each launcher
+//! lifetime, and `scrobbling_settings` awaits this call before its dialog can move to
+//! Finish. The trade is the late failure: `that_detached` watches each launcher
 //! for a short window, falling through to the next on a failed exit, and a launcher that
 //! fails after it goes unseen.
 //!
@@ -23,7 +23,8 @@ where
 {
     match tokio::task::spawn_blocking(move || open::that_detached(target)).await {
         Ok(Ok(())) => {}
-        Ok(Err(e)) => log::warn!("{label}: open::that_detached failed: {}", describe(&e)),
+        // `open` quotes its command line in the error, and a sign-in page's URL carries a token.
+        Ok(Err(e)) => log::warn!("{label}: open::that_detached failed: {:?}", e.kind()),
         Err(e) => log::warn!("{label}: launch task join failed: {}", describe(&e)),
     }
 }

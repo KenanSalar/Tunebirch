@@ -1,7 +1,7 @@
 //! One install of a published update, from picking the asset to the replaced binary.
 //!
-//! What stays with the caller is what needs the window: refusing a second click, the painting and
-//! the restart.
+//! Two at once would stage to the same file, so the caller refuses a second click. The painting
+//! and the restart are the caller's too.
 
 use crate::state::AppState;
 use tunebirch_core::error::{AppError, describe};
@@ -22,8 +22,6 @@ pub async fn run_install(
         return Ok(None);
     };
 
-    // The signature must carry `version=<version>`, so a manifest that flipped release between the
-    // Available toast and the click fails rather than installs.
     let outcome = download_and_install(http, &asset, &version, on_progress).await?;
     if outcome == InstallOutcome::Installed {
         asset_cache::clear();

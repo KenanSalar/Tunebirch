@@ -171,7 +171,7 @@ pub struct AppState {
     /// reclaim of a device listed under a new id, each aiming through `library::output_choice`.
     pub output_choice: Arc<Shadowed<OutputChoice>>,
     pub media_controls: Option<Arc<MediaControlsHandle>>,
-    /// Built on first use by [`AppState::http_client`], one client for every clone.
+    /// One client for every clone, built by the first request.
     http_client: Arc<OnceLock<reqwest::Client>>,
     /// Every spawned background task, so shutdown can wait for their current writes.
     pub task_tracker: TaskTracker,

@@ -27,8 +27,7 @@ static INSTALL_IN_PROGRESS: AtomicBool = AtomicBool::new(false);
 struct InstallGuard;
 
 impl InstallGuard {
-    /// `None` while another install is in flight, whose download would clobber the same `.new`
-    /// sibling.
+    /// `None` while another install is in flight.
     fn acquire() -> Option<Self> {
         INSTALL_IN_PROGRESS
             .compare_exchange(false, true, Ordering::AcqRel, Ordering::Acquire)

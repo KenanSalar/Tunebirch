@@ -144,6 +144,10 @@ module inside either needs a gate. Three files in `tunebirch-app` do, each namin
 `crates/tunebirch-app/src/tasks/mod.rs` and `src/services/mod.rs`
 - Gate `pub mod updater_daily;`, `pub mod update_check;` and `pub mod update_install;`.
 
+`crates/tunebirch-app/src/state/mod.rs`
+- Gate `AppState::http_client()`. It is `pub(crate)` and only the two update services call it, so a
+  feature-off build reports it as dead code. `http_client_cell()` stays, serving the rest.
+
 `crates/tunebirch-views/src/ui/callbacks/mod.rs`
 - Gate `mod updater;` and `pub use updater::{check_painter, wire as wire_updater};`. The
   `crates/tunebirch-views/src/ui/callbacks/updater/` dir (`check.rs`, `install.rs`, `paint.rs`,
