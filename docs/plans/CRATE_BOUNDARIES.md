@@ -26,6 +26,8 @@ Today:
 - `execute_actions`, half of a pair that is only safe under one lock, is public.
 - Any `reqwest::Client` can ask the radio directory, AutoEq or the lyrics directory, whatever the
   user's switch says. Three tests look for the module names instead.
+- A radio stream opens on a client no switch was asked for. What stops one with Radio off is a check
+  further up, and the player having been stopped when the switch moved.
 - Scrobbling, Discord and the OS media controls depend on the audio engine for a few plain types.
 - The database and everything built on it carry the UI toolkit, through two files in
   `tunebirch-artwork`.
@@ -35,10 +37,13 @@ Today:
 After this lands:
 - A banned call fails Clippy at its own line, with the replacement named. The places allowed to make
   one say why, and that note fails once it's stale.
-- A new edge between two crates fails until the graph's table says it's meant.
+- A new edge between two crates fails until the graph's table says it's meant, and so does one
+  nothing uses.
 - The lock pair, the online switches and the integrations' reach are held by types and manifests.
+- A fetch behind the Radio, AutoEq, lyrics lookup or artist pictures switch needs a client only that
+  switch hands out, and off it hands out none. Opening a radio stream is one of them.
 - Everything below the UI builds without Slint, so another front end could sit on it.
-- Code that reads or writes music files can't reach the database.
+- The crate that reads and writes music files can't reach the database.
 - The updater can't see the library or its database, and a lyrics parser can't see the app.
 
 What keeps working:
@@ -52,33 +57,54 @@ What keeps working:
 
 - **The strongest tool that can hold a rule holds it**: a missing manifest line, then visibility or a
   type, then Clippy, then a walk over the text. ADR 36 already says so for the compiler. It rules
-  Clippy out as needing nightly, which holds for a custom lint and not for `disallowed-methods` and
-  `disallowed-types`: both run on the pinned 1.100.0.
+  out a lint because writing one needs nightly or a driver crate, which doesn't hold for the ones
+  Clippy lets a config fill in: `disallowed-methods`, `disallowed-types` and `disallowed-macros` run
+  on the pinned 1.100.1.
 - **One `clippy.toml`, at the root.** A file inside a crate replaces the root's rather than adding to
   it, so the thresholds and the bans would have to be copied into each.
 - **An allowed site carries `#[expect]` with its reason, on the statement**, so a second call in the
-  same function still fails. The walks' exact counts are replaced by it, and so is their check that
-  the allowed call is still made: an `#[expect]` whose call is gone fails the gate.
-- **A ban that stops resolving fails CI.** Clippy prints "does not refer to a reachable function" for
-  a misspelled or renamed path and still exits 0 under `-D warnings`. A ban with an allowed site
-  fails anyway, its `#[expect]` going stale. One with none would go quiet, so both Clippy jobs in
-  `pr-validation.yml` fail on that line.
+  same function still fails. It replaces the walks' exact counts, and fails once its call is gone.
+  Deleting the two together passes, so a call that must stay needs more than that. There are two:
+  - `set_parent`: `file_dialog::parented` carries its `#[expect]` on the function, which it has to
+    anyway, its return type naming a banned type. Deleting the call alone then fails.
+  - the decode cap: `capped_limits` becomes private, so no reader is left outside `image_decode` to
+    forget it.
+- **A ban that stops resolving fails.** Clippy only warns about one, and still exits 0 under
+  `-D warnings`. A ban with an allowed site fails anyway, its `#[expect]` going stale. One with none
+  would go quiet, so two things catch it:
+  - both Clippy jobs in `pr-validation.yml` fail on `allow-invalid = true`, the hint Clippy prints
+    whether the path is missing or names the wrong kind of item;
+  - a test holds each ban's first segment to `std`, a workspace dependency or a member, Clippy
+    printing nothing at all for a crate it doesn't know.
 - **`reqwest::Client::new` isn't banned.** Tests build their own client at dozens of sites, each of
   which would need an `#[expect]`. The two "builds no client of its own" walks stay.
-- **The graph is an equality per crate**, in `workspace_shape.rs`: exactly these members, so an
-  unused edge fails like a new one. Normal dependencies only, tests being free to reach further.
-- **A fetch behind a switch takes `SwitchedClient<S>`**, `S` naming the switch: `Radio`, `AutoEq` or
-  `LyricsLookup`. So a client let through by one switch can't ask another's directory. Each facade
-  has one function that asks its switch and builds one. The compiler can't say who may build it
-  across crates, so Clippy bans the constructor everywhere but those three.
+- **The graph is an equality per crate**, in `workspace_shape.rs`: exactly these members, and Slint
+  where a crate names it. Every dependency table counts but the dev ones, tests being free to reach
+  further. An equality with the manifest can't see an edge nothing uses, so the test also looks for
+  each edge's name in the crate's own source.
+- **A fetch behind a switch takes `SwitchedClient<S>`, and only the switch hands one out.** `S` names
+  the switch: `Radio`, `AutoEq`, `LyricsLookup` or `ArtistPictures`. So a client let through by one
+  switch can't ask another's directory.
+  - The switch is a type too: `OnlineSwitch<S>`, around the `SharedFlag` it is today. Both sit in
+    `tunebirch-core`, where views can name them and `tunebirch-net` can take one.
+  - `SwitchedClient`'s one constructor takes the `OnlineSwitch<S>` and the shared client's cell, and
+    answers `None` with the switch off. So a second reader of the flag is harmless, nothing needs a
+    Clippy ban, and a lookup that is off never builds the client.
+  - It owns its clone of the client, which is a refcount: a stream reconnects from its feed thread,
+    and artist pictures fetch from spawned tasks.
 - **The player's published types move down to `tunebirch-core`, not into a crate of their own.** They
-  hold only `TrackSummary` and `RadioStation`, which are there already, and everything that reads
-  them depends on it. The state, the queue and the sinks stay in the engine.
+  hold only `TrackSummary` and convert from `RadioStation`, both there already, and everything that
+  reads them depends on it. The state, the queue and the sinks stay in the engine. The cost is that
+  an edit to a view model rebuilds everything above core, where today it starts at the engine.
 - **The thumbnail cache keeps its Slint buffers and moves out whole.** ADR 33's reason for them
   stands: a hit costs a refcount, not a copy. What changes is who sits above them: only the UI and
-  the binary, where the database does today. The palette goes with the cache, reading its buffers.
+  the binary, where the database does today. The palette goes with the cache, the UI being all that
+  reads it.
+- **It gets a crate of its own rather than a folder in `tunebirch-views`**, though only views and the
+  binary use it. Inside views the cache could reach the application state, and its tests would wait
+  for the Slint build.
 - **The Material You task moves up to `tunebirch-views`.** It is the one background task that reads
-  a thumbnail, and its only listener is `ui::appearance`. The binary still spawns it.
+  a thumbnail, and its only listener is `ui::appearance`, which then spawns it itself.
 - **`tunebirch-media` sits below the store.** The write carves an image's cue sheet inside its own
   transaction, so the database has to see the sheets, and nothing about a file needs the database.
   It isn't called ingest, `queries/ingest.rs` being the half that writes.
@@ -88,11 +114,18 @@ What keeps working:
 - **`run_check` stays in `tunebirch-app`.** It is the only updater file that reads settings, and it
   ties a check to what gets recorded. Everything it calls moves, so the new crate needs no trait and
   no callback to reach settings.
-- **The lyrics draft splits where the disk starts.** Editing moves with the parser, which keeps the
-  parser's layout types private to the new crate. What a draft expects to find on disk, and opening
-  and saving it, stay in `tunebirch-app`.
+- **The lyrics draft splits where the disk starts, into two types.** `Draft` is the text, its layout
+  and every edit, and moves with the parser, which keeps the layout types private to the new crate.
+  `OpenDraft` stays in `tunebirch-app`: a `draft` field, what it expects to find on disk and the kept
+  nudge, with opening, resuming and saving.
+- **The lyrics crate is for what the parser can reach.** `tunebirch-app`'s manifest argues against
+  one, on the ground that a private module is already unreachable from outside. That is about who can
+  reach the parser. Inside the app the parser can name the state, the database and the network, and
+  no visibility stops it.
 - **New crates are flat**: `tunebirch_updater::check`, not `tunebirch_updater::services::updater`.
-  The longer paths elsewhere date from before the split.
+  The longer paths elsewhere date from before the split. A walk then reads their files as
+  `tunebirch-media/scan_pool.rs`, the crate's name standing in for the folder, so an exemption naming
+  one changes shape and not only prefix.
 
 ## Structure
 
@@ -100,31 +133,37 @@ Paths are under `crates/` unless they start at the root.
 
 | File | Owns |
 |---|---|
-| `clippy.toml` (root) | every banned call and type, each with its reason and replacement |
+| `clippy.toml` (root) | every banned call, type and macro, each with its reason and replacement |
 | `.github/workflows/pr-validation.yml` | failing on a ban that doesn't resolve |
-| `tunebirch/tests/workspace_shape.rs` | the allowed edges, one entry per crate |
+| `tunebirch/tests/workspace_shape.rs` | the allowed edges, one entry per crate, and each ban naming a crate that exists |
+| `tunebirch-artwork/src/media/image/image_decode.rs` | every decode under the cap, the one that also answers the format included |
 | `tunebirch-engine/src/player/engine/actions.rs` | `execute_actions`, `pub(crate)` |
 | `tunebirch-engine/src/player/engine/state/mod.rs` | `republish`, the publish with no change behind it |
-| `tunebirch-net/src/services/net/switched_client.rs` (new) | `SwitchedClient<S>` and the three switches it can stand for |
-| `tunebirch-app/src/library/{radio,correction,lyrics}/mod.rs` | the one place each switch is asked and its client built |
+| `tunebirch-core/src/utils/shared_flag.rs` (new, from `state/signal.rs`) | `SharedFlag` |
+| `tunebirch-core/src/utils/online_switch.rs` (new) | `OnlineSwitch<S>` and the four switches `S` can name |
+| `tunebirch-net/src/services/net/switched_client.rs` (new) | `SwitchedClient<S>`, built only from a switch that is on |
+| `tunebirch-app/src/library/{radio,correction,lyrics}/mod.rs` | what each says when its switch is off |
+| `tunebirch-app/src/state/contexts.rs` | Radio's switch, carried beside the client's cell for the stream |
 | `tunebirch-core/src/player/status.rs` (new) | `PlaybackStatus`, `RepeatMode` |
 | `tunebirch-core/src/player/now_playing.rs` (new) | `RadioNowPlaying`, `SourceId`, `SourceSummary`, `Announcement` |
 | `tunebirch-core/src/player/view_model.rs` (new) | `PlayerViewModel`, `QueueViewModel`, `PositionTick` |
 | `tunebirch-core/src/player/events.rs` (new) | `PlayerEvent`, `EventSink`, `MediaControlsSync` |
-| `tunebirch-core/src/player/levels.rs` (new) | the volume and speed bounds, the one volume conversion |
+| `tunebirch-core/src/player/levels.rs` (new) | the volume and speed bounds, the volume conversion both ways |
 | `tunebirch-core/src/player/fixtures.rs` (new) | `test_track`, `test_station`, `test_view_model`, `#[doc(hidden)]` as the engine's are |
-| `tunebirch-engine/src/player/engine/{types,event_sink,state/view_model}.rs` | what's left: `PlaybackSource`, the persisted queue, `PlayerSinks`, building a view model from the state |
+| `tunebirch-engine/src/player/engine/{types,event_sink,fixtures,state/view_model}.rs` | what's left: `PlaybackSource`, the persisted queue, `PlayerSinks`, the queue fixtures, building a view model from the state. `now_playing.rs` empties and goes |
 | `tunebirch-thumbnails/` (new) | the decoded cover cache and the palette read from a cover, on Slint's pixel buffers |
 | `tunebirch-artwork/` | decoding, resizing, storing and sweeping covers, with no toolkit |
 | `tunebirch-views/src/ui/appearance/cover_palette.rs` (from `tasks/material_you.rs`) | the task that turns the playing cover into a palette |
+| `tunebirch-views/src/ui/appearance/install.rs` | spawning that task, with the state it shares with the pickers |
 | `tunebirch-media/` (new) | reading and writing tags, finding and watching music files, cue sheets |
 | `tunebirch-store/` | the database: its schema, its queries and every write |
 | `tunebirch-core/src/utils/path_case.rs` (new) | whether two spellings of a path name one file |
-| `tunebirch-core/src/entities/fixtures.rs` (new) | `make_test_metadata`, `#[doc(hidden)]` like the player's |
+| `tunebirch-media/src/fixtures.rs` (new) | `make_test_metadata`, `#[doc(hidden)]` like the player's |
 | `tunebirch-updater/` (new) | checking, downloading, verifying and installing a release |
 | `tunebirch-app/src/services/update_check.rs` (from `updater/run.rs`) | `run_check`: one check and what gets recorded |
-| `tunebirch-lyrics/` (new) | reading and rewriting LRC and TTML, romanizing, the draft's edits |
-| `tunebirch-app/src/library/lyrics/timing/` | opening a draft, checking it against the disk, saving it |
+| `tunebirch-platform/src/services/platform/install_kind/` | `can_self_update`, beside `is_system_install` |
+| `tunebirch-lyrics/` (new) | reading and rewriting LRC and TTML, romanizing, `Draft` and its edits |
+| `tunebirch-app/src/library/lyrics/timing/` | `OpenDraft`: opening a draft, checking it against the disk, saving it |
 
 The edges that change, by phase:
 
@@ -133,9 +172,10 @@ The edges that change, by phase:
 | 4 | `tunebirch-integrations` | loses `tunebirch-engine`, and playback and audio behind it |
 | 5 | `tunebirch-thumbnails` | new: `artwork`, `core` |
 | 5 | `tunebirch-views`, `tunebirch` | gain `tunebirch-thumbnails` |
+| 5 | `tunebirch` | loses `tunebirch-artwork`, a dev-dependency from here for `cross_tier.rs` |
 | 5 | `tunebirch-artwork` | loses Slint, and `tunebirch-store` and `tunebirch-app` with it |
 | 6 | `tunebirch-media` | new: `artwork`, `audio`, `core` |
-| 6 | `tunebirch-store` | gains `tunebirch-media`, loses `tunebirch-artwork` |
+| 6 | `tunebirch-store` | gains `tunebirch-media`, loses `tunebirch-artwork`, a dev-dependency from here |
 | 6 | `tunebirch-app` | gains `tunebirch-media` |
 | 7 | `tunebirch-updater` | new: `core`, `net`, `platform` |
 | 7 | `tunebirch-app`, `tunebirch-views`, `tunebirch` | gain `tunebirch-updater` |
@@ -149,12 +189,17 @@ is at 200, its limit, so every edit to it keeps or lowers its length.
 
 Duplication collapsed first:
 - **The exemption list each walk restates**, replaced by a note at the call it allows (Phase 1).
-- **The no-op publish**: `discord_settings.rs:43` and `boot/ui_setup/install.rs:327` each spell
+- **The no-op publish**: `discord_settings.rs:43` and `boot/ui_setup/install.rs:328` each spell
   `with_state_emit` with an empty closure. Both call `republish` (Phase 2).
-- **Lyrics' two raw clients**: `online.rs:30` and `finder.rs:89` take `state.http_client()` after a
-  check made elsewhere, where radio and AutoEq have one function doing both (Phase 3).
+- **The cover embed's own decode**: `cover_embed.rs` builds a reader and caps it by hand, only to
+  learn the format. `image_decode` answers both (Phase 1).
+- **The two raw clients in lyrics**: `online.rs:30` and `finder.rs:89` take `state.http_client()`,
+  the first after a check its caller made and the second after one of its own, where radio and AutoEq
+  have one function doing both (Phase 3).
 - **The two test builders** four integrations suites borrow from the engine, moved with the types
   they build (Phase 4).
+- **`buffer_from_rgb`**, spelled the same in `cover_thumbs.rs:553` and `ui/util.rs:34`. The new crate
+  exports the one that stays (Phase 5).
 
 ## Prior art
 
@@ -166,98 +211,156 @@ Duplication collapsed first:
 
 ## Phase 1: banned calls, held by Clippy
 
-1. **`clippy.toml`**: `disallowed-methods` and `disallowed-types`, each entry with a `reason`.
-   - `std::env::current_exe` and `open::that`;
-   - `reqwest::Response::{bytes, json, text, chunk, bytes_stream}`;
-   - `image::ImageReader::{new, open}`, `image::DynamicImage`'s `thumbnail` and `resize` families,
-     `image::imageops::{resize, thumbnail}`, and our own `image_decode::capped_limits`;
-   - `lofty::{read_from, read_from_path}`, `lofty::probe::Probe::{new, open}`;
+1. **Two calls that needn't be allowed**, removed first:
+   - `image_decode` gains a capped decode from memory that also answers the format. `cover_embed.rs`
+     takes it and builds no reader, and `capped_limits` becomes private.
+   - `material_you::extract_source_rgb` goes with its two tests. Nothing but them calls it, and it
+     holds the tree's one `resize_exact`.
+2. **`clippy.toml`**: `disallowed-methods`, `disallowed-types` and `disallowed-macros`, each entry
+   with a `reason`.
+   - `std::env::current_exe`, `open::{that, with}`, both of which wait on the launcher;
+   - `reqwest::Response::{bytes, json, text, chunk, bytes_stream}`, and `reqwest::get`, which builds
+     a client of its own;
+   - `image::ImageReader::{new, open, with_format}`, `image::{open, load, load_from_memory,
+     load_from_memory_with_format}`, `image::DynamicImage`'s `thumbnail` and `resize` families, and
+     `image::imageops::{resize, thumbnail}`;
+   - `lofty::{read_from, read_from_path}`, `lofty::probe::Probe::{new, open, with_file_type}` and
+     `lofty::file::AudioFile::read_from`;
    - `stream_download::StreamDownload::{new, new_http}`;
    - `rfd::AsyncFileDialog::set_parent`, and the types `rfd::{FileDialog, AsyncFileDialog,
-     MessageDialog, AsyncMessageDialog}`.
-2. **The allowed sites**, 15 on Linux with test code included, plus `set_parent`:
+     MessageDialog, AsyncMessageDialog}`;
+   - the macro `slint::slint`, which `CLAUDE.md` forbids and nothing holds.
+3. **The allowed sites**, the same on every OS:
 
    | File | Calls |
    |---|---|
    | `tunebirch-core/src/utils/exe.rs` | `current_exe`, twice |
    | `tunebirch-net/src/services/net/mod.rs` | `bytes_stream`, in `read_capped` |
    | `tunebirch-app/src/services/updater/install/download.rs` | `bytes_stream`, to a file |
-   | `tunebirch-artwork/src/media/image/image_decode.rs` | three readers, two caps |
-   | `tunebirch-artwork/src/media/image/material_you.rs` | `resize_exact`, for the palette seed |
-   | `tunebirch-store/src/media/ingest/cover_embed.rs` | a reader and its cap |
-   | `tunebirch-store/src/media/ingest/metadata.rs` | `Probe::open` |
-   | `tunebirch-views/src/ui/file_dialog.rs` | `AsyncFileDialog`, twice, and `set_parent` |
+   | `tunebirch-artwork/src/media/image/image_decode.rs` | three readers |
+   | `tunebirch-platform/src/services/platform/tray/mod.rs` | `load_from_memory_with_format`, on the icon we ship |
+   | `tunebirch-store/src/media/ingest/metadata.rs` | `Probe::open`, and `FlacFile::read_from` twice |
+   | `tunebirch-views/src/ui/file_dialog.rs` | `AsyncFileDialog` twice and `set_parent`, one `#[expect]` on the function |
 
-3. **The walks this replaces**, deleted: `launcher.rs`, `binary_path.rs`, `lofty_open.rs`,
+   `cover_embed_tests.rs:71` decodes through `image_decode` instead of joining them.
+4. **The walks this replaces**, deleted: `launcher.rs`, `binary_path.rs`, `lofty_open.rs`,
    `file_dialog.rs`, `resampler.rs`, `bounded_decode.rs`, `stream_client.rs`, and the body-read half
-   of `net_primitives.rs`. Its URL scheme half stays: that one matches a string literal.
-4. **`pr-validation.yml`**: both Clippy jobs fail when the output holds "does not refer to a
-   reachable".
-5. **Docs**:
-   - `CLAUDE.md`'s Facades and primitives: each rule names `clippy.toml` where it named a walk, and
-     `bytes()` and `.json()` stop being review's;
+   of `net_primitives.rs`. Its URL scheme half stays: that one matches a string literal. Three of them
+   also count the callers of the call they want instead, which goes: with the banned one failing at
+   its line, that count said only that the walk still found something. `stream_client.rs` names
+   `new_http_with_middleware` too, which stays out of `clippy.toml`: it sits behind a Cargo feature
+   we leave off, so it can't be called and its ban wouldn't resolve.
+5. **`pr-validation.yml`**: both Clippy jobs fail when the output holds `allow-invalid = true`. Each
+   step sets `shell: bash`, which turns on `pipefail` (without it a pipe swallows Clippy's own
+   failure on Linux) and keeps Windows off PowerShell. The job's "Mirrors the local gate" comment
+   says what it adds.
+6. **`workspace_shape.rs`**: each ban's first segment is `std`, a workspace dependency or a member.
+7. **Docs**:
+   - `CLAUDE.md`'s Facades and primitives: each rule names `clippy.toml` where it named a walk,
+     `bytes()` and `.json()` stop being review's, and the image rule's exception is the tray icon;
    - `testing.md`'s Corpus walks: a ban on a call or a type goes to `clippy.toml` first;
+   - `lofty.md:15-16` recommends `read_from_path()` and `Probe::open()`, where the tree wants
+     `read_tags`;
    - ADR 36 gets a dated amendment: Clippy's configurable bans hold what a custom lint was wanted for;
    - the comments pointing at a deleted walk: `net/mod.rs:4`, `net/tests/mod_tests.rs:3`,
-     `install_kind/tests/target_tests.rs:205`.
+     `install_kind/tests/target_tests.rs:205`, `stream_source.rs:98`, `ui/file_dialog.rs:3`,
+     `image_decode_tests.rs:1`, and in the binary's tests `radio_facade.rs:90`,
+     `tooltip_mounts.rs:39`, `nav_transition.rs:11` and `hero_teardown.rs:17`.
 
 **Hand checks:**
 - `open::that("x")` added to `ui/launcher.rs`, then again under `use open::that as launch`: Clippy
   fails at the line both times and names `open::that_detached`.
-- One allowed call deleted: its `#[expect]` fails.
-- One path in `clippy.toml` misspelled: the CI step's command fails on it.
+- One allowed call deleted: its `#[expect]` fails. `set_parent` deleted from `file_dialog.rs` alone
+  fails too.
+- One path in `clippy.toml` misspelled, then one pointed at a type under `disallowed-methods`: the CI
+  step's command fails on both. One crate name misspelled: the test fails.
 - The PR's `clippy-windows` job is green, the Windows-only code being unmeasured here.
-- Choosing a folder and a cover still open a dialog.
+- Choosing a folder and a cover still open a dialog, and a cover picked as a PNG, a JPEG and a WebP
+  each embed.
+- The tray still shows its icon.
 
 ## Phase 2: the crate graph and the player's lock rule
 
-1. **`workspace_shape.rs`**: a table of every crate and the members it may depend on, compared with
-   the `[dependencies]` of its manifest. It starts as the graph is today.
-2. **`actions.rs`**: `execute_actions` becomes `pub(crate)`. Its only callers are `emit_and_execute`
-   and the engine's own tests.
+1. **`workspace_shape.rs`**: a table of every crate, the members it may depend on, and `slint` for the
+   four that name it. It is compared with every dependency table of the manifest but the dev ones,
+   the target-specific and build ones included, and each edge has to be named in the crate's
+   non-test source. It starts as the graph is today, where both hold.
+2. **`actions.rs` and `state/mod.rs`**: `execute_actions`, `lock_exec` and `try_lock_exec` become
+   `pub(crate)`. Nothing outside the engine calls any of them.
 3. **`state/mod.rs`**: `republish(state, sinks)`, called by `discord_settings.rs` and
    `boot/ui_setup/install.rs`.
-4. **Docs**:
-   - `CLAUDE.md`: the layering rules name `workspace_shape.rs` for the graph, and the lock rule says
-     which half the compiler holds;
+4. **Two dependencies nothing uses**: `dunce` leaves `tunebirch-store`'s manifest and
+   `unicode-normalization` leaves `tunebirch-app`'s.
+5. **Docs**:
+   - `CLAUDE.md`: the layering rules name `workspace_shape.rs` for the graph. The lock rule says the
+     compiler holds one half, and that the other stays review's: `with_state_emit` is public, a
+     favorite and a rating being written through it, so its actions can still be carried off and run
+     late;
    - ADR 16 gets a dated amendment, its three properties held by a test being four;
-   - `workspace_shape.rs`'s `//!`, which counts them too.
+   - `workspace_shape.rs`'s `//!`, which counts them too, the ban check from Phase 1 included;
+   - the manifest comments in `net`, `platform`, `views`, `app` and `tunebirch` that restate the
+     graph, which the table now owns.
 
 **Hand checks:**
-- `tunebirch-store` added to `tunebirch-views`' manifest: the test fails and names the edge.
+- `tunebirch-store` added to `tunebirch-views`' manifest: the test fails and names the edge. Added to
+  its table entry too, it still fails, nothing in views naming it.
 - Discord's switches in Settings still show and clear the card while a track plays.
 - On Windows, the media panel fills in once the window opens with a restored queue.
 
 ## Phase 3: online clients handed out behind their switch
 
-1. **`switched_client.rs`** (new): `SwitchedClient<'a, S>` over `&'a reqwest::Client`, and `Radio`,
-   `AutoEq` and `LyricsLookup` as `S`. `clippy.toml` bans its constructor.
-2. **The fetches** take one in place of the raw client:
-   - `radio_browser`'s five, `station_logo::fetch`, `logo_discovery::icon_url` and
-     `stream_source::probe` take `Radio`;
+1. **The switches**, in `tunebirch-core`: `SharedFlag` moves down, and `OnlineSwitch<S>` wraps one,
+   lending the flag to whatever only reads or sets it. `AppState`'s `radio_enabled`,
+   `correction_online`, `lyrics_online_enabled` and `artist_images_online` become one each. The other
+   flags stay plain, `radio_send_clicks` and `lyrics_auto_lookup` choosing among what a switch
+   already allows.
+2. **`switched_client.rs`** (new): `SwitchedClient<S>`, its one constructor taking `&OnlineSwitch<S>`
+   and the shared client's cell. It lends the raw client, `stream_source` handing a clone to
+   `IcyClient` from another crate.
+3. **The fetches** take `&SwitchedClient<S>` in place of the raw client:
+   - `radio_browser`'s five, `station_logo::fetch`, `logo_discovery::icon_url` and `stream_source`'s
+     `probe` and `open` take `Radio`;
    - `autoeq`'s two take `AutoEq`;
-   - `lyrics_directory`'s two take `LyricsLookup`.
-3. **The facades**:
-   - `directory_client` and `autoeq_client` return the new type, their checks unchanged;
-   - lyrics gains `lookup_client`, which reads its switch. `resolve` and `finder::search` both go
-     through it, and `online_lookup_enabled` folds into it.
-4. **The walks**:
-   - deleted: "only this facade reaches the directory", in `radio_facade.rs`, `correction_facade.rs`
-     and `lyrics_switch.rs`;
-   - kept: each switch read once, each facade naming `http_client()` once and building no client, a
-     station reaching the deck only from behind the switch, and the station table's one door. Lyrics'
-     pin moves to `lookup_client`.
-5. **Tests that call a fetch** build a `SwitchedClient` through one helper in each crate that needs
-   it, its `#[expect]` there.
-6. **Docs**:
+   - `lyrics_directory`'s two take `LyricsLookup`;
+   - `deezer::{search_artist_image_url, download_artist_image}` take `ArtistPictures`.
+4. **The stream**: `PlaybackContext` carries Radio's switch beside the cell, and
+   `open_and_start_station` asks it. That is the one path a play, a restored station and a resumed
+   one all share. Refused there, the station fails as an unreachable one does. `ensure_enabled` stays
+   ahead of the play count, so a play with Radio off still writes nothing.
+5. **The facades**:
+   - `directory_client` and `autoeq_client` return the new type, and keep the message each refuses
+     with. `directory_client` becomes private to `library/radio`;
+   - lyrics gains `lookup_client`, taken by `online::look_up` and `finder::search`, and
+     `online_lookup_enabled` goes. `look_up` asks after its early returns, so a track it can't search
+     for still builds no client;
+   - `artist_images` asks once per batch, as it reads the flag today.
+6. **The walks**:
+   - deleted, the type holding each: "only this facade reaches the directory" in all three files, the
+     client taken from behind the switch, the switch read in one place, and a station reaching the
+     deck only from behind it;
+   - kept: a play counted before the stream opens, the station table's one door, the lyrics cards'
+     tests, and radio's and AutoEq's "builds no client of its own", which refuse `http_client()` too.
+7. **Tests that call one of these fetches** take a client from a switch built on: the suites of
+   `radio_browser`, `logo_discovery`, `station_logo` and `deezer` in `net`, `stream_probe_tests.rs` in
+   `audio` and `artist_images_tests.rs` in the app. The last goes through a proxy, so it fills the
+   cell with its own client first. The private halves that take a base URL keep the raw client, and
+   their tests with them. `state/fixtures.rs` gives its `PlaybackContext` a switch.
+8. **Docs**:
    - `CLAUDE.md`'s first Facades rule: a directory is asked through a `SwitchedClient`;
-   - the `//!` of the three facades and of `net/mod.rs`, and the comments naming a deleted walk
-     (`net/tests/pacer_tests.rs:25`, `radio_browser/tests/mod_tests.rs:3`);
-   - ADR 38 gets a dated amendment, its second half held by a type.
+   - the `//!` of the three facades, of `radio_browser` and of `net/mod.rs`, `contexts.rs` on what the
+     context carries, `lyrics/mod.rs:271` on why the pacer is built there, and the comments naming a
+     deleted walk (`net/tests/pacer_tests.rs:25`, `radio_browser/tests/mod_tests.rs:3`,
+     `lyrics/tests/mod_tests.rs:5`);
+   - ADR 38 gets a dated amendment, its second half held by a type. So does ADR 15, whose one place
+     to enforce the switch a grep no longer has to prove. ADR 36's from Phase 1 adds that its example
+     of the radio directory is a type now.
 
 **Hand checks**, with the network log open:
 - Radio on: a search, a station's logo and a typed-in station all work. Radio off: none of them asks,
   and a restored station doesn't start.
+- A station paused, Radio switched off, then the desktop's play key: nothing opens.
+- A station playing through a dropped connection reconnects by itself.
+- Artist pictures switched off part way through a pass stop within a batch, and on again they resume.
 - AutoEq off: the list says it's switched off and nothing is fetched. On, a profile applies.
 - Lyrics on with the lookup off: a sidecar shows and nothing is fetched, and the finder says the
   lookup is off. On, both the automatic lookup and the finder answer.
@@ -268,20 +371,29 @@ Duplication collapsed first:
    using it.
 2. **`tunebirch-engine`** keeps what builds and holds these. `PlayerState::to_view_model` stays an
    ordinary method, returning a type from below. The view models' links to `PlayerState` and
-   `QueueEntry` become words, core having no path to either.
+   `QueueEntry` become words, core having no path to either. `state/mod.rs`'s `pub use` of the view
+   models is deleted rather than pointed at core, which ADR 17 forbids.
 3. **`tunebirch-integrations`**: every engine import becomes a core one, its tests' included, and
    `tunebirch-engine` leaves the manifest. The graph's table loses the edge.
 4. **`tunebirch-app`, `tunebirch-views` and `tunebirch`**: the imports follow. Views keeps the engine
-   for the queue's entries, the signal path, the output choice, the sinks and the state lock.
-5. **The types' tests** move with them.
+   for the queue (its entries, its state, what a cut, a clear or a replace hands back to undo, and
+   `current_index_to_i32`), the signal path, the output choice, the sinks, the state lock and
+   `republish`.
+5. **The types' tests** move with them. Two files split instead:
+   - `types_tests.rs` keeps the persisted queue's;
+   - `state_tests.rs` gives up the volume conversion's. The one that reads `flyout-presets.slint`
+     stays beside the speed clamp it is about.
 6. **Docs**:
    - `desktop-shell.md:80` names the volume conversion's new path;
-   - `radio.md`'s globs gain `tunebirch-core/src/player/`;
+   - `radio.md`'s and `serde.md`'s globs gain `tunebirch-core/src/player/`;
+   - the `//!` of `tunebirch-integrations`, which argues around having the engine below it, and of
+     `tunebirch-core`, with its manifest's description;
+   - `flyout-presets.slint:14` and `view_model_strings.rs:11`, which name the old files;
    - the manifests' comments on what each crate may name.
 
 **Hand checks:**
 - Play, pause, next, a seek and the volume from the desktop's media controls, and the track shown
-  there.
+  there. The same from Windows' media panel.
 - The tray's tooltip, and Discord's card for a track and for a station.
 - A track and a station song each scrobble once.
 - A restart brings back the queue, the shuffle and repeat modes, and a station.
@@ -289,28 +401,45 @@ Duplication collapsed first:
 ## Phase 5: `tunebirch-thumbnails`, and a backend without Slint
 
 1. **The crate**: `cover_thumbs.rs`, `material_you.rs` and `decoded.rs` with their tests, 974 lines
-   without them. The third names no Slint, but only the cache and `ui/artwork_cache.rs` use it.
+   without them before Phase 1's deletion. The third names no Slint, but only the cache and
+   `ui/artwork_cache.rs` use it. The crate exports `buffer_from_rgb`, and `ui/util.rs`'s copy goes,
+   its test moving over.
 2. **`tunebirch-artwork`** keeps the rest. `slint`, `material-colors`, `color-thief` and `rayon`
    leave its manifest.
 3. **The task**: `tasks/material_you.rs` and its tests become `ui/appearance/cover_palette.rs`,
-   `material_you_sync.rs` being there already, and `boot/ui_setup/install.rs` spawns it from there.
-   `tunebirch-app` then names nothing from the new crate.
-4. **`workspace_shape.rs`**: the new edges, and which crates may name `slint` in their manifest:
-   `tunebirch-ui`, `tunebirch-thumbnails`, `tunebirch-views` and `tunebirch`.
-5. **The tests that name a moved file** by path or import: `cover_generation.rs`, `packaging.rs` and
-   `cross_tier.rs`.
-6. **Docs**:
+   `material_you_sync.rs` being there already. `appearance::install` spawns it, taking the spawner and
+   the cover cache, so `AppearanceHandles`, which exists to carry three values out to boot, is
+   deleted and boot's call shrinks to its error arm. `tunebirch-app` then names nothing from the new
+   crate.
+4. **The callers**: 31 files in `tunebirch-views` and 4 of its test files, and `hydrate.rs` and
+   `views.rs` in the binary, whose `tunebirch-artwork` edge becomes a dev-dependency.
+5. **`workspace_shape.rs`**: the new edges, `slint` moving from `tunebirch-artwork`'s entry to the new
+   crate's.
+6. **The tests that name a moved file** by path or import: `cross_tier.rs`, `packaging.rs`, whose
+   `RUNTIME_NAMED` is a sorted equality and so is reordered as well as renamed, and
+   `cover_generation.rs`, whose skip of the cache's own module goes: it names no needle the walk
+   looks for.
+7. **Docs**:
    - ADR 33 gets a dated amendment: the crate that depends on Slint is `tunebirch-thumbnails`, and
-     the store can be reused where the toolkit is absent;
+     the store can be reused where the toolkit is absent. Its row in `docs/adr/README.md` names the
+     artwork crate and stays, the title being the file's;
    - ADR 16's amendment gains the crate, and `README.md`'s Architecture drops the number of crates;
-   - `rayon.md`'s and `library-data.md`'s globs gain the new crate;
+   - `CLAUDE.md:62`: a task that reads a thumbnail lives in `tunebirch-views`;
+   - `rayon.md`'s glob for `media/image/` becomes the new crate's, `library-data.md`'s, `lofty.md`'s
+     and `blake3.md`'s staying. `library-data.md` gains the new crate's, `CoverThumbs` being in its
+     text;
+   - the testkit's `walk.rs:230`, on the paths a walk reports, which now says what a flat crate's
+     files are called;
    - the comments that give `tasks::material_you` as its home, in `ui/appearance/mod.rs`,
-     `system_theme.rs` and `system_color_state.rs`;
-   - the manifest comments on Slint in `tunebirch-artwork` and `tunebirch-net`, and the root's on
-     `material-colors`, which names `tunebirch-artwork`.
+     `system_theme.rs` and `system_color_state.rs`, and `material3.rs`, `appearance-section.slint:132`
+     and `image_decode_tests.rs:32`, which give an old path for the palette or the cache;
+   - what `tunebirch-artwork` says it is: its `//!`, `media/image/mod.rs`'s, its manifest's
+     description, and `missing_artwork.rs:1` in core;
+   - the manifest comments on Slint in `tunebirch-artwork` and `tunebirch-net`, the second needing a
+     new reason, and the root's on `material-colors`, which names `tunebirch-artwork`.
 
 **Hand checks:**
-- `cargo tree -p tunebirch-app -e normal` lists no `slint`.
+- `cargo tree -p tunebirch-app -e normal` lists no `slint`, and neither does `tunebirch-store`'s.
 - Albums scrolled fast fills its covers as before, and a changed cover shows without a restart.
 - With Material You on, the colours follow the next song's cover, and changing the style or the
   light and dark setting repaints at once.
@@ -319,26 +448,37 @@ Duplication collapsed first:
 ## Phase 6: `tunebirch-media`, and a database only its own crate can open
 
 1. **What moves down first**, the two imports `media/` takes from `database/`:
-   - `SheetsAround`, plain data, goes beside `settle_dirs`, which reads it. `sheets_around`, the
-     query that fills it, stays;
+   - `SheetsAround`, plain data, goes beside `settle_dirs`, which reads it, with its `is_empty`.
+     `sheets_around`, the query that fills it, stays;
    - `case_folded`, `names_one_file` and `DISK_IGNORES_CASE` go to `path_case.rs`, both halves
      using them.
 2. **The crate**: `media/ingest/` and `media/cue/` with their tests, 5,296 lines without them.
-   `ingest/`'s files sit at its root, `cue/` staying a folder.
+   `ingest/`'s files sit at its root, `cue/` staying a folder. `rating_tags_tests.rs:246` reads
+   `star-rating.slint` by relative path, which loses two levels.
 3. **The cue types the store reads**: `SheetJob`, `SheetRead`, `Claim` and `CueRow` become public
-   with private fields. `Claim` carves its own rows, so `Sheet` and `FileLayout` stay private.
-   `CueChunk`'s `jobs` and `claims`, `embedded::carve` and `codec_name` become public too.
+   with private fields, and a read-only method for each one the store uses. `Claim` carves its own
+   rows given the `SheetRead`, in place of the `merge::rows` the store calls today, so `Sheet` and
+   `FileLayout` stay private. `CueChunk`'s `jobs` and `claims`, `embedded::carve` and `codec_name`
+   become public too, `carve` through a re-export as its module stays private.
 4. **`tunebirch-store`'s manifest** loses `walkdir`, `notify`, `notify-debouncer-full`, `image`,
-   `chardetng` and `encoding_rs`. `tunebirch-artwork` becomes a dev-dependency, for one test. `lofty`
-   stays for the `FileType` a query filters on, and `rayon` for `queries/ingest.rs`'s parallel pass.
-5. **`make_test_metadata`** moves to `tunebirch-core`, two of the moved suites building on it.
-6. **The callers**: 27 files in `tunebirch-app`, and `packaging.rs`, which names `scan_pool.rs`.
+   `chardetng` and `encoding_rs`. `tunebirch-artwork` becomes a dev-dependency, for one test, and
+   `blake3` one for the suites, the build script keeping its own entry. `lofty` stays for the
+   `FileType` a query filters on, and `rayon` for `queries/ingest.rs`'s parallel pass.
+5. **`make_test_metadata`** moves to the new crate, two of the moved suites building on it. Not to
+   `tunebirch-core`: the fixture hashes the title, and core has no `blake3`.
+6. **The callers**: 27 files in `tunebirch-app`, and `packaging.rs`, whose `RUNTIME_NAMED` names
+   `scan_pool.rs` and is reordered again. The fixture's are 17 suites in the store, 3 in the app and
+   `cross_tier.rs`, for which the binary takes the new crate as a dev-dependency.
 7. **Docs**:
    - the globs of `lofty.md`, `library-data.md`, `blake3.md`, `serde.md` and `rayon.md`, and the
-     paths the second and the last give in their text;
-   - `tunebirch-store`'s `//!` and manifest description, and the new crate's `//!`;
+     paths the second and the last give in their text. `serde.md`'s is dropped rather than moved,
+     nothing under `ingest/` using it. `library-data.md` gains `path_case.rs`;
+   - `tunebirch-store`'s `//!`, manifest description and the manifest comments on `artwork`, `audio`
+     and `tempfile`, and the new crate's `//!`;
    - the comments giving an old path: `entities/tags.rs` in core, `file_decode.rs` in audio,
-     `queries/loudness/mod.rs` and `queries/scan/finish.rs`;
+     `queries/scan/finish.rs`, the root manifest's on `R128_*_GAIN` (`Cargo.toml:140`) and
+     `tag-editor-body.slint:41`. `queries/loudness/mod.rs:72` links an item that stays private to the
+     new crate, so it says it in words;
    - ADR 16's amendment gains the crate.
 
 **Hand checks:**
@@ -357,19 +497,31 @@ Duplication collapsed first:
    `version` and `repository` from the workspace. The updater reads both at build time, and without
    `repository` the release address loses its host while the build still passes.
 2. **`update_check.rs`** in `tunebirch-app`: `run.rs` and its tests.
-3. **What moves with it**:
-   - `tar`, `flate2`, `minisign-verify` and `semver` leave `tunebirch-app`'s manifest;
+3. **`is_available`** goes to `tunebirch-platform`'s `install_kind` as `can_self_update`, with its
+   test. It asks what kind of build this is, as `is_system_install` beside it does, and its callers
+   in Settings and boot have to stay outside the feature gate.
+4. **What moves with it**:
+   - `tar`, `flate2`, `minisign-verify` and `semver` leave `tunebirch-app`'s manifest. The new one
+     also takes `windows-sys` on Windows, for the MSI's exit codes;
    - `.gitattributes:26` names the new fixtures folder **in the same commit**: the signed fixtures
      stop verifying if git rewrites their line endings;
    - `minisign.rs`'s path to `assets/updater-pubkey.b64`, and the three `regen-*.sh` with the
      comments that give their paths.
-4. **The callers**: `tunebirch-views`' update callbacks and settings, `main.rs`,
+5. **The callers**: `tunebirch-views`' update callbacks and settings, `main.rs`,
    `boot/ui_setup/install.rs`, `updater_daily.rs` and `updater_contract.rs`.
-5. **Docs**:
-   - `updater.md`'s and `serde.md`'s globs;
+6. **Docs**:
+   - `updater.md`'s glob, and one for the new crate in `serde.md`, whose app glob stays for
+     `settings`;
    - ADR 16's amendment gains the crate;
-   - `SELF_UPDATE_FEATURE_GATE.md`: its paths, and its module split, which becomes one optional
-     dependency plus `update_check.rs`.
+   - ADR 18 gets a dated amendment. It refused cutting a feature out from its UI down to its tables,
+     and this crate carries no UI, no table and no playback source;
+   - the comments giving the old path: `wix/main.wxs:88`, the binary's `Cargo.toml:32`,
+     `services/mod.rs`, `library/settings/updates.rs:2`, `updater_daily_tests.rs:4` and
+     `install_kind/mod.rs:1`;
+   - `SELF_UPDATE_FEATURE_GATE.md`: its paths, and its module split. That becomes `tunebirch-updater`
+     as an optional dependency of the three crates that name it, plus `update_check.rs`. Its table
+     goes: four of the modules it lists are in `tunebirch-platform` already, and `state` doesn't
+     exist.
 
 **Hand checks**, on a release build below the live version with its own `XDG_*` folders:
 - Check now finds the release, and Skip hides it until the next one.
@@ -383,24 +535,37 @@ Duplication collapsed first:
 
 1. **The crate**:
    - `sheet/` and `romanize/`, 2,351 lines;
-   - the draft's editing half: `timing/text.rs`, `timing/words.rs`, and from `timing/mod.rs` the rows,
-     the moves and the preview;
-   - `TextPrint`, which says whether a text changed.
-2. **What it exposes**: reading a sheet, whether it's timed, picking the best of several, shifting it,
-   romanizing its lines, and the draft with its rows, words and line ids. The layout types stay
-   private.
-3. **`tunebirch-app`** keeps the order the sources are asked in, the store, the sidecars, the nudge,
-   the finder and the save. `timing/` wraps the draft with what it expects on disk, the kept nudge,
-   and `open`, `matches_disk` and the save.
-4. **What moves with it**: `kakasi`, `uroman`, `roxmltree` and `unicode-script` leave
-   `tunebirch-app`'s manifest. The root manifest's `opt-level` entries for the first two name the
-   packages, so they hold.
-5. **`tunebirch-views`**: the timing editor's `Draft`, `DraftRow`, `DraftWord` and `LineId`.
-6. **Docs**:
-   - `library/lyrics/mod.rs`'s `//!`, and the new crate's, which takes what is about the formats;
+   - `Draft`: `timing/text.rs`, `timing/words.rs`, and from `timing/mod.rs` the rows, the moves and
+     the preview;
+   - `TextPrint`, from `save.rs`, which says whether a text changed.
+2. **`opened_on` splits in two.** The app prints the text on disk and bakes the kept nudge in. The
+   crate builds a `Draft` from the text and its source, and refuses a sheet with no line whose time
+   can be set. A `Draft` lends its text back for the save.
+3. **What it exposes**: reading a sheet from a tag or a named file, whether it's timed, picking the
+   best of several (`Entry`), shifting it, romanizing its lines, `TextPrint`, and `Draft` with its
+   rows, words and line ids. The layout types and the text they carry stay private: they hold all 42
+   `pub(in crate::library::lyrics)` spellings, which become `pub(crate)`.
+4. **`tunebirch-app`** keeps the order the sources are asked in, the store, the sidecars, the nudge,
+   the finder and the save. `timing/` becomes `OpenDraft`, with `open`, `matches_disk` and `to_save`.
+5. **What moves with it**: `kakasi`, `uroman`, `roxmltree` and `unicode-script` leave
+   `tunebirch-app`'s manifest, and the comment above them goes with the argument the Decisions
+   answer. The root manifest's `opt-level` entries for the first three name the packages, so they
+   hold.
+6. **`tunebirch-views`**: the timing editor holds an `OpenDraft` and edits through its `draft`, taking
+   `Draft`, `DraftRow`, `DraftWord` and `LineId` from the new crate.
+7. **The tests** split with it: the timing suites' `helpers.rs` opens a draft from a tag's text and
+   reads it back through a save, both of which stay, so the crate's builds one from text. The tests
+   on a kept nudge and on the disk stay in the app.
+8. **Docs**:
+   - `library/lyrics/mod.rs`'s and `timing/mod.rs`'s `//!`, and the new crate's, which takes what is
+     about the formats;
+   - `blake3.md`'s glob gains the new crate for `TextPrint`, the one for `library/lyrics/` staying for
+     the store;
+   - `entities/lyrics.rs:14` in core and `lrclib.rs:214` in net, which give the romanizer's old path;
    - ADR 16's amendment gains the crate;
-   - ADR 18 gets a dated amendment: `library/` still stays whole, though 41 of its 100 files name the
-     application state rather than 41 of 43, and lyrics is the part that could leave.
+   - ADR 18's amendment from Phase 7 gains it too, on the same ground. It also takes the count that
+     moved, `library/` still staying whole: 41 of 100 files name the application state today, where
+     the ADR has 41 of 43. Count again when this lands, 17 files leaving that don't.
 
 **Hand checks:**
 - A synced LRC, a word-timed TTML and an untimed text each show as before, and a Japanese, a Korean
@@ -426,6 +591,10 @@ Duplication collapsed first:
 - **Slicing `AppState`**: `state/contexts.rs` argues why one slice is enough.
 - **Dropping the engine from `tunebirch-views`**: what it still needs is listed in Phase 4, and
   hiding those would mean wrappers whose only purpose is the edge.
+- **A switch type for the other outbound requests**, since each has its own shape:
+  - Discord's covers are one flag of a set Discord reads whole, with one caller that checks it;
+  - the updater runs a check you ask for with the daily one off, and scrobbling signs in before it's
+    switched on, so an off switch can't mean no client.
 - **The self-update feature gate**: Phase 7 makes it smaller, and ADR 18 still says when it's due.
 - **`rusqlite` in `tunebirch-core`**: three entities implement its traits and the one error type wraps
   its error, which only the crate that owns them can do.
@@ -436,8 +605,10 @@ Duplication collapsed first:
 
 - `cargo fmt --all`
 - `cargo clippy --all-targets --locked --workspace -- -D warnings`
-- `cargo test --locked --workspace`, so a test the phase breaks is fixed in it and `rules_globs.rs`
-  finds every glob a move left behind
+- `cargo test --locked --workspace`, so a test the phase breaks is fixed in it
+- The rule globs, read by hand against the files the phase moved. `rules_globs.rs` fails one that
+  matches nothing, and one that lost half its files still matches
+- `clippy-windows` and `test-windows` green on the PR, much of what moves being Windows-only code
 - The comment audit in `code-style.md`
 - For a phase that adds a crate, `ci-packaging.md`'s search of the release workflows and packaging
   scripts for `tunebirch`: today they name only the `tunebirch` package and `tunebirch-ui`
