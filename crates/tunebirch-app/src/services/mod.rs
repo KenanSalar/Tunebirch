@@ -1,5 +1,4 @@
-//! The services that need the database or the app state: settings, the two JSON state files,
-//! artist images, the diagnostics bundle and the update check.
+//! The services that work on the app's own files, its database or its state.
 
 pub mod artist_images;
 pub mod diagnostics;

@@ -4,8 +4,8 @@ version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
-# Not decoration: `github` builds the release address from `CARGO_PKG_REPOSITORY` and `install`
-# compares against `CARGO_PKG_VERSION`. Without either line the crate still compiles.
+# Not decoration: `github` builds the release address from `CARGO_PKG_REPOSITORY`, and a check
+# measures against `CARGO_PKG_VERSION`. Without either line the crate still compiles.
 repository.workspace = true
 description = "The in-app updater: checking, downloading, verifying and installing a release"
 publish = false

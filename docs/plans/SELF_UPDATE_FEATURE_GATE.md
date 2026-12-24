@@ -102,9 +102,9 @@ self-update = [
 tunebirch-updater = { path = "../tunebirch-updater", optional = true }
 ```
 
-`minisign-verify`, `semver` and `tar` leave a feature-off build with it, nothing else in the binary's
-graph depending on them, which is three fewer crates for distro auditors. `flate2` stays, `lofty`,
-`png` and `zip` each needing it.
+`minisign-verify`, `tar` and the `filetime` under it leave a feature-off build with it, which is
+three fewer crates for distro auditors. `semver` leaves the binary but not the build,
+`rustc_version` taking it as well. `flate2` stays, `lofty`, `png` and `zip` each needing it.
 
 `reqwest` stays unconditional — it is **shared** with
 `crates/tunebirch-net/src/media/fetch/deezer.rs` and
@@ -138,6 +138,7 @@ module inside either needs a gate. Two files in `tunebirch-app` do, both naming 
     `ui::onboarding::install`'s deferred closure, after the crash notice, which stays: gate the
     `if`/`else` alone, plus the `deferred_spawner` and `updater_event_tx` captures only it uses.
   - the `prune_stale_staging()` boot task in `install_platform_hooks`
+  - the imports only those sites use: `watch`, `UpdaterEvent` and `prune_stale_staging`
 
 `crates/tunebirch-app/src/tasks/mod.rs` and `src/services/mod.rs`
 - Gate `pub mod updater_daily;` and `pub mod update_check;`.
@@ -159,8 +160,9 @@ module inside either needs a gate. Two files in `tunebirch-app` do, both naming 
   Fold into it rather than adding a second boolean:
   `updater.set_updates_supported(cfg!(feature = "self-update") && can_self_update());`
   (`cfg!(...)` is a runtime bool literal that compiles in both configs).
-- **Gate the `UpdaterEvent` import**, `tunebirch_updater` not resolving with the feature off. The
-  `install_kind` one stays, both of its functions being in `tunebirch-platform`.
+- **Gate the `UpdaterEvent` import**, `tunebirch_updater` not resolving with the feature off, and
+  the imports only the toast subscriber uses. The `install_kind` one stays, both of its functions
+  being in `tunebirch-platform`.
 - **Gate `install_event_subscriber()` and the private `dispatch()`**
   (`#[cfg(feature = "self-update")]`) — both consume `UpdaterEvent`.
 
@@ -255,8 +257,8 @@ Run matrix:
 ## Risks / notes
 
 - **Dead-code / unused-import drift** when feature off — mitigated by the
-  dual-config clippy job. The one easy-to-miss site is the `UpdaterEvent` import
-  split in `updater_settings.rs`.
+  dual-config clippy job. The easy-to-miss sites are the imports in
+  `updater_settings.rs` and in the binary's `boot/ui_setup/install.rs`.
 - **About version regression** — guarded by keeping `install()` ungated; called
   out in the checklist.
 - **Slint id-reference breakage** — avoided by the "gate inside, don't `if` the

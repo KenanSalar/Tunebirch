@@ -1,7 +1,6 @@
 use super::*;
 
-// The pure-logic helpers. Everything async, and everything needing the Slint event loop, is
-// covered a layer down in `tunebirch-updater`.
+// The pure-logic helpers. The fetch and verdict under the loop are tested in `tunebirch-updater`.
 
 /// The instant the table below is read at.
 const NOW: i64 = 1_760_000_000;
