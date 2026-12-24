@@ -97,6 +97,10 @@ The seven ISTQB principles, as they bear on writing a test:
 
 ## Corpus walks
 
+A ban on a call, a type or a macro goes in `clippy.toml` first: it fails at its own line, and a
+renamed import can't dodge it. A walk is for what has no path to name there, such as a string
+literal, a module's name or a line that has to be present.
+
 A test that reads the source as text holds what the compiler can't, and it rots in silence: a
 walk that matches nothing passes, taking every pin standing on it along. Each owes five things,
 none of which a passing run can show:

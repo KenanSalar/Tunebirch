@@ -219,6 +219,10 @@ async fn stream_to_file(
     let chunk_total = resp.content_length().unwrap_or(expected_size).max(1);
     // Against the manifest size: a resume's `Content-Length` counts only what remains.
     let progress_denominator = expected_size.max(chunk_total);
+    #[expect(
+        clippy::disallowed_methods,
+        reason = "goes to a file, bounded by the manifest's size below"
+    )]
     let mut stream = resp.bytes_stream();
     let mut last_pct = percent(downloaded, progress_denominator);
     on_progress(last_pct);

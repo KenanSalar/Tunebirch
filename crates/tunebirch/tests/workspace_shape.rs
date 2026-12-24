@@ -6,6 +6,8 @@
 //! any of them costs nothing and shows up nowhere — a re-export compiles, a member without
 //! `[lints]` compiles, and a member outside `crates/` compiles and takes every walk in
 //! `crates/tunebirch/tests/` quietly out of its own source with it.
+//!
+//! `clippy.toml`'s bans are checked here too, each having to name a crate that exists.
 
 use std::collections::BTreeSet;
 use std::fs;
@@ -231,11 +233,7 @@ fn inherits_workspace_lints(manifest: &str) -> bool {
 fn every_member_lives_where_the_corpus_walks_can_see_it() {
     const PATTERN: &str = "crates/*";
 
-    let root = Path::new(REPO_ROOT).join("Cargo.toml");
-    let manifest = fs::read_to_string(&root).unwrap_or_default();
-    assert!(!manifest.is_empty(), "`{}` would not read", root.display());
-
-    let members = members_array(&manifest);
+    let members = members_array(&root_file("Cargo.toml"));
     assert!(!members.is_empty(), "the root manifest declares no `members`, or the parse broke");
 
     let elsewhere: Vec<&String> = members.iter().filter(|entry| *entry != PATTERN).collect();
@@ -280,4 +278,67 @@ fn members_array(manifest: &str) -> Vec<String> {
         .map(|entry| entry.trim().trim_matches(['"', '\'']).to_owned())
         .filter(|entry| !entry.is_empty())
         .collect()
+}
+
+/// A file at the repo root, read whole.
+fn root_file(name: &str) -> String {
+    let path = Path::new(REPO_ROOT).join(name);
+    let text = fs::read_to_string(&path).unwrap_or_default();
+    assert!(!text.is_empty(), "`{}` would not read", path.display());
+    text
+}
+
+/// **Every ban in `clippy.toml` names a crate the workspace has.**
+///
+/// Clippy warns about a path that stopped resolving inside a crate it knows, and CI fails on that
+/// warning. For a crate it doesn't know it prints nothing, so a renamed or dropped dependency would
+/// take its bans along with every check still green.
+#[test]
+fn every_ban_names_a_crate_the_workspace_has() {
+    let config = root_file("clippy.toml");
+    let banned = banned_paths(&config);
+    assert!(!banned.is_empty(), "`clippy.toml` bans nothing, or the parse broke");
+
+    let manifest = root_file("Cargo.toml");
+    let members = member_manifests();
+    let known: BTreeSet<String> = workspace_dependencies(&manifest)
+        .chain(members.iter().map(|(name, _)| name.as_str()))
+        .chain(["std"])
+        .map(|name| name.replace('-', "_"))
+        .collect();
+
+    let orphaned: Vec<&str> = banned
+        .into_iter()
+        .filter(|path| path.split("::").next().is_none_or(|krate| !known.contains(krate)))
+        .collect();
+    assert!(
+        orphaned.is_empty(),
+        "{orphaned:?} are banned in `clippy.toml` but start at no crate of ours, so Clippy skips \
+         them in silence. Follow the rename, or drop the ban with the dependency"
+    );
+}
+
+/// The path of every entry in `clippy.toml`'s ban lists, in either form Clippy takes: a table with
+/// a `path`, or the bare string. An inline table can't wrap, so an entry is always one line.
+fn banned_paths(config: &str) -> Vec<&str> {
+    config
+        .lines()
+        .filter_map(|line| {
+            let line = line.trim();
+            let entry = line.strip_prefix("{ path = ").unwrap_or(line);
+            entry.strip_prefix('"')?.split('"').next()
+        })
+        .collect()
+}
+
+/// Every key of the root manifest's `[workspace.dependencies]`. A wrapped feature list indents its
+/// entries and closes on a bracket, so only a key opens a line with a letter.
+fn workspace_dependencies(manifest: &str) -> impl Iterator<Item = &str> {
+    manifest
+        .lines()
+        .skip_while(|line| *line != "[workspace.dependencies]")
+        .skip(1)
+        .take_while(|line| !line.starts_with('['))
+        .filter(|line| line.starts_with(|c: char| c.is_ascii_alphabetic()))
+        .filter_map(|line| line.split_once('=').map(|(key, _)| key.trim()))
 }

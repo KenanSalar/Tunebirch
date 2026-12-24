@@ -68,10 +68,10 @@ fn an_oversized_cover_is_fitted_and_one_inside_the_caps_is_untouched() -> Result
     let tmp = TempDir::new()?;
 
     let fitted = cover_picture_from_path(&oversized_png(&tmp)?)?;
-    let fitted_size = image::load_from_memory(fitted.data())
-        .map(|decoded| (decoded.width(), decoded.height()))
-        .map_err(|e| AppError::metadata("Failed to read the fitted cover back", e))?;
-    assert_eq!(fitted_size, (EMBED_MAX_DIM, 32));
+    let fitted_size =
+        image_decode::decode_memory_capped(fitted.data(), image_decode::MAX_SOURCE_DIM)
+            .map(|decoded| (decoded.width(), decoded.height()));
+    assert_eq!(fitted_size, Some((EMBED_MAX_DIM, 32)));
     assert_eq!(fitted.mime_type(), Some(&MimeType::Jpeg));
 
     let inside = assets_dir().join("cover.jpg");

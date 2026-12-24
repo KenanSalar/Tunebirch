@@ -1,7 +1,7 @@
 //! The two primitives every outbound fetch in the tree shares, and what each of them refuses.
 //!
-//! `crates/tunebirch/tests/net_primitives.rs` walks the corpus for who calls them, which is a
-//! different question and the only one anything was asking: nothing here had ever run.
+//! That every fetch goes through them is another question, held by
+//! `crates/tunebirch/tests/net_primitives.rs` for the URL and by `clippy.toml` for the body.
 
 use tunebirch_core::error::AppError;
 use tunebirch_testkit::http::{TestResponse, TestServer};

@@ -1,8 +1,8 @@
 # Plan: tighter crate boundaries
 
-Status: Proposed, nothing started. Phase 1 is first. Each phase is ticked here in its own change.
+Status: Phase 1 is done, Phase 2 is next. Each phase is ticked here in its own change.
 
-- [ ] Phase 1: banned calls, held by Clippy
+- [x] Phase 1: banned calls, held by Clippy
 - [ ] Phase 2: the crate graph and the player's lock rule
 - [ ] Phase 3: online clients handed out behind their switch
 - [ ] Phase 4: the player's vocabulary in `tunebirch-core`
@@ -72,7 +72,7 @@ What keeps working:
 - **A ban that stops resolving fails.** Clippy only warns about one, and still exits 0 under
   `-D warnings`. A ban with an allowed site fails anyway, its `#[expect]` going stale. One with none
   would go quiet, so two things catch it:
-  - both Clippy jobs in `pr-validation.yml` fail on `allow-invalid = true`, the hint Clippy prints
+  - the composite both Clippy jobs run fails on `allow-invalid = true`, the hint Clippy prints
     whether the path is missing or names the wrong kind of item;
   - a test holds each ban's first segment to `std`, a workspace dependency or a member, Clippy
     printing nothing at all for a crate it doesn't know.
@@ -134,7 +134,7 @@ Paths are under `crates/` unless they start at the root.
 | File | Owns |
 |---|---|
 | `clippy.toml` (root) | every banned call, type and macro, each with its reason and replacement |
-| `.github/workflows/pr-validation.yml` | failing on a ban that doesn't resolve |
+| `.github/actions/cargo-clippy/` (new) | the gate as CI runs it, failing on a ban that doesn't resolve |
 | `tunebirch/tests/workspace_shape.rs` | the allowed edges, one entry per crate, and each ban naming a crate that exists |
 | `tunebirch-artwork/src/media/image/image_decode.rs` | every decode under the cap, the one that also answers the format included |
 | `tunebirch-engine/src/player/engine/actions.rs` | `execute_actions`, `pub(crate)` |
@@ -213,7 +213,9 @@ Duplication collapsed first:
 
 1. **Two calls that needn't be allowed**, removed first:
    - `image_decode` gains a capped decode from memory that also answers the format. `cover_embed.rs`
-     takes it and builds no reader, and `capped_limits` becomes private.
+     takes it and builds no reader, and `capped_limits` becomes private. Its "Unrecognized image
+     format" message goes, an in-memory read raising no error there: an unknown format already fails
+     as "Failed to decode cover".
    - `material_you::extract_source_rgb` goes with its two tests. Nothing but them calls it, and it
      holds the tree's one `resize_exact`.
 2. **`clippy.toml`**: `disallowed-methods`, `disallowed-types` and `disallowed-macros`, each entry
@@ -239,7 +241,7 @@ Duplication collapsed first:
    | `tunebirch-app/src/services/updater/install/download.rs` | `bytes_stream`, to a file |
    | `tunebirch-artwork/src/media/image/image_decode.rs` | three readers |
    | `tunebirch-platform/src/services/platform/tray/mod.rs` | `load_from_memory_with_format`, on the icon we ship |
-   | `tunebirch-store/src/media/ingest/metadata.rs` | `Probe::open`, and `FlacFile::read_from` twice |
+   | `tunebirch-store/src/media/ingest/metadata.rs` | `Probe::open`, and `FlacFile::read_from` in `parse_flac`, which both FLAC readers share |
    | `tunebirch-views/src/ui/file_dialog.rs` | `AsyncFileDialog` twice and `set_parent`, one `#[expect]` on the function |
 
    `cover_embed_tests.rs:71` decodes through `image_decode` instead of joining them.
@@ -250,10 +252,10 @@ Duplication collapsed first:
    its line, that count said only that the walk still found something. `stream_client.rs` names
    `new_http_with_middleware` too, which stays out of `clippy.toml`: it sits behind a Cargo feature
    we leave off, so it can't be called and its ban wouldn't resolve.
-5. **`pr-validation.yml`**: both Clippy jobs fail when the output holds `allow-invalid = true`. Each
-   step sets `shell: bash`, which turns on `pipefail` (without it a pipe swallows Clippy's own
-   failure on Linux) and keeps Windows off PowerShell. The job's "Mirrors the local gate" comment
-   says what it adds.
+5. **`.github/actions/cargo-clippy`** (new): the gate, failing when the output holds
+   `allow-invalid = true`. Both Clippy jobs in `pr-validation.yml` run it. Its `shell: bash` turns on
+   `pipefail` (without it a pipe swallows Clippy's own failure) and keeps Windows off PowerShell. The
+   Linux job's "Mirrors the local gate" comment says what it adds.
 6. **`workspace_shape.rs`**: each ban's first segment is `std`, a workspace dependency or a member.
 7. **Docs**:
    - `CLAUDE.md`'s Facades and primitives: each rule names `clippy.toml` where it named a walk,

@@ -12,8 +12,9 @@ paths:
 
 ## Reading Metadata
 
-- Use `read_from_path()` when the file extension is known — fastest path, skips format guessing
-- Use `Probe::open().guess_file_type()` only when file type is uncertain
+- Open a file through `media::ingest::metadata::read_tags`, `clippy.toml` banning lofty's own
+  openers: `read_from_path()` and `Probe::open()` refuse an extension lofty has no entry for, and
+  `guess_file_type()` takes arbitrary bytes for MPEG
 - `ItemKey` implements `Copy` — passed **by value** (not reference): `tag.get_string(ItemKey::Bpm)`
 - `tag.year()` removed — use `tag.date().map(|ts| ts.year as i32)`
   (`Timestamp { year: u16, month: Option<u8>, ... }`)

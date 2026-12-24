@@ -76,7 +76,9 @@ const TRAY_PNG: &[u8] = include_bytes!("../../../../../../assets/icons/tray.png"
 /// `(width, height, rgba8)`, or `None` where the asset won't decode, a tray without an icon
 /// beating no tray.
 fn decode_icon() -> Option<(u32, u32, Vec<u8>)> {
-    match image::load_from_memory_with_format(TRAY_PNG, image::ImageFormat::Png) {
+    #[expect(clippy::disallowed_methods, reason = "an icon we ship, so its size is known")]
+    let decoded = image::load_from_memory_with_format(TRAY_PNG, image::ImageFormat::Png);
+    match decoded {
         Ok(img) => {
             let rgba = img.to_rgba8();
             let (w, h) = rgba.dimensions();

@@ -1,12 +1,10 @@
 use std::path::Path;
 
-use image::{ImageBuffer, Rgb};
 use slint::{Rgb8Pixel, SharedPixelBuffer};
-use tempfile::NamedTempFile;
 
 use crate::media::image::material_you::{
-    SchemeStyle, SeedCache, clamp_to_tone_band, extract_source_rgb, extract_source_rgb_from_rgb8,
-    generate_palette, to_tone_capped_chroma,
+    SchemeStyle, SeedCache, clamp_to_tone_band, extract_source_rgb_from_rgb8, generate_palette,
+    to_tone_capped_chroma,
 };
 use tunebirch_core::themes::material3::MATERIAL3;
 
@@ -177,49 +175,6 @@ fn material3s_variants_are_the_generator_over_the_baseline_seed() {
     let (light, _) = generate_palette(BASELINE_SEED, false, SchemeStyle::TonalSpot);
 
     assert_eq!((table("dark"), table("light")), (Some(dark), Some(light)), "(dark, light)");
-}
-
-#[expect(
-    clippy::expect_used,
-    reason = "test setup failures should abort the test; not production code"
-)]
-#[test]
-fn extract_source_rgb_rejects_oversized_source() {
-    // `decode_capped` bounds the decode at the cap its caller passes, here
-    // `MATERIAL_YOU_MAX_SOURCE_DIM` (2048) — emit a 2200×2200
-    // uniform-colour PNG to a temp file and assert the decoder bails before
-    // the multi-MB pixel buffer is allocated. Uniform colour keeps the PNG
-    // small on disk; the test verifies the limit fires, not encode speed.
-    let img: ImageBuffer<Rgb<u8>, Vec<u8>> =
-        ImageBuffer::from_pixel(2200, 2200, Rgb([230, 120, 30]));
-    let tmp = NamedTempFile::with_suffix(".png").expect("tempfile");
-    img.save(tmp.path()).expect("encode oversized PNG");
-
-    let seed = extract_source_rgb(tmp.path());
-    assert!(
-        seed.is_none(),
-        "expected Limits to reject 2200x2200, got seed 0x{:08X}",
-        seed.unwrap_or(0)
-    );
-}
-
-#[expect(
-    clippy::expect_used,
-    reason = "test setup failures should abort the test; not production code"
-)]
-#[test]
-fn extract_source_rgb_decodes_in_bounds_source() {
-    // Sanity check the path-based fallback still works for in-bounds
-    // dimensions — a 256×256 vibrant uniform colour passes Limits and
-    // produces a usable seed that the palette generator can consume.
-    let img: ImageBuffer<Rgb<u8>, Vec<u8>> = ImageBuffer::from_pixel(256, 256, Rgb([230, 120, 30]));
-    let tmp = NamedTempFile::with_suffix(".png").expect("tempfile");
-    img.save(tmp.path()).expect("encode in-bounds PNG");
-
-    let seed = extract_source_rgb(tmp.path()).expect("in-bounds source should produce a seed");
-    let r = (seed >> 16) & 0xFF;
-    let b = seed & 0xFF;
-    assert!(r > b, "expected red-dominant seed for orange input, got 0x{seed:06X}");
 }
 
 #[test]

@@ -1,0 +1,28 @@
+name: cargo clippy
+description: >-
+  The local lint gate, plus the one thing it lets through: a ban in clippy.toml
+  whose path names nothing any more. Shared by pr-validation.yml's Linux and
+  Windows jobs so the two can't disagree. Takes no inputs, one policy.
+
+runs:
+  using: composite
+  steps:
+    # `--workspace` is redundant against a virtual root with no `default-members`,
+    # which already selects every member, and spelled anyway: it is what keeps the
+    # gate whole if either of those stops being true. Lints don't depend on it at
+    # all: cargo sets RUSTC_WORKSPACE_WRAPPER=clippy-driver for every member it
+    # compiles, so a member's lib is linted however it got selected.
+    #
+    # Clippy only warns about a ban it can't resolve, and `-D warnings` doesn't
+    # reach that warning, so the hint it prints beside one is what fails here.
+    # `shell: bash` turns on `pipefail`, without which `tee` would swallow
+    # clippy's own failure.
+    - name: cargo clippy
+      shell: bash
+      run: |
+        log="$RUNNER_TEMP/clippy.log"
+        cargo clippy --all-targets --locked --workspace -- -D warnings 2>&1 | tee "$log"
+        if grep -qF 'allow-invalid = true' "$log"; then
+          echo "::error file=clippy.toml::a banned path names nothing, so its ban holds nothing"
+          exit 1
+        fi

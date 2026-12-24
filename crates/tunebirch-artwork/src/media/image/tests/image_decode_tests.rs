@@ -1,5 +1,5 @@
-//! The shared resize primitive. That it stays the *only* one is a question about every
-//! crate, so `crates/tunebirch/tests/` holds it.
+//! The shared decode and resize primitives. That they stay the *only* ones is `clippy.toml`'s,
+//! which bans `image`'s own.
 
 use super::*;
 use tunebirch_testkit::{write_test_jpeg, write_test_jpeg_sized, write_test_png};

@@ -1,9 +1,10 @@
 //! The primitives every outbound fetch shares, and the directory clients built on them.
 //!
-//! Two rules, both violable from any file and neither visible when broken, so
-//! `crates/tunebirch/tests/net_primitives.rs` walks the corpus for them: a URL from outside the app
-//! is **parsed** rather than prefix-tested ([`http_url`]), and a body is **streamed under a cap**
-//! rather than collected and measured afterwards ([`read_capped`]).
+//! Two rules, both violable from any file and neither visible when broken. A URL from outside the
+//! app is **parsed** rather than prefix-tested ([`http_url`]), which
+//! `crates/tunebirch/tests/net_primitives.rs` walks the corpus for. A body is **streamed under a
+//! cap** rather than collected and measured afterwards ([`read_capped`]), `clippy.toml` banning
+//! every reader of `reqwest`'s own.
 
 pub mod autoeq;
 pub mod lyrics_directory;
@@ -164,6 +165,7 @@ pub async fn read_capped(
     // The header the cap distrusts is still a fine allocation hint, clamped because it's a claim.
     let hint = response.content_length().unwrap_or(0).min(max_bytes).min(READ_HINT_MAX_BYTES);
     let mut body = Vec::with_capacity(usize::try_from(hint).unwrap_or(0));
+    #[expect(clippy::disallowed_methods, reason = "every chunk is counted against the cap below")]
     let mut chunks = response.bytes_stream();
     while let Some(chunk) = chunks.next().await {
         let chunk = chunk.map_err(|e| AppError::network(format!("{what} could not be read"), e))?;

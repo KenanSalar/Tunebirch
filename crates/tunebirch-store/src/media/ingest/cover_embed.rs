@@ -38,17 +38,10 @@ pub fn cover_picture_from_path(path: &Path) -> Result<Picture, AppError> {
     let bytes = std::fs::read(path)
         .map_err(|e| AppError::metadata(format!("Failed to read cover {}", path.display()), e))?;
 
-    let mut reader =
-        image::ImageReader::new(Cursor::new(&bytes)).with_guessed_format().map_err(|e| {
-            AppError::metadata(format!("Unrecognized image format: {}", path.display()), e)
-        })?;
-    // `decode_capped`'s bound, which a decode from memory can't go through.
-    reader.limits(image_decode::capped_limits(image_decode::MAX_SOURCE_DIM));
-
-    let format = reader.format();
-    let decoded = reader
-        .decode()
-        .map_err(|e| AppError::metadata(format!("Failed to decode cover {}", path.display()), e))?;
+    let (decoded, format) =
+        image_decode::decode_memory_with_format(&bytes, image_decode::MAX_SOURCE_DIM).map_err(
+            |e| AppError::metadata(format!("Failed to decode cover {}", path.display()), e),
+        )?;
 
     let embeds_as_is = matches!(format, Some(image::ImageFormat::Jpeg | image::ImageFormat::Png));
     let within_dims = decoded.width() <= EMBED_MAX_DIM && decoded.height() <= EMBED_MAX_DIM;

@@ -201,9 +201,8 @@ fn install_target_uses_appimage_path_when_set() -> TestResult {
 /// routes through it is that the updater's answer gets executed and written
 /// down. The assertion **states** that and cannot check it: no marker exists in
 /// a test process, so the two calls agree and this passes against either. What
-/// catches a revert of `install_target`'s last line is
-/// `crates/tunebirch/tests/binary_path.rs`,
-/// from the corpus.
+/// catches a revert of `install_target`'s last line is `clippy.toml`'s ban on
+/// the raw call.
 #[test]
 fn install_target_falls_back_to_current_exe_when_appimage_unset() -> TestResult {
     let result = std::cell::RefCell::new(Ok(()));

@@ -13,8 +13,8 @@ use tunebirch_testkit::{callback_sources, rust_sources};
 /// has already filled, or one the band is mid-collapse over. Both are invisible at the
 /// site, the one place with no way to tell which case it is in.
 ///
-/// **It walks the wiring tree rather than listing the sites**, for the reason
-/// the `rfd` pin beside it does. The corpus is `tunebirch_testkit::callback_sources`, whose
+/// **It walks the wiring tree rather than listing the sites**, the next one being what a list
+/// would miss. The corpus is `tunebirch_testkit::callback_sources`, whose
 /// `CALLBACK_HOMES` equality stops a renamed subtree shrinking this walk in silence.
 #[test]
 fn no_leave_clears_the_chips_behind_the_shared_teardown() {

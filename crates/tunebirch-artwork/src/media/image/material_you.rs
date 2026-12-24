@@ -7,7 +7,6 @@ use std::num::NonZeroUsize;
 use std::path::{Path, PathBuf};
 
 use color_thief::ColorFormat;
-use image::imageops::FilterType;
 use lru::LruCache;
 use material_colors::color::Rgb;
 use material_colors::dynamic_color::{DynamicScheme, Platform, Role, SpecVersion, Variant};
@@ -16,8 +15,6 @@ use material_colors::quantize::{Quantizer, QuantizerCelebi};
 use material_colors::score::Score;
 use slint::{Rgb8Pixel, SharedPixelBuffer};
 
-use crate::media::image::image_decode::decode_capped;
-use tunebirch_core::error::describe;
 use tunebirch_core::themes::{
     CARD_CONTROL_HOVER_PERCENT, CARD_CONTROL_PERCENT, Palette, material3, toward,
 };
@@ -79,42 +76,8 @@ impl SchemeStyle {
     }
 }
 
-/// The quantizer's input square: enough for a seed off album art, and cheap.
-const QUANTIZE_DIM: u32 = 64;
-
 /// Cluster centres for `QuantizerCelebi`. Lower muddies the scoring, higher wastes CPU.
 const QUANTIZE_MAX_COLOURS: usize = 128;
-
-/// Tighter than `MAX_SOURCE_DIM` because this only feeds the quantizer, and a large transient
-/// decode stays reserved in the glibc heap. The live path seeds off `CoverThumbs` instead.
-const MATERIAL_YOU_MAX_SOURCE_DIM: u32 = 2048;
-
-/// The seed for the cover at `artwork_path`, `None` when the decode failed or left nothing
-/// opaque. **Blocking.**
-pub fn extract_source_rgb(artwork_path: &Path) -> Option<u32> {
-    let decoded = match decode_capped(artwork_path, MATERIAL_YOU_MAX_SOURCE_DIM) {
-        Ok(d) => d,
-        Err(e) => {
-            log::warn!("material_you: decode {}: {}", artwork_path.display(), describe(&e));
-            return None;
-        }
-    };
-
-    // Resized before converting, so only the small buffer survives; Triangle is plenty to quantize.
-    let small = decoded.resize_exact(QUANTIZE_DIM, QUANTIZE_DIM, FilterType::Triangle).into_rgba8();
-    drop(decoded);
-
-    let mut pixels: Vec<Rgb> = Vec::with_capacity((QUANTIZE_DIM * QUANTIZE_DIM) as usize);
-    for &[r, g, b, a] in small.as_chunks::<4>().0 {
-        // Near-transparent pixels would bias the seed toward whatever bleeds through the edges.
-        if a < 128 {
-            continue;
-        }
-        pixels.push(Rgb::new(r, g, b));
-    }
-
-    seed_from_pixels(&pixels)
-}
 
 /// Quantizes `pixels` and scores the best UI seed out of the clusters. The dominant cluster is
 /// `Score`'s fallback in place of the Google Blue it answers when nothing clears its chroma cutoff,
@@ -130,9 +93,9 @@ fn seed_from_pixels(pixels: &[Rgb]) -> Option<u32> {
     Score::score(&counts, Some(1), Some(dominant), None).first().map(Rgb::as_u32)
 }
 
-/// [`extract_source_rgb`] over the RGB8 thumbnail `CoverThumbs` already holds, skipping the
-/// decode peak a large embedded cover costs. Small enough that quantizing it directly is as good
-/// as quantizing a downsample of the source. **Blocking.**
+/// The seed for a cover, off the RGB8 thumbnail `CoverThumbs` already holds, skipping the decode
+/// peak a large embedded cover costs. Small enough that quantizing it directly is as good as
+/// quantizing a downsample of the source. **Blocking.**
 pub fn extract_source_rgb_from_rgb8(buf: &SharedPixelBuffer<Rgb8Pixel>) -> Option<u32> {
     let bytes = buf.as_bytes();
     let mut pixels: Vec<Rgb> = Vec::with_capacity(bytes.len() / 3);

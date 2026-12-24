@@ -71,18 +71,17 @@ cargo llvm-cov --workspace --html          # coverage → target/llvm-cov/html/
 - **Nothing outside `library::radio` names `radio_browser`** (`radio_facade.rs`), nothing outside
   `library::lyrics` names `lyrics_directory` (`lyrics_switch.rs`), and nothing outside
   `library::correction` names `services::net::autoeq` (`correction_facade.rs`).
-- **Every fetch parses its URL with `http_url` and reads its body through `read_capped`**, never
-  `bytes()` or `.json::<T>()`, the updater's download to a file excepted. `net_primitives.rs`
-  walks the scheme test and the streamed read; `bytes()` and `.json()` are review's,
-  `str::bytes()` and `RequestBuilder::json` sharing their spellings.
-- **An image decodes, resizes and encodes through `image_decode`'s primitives**; `resampler.rs`
-  and `bounded_decode.rs` hold the two exceptions.
+- **A new ban on a call, a type or a macro goes in `clippy.toml`**, never in a walk, and a site that
+  has to make one carries `#[expect]` on its statement.
+- **Every fetch parses its URL with `http_url`** (`net_primitives.rs`) **and reads its body through
+  `read_capped`** (`clippy.toml`), the updater's download to a file excepted.
+- **An image decodes, resizes and encodes through `image_decode`'s primitives**, the tray icon we
+  ship excepted (`clippy.toml`).
 - **Only `services::platform::allocator` names `libc`, and only `ui::file_dialog::parented` names
-  `rfd`**, every native dialog going through it (`file_dialog.rs`).
-- **`open::that_detached`, never `open::that`**, which waits on the launcher, on Linux for the
-  browser's whole lifetime (`launcher.rs`).
+  `rfd`**, every native dialog going through it (`clippy.toml`).
+- **`open::that_detached`, never `open::that`**, which waits on the launcher (`clippy.toml`).
 - **`utils::exe::current_exe`, never `std::env::current_exe()`**, for a path you execute, install
-  to or write down, Linux appending `" (deleted)"` once an upgrade unlinks it (`binary_path.rs`).
+  to or write down, Linux appending `" (deleted)"` once an upgrade unlinks it (`clippy.toml`).
 
 ### Errors and logging
 
@@ -133,7 +132,7 @@ cargo llvm-cov --workspace --html          # coverage → target/llvm-cov/html/
 Three rules share the UI globs: `slint.md` general, `slint-pitfalls.md` what builds and is wrong,
 `ui-patterns.md` the component to reach for first. The `.slint` tree is `crates/tunebirch-ui/ui/`.
 
-- **No `slint::slint!`**: `.slint` files compile through `crates/tunebirch-ui/build.rs`.
+- **No `slint::slint!`** (`clippy.toml`): `.slint` files compile through `tunebirch-ui`'s `build.rs`.
 - **Scrollbars only through `OverlayScrollbar`**, both stock scrollbar policies `always-off` on
   every scroller (`scrollbars.rs`).
 - **An `animate` that can read a palette brush carries `enabled: !Theme.recoloring`**, a Material

@@ -105,8 +105,7 @@ pub(crate) fn read_tags_and_cue(
         let tagged = probe.read().map_err(|e| read_failed(path, e))?;
         return Ok((tagged, EmbeddedCue::Absent));
     }
-    let flac = FlacFile::read_from(&mut probe.into_inner(), parse_opts)
-        .map_err(|e| read_failed(path, e))?;
+    let flac = parse_flac(path, probe, parse_opts)?;
     let cue = embedded::read(path, flac.vorbis_comments());
     Ok((flac.into(), cue))
 }
@@ -118,7 +117,18 @@ pub(crate) fn read_flac(path: &Path) -> Result<FlacFile, AppError> {
     if probe.file_type() != Some(FileType::Flac) {
         return Err(AppError::metadata_msg(format!("{} is not a FLAC file", path.display())));
     }
-    FlacFile::read_from(&mut probe.into_inner(), parse_opts).map_err(|e| read_failed(path, e))
+    parse_flac(path, probe, parse_opts)
+}
+
+/// `probe`'s file as its own type, once the caller has checked that it is a FLAC.
+fn parse_flac(
+    path: &Path,
+    probe: Probe<BufReader<std::fs::File>>,
+    parse_opts: ParseOptions,
+) -> Result<FlacFile, AppError> {
+    #[expect(clippy::disallowed_methods, reason = "reads on from a probe that settled the type")]
+    let flac = FlacFile::read_from(&mut probe.into_inner(), parse_opts);
+    flac.map_err(|e| read_failed(path, e))
 }
 
 /// `path` opened for a parse at `scope`, with the options it parses under. Every lofty open in the
@@ -136,6 +146,7 @@ fn probe(
         .read_cover_art(scope == TagScope::Full)
         .read_properties(scope != TagScope::TagsOnly);
 
+    #[expect(clippy::disallowed_methods, reason = "falls back to the header below")]
     let mut probe = Probe::open(path)
         .map_err(|e| AppError::metadata(format!("Failed to open {}", path.display()), e))?
         .options(parse_opts);

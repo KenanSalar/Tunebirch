@@ -94,8 +94,7 @@ impl StreamClient for IcyClient {
     type Response = reqwest::Response;
     type Error = reqwest::Error;
 
-    /// Reachable only through the convenience constructors this tree never calls, which
-    /// `nothing_reaches_the_convenience_constructors` pins.
+    /// Reachable only through the convenience constructors `clippy.toml` bans.
     fn create() -> Self {
         Self(<reqwest::Client as StreamClient>::create())
     }
