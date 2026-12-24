@@ -1,5 +1,5 @@
 //! The two updater settings the user sets. What a check records is
-//! [`run_check`](crate::services::updater::run_check)'s, written as one change.
+//! [`run_check`](crate::services::update_check::run_check)'s, written as one change.
 
 use crate::services;
 use tunebirch_core::config::Paths;

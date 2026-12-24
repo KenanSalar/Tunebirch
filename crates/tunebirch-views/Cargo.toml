@@ -5,9 +5,9 @@ edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
 # Not decoration: `ui::settings::about` reads `CARGO_PKG_REPOSITORY` for the link it
-# opens, and `ui::callbacks::updater` and `ui::settings::updater_settings` read
-# `CARGO_PKG_VERSION` for the compare and the label. A member inheriting neither
-# ships an empty link and a version of "0.0.0", and only *logs* about the first.
+# opens, and `ui::settings::updater_settings` reads `CARGO_PKG_VERSION` for the label.
+# A member inheriting neither ships an empty link and a version of "0.0.0", and only
+# *logs* about the first.
 repository.workspace = true
 description = "The Slint bridge: every view slice's wiring, the shared component library and the callbacks over both"
 publish = false
@@ -25,6 +25,7 @@ tunebirch-engine = { path = "../tunebirch-engine" }
 # The Settings page drives the Last.fm and ListenBrainz connect flows and reads
 # Discord's status inline, so this edge is real rather than routed through a facade.
 tunebirch-integrations = { path = "../tunebirch-integrations" }
+tunebirch-updater = { path = "../tunebirch-updater" }
 tunebirch-app = { path = "../tunebirch-app" }
 tunebirch-ui = { path = "../tunebirch-ui" }
 

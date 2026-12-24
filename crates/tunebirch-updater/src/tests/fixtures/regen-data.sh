@@ -7,7 +7,7 @@
 # discarded at the end. Not signed by the production minisign key.
 #
 # Run from the repo root:
-#   bash crates/tunebirch-app/src/services/updater/tests/fixtures/regen-data.sh
+#   bash crates/tunebirch-updater/src/tests/fixtures/regen-data.sh
 
 set -euo pipefail
 

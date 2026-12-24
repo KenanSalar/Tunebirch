@@ -12,6 +12,8 @@ use tunebirch_app::{services, tasks};
 use tunebirch_core::error::{AppError, AppResult, describe};
 use tunebirch_platform::services::platform;
 use tunebirch_ui::AppWindow;
+use tunebirch_updater::event::UpdaterEvent;
+use tunebirch_updater::install::prune_stale_staging;
 use tunebirch_views::ui;
 use tunebirch_views::ui::shell::notifications::NotificationsUi;
 use tunebirch_views::ui::undo::UndoWindow;
@@ -201,8 +203,7 @@ fn install_updater_and_onboarding(
     let weak = app.as_weak();
     // One `watch` carries the daily task's and the `UpdaterUi.*` callbacks' events to the
     // subscriber that toasts them.
-    let (updater_event_tx, updater_event_rx) =
-        watch::channel::<Option<services::updater::UpdaterEvent>>(None);
+    let (updater_event_tx, updater_event_rx) = watch::channel::<Option<UpdaterEvent>>(None);
     ui::settings::updater_settings::install_event_subscriber(
         weak.clone(),
         notifications.clone(),
@@ -229,7 +230,8 @@ fn install_updater_and_onboarding(
 
         // Gated only on the install's shape, which can't change while running. The auto-check
         // switch is read per tick, the welcome card offering it after this point.
-        if services::updater::is_available() && !platform::install_kind::is_system_install() {
+        if platform::install_kind::can_self_update() && !platform::install_kind::is_system_install()
+        {
             tasks::updater_daily::spawn(
                 &deferred_spawner,
                 deferred_state.clone(),
@@ -239,7 +241,7 @@ fn install_updater_and_onboarding(
         } else {
             log::info!(
                 "updater_daily: not spawning (available={}, system_managed={})",
-                services::updater::is_available(),
+                platform::install_kind::can_self_update(),
                 platform::install_kind::is_system_install()
             );
         }
@@ -260,7 +262,7 @@ fn install_platform_hooks(
     // scan the disk first.
     state.runtime.spawn(async {
         tokio::time::sleep(std::time::Duration::from_secs(30)).await;
-        services::updater::prune_stale_staging().await;
+        prune_stale_staging().await;
     });
 
     #[cfg(target_os = "linux")]

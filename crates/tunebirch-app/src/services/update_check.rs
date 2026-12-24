@@ -5,18 +5,17 @@
 
 use tokio::sync::watch;
 
+use crate::services::settings::{self, UpdateFlags};
 use tunebirch_core::config::Paths;
 use tunebirch_core::error::describe;
 use tunebirch_core::utils::now_unix;
-
-use super::asset_cache;
-use super::check::{Checked, Verdict, check_for_update, recheck_for_update};
-use super::event::{UpdateResult, UpdaterEvent};
-use super::github::RELEASES_BASE;
-use super::install::installed_version;
-use super::manifest::LatestManifest;
-use super::version::is_upgrade;
-use crate::services::settings::{self, UpdateFlags};
+use tunebirch_updater::asset_cache;
+use tunebirch_updater::check::{Checked, Verdict, check_for_update, recheck_for_update};
+use tunebirch_updater::event::{UpdateResult, UpdaterEvent};
+use tunebirch_updater::github::RELEASES_BASE;
+use tunebirch_updater::install::installed_version;
+use tunebirch_updater::manifest::LatestManifest;
+use tunebirch_updater::version::is_upgrade;
 
 /// A write the Settings → Updates panel owes, painted by whoever holds the window: this crate
 /// doesn't name the Slint global it lands in.
@@ -211,5 +210,5 @@ fn skip_verdict(skipped_release: &str, version: &str, critical: bool) -> SkipVer
 }
 
 #[cfg(test)]
-#[path = "tests/run_tests.rs"]
+#[path = "tests/update_check_tests.rs"]
 mod tests;

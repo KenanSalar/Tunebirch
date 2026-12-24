@@ -16,8 +16,8 @@ use super::staging::{
     InstallMethod, resolve_install_method, sidecar_meta_path, staged_archive_path,
 };
 use super::{download_and_install_to, old_path};
-use crate::services::updater::FailureKind;
-use crate::services::updater::manifest::PlatformAsset;
+use crate::event::FailureKind;
+use crate::manifest::PlatformAsset;
 
 type TestResult = Result<(), Box<dyn std::error::Error>>;
 

@@ -175,7 +175,7 @@ fn prepare_process() {
     // msiexec never leaves one.
     #[cfg(target_os = "linux")]
     {
-        if let Ok(stale) = services::updater::install_target_old() {
+        if let Ok(stale) = tunebirch_updater::install::install_target_old() {
             let _ = std::fs::remove_file(stale);
         }
     }

@@ -250,10 +250,9 @@ fn pkexec_failure(command: &str, code: i32, stderr: &[u8]) -> AppResult<InstallO
     Err(AppError::updater_msg(format!("update install requires admin privileges and {reason}")))
 }
 
-/// `<target>.old`, the rollback copy the swap keeps. `pub(crate)` so the startup reaper
-/// (`updater::install_target_old`) derives the same name.
+/// `<target>.old`, the rollback copy the swap keeps.
 #[cfg(target_os = "linux")]
-pub(crate) fn old_path(target: &Path) -> PathBuf {
+pub(super) fn old_path(target: &Path) -> PathBuf {
     super::staging::with_suffix(target, ".old")
 }
 

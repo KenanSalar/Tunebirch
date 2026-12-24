@@ -5,8 +5,8 @@ use std::fs::File;
 use std::io::BufReader;
 use std::path::Path;
 
-use crate::services::updater::event::{UpdateFailure, UpdateResult};
-use crate::services::updater::minisign::{self, MinisignError};
+use crate::event::{UpdateFailure, UpdateResult};
+use crate::minisign::{self, MinisignError};
 use tunebirch_core::error::{AppError, AppResult};
 
 #[cfg(target_os = "linux")]

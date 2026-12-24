@@ -17,10 +17,10 @@ use tokio::sync::watch;
 
 use crate::ui::shell::notifications::NotificationsUi;
 use tunebirch_app::library;
-use tunebirch_app::services::updater::UpdaterEvent;
 use tunebirch_app::state::AppState;
 use tunebirch_core::error::describe;
 use tunebirch_ui::{AppWindow, NotificationKind, UpdaterUi};
+use tunebirch_updater::event::UpdaterEvent;
 
 use check::spawn_manual_check;
 use install::spawn_install;

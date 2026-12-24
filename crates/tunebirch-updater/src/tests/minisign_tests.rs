@@ -2,7 +2,7 @@ use std::io::{Cursor, Read};
 
 use minisign_verify::PublicKey;
 
-use crate::services::updater::minisign::{
+use crate::minisign::{
     MinisignError, embedded_pubkey, parse_trusted_comment_version, verify_manifest_bytes,
     verify_stream,
 };
@@ -10,7 +10,7 @@ use crate::services::updater::minisign::{
 type TestResult = Result<(), Box<dyn std::error::Error>>;
 
 // One key signing a prehashed and a legacy fixture. Regenerate via
-// `bash crates/tunebirch-app/src/services/updater/tests/fixtures/regen-data.sh`.
+// `bash crates/tunebirch-updater/src/tests/fixtures/regen-data.sh`.
 const TEST_PUBKEY_FILE: &str = include_str!("fixtures/test-pubkey.b64");
 const TEST_DATA: &[u8] = include_bytes!("fixtures/test-data.bin");
 const TEST_SIG: &str = include_str!("fixtures/test-data.minisig");
@@ -19,14 +19,14 @@ const TEST_NOHASH_SIG: &str = include_str!("fixtures/test-data-nohash.minisig");
 
 // Fixture pair signed with `-t "version=0.42.0 target=…"` for the
 // trusted-comment cross-check tests. Regenerate via
-// `bash crates/tunebirch-app/src/services/updater/tests/fixtures/regen-versioned.sh`.
+// `bash crates/tunebirch-updater/src/tests/fixtures/regen-versioned.sh`.
 const TEST_PUBKEY_VERSIONED: &str = include_str!("fixtures/test-pubkey-versioned.b64");
 const TEST_DATA_VERSIONED: &[u8] = include_bytes!("fixtures/test-data-versioned.bin");
 const TEST_SIG_VERSIONED: &str = include_str!("fixtures/test-data-versioned.minisig");
 
 // Fixture pair signed with `-t "version=0.2.0 manifest=true"` for the
 // verify_manifest_bytes tests. Regenerate via
-// `bash crates/tunebirch-app/src/services/updater/tests/fixtures/regen-manifest.sh`.
+// `bash crates/tunebirch-updater/src/tests/fixtures/regen-manifest.sh`.
 const TEST_PUBKEY_MANIFEST: &str = include_str!("fixtures/test-pubkey-manifest.b64");
 const TEST_MANIFEST: &[u8] = include_bytes!("fixtures/test-manifest.json");
 const TEST_SIG_MANIFEST: &str = include_str!("fixtures/test-manifest.minisig");

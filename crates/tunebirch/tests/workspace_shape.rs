@@ -21,7 +21,7 @@ const MIN_MEMBERS: usize = 10;
 
 /// What each crate may depend on outside its dev-dependencies: the members below it, and Slint
 /// where it names the toolkit.
-const GRAPH: [(&str, &[&str]); 16] = [
+const GRAPH: [(&str, &[&str]); 17] = [
     (
         "tunebirch",
         &[
@@ -34,6 +34,7 @@ const GRAPH: [(&str, &[&str]); 16] = [
             "tunebirch-store",
             "tunebirch-thumbnails",
             "tunebirch-ui",
+            "tunebirch-updater",
             "tunebirch-views",
         ],
     ),
@@ -50,6 +51,7 @@ const GRAPH: [(&str, &[&str]); 16] = [
             "tunebirch-platform",
             "tunebirch-playback",
             "tunebirch-store",
+            "tunebirch-updater",
         ],
     ),
     ("tunebirch-artwork", &["tunebirch-core"]),
@@ -65,6 +67,7 @@ const GRAPH: [(&str, &[&str]); 16] = [
     ("tunebirch-testkit", &[]),
     ("tunebirch-thumbnails", &["slint", "tunebirch-artwork", "tunebirch-core"]),
     ("tunebirch-ui", &["slint"]),
+    ("tunebirch-updater", &["tunebirch-core", "tunebirch-net", "tunebirch-platform"]),
     (
         "tunebirch-views",
         &[
@@ -78,6 +81,7 @@ const GRAPH: [(&str, &[&str]); 16] = [
             "tunebirch-playback",
             "tunebirch-thumbnails",
             "tunebirch-ui",
+            "tunebirch-updater",
         ],
     ),
 ];

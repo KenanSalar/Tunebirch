@@ -13,7 +13,7 @@ use tunebirch_core::error::describe;
 use tunebirch_testkit::http::{TestResponse, TestServer};
 
 use super::{FetchOutcome, fetch_latest_manifest};
-use crate::services::updater::{FailureKind, UpdateResult};
+use crate::event::{FailureKind, UpdateResult};
 
 type TestResult = Result<(), Box<dyn std::error::Error>>;
 

@@ -7,6 +7,7 @@ paths:
   - crates/tunebirch-net/src/services/net/**/*.rs
   - crates/tunebirch-net/src/media/fetch/**/*.rs
   - crates/tunebirch-platform/src/services/platform/**/*.rs
+  - crates/tunebirch-updater/src/**/*.rs
   - crates/tunebirch-app/src/library/**/*.rs
   - crates/tunebirch-app/src/state/**/*.rs
   - crates/tunebirch-engine/src/player/engine/**/*.rs

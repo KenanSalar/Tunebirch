@@ -1,4 +1,4 @@
-use crate::services::updater::version::is_upgrade;
+use crate::version::is_upgrade;
 
 type TestResult = Result<(), Box<dyn std::error::Error>>;
 

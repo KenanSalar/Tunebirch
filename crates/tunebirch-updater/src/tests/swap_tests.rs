@@ -4,7 +4,7 @@ use std::os::unix::fs::PermissionsExt;
 use tempfile::tempdir;
 
 use super::{inherit_target_mode, old_path, pkexec_failure, swap_in_place};
-use crate::services::updater::install::staging::staged_path;
+use crate::install::staging::staged_path;
 
 type TestResult = Result<(), Box<dyn std::error::Error>>;
 

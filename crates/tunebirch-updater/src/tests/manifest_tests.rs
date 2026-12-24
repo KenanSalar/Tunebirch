@@ -1,6 +1,4 @@
-use crate::services::updater::manifest::{
-    LatestManifest, PlatformAsset, SUPPORTED_MANIFEST_SCHEMA,
-};
+use crate::manifest::{LatestManifest, PlatformAsset, SUPPORTED_MANIFEST_SCHEMA};
 
 type TestResult = Result<(), Box<dyn std::error::Error>>;
 

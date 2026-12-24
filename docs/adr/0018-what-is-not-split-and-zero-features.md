@@ -38,3 +38,9 @@ requires the network fetch and self-replace code to be **provably absent** from 
 than merely disabled at runtime. Repository and store reviewers ask for exactly that, and no runtime
 toggle satisfies it. If that channel is pursued, this ADR is superseded rather than quietly bent,
 and the cost above is what gets paid.
+
+**Amendment, 2026-12-24:** the updater is a crate of its own now, `tunebirch-updater`, and it isn't
+the vertical slice refused above. That refusal is about cutting a feature out from its UI down to its
+tables, and this crate has no UI, no table and no playback source, so it needs none of the three
+inversions. Its panel stays in the UI crate, and what a check records stays with the settings in the
+app crate. The workspace still has zero features, and the condition for the first one is unchanged.

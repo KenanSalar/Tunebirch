@@ -6749,6 +6749,7 @@ dependencies = [
  "tunebirch-testkit",
  "tunebirch-thumbnails",
  "tunebirch-ui",
+ "tunebirch-updater",
  "tunebirch-views",
  "unicode-normalization",
  "winresource",
@@ -6760,14 +6761,12 @@ version = "0.28.0"
 dependencies = [
  "blake3",
  "dirs",
- "flate2",
  "futures-util",
  "image",
  "jiff",
  "kakasi",
  "lofty",
  "log",
- "minisign-verify",
  "natord",
  "open",
  "parking_lot",
@@ -6775,10 +6774,8 @@ dependencies = [
  "rayon",
  "reqwest",
  "roxmltree",
- "semver",
  "serde",
  "serde_json",
- "tar",
  "tempfile",
  "thiserror 2.0.21",
  "tokio",
@@ -6794,6 +6791,7 @@ dependencies = [
  "tunebirch-playback",
  "tunebirch-store",
  "tunebirch-testkit",
+ "tunebirch-updater",
  "unicode-script",
  "uroman",
  "windows-sys 0.61.2",
@@ -7044,6 +7042,31 @@ dependencies = [
 ]
 
 [[package]]
+name = "tunebirch-updater"
+version = "0.28.0"
+dependencies = [
+ "dirs",
+ "flate2",
+ "futures-util",
+ "log",
+ "minisign-verify",
+ "parking_lot",
+ "reqwest",
+ "semver",
+ "serde",
+ "serde_json",
+ "tar",
+ "tempfile",
+ "thiserror 2.0.21",
+ "tokio",
+ "tunebirch-core",
+ "tunebirch-net",
+ "tunebirch-platform",
+ "tunebirch-testkit",
+ "windows-sys 0.61.2",
+]
+
+[[package]]
 name = "tunebirch-views"
 version = "0.28.0"
 dependencies = [
@@ -7071,6 +7094,7 @@ dependencies = [
  "tunebirch-testkit",
  "tunebirch-thumbnails",
  "tunebirch-ui",
+ "tunebirch-updater",
 ]
 
 [[package]]

@@ -29,7 +29,7 @@ name = "Tunebirch"
 path = "src/main.rs"
 
 # Drives the `.deb` in release CI; the polkit helper and policy are what
-# `updater/install/swap.rs` looks for at `/usr/libexec/tunebirch-update-helper`. Dest
+# `tunebirch-updater`'s `swap.rs` looks for at `/usr/libexec/tunebirch-update-helper`. Dest
 # paths follow the Debian FHS and match the RPM `%files` layout, except licences:
 # Policy 12.5 wants `/usr/share/doc/<pkg>/copyright` and Debian has no
 # `/usr/share/licenses`, while RPM's `%license` tag survives `--excludedocs`.
@@ -100,6 +100,7 @@ tunebirch-platform = { path = "../tunebirch-platform" }
 tunebirch-engine = { path = "../tunebirch-engine" }
 tunebirch-store = { path = "../tunebirch-store" }
 tunebirch-integrations = { path = "../tunebirch-integrations" }
+tunebirch-updater = { path = "../tunebirch-updater" }
 tunebirch-app = { path = "../tunebirch-app" }
 
 # What the binary itself draws with, once views owns the fifteen the UI layer

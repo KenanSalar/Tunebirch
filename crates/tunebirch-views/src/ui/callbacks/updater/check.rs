@@ -3,10 +3,11 @@
 use slint::Weak;
 use tokio::sync::watch;
 
-use tunebirch_app::services::updater::{PanelPaint, UpdaterEvent, run_check};
+use tunebirch_app::services::update_check::{PanelPaint, run_check};
 use tunebirch_app::state::AppState;
 use tunebirch_core::error::describe;
 use tunebirch_ui::AppWindow;
+use tunebirch_updater::event::UpdaterEvent;
 
 use super::paint::{check_painter, report_failure};
 

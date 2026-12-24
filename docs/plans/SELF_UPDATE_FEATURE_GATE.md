@@ -63,89 +63,61 @@ smaller build, never a broken one. This is the correct polarity.
 
 ## The feature
 
-`Cargo.toml`:
+Three crates name `tunebirch-updater`, so each declares the feature, and only the binary's is on by
+default:
 
 ```toml
+# crates/tunebirch-app/Cargo.toml
+[features]
+self-update = ["dep:tunebirch-updater"]
+
+# crates/tunebirch-views/Cargo.toml, whose updater callbacks call the app's `run_check`
+[features]
+self-update = ["dep:tunebirch-updater", "tunebirch-app/self-update"]
+
+# crates/tunebirch/Cargo.toml
 [features]
 default = ["self-update"]
-self-update = ["dep:minisign-verify"]
+self-update = [
+    "dep:tunebirch-updater",
+    "tunebirch-app/self-update",
+    "tunebirch-views/self-update",
+]
 ```
 
-- The `dep:minisign-verify` form is the Cargo-recommended syntax for gating an
-  optional dependency: it **suppresses the implicit `minisign-verify` feature**,
+- The `dep:tunebirch-updater` form is the Cargo-recommended syntax for gating an
+  optional dependency: it **suppresses the implicit `tunebirch-updater` feature**,
   so the crate can be pulled in *only* via `self-update` (no second way to enable
   it, no accidental exposure).
 - Normal `cargo run` / `cargo build` / GitHub CI → feature on (no change to
   current behavior).
-- Feature-off build: `cargo build --release --no-default-features`
+- Feature-off build: `cargo build --release -p tunebirch --no-default-features`
   (still needs the usual Linux GUI/system deps — features only drop the updater).
 
 ## Dependency change
 
-`minisign-verify` is used **only** by the `minisign` submodule of the updater
-(confirmed: every referencing file is under `crates/tunebirch-app/src/services/updater/`). Make it
-optional so it disappears from feature-off builds — fewer crates for distro
-auditors:
+`tunebirch-updater` becomes an optional dependency of the three crates that name it:
 
 ```toml
-# was: minisign-verify = "0.3.0"
-minisign-verify = { version = "0.3.0", optional = true }
+tunebirch-updater = { path = "../tunebirch-updater", optional = true }
 ```
+
+`minisign-verify`, `semver` and `tar` leave a feature-off build with it, nothing else in the binary's
+graph depending on them, which is three fewer crates for distro auditors. `flate2` stays, `lofty`,
+`png` and `zip` each needing it.
 
 `reqwest` stays unconditional — it is **shared** with
 `crates/tunebirch-net/src/media/fetch/deezer.rs` and
 `crates/tunebirch-app/src/services/artist_images.rs`, so it can't be made update-only. (All the
-*update-side* reqwest usage lives in the gated submodules, so the feature-off
+*update-side* reqwest usage lives in `tunebirch-updater`, so the feature-off
 build still won't perform any update network I/O.)
 
-## Module split — the crux
+## The split
 
-Split `crates/tunebirch-app/src/services/updater/` into "detection/metadata" (always compiled,
-cheap, no heavy deps, referenced by non-updater code) vs "active behavior" (network +
-crypto + binary swap, gated). This is what lets `minisign-verify` become
-optional.
-
-**Verified dependency boundary** (`crates/tunebirch-app/src/services/updater/`):
-- `system_install.rs` imports `super::install_target`, `super::linux_pkg`,
-  `super::probe::dir_is_writable`, `super::target::current_target_key` — all
-  ungated. It references `super::install::download_and_install` **only in a doc
-  comment**, not in code.
-- `linux_pkg.rs` imports `super::install_target` (ungated); `super::install` only
-  in a doc comment.
-- `target.rs` imports `linux_pkg` (ungated). `probe.rs` / `version.rs` import no
-  siblings.
-- `event.rs` / `state.rs` import **nothing** — pure data enums.
-
-`crates/tunebirch-app/src/services/updater/mod.rs` submodule decls:
-
-| Submodule | Gate | Why |
-|---|---|---|
-| `system_install`, `linux_pkg`, `probe`, `target`, `version` | **ungated** | pure detection/metadata; called by `main.rs` + `updater_settings::install` |
-| `event`, `state` | **gated** | update-only data types; gating keeps them out of the feature-off binary and avoids a broken doc link (event→install) |
-| `check`, `run`, `github`, `manifest`, `minisign`, `install`, `asset_cache` | **gated** | network / crypto / swap (these pull `reqwest` stream + `minisign-verify`) |
-
-*(A `test_support` submodule used to sit in this table. It held the env-var mutex the
-ungated detection tests take, and the row said to keep it `#[cfg(test)]`-only rather than
-feature-gate it. It has since moved to the `tunebirch-testkit` crate — the lock had to cover
-`settings_tests` too, and then every member's suite — so the question no longer arises here: a
-dev-dependency is outside the `self-update` gate by construction. Nothing to do,
-but don't re-add the submodule when working through this plan.)*
-
-`mod.rs` free functions **[fix]** (the first draft conflated these two):
-
-| Item | Gate | Why |
-|---|---|---|
-| `install_target()` (`mod.rs`) | **ungated** | std-only (`current_exe`/`$APPIMAGE`); used by `system_install.rs` + `linux_pkg.rs` |
-| `install_target_old()` (`mod.rs`) | **gated** | calls `install::old_path()` — depends on the gated `install` submodule |
-
-`mod.rs` re-exports:
-- **Ungated:** `pub use system_install::is_system_install;`
-- **Gated** (`#[cfg(feature = "self-update")]`): `check::{Checked, Verdict, check_for_update}`,
-  `run::{Finding, PanelPaint, run_check}`, `event::{FailureKind, UpdaterEvent}`,
-  `install::{download_and_install, prune_stale_staging}`.
-
-`pub mod updater;` in `crates/tunebirch-app/src/services/mod.rs` stays — only its active submodules
-are gated internally.
+Already made. `tunebirch-updater` holds everything that fetches, verifies or replaces a binary, and
+`install_kind` in `tunebirch-platform` everything that only asks what kind of install this is, so no
+module inside either needs a gate. Two files in `tunebirch-app` do, both naming the new crate:
+`services/update_check.rs` and `tasks/updater_daily.rs`.
 
 ## Rust touch points
 
@@ -153,7 +125,7 @@ are gated internally.
 - **Keep ungated:** the `--version` literal-first branch (forward-compat
   contract; it only prints, never calls into the gated install path).
 - **[fix] Gate the `.old` reaper** in `prepare_process()` — it calls
-  `install_target_old()`, now gated. Change `#[cfg(target_os = "linux")]` to
+  `tunebirch_updater::install::install_target_old()`. Change `#[cfg(target_os = "linux")]` to
   `#[cfg(all(target_os = "linux", feature = "self-update"))]`. (A feature-off
   build never produces a `.old`, so reaping it is moot anyway.)
 
@@ -167,8 +139,8 @@ are gated internally.
     `if`/`else` alone, plus the `deferred_spawner` and `updater_event_tx` captures only it uses.
   - the `prune_stale_staging()` boot task in `install_platform_hooks`
 
-`crates/tunebirch-app/src/tasks/mod.rs`
-- Gate `pub mod updater_daily;`.
+`crates/tunebirch-app/src/tasks/mod.rs` and `src/services/mod.rs`
+- Gate `pub mod updater_daily;` and `pub mod update_check;`.
 
 `crates/tunebirch-views/src/ui/callbacks/mod.rs`
 - Gate `mod updater;` and `pub use updater::{check_painter, wire as wire_updater};`. The
@@ -179,18 +151,16 @@ are gated internally.
 
 `crates/tunebirch-views/src/ui/settings/updater_settings.rs`
 - **`install()` stays ungated** — it seeds `UpdaterUi.current-version`
-  (also read by `about-section.slint` for the About version row),
-  `system-managed` (via the ungated `is_system_install`), and `platform-kind`.
+  (also read by `about-section.slint` for the About version row) and
+  `system-managed` (via the ungated `is_system_install`).
   Gating it would blank the About version. **[fix]** It also already seeds
-  `updates-supported` from `is_available()` — the runtime source-build gate, which
+  `updates-supported` from `can_self_update()`, the runtime source-build gate, which
   landed after this plan was written and takes the same card by the same route.
   Fold into it rather than adding a second boolean:
-  `updater.set_updates_supported(cfg!(feature = "self-update") && is_available());`
+  `updater.set_updates_supported(cfg!(feature = "self-update") && can_self_update());`
   (`cfg!(...)` is a runtime bool literal that compiles in both configs).
-- **[fix] Split the import** (line 24): `use crate::services::updater::is_system_install;`
-  stays unconditional; move `UpdaterEvent` to
-  `#[cfg(feature = "self-update")] use crate::services::updater::UpdaterEvent;`
-  (otherwise it's an unused import — and a denied warning — when the feature is off).
+- **Gate the `UpdaterEvent` import**, `tunebirch_updater` not resolving with the feature off. The
+  `install_kind` one stays, both of its functions being in `tunebirch-platform`.
 - **Gate `install_event_subscriber()` and the private `dispatch()`**
   (`#[cfg(feature = "self-update")]`) — both consume `UpdaterEvent`.
 
@@ -226,20 +196,13 @@ still seeded by the ungated `install()`).
 
 ## Doc-comment cleanup (avoids `cargo doc --no-default-features` warnings)
 
-**[fix]** A few ungated files carry intra-doc links to now-gated items. Under
+**[fix]** Two ungated files carry intra-doc links to now-gated items. Under
 `cargo doc --no-default-features` the link targets won't exist → broken
 intra-doc-link warnings. These do **not** fail the clippy/build gate below
 (rustdoc lints fire only under `cargo doc`), but per house style fix them by
 converting the `[path]` links to plain backticked text:
-- `crates/tunebirch-platform/src/services/platform/install_kind/system_install.rs:~13` and
-  `.../linux_pkg.rs:~14` → `super::install::download_and_install`. **Both moved out of the
-  updater and into `tunebirch-platform`**, which is a different question from a longer path: the
-  link's target is in another crate now, so `super::` no longer names it and the gate that would
-  hide it is not this crate's.
-- `crates/tunebirch-views/src/ui/settings/updater_settings.rs:~3, ~12` → `UpdaterEvent`
-
-(`event.rs:75`'s link to `install` is fine — `event` is gated, so it only
-compiles when `install` also exists.)
+- `crates/tunebirch-views/src/ui/settings/updater_settings.rs`'s header → `UpdaterEvent`
+- `crates/tunebirch-app/src/library/settings/updates.rs`'s header → `run_check`
 
 ## CI changes
 
@@ -262,28 +225,23 @@ AUR, Store) when those are authored — out of scope here.
 **[fix]** Test modules are declared per-source-file
 (`#[cfg(test)] #[path = "tests/<name>_tests.rs"] mod tests;`), so each rides with
 its parent module automatically — no separate gating step:
-- Gated parents auto-gate their tests: `manifest_tests` (in `manifest.rs`),
-  `minisign_tests` (in `minisign.rs`), `install_tests` (declared from
-  `install/mod.rs:182` via `#[path = "../tests/install_tests.rs"]`).
-- Ungated detection tests stay compiled: `version_tests`, `linux_pkg_tests`,
-  `probe_tests`, `target_tests`, `system_install_tests` (declared from their
-  ungated source files). Three of them take the shared env helpers, which now
-  live in the `tunebirch-testkit` crate — outside the `self-update` gate by
-  construction, so nothing here has to keep them out of it (see the note where
-  the split table's `test_support` row used to be).
-- `check`/`github`/`event`/`state`/`asset_cache` declare no test module today.
+- Gated parents auto-gate their tests: `update_check_tests` and `updater_daily_tests`.
+- The updater's own suites are in `tunebirch-updater`, a workspace member either way, so they run
+  under both configs, as `install_kind`'s do.
+- `crates/tunebirch/tests/updater_contract.rs` names the crate, so the file opens with
+  `#![cfg(feature = "self-update")]`.
 
 Run matrix:
 - `cargo test` (default features) — full suite as today.
-- `cargo test --no-default-features` — detection tests only, must pass.
+- `cargo test --no-default-features`: everything but the gated suites, must pass.
 
 ## Verification checklist
 
 - [ ] `cargo clippy --all-targets -- -D warnings` (feature on) — clean.
 - [ ] `cargo clippy --no-default-features --all-targets -- -D warnings` — clean,
       no dead-code / unused-import warnings (watch the `updater_settings` import).
-- [ ] `cargo build --no-default-features` then
-      `cargo tree --no-default-features | grep -i minisign` → **empty**.
+- [ ] `cargo build -p tunebirch --no-default-features` then
+      `cargo tree -p tunebirch --no-default-features | grep -i -e minisign -e updater` → **empty**.
 - [ ] (Optional) `cargo doc --no-default-features` — no broken intra-doc links
       after the doc cleanup above.
 - [ ] Feature-on run: Settings → Updates section visible, check/install works,
@@ -303,9 +261,9 @@ Run matrix:
   out in the checklist.
 - **Slint id-reference breakage** — avoided by the "gate inside, don't `if` the
   mount" approach above.
-- **`install_target` vs `install_target_old`** — easy to gate the wrong one; the
-  std-only `install_target()` must stay, the `install`-dependent
-  `install_target_old()` (and its reaper) must go behind the flag.
+- **`install_target` vs `install_target_old`**: easy to gate the wrong one; `install_target()`
+  is `install_kind`'s and stays, while `install_target_old()` is `tunebirch-updater`'s, so its
+  reaper goes behind the flag.
 - Binary-size win on feature-off builds is modest (`minisign-verify` is small)
   but the real value is reviewer-facing: the self-replace + network path is
   *gone*, not dormant.

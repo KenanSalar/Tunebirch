@@ -5,9 +5,7 @@ use tempfile::TempDir;
 use tunebirch_testkit::http::{TestResponse, TestServer};
 
 use super::{ResumeState, capture_strong_etag, download_to_file, exceeds_size_bound, plan_resume};
-use crate::services::updater::install::staging::{
-    StagedMeta, sidecar_meta_path, write_staged_meta,
-};
+use crate::install::staging::{StagedMeta, sidecar_meta_path, write_staged_meta};
 
 type TestResult = Result<(), Box<dyn std::error::Error>>;
 

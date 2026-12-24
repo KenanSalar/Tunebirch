@@ -1,10 +1,8 @@
 use tunebirch_core::error::{AppError, describe};
 
 use super::{Verdict, classify_manifest};
-use crate::services::updater::manifest::{
-    LatestManifest, PlatformAsset, SUPPORTED_MANIFEST_SCHEMA,
-};
-use crate::services::updater::{FailureKind, UpdateResult};
+use crate::event::{FailureKind, UpdateResult};
+use crate::manifest::{LatestManifest, PlatformAsset, SUPPORTED_MANIFEST_SCHEMA};
 
 const TARGET: &str = "linux-x86_64-tarball";
 

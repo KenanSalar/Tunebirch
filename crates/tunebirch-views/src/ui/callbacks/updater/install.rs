@@ -6,14 +6,15 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use slint::{ComponentHandle, Weak};
 use tokio::sync::watch;
 
-use tunebirch_app::services::updater::{
-    self, Checked, FailureKind, InstallOutcome, UpdaterEvent, Verdict, asset_cache,
-    check_for_update,
-};
 use tunebirch_app::state::AppState;
 use tunebirch_core::error::{AppResult, describe};
 use tunebirch_platform::services::platform::install_kind::install_target;
 use tunebirch_ui::{AppWindow, UpdaterUi};
+use tunebirch_updater::asset_cache;
+use tunebirch_updater::check::{Checked, Verdict, check_for_update};
+use tunebirch_updater::event::{FailureKind, UpdaterEvent};
+use tunebirch_updater::github::RELEASES_BASE;
+use tunebirch_updater::install::{InstallOutcome, download_and_install, installed_version};
 
 use super::paint::{
     hand_install_back, paint_install_started, paint_restart_needed, report_failure,
@@ -68,7 +69,7 @@ pub(super) fn spawn_install(
 
         // The signature must carry `version=<cached.version>`, so a manifest that flipped
         // release between the Available toast and the click fails rather than installs.
-        match updater::download_and_install(
+        match download_and_install(
             state.http_client(),
             &cached.asset,
             &cached.version,
@@ -99,12 +100,7 @@ async fn resolve_asset(
     // A full read rather than a revalidation: a `304` carries no
     // asset, and the manifest is a few KB against the download it
     // precedes.
-    let outcome = check_for_update(
-        state.http_client(),
-        updater::RELEASES_BASE,
-        &updater::installed_version(),
-    )
-    .await;
+    let outcome = check_for_update(state.http_client(), RELEASES_BASE, &installed_version()).await;
     match outcome {
         Ok(Checked { manifest, verdict: Verdict::Available(asset), .. }) => {
             asset_cache::store(manifest.version.clone(), asset.clone());

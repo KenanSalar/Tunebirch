@@ -5,8 +5,9 @@
 use slint::{ComponentHandle, SharedString, Weak};
 use tokio::sync::watch;
 
-use tunebirch_app::services::updater::{FailureKind, PanelPaint, UpdaterEvent};
+use tunebirch_app::services::update_check::PanelPaint;
 use tunebirch_ui::{AppWindow, UpdaterUi};
+use tunebirch_updater::event::{FailureKind, UpdaterEvent};
 
 /// The painter both update checks report through, the daily task's crate being unable to name
 /// the global.

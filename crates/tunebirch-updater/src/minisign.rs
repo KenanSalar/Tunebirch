@@ -13,7 +13,7 @@ use minisign_verify::{Error as MinisignVerifyError, PublicKey, Signature};
 ///
 /// Relative rather than through `TUNEBIRCH_REPO_ROOT`, which cargo defines only for a build run
 /// from inside the repo, so a `cargo install --git` would stop compiling.
-const EMBEDDED_PUBKEY: &str = include_str!("../../../../../assets/updater-pubkey.b64");
+const EMBEDDED_PUBKEY: &str = include_str!("../../../assets/updater-pubkey.b64");
 
 #[derive(Debug, thiserror::Error)]
 pub enum MinisignError {

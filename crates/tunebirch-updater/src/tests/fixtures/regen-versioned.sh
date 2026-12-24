@@ -10,7 +10,7 @@
 # could be misused if leaked.
 #
 # Run from the repo root:
-#   bash crates/tunebirch-app/src/services/updater/tests/fixtures/regen-versioned.sh
+#   bash crates/tunebirch-updater/src/tests/fixtures/regen-versioned.sh
 
 set -euo pipefail
 

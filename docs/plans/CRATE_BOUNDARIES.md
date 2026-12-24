@@ -1,6 +1,6 @@
 # Plan: tighter crate boundaries
 
-Status: Phases 1 to 6 are done, Phase 7 is next. Each phase is ticked here in its own change.
+Status: Phases 1 to 7 are done, Phase 8 is next. Each phase is ticked here in its own change.
 
 - [x] Phase 1: banned calls, held by Clippy
 - [x] Phase 2: the crate graph and the player's lock rule
@@ -8,7 +8,7 @@ Status: Phases 1 to 6 are done, Phase 7 is next. Each phase is ticked here in it
 - [x] Phase 4: the player's vocabulary in `tunebirch-core`
 - [x] Phase 5: `tunebirch-thumbnails`, and a backend without Slint
 - [x] Phase 6: `tunebirch-media`, and a database only its own crate can open
-- [ ] Phase 7: `tunebirch-updater`
+- [x] Phase 7: `tunebirch-updater`
 - [ ] Phase 8: `tunebirch-lyrics`
 - [ ] Phase 9: Tests
 
@@ -510,9 +510,11 @@ Duplication collapsed first:
 
 ## Phase 7: `tunebirch-updater`
 
-1. **The crate**: everything under `services/updater/` but `run.rs`, 1,813 lines. It inherits
+1. **The crate**: everything under `services/updater/` but `run.rs`, 1,817 lines. It inherits
    `version` and `repository` from the workspace. The updater reads both at build time, and without
-   `repository` the release address loses its host while the build still passes.
+   `repository` the release address loses its host while the build still passes. `lib.rs` is a module
+   list with no re-export, so each item has one path. `minisign` is private, nothing outside naming
+   it, and `install_target_old` sits in `install/` beside the `old_path` it wraps.
 2. **`update_check.rs`** in `tunebirch-app`: `run.rs` and its tests.
 3. **`is_available`** goes to `tunebirch-platform`'s `install_kind` as `can_self_update`, with its
    test. It asks what kind of build this is, as `is_system_install` beside it does, and its callers
@@ -535,10 +537,13 @@ Duplication collapsed first:
    - the comments giving the old path: `wix/main.wxs:88`, the binary's `Cargo.toml:32`,
      `services/mod.rs`, `library/settings/updates.rs:2`, `updater_daily_tests.rs:4` and
      `install_kind/mod.rs:1`;
+   - the manifest comments on who reads `CARGO_PKG_VERSION` and `CARGO_PKG_REPOSITORY`:
+     `tunebirch-views`' names the update callbacks, which read neither, and the root's only the
+     About page;
    - `SELF_UPDATE_FEATURE_GATE.md`: its paths, and its module split. That becomes `tunebirch-updater`
      as an optional dependency of the three crates that name it, plus `update_check.rs`. Its table
      goes: four of the modules it lists are in `tunebirch-platform` already, and `state` doesn't
-     exist.
+     exist. Its list of doc links to unlink keeps the two that still point at gated code.
 
 **Hand checks**, on a release build below the live version with its own `XDG_*` folders:
 - Check now finds the release, and Skip hides it until the next one.

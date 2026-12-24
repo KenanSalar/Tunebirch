@@ -7,7 +7,7 @@ mod staging;
 mod swap;
 mod verify;
 
-use std::path::Path;
+use std::path::{Path, PathBuf};
 
 use parking_lot::Mutex;
 
@@ -24,14 +24,12 @@ use staging::{
     InstallMethod, resolve_install_method, sidecar_meta_path, staged_archive_path, staged_msi_path,
     staged_package_path, staged_path,
 };
+#[cfg(target_os = "linux")]
+use swap::old_path;
 use swap::{inherit_target_mode, install_via_msiexec, install_via_package_manager, swap_in_place};
 use verify::{attempt_post_swap_rollback, verify_staged, verify_swapped_binary};
 
 pub use staging::prune_stale_staging;
-
-// For `super::install_target_old`; Windows installs through msiexec and keeps no `.old`.
-#[cfg(target_os = "linux")]
-pub(crate) use swap::old_path;
 
 /// The version an install swapped in this session, which the next launch runs.
 static INSTALLED: Mutex<Option<String>> = Mutex::new(None);
@@ -49,6 +47,13 @@ pub enum InstallOutcome {
 /// check after an install doesn't offer the same release again.
 pub fn installed_version() -> String {
     INSTALLED.lock().clone().unwrap_or_else(|| env!("CARGO_PKG_VERSION").to_owned())
+}
+
+/// `<install_target>.old`, the rollback copy a Linux swap keeps until a successful boot reaps it
+/// from `main()`. Linux-only: Windows installs through msiexec and keeps none.
+#[cfg(target_os = "linux")]
+pub fn install_target_old() -> AppResult<PathBuf> {
+    Ok(old_path(&install_target()?))
 }
 
 /// Downloads, verifies and installs `asset`, reporting 0..=100 through `on_progress`.
@@ -75,7 +80,7 @@ async fn download_and_install_to(
     http: &reqwest::Client,
     asset: &PlatformAsset,
     expected_version: &str,
-    target: std::path::PathBuf,
+    target: PathBuf,
     on_progress: impl Fn(u8) + Send + Sync,
 ) -> UpdateResult<InstallOutcome> {
     let method = resolve_install_method();

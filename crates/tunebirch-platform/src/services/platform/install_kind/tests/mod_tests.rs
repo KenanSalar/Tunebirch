@@ -5,5 +5,5 @@
 #[cfg(debug_assertions)]
 #[test]
 fn a_source_build_has_no_in_app_updater() {
-    assert!(!super::is_available());
+    assert!(!super::can_self_update());
 }

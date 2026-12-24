@@ -1,5 +1,5 @@
 //! Whether a newer version is published, as a pure query: recording the answer and notifying are
-//! [`run_check`](super::run_check)'s.
+//! the caller's.
 
 use tunebirch_core::error::AppError;
 

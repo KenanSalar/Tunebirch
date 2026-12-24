@@ -24,6 +24,7 @@ tunebirch-engine = { path = "../tunebirch-engine" }
 tunebirch-media = { path = "../tunebirch-media" }
 tunebirch-store = { path = "../tunebirch-store" }
 tunebirch-integrations = { path = "../tunebirch-integrations" }
+tunebirch-updater = { path = "../tunebirch-updater" }
 
 tokio.workspace = true
 tokio-util.workspace = true
@@ -51,10 +52,6 @@ reqwest.workspace = true
 log.workspace = true
 thiserror.workspace = true
 open.workspace = true
-minisign-verify.workspace = true
-semver.workspace = true
-flate2.workspace = true
-tar.workspace = true
 futures-util.workspace = true
 zip.workspace = true
 

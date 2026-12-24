@@ -85,7 +85,7 @@
           with Windows Installer's Restart Manager so the upgrade
           closes it rather than needing a reboot, and `RelaunchTunebirch`
           reopens it. See
-          `crates/tunebirch-app/src/services/updater/install/`.
+          `crates/tunebirch-updater/src/install/`.
         -->
         <!--
           SummaryInformation/@Codepage must be a Windows ANSI code page;

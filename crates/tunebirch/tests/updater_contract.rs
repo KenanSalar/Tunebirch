@@ -11,8 +11,8 @@ use std::collections::BTreeSet;
 use std::fs;
 use std::path::Path;
 
-use tunebirch_app::services::updater::manifest::SUPPORTED_MANIFEST_SCHEMA;
 use tunebirch_testkit::{REPO_ROOT, strip_line_comments};
+use tunebirch_updater::manifest::SUPPORTED_MANIFEST_SCHEMA;
 
 /// One artifact-signing call plus the two that sign a manifest. An equality rather than a floor:
 /// a fourth signing workflow added without the fields is exactly the regression, and a floor

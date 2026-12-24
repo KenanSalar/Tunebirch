@@ -10,17 +10,17 @@ use tokio::sync::watch;
 
 use crate::ui::shell::notifications::{NotificationsUi, RowText};
 use tunebirch_app::services::settings;
-use tunebirch_app::services::updater::{UpdaterEvent, is_available};
 use tunebirch_app::state::AppState;
-use tunebirch_platform::services::platform::install_kind::is_system_install;
+use tunebirch_platform::services::platform::install_kind::{can_self_update, is_system_install};
 use tunebirch_ui::{AppWindow, NotificationKind, NotificationVariant, Settings, UpdaterUi};
+use tunebirch_updater::event::UpdaterEvent;
 
 /// Seeds the `UpdaterUi` global at boot. `updates-supported` is false on a source build, which
 /// hides the whole section rather than its buttons.
 pub fn install(ui: &AppWindow, state: &AppState) {
     let updater = ui.global::<UpdaterUi>();
     updater.set_current_version(env!("CARGO_PKG_VERSION").into());
-    updater.set_updates_supported(is_available());
+    updater.set_updates_supported(can_self_update());
     updater.set_system_managed(is_system_install());
 
     if let Ok(s) = settings::read_settings(&state.paths) {

@@ -22,8 +22,8 @@ use tokio::sync::Mutex;
 use tunebirch_core::error::{AppError, describe};
 
 use super::{attempt_post_swap_rollback, old_path, verification_failure, verify_swapped_binary};
-use crate::services::updater::FailureKind;
-use crate::services::updater::minisign::MinisignError;
+use crate::event::FailureKind;
+use crate::minisign::MinisignError;
 
 type TestResult = Result<(), Box<dyn std::error::Error>>;
 

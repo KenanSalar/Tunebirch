@@ -51,4 +51,5 @@ cover cache and the palette read from a cover, on Slint's buffers, so that `tune
 everything below it build without Slint ([ADR 33](0033-artwork-depends-on-slint.md)).
 `tunebirch-media` holds what reads, writes, finds and watches music files, and the cue sheets. It
 sits below the store, which carves a sheet's tracks inside its own transaction, so none of that code
-can open one.
+can open one. `tunebirch-updater` holds what checks for, downloads, verifies and installs a release,
+so the code that replaces the running binary can't reach the library, its database or the settings.
