@@ -113,7 +113,7 @@ fn spawn_click(state: &AppState, station_uuid: Option<&str>) {
         let Ok(client) = directory_client(&s) else {
             return;
         };
-        if let Err(e) = radio_browser::count_click(client, &uuid).await {
+        if let Err(e) = radio_browser::count_click(&client, &uuid).await {
             log::debug!("radio: click report failed: {}", tunebirch_core::error::describe(&e));
         }
     });

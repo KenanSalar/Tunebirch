@@ -1,5 +1,6 @@
 use std::path::PathBuf;
 use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::{Arc, OnceLock};
 use std::time::Duration;
 
 use tunebirch_artwork::media::image::artwork;
@@ -7,11 +8,13 @@ use tunebirch_core::config::stored_artwork_path;
 use tunebirch_core::error::describe;
 use tunebirch_core::error::{AppError, AppResult};
 use tunebirch_core::utils::now_unix;
+use tunebirch_core::utils::online_switch::{ArtistPictures, OnlineSwitch};
 use tunebirch_net::media::fetch::deezer::{self, DeezerAnswer};
+use tunebirch_net::services::net::switched_client::SwitchedClient;
 use tunebirch_store::database::DbPool;
 use tunebirch_store::database::queries;
 
-use crate::state::{AppState, SharedFlag, Signal};
+use crate::state::{AppState, Signal};
 
 /// How long a definitive "no match" stands before the artist is searched again.
 ///
@@ -98,9 +101,9 @@ struct PassOutcome {
 struct Lookup {
     artists_dir: PathBuf,
     db: DbPool,
-    client: reqwest::Client,
+    http: Arc<OnceLock<reqwest::Client>>,
     /// Read before every batch rather than once, so switching it off stops a pass already running.
-    online: SharedFlag,
+    online: OnlineSwitch<ArtistPictures>,
 }
 
 impl Lookup {
@@ -108,7 +111,7 @@ impl Lookup {
         Self {
             artists_dir: state.paths.artists_dir.clone(),
             db: state.db.clone(),
-            client: state.http_client().clone(),
+            http: state.http_client_cell(),
             online: state.artist_images_online.clone(),
         }
     }
@@ -172,17 +175,17 @@ async fn run_pass(lookup: &Lookup) -> AppResult<PassOutcome> {
             tokio::time::sleep(BATCH_INTERVAL).await;
         }
         // Not a halt: only `spawn_fetch` with the switch on requests a re-run, which asks it again.
-        if !lookup.online.get() {
+        let Some(client) = SwitchedClient::when_on(&lookup.online, &lookup.http) else {
             log::info!(
                 "Artist picture lookup switched off; stopping this pass, {} artist(s) unasked",
                 artists.len() - processed
             );
             break;
-        }
+        };
         let mut set = tokio::task::JoinSet::new();
 
         for artist in batch {
-            let client = lookup.client.clone();
+            let client = client.clone();
             let name = artist.name.clone();
             let id = artist.id;
             let dir = lookup.artists_dir.clone();
@@ -256,7 +259,7 @@ async fn run_pass(lookup: &Lookup) -> AppResult<PassOutcome> {
 /// Through the shared artwork store, so an artist image is bounded and deduplicated as a cover is
 /// and the two directories can't drift into two size policies.
 async fn download_and_store(
-    client: &reqwest::Client,
+    client: &SwitchedClient<ArtistPictures>,
     url: &str,
     dir: PathBuf,
 ) -> AppResult<Option<String>> {
@@ -274,16 +277,13 @@ pub fn spawn_fetch(state: &AppState) {
         log::debug!("artist image fetch: held until the welcome card closes");
         return;
     }
-    // Ahead of the `Lookup`, whose HTTP client a switched-off lookup has no reason to build.
-    if !state.artist_images_online.get() {
+    if !state.artist_images_online.flag().get() {
         return;
     }
-    let runtime = state.runtime.clone();
-    let state = state.clone();
-    runtime.spawn(async move {
-        // Inside the task: the first call builds the client, and two callers are on the UI thread.
-        let lookup = Lookup::from_state(&state);
-        fetch_and_announce(&lookup, &state.library_changed).await;
+    let lookup = Lookup::from_state(state);
+    let library_changed = state.library_changed.clone();
+    state.runtime.spawn(async move {
+        fetch_and_announce(&lookup, &library_changed).await;
     });
 }
 

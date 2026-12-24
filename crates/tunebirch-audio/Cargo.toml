@@ -16,7 +16,7 @@ doctest = false
 [dependencies]
 tunebirch-core = { path = "../tunebirch-core" }
 # The HTTP primitives the live trio and HLS take: `is_http`, `is_http_url`, and `get_capped` and
-# `get_capped_text` over each fetch's `CappedGet`.
+# `get_capped_text` over each fetch's `CappedGet`. A stream opens on Radio's `SwitchedClient`.
 tunebirch-net = { path = "../tunebirch-net" }
 
 symphonia.workspace = true

@@ -6,6 +6,7 @@
 //! reach: it is held to Deezer's own hosts over https, which no local server can stand in for.
 
 use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::{Arc, OnceLock};
 
 use reqwest::{Proxy, StatusCode};
 
@@ -13,11 +14,12 @@ use super::{
     BATCH_SIZE, FetchOutcome, Lookup, NO_MATCH_RETRY_AFTER, PASS_IN_FLIGHT, PASS_REQUESTED_AGAIN,
     PassOutcome, Searched, fetch_and_announce, fetch_artist_images, judge, run_passes,
 };
-use crate::state::{SharedFlag, Signal};
+use crate::state::Signal;
 use tempfile::TempDir;
 use tunebirch_core::config::Paths;
 use tunebirch_core::error::{AppError, AppResult};
 use tunebirch_core::utils::now_unix;
+use tunebirch_core::utils::online_switch::{ArtistPictures, OnlineSwitch};
 use tunebirch_net::media::fetch::deezer::DeezerAnswer;
 use tunebirch_store::database::DbPool;
 use tunebirch_store::database::queries;
@@ -65,7 +67,17 @@ fn data_root() -> Result<(TempDir, Paths), AppError> {
 }
 
 fn switched_on(paths: &Paths, db: DbPool, client: reqwest::Client) -> Lookup {
-    Lookup { artists_dir: paths.artists_dir.clone(), db, client, online: SharedFlag::new(true) }
+    lookup(paths, db, client, OnlineSwitch::new(true))
+}
+
+fn lookup(
+    paths: &Paths,
+    db: DbPool,
+    client: reqwest::Client,
+    online: OnlineSwitch<ArtistPictures>,
+) -> Lookup {
+    let http = Arc::new(OnceLock::from(client));
+    Lookup { artists_dir: paths.artists_dir.clone(), db, http, online }
 }
 
 /// A client whose every request lands on a proxy that records it and answers 502.
@@ -189,10 +201,8 @@ async fn a_switched_off_lookup_asks_deezer_nothing() -> Result<(), AppError> {
     let (_tmp, paths) = data_root()?;
     let db = one_artist().await?;
     let (proxy, client) = refusing_client()?;
-    let online = SharedFlag::new(false);
 
-    fetch_artist_images(&Lookup { artists_dir: paths.artists_dir.clone(), db, client, online })
-        .await?;
+    fetch_artist_images(&lookup(&paths, db, client, OnlineSwitch::new(false))).await?;
 
     assert_eq!(proxy.requests().len(), 0, "an artist's name left the machine with the switch off");
     Ok(())
@@ -205,16 +215,15 @@ async fn switching_the_lookup_off_stops_a_running_pass_at_its_next_batch() -> Re
     let _serialized = PASS_LOCK.lock().await;
     let (_tmp, paths) = data_root()?;
     let db = artists(BATCH_SIZE + 1).await?;
-    let online = SharedFlag::new(true);
-    let switch = online.clone();
+    let online = OnlineSwitch::new(true);
+    let switch = online.flag().clone();
     let proxy = TestServer::start(move |_| {
         switch.set(false);
         TestResponse::status(502)
     })?;
     let client = client_through(&proxy)?;
 
-    fetch_artist_images(&Lookup { artists_dir: paths.artists_dir.clone(), db, client, online })
-        .await?;
+    fetch_artist_images(&lookup(&paths, db, client, online)).await?;
 
     assert_eq!(proxy.requests().len(), BATCH_SIZE, "a pass kept asking after the switch went off");
     Ok(())

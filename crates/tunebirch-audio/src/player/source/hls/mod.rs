@@ -10,4 +10,4 @@ pub mod playlist;
 mod reader;
 mod segment;
 
-pub use reader::{HlsStream, open};
+pub use reader::open;

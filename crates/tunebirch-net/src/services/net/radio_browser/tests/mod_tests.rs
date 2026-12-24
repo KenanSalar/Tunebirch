@@ -1,7 +1,4 @@
 //! The host and URL contract the fallback and every discovered mirror share.
-//!
-//! The walk holding this module's reach prohibition is `crates/tunebirch/tests/radio_facade.rs`:
-//! its other half asks `tunebirch-app` the same question, and neither covers the other's direction.
 
 use std::collections::BTreeMap;
 
@@ -12,6 +9,7 @@ use super::{
     discover_mirror, fetch_facets_at, get_json, is_reset, page_from, search_at, station_by_uuid,
     station_by_uuid_at, url_for,
 };
+use crate::services::net::switched_client::switched_on;
 use tunebirch_core::entities::radio::{DEFAULT_PAGE_LIMIT, FacetKind, StationSearch};
 use tunebirch_core::error::AppError;
 
@@ -146,7 +144,7 @@ async fn a_body_of_the_wrong_shape_is_reported_as_a_parse_failure() {
 /// request, which is the failure it exists to catch.
 #[tokio::test]
 async fn an_id_that_is_not_a_uuid_never_reaches_the_directory() {
-    let client = reqwest::Client::new();
+    let client = switched_on();
 
     for crafted in ["../../json/servers", "uuid/../vote", "a b", ""] {
         assert!(

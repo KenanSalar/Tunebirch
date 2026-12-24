@@ -17,7 +17,7 @@ pub async fn search(
     state: &AppState,
     search: &radio::StationSearch,
 ) -> Result<radio::StationPage, AppError> {
-    let mut page = radio_browser::search(directory_client(state)?, search).await?;
+    let mut page = radio_browser::search(&directory_client(state)?, search).await?;
     hide_segmented(&mut page, state.radio_hide_segmented.get());
     Ok(page)
 }
@@ -38,13 +38,13 @@ pub async fn station_details(
     state: &AppState,
     station_uuid: &str,
 ) -> Result<Option<radio::DirectoryStation>, AppError> {
-    radio_browser::station_by_uuid(directory_client(state)?, station_uuid).await
+    radio_browser::station_by_uuid(&directory_client(state)?, station_uuid).await
 }
 
 /// Vote for a station. No opt-out of its own, unlike the play click: a vote only ever follows a
 /// button that says so, where the click rides every play.
 pub async fn vote(state: &AppState, station_uuid: &str) -> Result<(), AppError> {
-    radio_browser::cast_vote(directory_client(state)?, station_uuid).await
+    radio_browser::cast_vote(&directory_client(state)?, station_uuid).await
 }
 
 /// One of the directory's facet lists, for the filter chips, fetched once per session.
@@ -52,7 +52,7 @@ pub async fn facets(
     state: &AppState,
     kind: radio::FacetKind,
 ) -> Result<Arc<[radio::Facet]>, AppError> {
-    let facets = radio_browser::facets(directory_client(state)?, kind).await?;
+    let facets = radio_browser::facets(&directory_client(state)?, kind).await?;
     Ok(hide_segmented_codecs(facets, kind, state.radio_hide_segmented.get()))
 }
 

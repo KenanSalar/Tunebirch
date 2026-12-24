@@ -48,5 +48,6 @@ dialog's crate, every uncapped way to read an HTTP body, and the image, tag, str
 calls that have a wrapper of their own. It fails at the line, a renamed import can't dodge it, and
 an allowed site carries an `#[expect]` that fails once it is stale. What it costs is a second
 silence to guard, Clippy only warning about a ban whose path stopped resolving, which the CI step
-and `crates/tunebirch/tests/workspace_shape.rs` turn into a failure. A walk still holds what has no
-path to name: which modules may name the radio directory, how long a thread's name is.
+and `crates/tunebirch/tests/workspace_shape.rs` turn into a failure. The radio directory, an example
+above, is held by a type now: its calls take a client only Radio's switch hands out, whichever
+module makes them. A walk still holds what neither reaches, such as how long a thread's name is.

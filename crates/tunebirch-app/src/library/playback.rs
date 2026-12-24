@@ -178,14 +178,16 @@ pub async fn player_play_station(
 }
 
 /// The network half of a tune, split out so [`resume_station`] can take the connecting transition
-/// under its predicate's emit.
+/// under its predicate's emit. With Radio off the station fails as an unreachable one does.
 async fn open_and_start_station(
     ctx: &PlaybackContext,
     station: &RadioNowPlaying,
     generation: u64,
 ) -> Result<(), AppError> {
-    let client = ctx.http.get_or_init(tunebirch_net::services::net::build_http_client).clone();
-    let opened = stream_source::open(&client, &station.stream_url).await;
+    let opened = match crate::library::radio::stream_client(ctx) {
+        Ok(client) => stream_source::open(&client, &station.stream_url).await,
+        Err(off) => Err(off),
+    };
 
     match opened {
         Ok(prepared) => {

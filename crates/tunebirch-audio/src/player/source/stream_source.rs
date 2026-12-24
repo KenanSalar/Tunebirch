@@ -27,6 +27,8 @@ use symphonia::core::codecs::audio::well_known::{
 
 use tunebirch_core::error::AppError;
 use tunebirch_core::error::describe;
+use tunebirch_core::utils::online_switch::Radio;
+use tunebirch_net::services::net::switched_client::SwitchedClient;
 use tunebirch_net::services::net::{CappedGet, get_capped_text, is_http_url};
 
 use super::audio::{Shape, SourceFormat};
@@ -207,7 +209,11 @@ pub fn prepared_stream_for_test(shape: Shape) -> (PreparedStream, std::sync::Wea
 
 /// Opens `url` and starts feeding it, following one level of playlist indirection, which a
 /// hand-typed URL or the odd directory row pointing at a `.pls` needs.
-pub async fn open(client: &reqwest::Client, url: &str) -> Result<PreparedStream, AppError> {
+///
+/// The feed thread keeps the client for its reconnects, so switching Radio off has to stop the
+/// station too.
+pub async fn open(client: &SwitchedClient<Radio>, url: &str) -> Result<PreparedStream, AppError> {
+    let client = client.raw();
     let url = Url::parse(url).map_err(|e| AppError::network("Invalid station URL", e))?;
     let shared = StreamShared::new();
     let Resolved { opened, url, reopen } = connect_following_playlist(client, url, &shared).await?;
@@ -232,11 +238,11 @@ pub async fn open(client: &reqwest::Client, url: &str) -> Result<PreparedStream,
 /// [`open`] minus the ring and the thread, so a web page, an encrypted playlist or a codec with no
 /// decoder is refused while the user is looking at a dialog rather than at play. The station's own
 /// headers come back so a hand-typed URL can name itself.
-pub async fn probe(client: &reqwest::Client, url: &str) -> Result<StationFacts, AppError> {
+pub async fn probe(client: &SwitchedClient<Radio>, url: &str) -> Result<StationFacts, AppError> {
     let url = Url::parse(url).map_err(|e| AppError::network("Invalid station URL", e))?;
     // Throwaway: the title callback writes into it and nothing reads it back.
     let shared = StreamShared::new();
-    Ok(connect_following_playlist(client, url, &shared).await?.opened.facts)
+    Ok(connect_following_playlist(client.raw(), url, &shared).await?.opened.facts)
 }
 
 /// Opens `url`, following it once if what came back is a playlist.

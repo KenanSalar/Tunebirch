@@ -1,6 +1,8 @@
 use std::borrow::Cow;
 
+use crate::services::net::switched_client::SwitchedClient;
 use tunebirch_core::error::AppError;
+use tunebirch_core::utils::online_switch::ArtistPictures;
 
 #[derive(serde::Deserialize)]
 struct DeezerSearchResponse {
@@ -96,10 +98,11 @@ async fn decode_search<T: serde::de::DeserializeOwned>(
 
 /// The medium picture URL for an artist.
 pub async fn search_artist_image_url(
-    client: &reqwest::Client,
+    client: &SwitchedClient<ArtistPictures>,
     artist_name: &str,
 ) -> Result<DeezerAnswer<String>, AppError> {
-    search_artist_image_url_at(client, &format!("{API_BASE}/search/artist"), artist_name).await
+    let url = format!("{API_BASE}/search/artist");
+    search_artist_image_url_at(client.raw(), &url, artist_name).await
 }
 
 async fn search_artist_image_url_at(
@@ -183,7 +186,7 @@ const MAX_IMAGE_BYTES: u64 = 5 * 1024 * 1024;
 
 /// Downloads an artist image the search handed back, HTTPS on a Deezer CDN host only.
 pub async fn download_artist_image(
-    client: &reqwest::Client,
+    client: &SwitchedClient<ArtistPictures>,
     image_url: &str,
 ) -> Result<Vec<u8>, AppError> {
     let parsed =
@@ -197,6 +200,7 @@ pub async fn download_artist_image(
     }
 
     let response = client
+        .raw()
         .get(image_url)
         .send()
         .await

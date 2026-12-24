@@ -14,7 +14,7 @@ pub mod signal;
 pub use contexts::PlaybackContext;
 pub use loudness::{LoudnessControl, MeasurePhase, MeasureProgress};
 pub use scan::{ScanControl, ScanPhase, ScanProgressTick};
-pub use signal::{Hold, HoldCount, Shadowed, SharedFlag, Signal};
+pub use signal::{Hold, HoldCount, Shadowed, Signal};
 
 use crate::services::search_history::SearchHistoryState;
 use crate::services::settings::{self, DeviceRecords};
@@ -26,7 +26,11 @@ use tunebirch_core::entities::crossfeed::CrossfeedSetting;
 use tunebirch_core::entities::device_map::DeviceMap;
 use tunebirch_core::entities::equalizer::EqSetting;
 use tunebirch_core::error::{AppError, AppResult, describe};
+use tunebirch_core::utils::online_switch::{
+    ArtistPictures, AutoEq, LyricsLookup, OnlineSwitch, Radio,
+};
 use tunebirch_core::utils::self_writes::SelfWrites;
+use tunebirch_core::utils::shared_flag::SharedFlag;
 use tunebirch_engine::player::engine::backend::{OutputChoice, PlaybackEngine};
 use tunebirch_engine::player::engine::event_sink::{MediaControlsSync, PlayerEvent, PlayerSinks};
 use tunebirch_engine::player::engine::signal_path::SignalPath;
@@ -36,6 +40,7 @@ use tunebirch_engine::player::engine::state::{
 use tunebirch_integrations::services::integrations::discord::DiscordPresenceService;
 use tunebirch_integrations::services::integrations::media_controls::{self, MediaControlsHandle};
 use tunebirch_integrations::services::integrations::scrobble::ScrobbleService;
+use tunebirch_net::services::net::lyrics_directory;
 use tunebirch_net::services::net::pacer::RequestPacer;
 use tunebirch_platform::services::platform::always_on_top::{self, AlwaysOnTopCapability};
 use tunebirch_playback::player::playback::decks::DECK_COUNT;
@@ -113,7 +118,7 @@ pub struct AppState {
     /// The Radio master switch, mirrored off `settings.json` at boot because no reader may read a
     /// file: `library::radio`'s guard runs per directory call on a worker, and `boot::ui_setup`
     /// asks before the window shows.
-    pub radio_enabled: SharedFlag,
+    pub radio_enabled: OnlineSwitch<Radio>,
     /// Whether directory results drop segmented stations, read per page by
     /// `library::radio::search`.
     pub radio_hide_segmented: SharedFlag,
@@ -126,7 +131,7 @@ pub struct AppState {
     /// Playing switch and the Settings card both write it.
     pub lyrics_enabled: SharedFlag,
     /// Whether the lyrics panel may look a sheet up online, read once per track change.
-    pub lyrics_online_enabled: SharedFlag,
+    pub lyrics_online_enabled: OnlineSwitch<LyricsLookup>,
     /// Whether that lookup runs on a track change rather than only from the finder, read beside it.
     pub lyrics_auto_lookup: SharedFlag,
     /// Whether the panel draws the romanization it holds. No worker reads it: it is mirrored
@@ -140,12 +145,12 @@ pub struct AppState {
     /// `tasks::rating_writeback` once per coalesced burst.
     pub write_ratings_to_tags: SharedFlag,
     /// Whether `services::artist_images` may ask Deezer, read before each batch of a pass.
-    pub artist_images_online: SharedFlag,
+    pub artist_images_online: OnlineSwitch<ArtistPictures>,
     /// Up while the welcome card is owed, so a scan finished under it can't ask Deezer before the
     /// card has shown the switch. `services::artist_images::release_hold` lowers it on the close.
     pub artist_images_held: SharedFlag,
     /// Whether `library::correction` may reach `AutoEq`, read on a worker at each fetch.
-    pub correction_online: SharedFlag,
+    pub correction_online: OnlineSwitch<AutoEq>,
     /// Every device's headphone correction as last set. Each of `library::correction`'s writes
     /// edits this rather than the file's copy, so two in flight can't undo each other.
     pub corrections: Arc<Shadowed<DeviceMap<Correction>>>,
@@ -252,19 +257,19 @@ impl AppState {
             search_history,
             scrobble,
             discord,
-            radio_enabled: SharedFlag::new(settings.radio.radio_enabled),
+            radio_enabled: OnlineSwitch::new(settings.radio.radio_enabled),
             radio_hide_segmented: SharedFlag::new(settings.radio.radio_hide_segmented),
             radio_send_clicks: SharedFlag::new(settings.radio.radio_send_clicks),
             radio_scrobble: SharedFlag::new(settings.radio.radio_scrobble),
             lyrics_enabled: SharedFlag::new(settings.lyrics.lyrics_enabled),
-            lyrics_online_enabled: SharedFlag::new(settings.lyrics.lyrics_online_enabled),
+            lyrics_online_enabled: OnlineSwitch::new(settings.lyrics.lyrics_online_enabled),
             lyrics_auto_lookup: SharedFlag::new(settings.lyrics.lyrics_auto_lookup),
             lyrics_romanization_shown: SharedFlag::new(settings.lyrics.lyrics_romanization_shown),
-            lyrics_pacer: Arc::new(crate::library::lyrics::pacer()),
+            lyrics_pacer: Arc::new(lyrics_directory::pacer()),
             write_ratings_to_tags: SharedFlag::new(settings.library.write_ratings_to_tags),
-            artist_images_online: SharedFlag::new(settings.library.artist_images_online),
+            artist_images_online: OnlineSwitch::new(settings.library.artist_images_online),
             artist_images_held: SharedFlag::new(settings.onboarding.needs_onboarding()),
-            correction_online: SharedFlag::new(settings.correction.correction_online),
+            correction_online: OnlineSwitch::new(settings.correction.correction_online),
             corrections: Arc::new(Shadowed::new(eq.corrections)),
             crossfeed: Arc::new(Shadowed::new(settings.crossfeed)),
             eq_curves: Arc::new(Shadowed::new(eq.curves)),
@@ -311,9 +316,8 @@ impl AppState {
         self.http_client.get_or_init(tunebirch_net::services::net::build_http_client)
     }
 
-    /// The still-unbuilt cell behind [`Self::http_client`], for `PlaybackContext`, whose transport
-    /// commands re-open a paused station. The cell rather than the client keeps construction lazy:
-    /// a player that never tunes in never loads rustls.
+    /// The cell behind [`Self::http_client`], which a `SwitchedClient` is handed out of. The cell
+    /// rather than the client, so one that is refused, its switch being off, never loads rustls.
     pub fn http_client_cell(&self) -> Arc<OnceLock<reqwest::Client>> {
         self.http_client.clone()
     }

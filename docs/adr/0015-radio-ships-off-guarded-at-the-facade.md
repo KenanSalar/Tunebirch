@@ -31,3 +31,9 @@ stop, the navigation history has to forget the section so no back-navigation lan
 selection has to move if that is where the user is standing, and a persisted index pointing at it
 has to be folded on read at the next boot. Four consequences, and they are the real work of the
 switch.
+
+**Amendment, 2026-12-24:** no grep proves there is one place any more, a type does. Every directory
+call, logo download and stream takes a `SwitchedClient`, which only Radio's switch hands out and
+only while it is on, so a fetch that skipped the guard doesn't compile. That closed a gap the
+decision missed: a stream opened on the shared client without asking, and only a check further up
+stopped it. The facade still decides what a refusal says.

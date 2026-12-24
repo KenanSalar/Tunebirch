@@ -84,7 +84,7 @@ impl Finder {
         *self.track.borrow_mut() = Some(track);
 
         // Read here rather than met as the facade's refusal, so the card opens on the notice.
-        if !self.state.lyrics_online_enabled.get() {
+        if !self.state.lyrics_online_enabled.flag().get() {
             g.set_phase(LyricsSearchPhase::LookupOff);
             return;
         }

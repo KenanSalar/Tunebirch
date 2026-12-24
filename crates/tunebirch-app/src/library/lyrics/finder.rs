@@ -9,7 +9,7 @@ use std::time::Duration;
 
 use super::online::credit_for;
 use super::store::{self, Fetched, LyricsKey};
-use super::{Local, ensure_enabled, local, online_lookup_enabled, sheet};
+use super::{Local, ensure_enabled, local, lookup_client, sheet};
 use crate::state::AppState;
 use tunebirch_core::entities::artist::ArtistCredit;
 use tunebirch_core::entities::lyrics::{LyricsCandidate, LyricsSource, Timing};
@@ -78,15 +78,11 @@ pub async fn search(
     query: &str,
 ) -> Result<Vec<Choice>, SearchFailure> {
     ensure_enabled(state).map_err(SearchFailure::Failed)?;
-    if !online_lookup_enabled(state) {
-        return Err(SearchFailure::Failed(AppError::settings_msg(
-            "Looking lyrics up online is switched off",
-        )));
-    }
+    let client = lookup_client(state).map_err(SearchFailure::Failed)?;
 
     let credit = credit_of(state, track).await;
     let candidates = directory::search(
-        state.http_client(),
+        &client,
         &state.lyrics_pacer,
         query,
         &track.title,

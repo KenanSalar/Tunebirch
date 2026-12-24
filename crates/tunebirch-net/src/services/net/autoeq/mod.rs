@@ -12,7 +12,9 @@ use std::time::Duration;
 use reqwest::Url;
 use tunebirch_core::entities::correction::AutoEqEntry;
 use tunebirch_core::error::AppError;
+use tunebirch_core::utils::online_switch::AutoEq;
 
+use super::switched_client::SwitchedClient;
 use super::{CappedGet, IfChanged, get_capped_if_changed, get_capped_text, http_url};
 
 /// The trailing `/` is what keeps a join inside the folder.
@@ -44,13 +46,13 @@ pub enum ListFetch {
 
 /// The list, sending `cached_etag` so an unchanged one costs an empty `304`.
 pub async fn fetch_list(
-    client: &reqwest::Client,
+    client: &SwitchedClient<AutoEq>,
     cached_etag: Option<&str>,
 ) -> Result<ListFetch, AppError> {
     let url = results_base()?
         .join(LIST_FILE)
         .map_err(|e| AppError::network("AutoEq's list URL could not be built", e))?;
-    Ok(match get_capped_if_changed(client, &url, cached_etag, &LIST_GET).await? {
+    Ok(match get_capped_if_changed(client.raw(), &url, cached_etag, &LIST_GET).await? {
         IfChanged::NotModified => ListFetch::NotModified,
         IfChanged::Fresh { body, etag } => {
             ListFetch::Fresh { text: String::from_utf8_lossy_owned(body), etag }
@@ -59,10 +61,10 @@ pub async fn fetch_list(
 }
 
 pub async fn fetch_profile(
-    client: &reqwest::Client,
+    client: &SwitchedClient<AutoEq>,
     entry: &AutoEqEntry,
 ) -> Result<String, AppError> {
-    get_capped_text(client, &profile_url(entry)?, &PROFILE_GET).await
+    get_capped_text(client.raw(), &profile_url(entry)?, &PROFILE_GET).await
 }
 
 /// Each segment escaped as it is pushed, the file name as one segment of its own.

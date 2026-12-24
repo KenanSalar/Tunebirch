@@ -2,8 +2,8 @@
 
 use std::sync::Arc;
 
-use super::sheet;
 use super::store::{self, Fetched, LyricsKey};
+use super::{lookup_client, sheet};
 use crate::state::AppState;
 use tunebirch_core::entities::artist::ArtistCredit;
 use tunebirch_core::entities::lyrics::{LyricsAnswer, LyricsOutcome, LyricsSource};
@@ -25,9 +25,13 @@ pub(super) async fn look_up(
     if track.duration_ms <= 0 {
         return Ok(LyricsOutcome::Absent);
     }
+    // The lookup off is how most libraries run, so it reads as no lyrics rather than a failure.
+    let Ok(client) = lookup_client(state) else {
+        return Ok(LyricsOutcome::Absent);
+    };
 
     let answer = match directory::fetch(
-        state.http_client(),
+        &client,
         &state.lyrics_pacer,
         &track.title,
         &credit_for(&state.db, track.id, artist).await,

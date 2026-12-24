@@ -15,9 +15,18 @@ use tunebirch_testkit::{
 
 use super::probe;
 use tunebirch_core::error::AppError;
+use tunebirch_core::utils::online_switch::{OnlineSwitch, Radio};
+use tunebirch_net::services::net::switched_client::SwitchedClient;
 
 const MOUNT: &str = "/live.mp3";
 const POINTER: &str = "/station.pls";
+
+fn switched_on() -> SwitchedClient<Radio> {
+    let Some(client) = SwitchedClient::when_on(&OnlineSwitch::new(true), &OnceLock::new()) else {
+        unreachable!("the switch was built on")
+    };
+    client
+}
 
 fn audio() -> Vec<u8> {
     std::fs::read(std::path::Path::new(ASSETS_DIR).join("silence.mp3")).unwrap_or_default()
@@ -38,7 +47,7 @@ fn icecast_mount() -> TestResponse {
 async fn a_mount_names_itself_from_its_icy_headers() -> Result<(), AppError> {
     let server = TestServer::start(|_| icecast_mount())?;
 
-    let facts = probe(&reqwest::Client::new(), &format!("{}{MOUNT}", server.base_url())).await?;
+    let facts = probe(&switched_on(), &format!("{}{MOUNT}", server.base_url())).await?;
 
     // Icecast pads these freely, and a station named after whitespace is worse than an unnamed
     // one: the row would render blank with no way to tell it apart from a real name.
@@ -59,7 +68,7 @@ async fn a_blank_icy_field_leaves_the_station_unnamed() -> Result<(), AppError> 
         TestResponse::ok(audio()).header("Content-Type", "audio/mpeg").header("icy-name", "   ")
     })?;
 
-    let facts = probe(&reqwest::Client::new(), &format!("{}{MOUNT}", server.base_url())).await?;
+    let facts = probe(&switched_on(), &format!("{}{MOUNT}", server.base_url())).await?;
 
     assert_eq!(facts.name, None);
     Ok(())
@@ -85,7 +94,7 @@ async fn a_pointer_playlist_is_followed_to_the_mount_it_names() -> Result<(), Ap
     })?;
     let _bound = origin.set(server.base_url());
 
-    let facts = probe(&reqwest::Client::new(), &format!("{}{POINTER}", server.base_url())).await?;
+    let facts = probe(&switched_on(), &format!("{}{POINTER}", server.base_url())).await?;
 
     assert_eq!(facts.name.as_deref(), Some("Example FM"));
     // Spotting the extension is what keeps that one request. Left to the content-type fallback
@@ -105,7 +114,7 @@ async fn a_mount_that_is_a_web_page_is_refused() {
         unreachable!("a loopback listener on port 0")
     };
 
-    let probed = probe(&reqwest::Client::new(), &format!("{}{MOUNT}", server.base_url())).await;
+    let probed = probe(&switched_on(), &format!("{}{MOUNT}", server.base_url())).await;
 
     assert!(probed.is_err(), "a web page is not a station");
 }

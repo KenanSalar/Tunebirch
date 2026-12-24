@@ -68,9 +68,9 @@ cargo llvm-cov --workspace --html          # coverage → target/llvm-cov/html/
 
 ### Facades and primitives
 
-- **Nothing outside `library::radio` names `radio_browser`** (`radio_facade.rs`), nothing outside
-  `library::lyrics` names `lyrics_directory` (`lyrics_switch.rs`), and nothing outside
-  `library::correction` names `services::net::autoeq` (`correction_facade.rs`).
+- **A fetch behind the Radio, AutoEq, lyrics lookup or artist pictures switch takes a
+  `SwitchedClient`**, asked for per request or batch, never the raw client, and only `AppState`
+  builds an `OnlineSwitch` (`radio_facade.rs` and `correction_facade.rs` hold their own to both).
 - **A new ban on a call, a type or a macro goes in `clippy.toml`**, never in a walk, and a site that
   has to make one carries `#[expect]` on the narrowest statement or item that holds it.
 - **Every fetch parses its URL with `http_url`** (`net_primitives.rs`) **and reads its body through

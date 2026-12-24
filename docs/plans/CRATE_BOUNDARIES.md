@@ -1,10 +1,10 @@
 # Plan: tighter crate boundaries
 
-Status: Phases 1 and 2 are done, Phase 3 is next. Each phase is ticked here in its own change.
+Status: Phases 1 to 3 are done, Phase 4 is next. Each phase is ticked here in its own change.
 
 - [x] Phase 1: banned calls, held by Clippy
 - [x] Phase 2: the crate graph and the player's lock rule
-- [ ] Phase 3: online clients handed out behind their switch
+- [x] Phase 3: online clients handed out behind their switch
 - [ ] Phase 4: the player's vocabulary in `tunebirch-core`
 - [ ] Phase 5: `tunebirch-thumbnails`, and a backend without Slint
 - [ ] Phase 6: `tunebirch-media`, and a database only its own crate can open
@@ -326,6 +326,9 @@ Duplication collapsed first:
    - `autoeq`'s two take `AutoEq`;
    - `lyrics_directory`'s two take `LyricsLookup`;
    - `deezer::{search_artist_image_url, download_artist_image}` take `ArtistPictures`.
+
+   `hls` becomes private to `tunebirch-audio`'s `source`: its `open` takes the raw client, and
+   `stream_source` is all that calls it.
 4. **The stream**: `PlaybackContext` carries Radio's switch beside the cell, and
    `open_and_start_station` asks it. That is the one path a play, a restored station and a resumed
    one all share. Refused there, the station fails as an unreachable one does. `ensure_enabled` stays
@@ -335,14 +338,15 @@ Duplication collapsed first:
      with. `directory_client` becomes private to `library/radio`;
    - lyrics gains `lookup_client`, taken by `online::look_up` and `finder::search`, and
      `online_lookup_enabled` goes. `look_up` asks after its early returns, so a track it can't search
-     for still builds no client;
+     for still builds no client. `pacer` goes too, having been there for a walk step 6 deletes;
    - `artist_images` asks once per batch, as it reads the flag today.
 6. **The walks**:
    - deleted, the type holding each: "only this facade reaches the directory" in all three files, the
      client taken from behind the switch, the switch read in one place, and a station reaching the
      deck only from behind it;
    - kept: a play counted before the stream opens, the station table's one door, the lyrics cards'
-     tests, and radio's and AutoEq's "builds no client of its own", which refuse `http_client()` too.
+     tests, and radio's and AutoEq's "builds no client of its own", which refuse `http_client()` and
+     `OnlineSwitch` too, a switch built on being the way round the type leaves.
 7. **Tests that call one of these fetches** take a client from a switch built on: the suites of
    `radio_browser`, `logo_discovery`, `station_logo` and `deezer` in `net`, `stream_probe_tests.rs` in
    `audio` and `artist_images_tests.rs` in the app. The last goes through a proxy, so it fills the
@@ -351,9 +355,8 @@ Duplication collapsed first:
 8. **Docs**:
    - `CLAUDE.md`'s first Facades rule: a directory is asked through a `SwitchedClient`;
    - the `//!` of the three facades, of `radio_browser` and of `net/mod.rs`, `contexts.rs` on what the
-     context carries, `lyrics/mod.rs:271` on why the pacer is built there, and the comments naming a
-     deleted walk (`net/tests/pacer_tests.rs:25`, `radio_browser/tests/mod_tests.rs:3`,
-     `lyrics/tests/mod_tests.rs:5`);
+     context carries, and the comments naming a deleted walk (`net/tests/pacer_tests.rs:25`,
+     `radio_browser/tests/mod_tests.rs:3`, `lyrics/tests/mod_tests.rs:5`);
    - ADR 38 gets a dated amendment, its second half held by a type. So does ADR 15, whose one place
      to enforce the switch a grep no longer has to prove. ADR 36's from Phase 1 adds that its example
      of the radio directory is a type now.

@@ -1,9 +1,8 @@
 //! Client for the [radio-browser.info](https://www.radio-browser.info) station directory: mirror
 //! discovery, station search, and the facet lists the filter chips are built from.
 //!
-//! Takes the shared client, whose `brand::NAME/<version>` is the descriptive `User-Agent` the
-//! directory asks for. Nothing outside `library::radio` should reach here: that facade is where
-//! the setting that turns radio off is enforced.
+//! Takes the shared client as Radio's switch hands it out, its `brand::NAME/<version>` being the
+//! descriptive `User-Agent` the directory asks for.
 
 mod model;
 mod query;
@@ -17,11 +16,13 @@ use rand::RngExt;
 use tokio::sync::OnceCell;
 
 use crate::services::net::radio_blocklist;
+use crate::services::net::switched_client::SwitchedClient;
 use model::{ApiFacet, ApiServer, ApiStation, ApiVote};
 use tunebirch_core::entities::radio::{
     DirectoryStation, Facet, FacetKind, StationPage, StationSearch,
 };
 use tunebirch_core::error::AppError;
+use tunebirch_core::utils::online_switch::Radio;
 
 /// The mirror list, behind one name so it needs no discovery of its own.
 const SERVERS_URL: &str = "https://all.api.radio-browser.info/json/servers";
@@ -47,9 +48,10 @@ const RESET_RETRIES: u32 = 2;
 const RESET_RETRY_DELAY: Duration = Duration::from_millis(500);
 
 pub async fn search(
-    client: &reqwest::Client,
+    client: &SwitchedClient<Radio>,
     search: &StationSearch,
 ) -> Result<StationPage, AppError> {
+    let client = client.raw();
     search_at(client, &endpoint(client, "stations/search").await, search).await
 }
 
@@ -85,7 +87,11 @@ fn page_from(stations: Vec<ApiStation>, limit: u32) -> StationPage {
 /// Checked on **status, never parsed**: an unknown station is a `404` with an empty body, the
 /// opposite of [`cast_vote`]. Deduplicated server-side per IP per station per day, so a repeat
 /// needs no client-side debounce.
-pub async fn count_click(client: &reqwest::Client, station_uuid: &str) -> Result<(), AppError> {
+pub async fn count_click(
+    client: &SwitchedClient<Radio>,
+    station_uuid: &str,
+) -> Result<(), AppError> {
+    let client = client.raw();
     let url = endpoint(client, &format!("url/{station_uuid}")).await;
     count_click_at(client, &url).await
 }
@@ -108,12 +114,13 @@ async fn count_click_at(client: &reqwest::Client, url: &str) -> Result<(), AppEr
 /// `Ok(None)` for a uuid the directory has withdrawn (it answers an empty array), and for one
 /// this build won't show, so no caller learns a second shape.
 pub async fn station_by_uuid(
-    client: &reqwest::Client,
+    client: &SwitchedClient<Radio>,
     station_uuid: &str,
 ) -> Result<Option<DirectoryStation>, AppError> {
     if !model::is_path_safe_uuid(station_uuid) {
         return Err(AppError::validation_msg("Not a radio directory station id"));
     }
+    let client = client.raw();
     let url = endpoint(client, &format!("stations/byuuid/{station_uuid}")).await;
     station_by_uuid_at(client, &url).await
 }
@@ -134,10 +141,11 @@ async fn station_by_uuid_at(
 /// **Checked on the body, never the status**: the endpoint refuses with `200 {"ok":false}`.
 /// Deduplicated per station per ten minutes, so a second press is a refusal to report, not an
 /// error to swallow.
-pub async fn cast_vote(client: &reqwest::Client, station_uuid: &str) -> Result<(), AppError> {
+pub async fn cast_vote(client: &SwitchedClient<Radio>, station_uuid: &str) -> Result<(), AppError> {
     if !model::is_path_safe_uuid(station_uuid) {
         return Err(AppError::validation_msg("Not a radio directory station id"));
     }
+    let client = client.raw();
     let url = endpoint(client, &format!("vote/{station_uuid}")).await;
     cast_vote_at(client, &url).await
 }
@@ -152,8 +160,11 @@ async fn cast_vote_at(client: &reqwest::Client, url: &str) -> Result<(), AppErro
 }
 
 /// One of the directory's facet lists, fetched once per session.
-pub async fn facets(client: &reqwest::Client, kind: FacetKind) -> Result<Arc<[Facet]>, AppError> {
-    facet_cell(kind).get_or_try_init(|| fetch_facets(client, kind)).await.cloned()
+pub async fn facets(
+    client: &SwitchedClient<Radio>,
+    kind: FacetKind,
+) -> Result<Arc<[Facet]>, AppError> {
+    facet_cell(kind).get_or_try_init(|| fetch_facets(client.raw(), kind)).await.cloned()
 }
 
 /// Four cells rather than a map behind a lock: the set is closed, and a cell can't be caught

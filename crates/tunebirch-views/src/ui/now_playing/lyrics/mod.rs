@@ -345,7 +345,7 @@ fn wire_toggles(ui: &AppWindow, state: &AppState, ly: &Rc<LyricsUi>) {
         });
     }
 
-    global.set_online_enabled(state.lyrics_online_enabled.get());
+    global.set_online_enabled(state.lyrics_online_enabled.flag().get());
     global.on_set_online_enabled(with_panel_reask(
         ui,
         ly,

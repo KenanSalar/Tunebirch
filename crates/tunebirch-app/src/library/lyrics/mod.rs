@@ -2,8 +2,8 @@
 //!
 //! A sidecar, the lyrics tag, a store of past directory answers and the directory itself resolve
 //! through [`for_track`], so each switch has one place to guard: the feature's in front of all
-//! four, both lookup switches in front of the directory. **`is_enabled` and `online_lookup_enabled`
-//! may not move**, each the one reader of its flag (`crates/tunebirch/tests/lyrics_switch.rs`).
+//! four, both lookup switches in front of the directory, whose client the online one hands out
+//! ([`lookup_client`]).
 //!
 //! **The order is sidecar, tag, store, lookup, and a timed sheet cuts across it** wherever the
 //! sidecar hasn't spoken (`docs/adr/0038-lyrics-display-reads-the-file.md`). The store sits on the
@@ -42,8 +42,9 @@ use tunebirch_core::config::Paths;
 use tunebirch_core::entities::lyrics::{Lyrics, LyricsOutcome, LyricsSource};
 use tunebirch_core::entities::track::TrackSummary;
 use tunebirch_core::error::AppError;
+use tunebirch_core::utils::online_switch::LyricsLookup;
 use tunebirch_engine::player::engine::state::is_playing_one_of;
-use tunebirch_net::services::net::pacer::RequestPacer;
+use tunebirch_net::services::net::switched_client::SwitchedClient;
 
 /// What this track has, from whichever source has it, ready to draw, in at most four blocking
 /// hops: the local reads beside the kept nudge, a lookup's credit read and its record, then the
@@ -103,8 +104,7 @@ async fn resolve(state: &AppState, track: &TrackSummary) -> Result<LyricsOutcome
     if let Some(stored) = stored {
         return Ok(timed_first(stored, own));
     }
-    let may_ask = online_lookup_enabled(state) && auto_lookup_enabled(state);
-    if !may_ask {
+    if !auto_lookup_enabled(state) {
         return Ok(own.map_or(LyricsOutcome::Absent, LyricsOutcome::Sheet));
     }
 
@@ -228,10 +228,11 @@ fn read_local(lyrics_dir: &Path, track: &LyricsKey) -> Result<Local, AppError> {
     Ok(Local { own, is_sidecar: false, stored })
 }
 
-/// Whether the directory may be asked at all, by [`resolve`] or the finder. `false` ends a lookup
-/// in [`LyricsOutcome::Absent`] rather than a refusal, being the ordinary state of most libraries.
-fn online_lookup_enabled(state: &AppState) -> bool {
-    state.lyrics_online_enabled.get()
+/// The client [`resolve`] and the finder both ask the directory with, or the refusal while the
+/// lookup is off, which only the finder shows.
+fn lookup_client(state: &AppState) -> Result<SwitchedClient<LyricsLookup>, AppError> {
+    SwitchedClient::when_on(&state.lyrics_online_enabled, &state.http_client_cell())
+        .ok_or_else(|| AppError::settings_msg("Looking lyrics up online is switched off"))
 }
 
 /// Whether [`resolve`] asks the directory unprompted. The finder doesn't read it: a search is
@@ -266,13 +267,6 @@ pub(crate) fn reload_if_playing(state: &AppState, track_ids: &[i64]) {
     if is_playing_one_of(&state.player_state, track_ids) {
         state.playing_lyrics_changed.bump();
     }
-}
-
-/// A fresh directory pacer for `AppState` to hold, built here so the directory client is named
-/// only behind this door.
-#[must_use]
-pub fn pacer() -> RequestPacer {
-    tunebirch_net::services::net::lyrics_directory::pacer()
 }
 
 /// Hold the on-disk store to its bounds. Blocking; `tasks::lyrics_cache` owns the hop.

@@ -2,7 +2,7 @@
 //!
 //! `resolve` itself needs an `AppState`, which opens the audio card, so what is driven here is the
 //! three functions it is made of. Between them they carry every decision it makes except the
-//! online switch, which `crates/tunebirch/tests/lyrics_switch.rs` pins from the other side.
+//! automatic switch, and the online one, which `SwitchedClient` holds.
 //!
 //! Getting the order wrong is invisible: the panel draws a sheet either way, and the one it draws
 //! is the one the user did not put there.

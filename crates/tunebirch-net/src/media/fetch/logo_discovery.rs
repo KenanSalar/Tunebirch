@@ -7,7 +7,9 @@
 
 use crate::media::fetch::station_logo::{LOGO_REQUEST_TIMEOUT, fetchable_url};
 use crate::services::net::read_capped;
+use crate::services::net::switched_client::SwitchedClient;
 use tunebirch_core::error::AppError;
+use tunebirch_core::utils::online_switch::Radio;
 
 /// A `<head>` that hasn't named an icon inside this much markup isn't going to.
 const MAX_PAGE_BYTES: u64 = 512 * 1024;
@@ -28,10 +30,10 @@ pub fn origin_for(homepage: &str, stream_url: &str) -> Option<reqwest::Url> {
 /// The absolute icon URL `origin`'s document advertises, else [`WELL_KNOWN_ICON`]. `Ok(None)` only
 /// where the answer couldn't be made absolute.
 pub async fn icon_url(
-    client: &reqwest::Client,
+    client: &SwitchedClient<Radio>,
     origin: &reqwest::Url,
 ) -> Result<Option<String>, AppError> {
-    let href = advertised_href(client, origin).await?;
+    let href = advertised_href(client.raw(), origin).await?;
     let href = href.as_deref().unwrap_or(WELL_KNOWN_ICON);
     Ok(origin.join(href).ok().map(String::from))
 }

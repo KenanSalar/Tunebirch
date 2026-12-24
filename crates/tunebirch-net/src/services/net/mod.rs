@@ -5,12 +5,15 @@
 //! `crates/tunebirch/tests/net_primitives.rs` walks the corpus for. A body is **streamed under a
 //! cap** rather than collected and measured afterwards ([`read_capped`]), `clippy.toml` banning
 //! every reader of `reqwest`'s own.
+//!
+//! A fetch behind a user's switch takes a [`switched_client::SwitchedClient`], never the raw one.
 
 pub mod autoeq;
 pub mod lyrics_directory;
 pub mod pacer;
 pub mod radio_blocklist;
 pub mod radio_browser;
+pub mod switched_client;
 
 use std::time::Duration;
 

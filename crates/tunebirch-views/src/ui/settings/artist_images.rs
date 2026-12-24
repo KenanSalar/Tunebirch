@@ -11,11 +11,11 @@ use tunebirch_ui::{AppWindow, Settings};
 
 pub fn install(ui: &AppWindow, state: &AppState) {
     let settings = ui.global::<Settings>();
-    settings.set_artist_images_online(state.artist_images_online.get());
+    settings.set_artist_images_online(state.artist_images_online.flag().get());
 
     let persist = shadow_toggle(
         state,
-        &state.artist_images_online,
+        state.artist_images_online.flag(),
         "set_artist_images_online",
         library::settings::set_artist_images_online,
     );

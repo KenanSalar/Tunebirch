@@ -8,9 +8,10 @@
 //! applied: the warn from [`AppState::persist_blocking`] is the only report.
 
 use tunebirch_app::services::settings::{self, SettingsData};
-use tunebirch_app::state::{AppState, PlaybackContext, SharedFlag};
+use tunebirch_app::state::{AppState, PlaybackContext};
 use tunebirch_core::config::Paths;
 use tunebirch_core::error::{AppError, describe};
+use tunebirch_core::utils::shared_flag::SharedFlag;
 
 /// Persisted settings for an installer to seed its global from, or `SettingsData::default()`'s
 /// inert values where the file is missing or unreadable.

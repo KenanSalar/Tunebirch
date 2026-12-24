@@ -80,7 +80,7 @@ pub fn install_views(
         // Radio switched off. Neither belongs inside the other.
         let idx = ui::radio::fold_disabled_nav_index(
             ui::my_library::fold_retired_nav_index(vs.last_nav_index),
-            state.radio_enabled.get(),
+            state.radio_enabled.flag().get(),
         );
         if (0..=services::view_state::MAX_NAV_INDEX).contains(&idx) {
             app.global::<Nav>().set_selected_index(idx);

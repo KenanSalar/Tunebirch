@@ -9,6 +9,7 @@ use tunebirch_testkit::http::{TestResponse, TestServer};
 use tunebirch_testkit::random_input::{Corpus, Sweep};
 
 use super::*;
+use crate::services::net::switched_client::switched_on;
 
 type TestResult = Result<(), Box<dyn std::error::Error>>;
 
@@ -199,7 +200,7 @@ async fn an_advertised_icon_is_resolved_against_the_site() -> TestResult {
     let server = TestServer::start(move |_| TestResponse::ok(body.clone()))?;
     let origin = origin_of(&server)?;
 
-    let found = icon_url(&reqwest::Client::new(), &origin).await?;
+    let found = icon_url(&switched_on(), &origin).await?;
 
     assert_eq!(found, Some(format!("{}/assets/logo.png", server.base_url())));
     Ok(())
@@ -212,7 +213,7 @@ async fn a_site_advertising_nothing_still_answers_the_well_known_path() -> TestR
     let server = TestServer::start(|_| TestResponse::ok(page("<title>Example Radio</title>")))?;
     let origin = origin_of(&server)?;
 
-    let found = icon_url(&reqwest::Client::new(), &origin).await?;
+    let found = icon_url(&switched_on(), &origin).await?;
 
     assert_eq!(found, Some(format!("{}{WELL_KNOWN_ICON}", server.base_url())));
     Ok(())
@@ -225,7 +226,7 @@ async fn a_site_that_refuses_the_document_still_answers_the_well_known_path() ->
     let server = TestServer::start(|_| TestResponse::status(404))?;
     let origin = origin_of(&server)?;
 
-    let found = icon_url(&reqwest::Client::new(), &origin).await?;
+    let found = icon_url(&switched_on(), &origin).await?;
 
     assert_eq!(found, Some(format!("{}{WELL_KNOWN_ICON}", server.base_url())));
     Ok(())
@@ -239,7 +240,7 @@ async fn a_site_that_cannot_be_reached_is_an_error_rather_than_a_guess() -> Test
     // server's port is no such promise: a parallel test can be handed it and answer.
     let origin = origin_for("http://127.0.0.1:0", "").ok_or("port 0 must parse as a site")?;
 
-    let answered = icon_url(&reqwest::Client::new(), &origin).await;
+    let answered = icon_url(&switched_on(), &origin).await;
 
     assert!(
         matches!(&answered, Err(AppError::Network { .. })),
@@ -256,7 +257,7 @@ async fn a_document_past_the_page_cap_is_refused() -> TestResult {
     let server = TestServer::start(move |_| TestResponse::ok(vec![b'<'; oversized]))?;
     let origin = origin_of(&server)?;
 
-    let answered = icon_url(&reqwest::Client::new(), &origin).await;
+    let answered = icon_url(&switched_on(), &origin).await;
 
     assert!(
         matches!(&answered, Err(AppError::Network { msg, .. }) if msg.contains("larger than")),

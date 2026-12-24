@@ -25,6 +25,7 @@ use tunebirch_audio::player::source::audio::{Sample, Shape};
 use tunebirch_audio::player::source::decode_ahead;
 use tunebirch_core::config::Paths;
 use tunebirch_core::error::AppError;
+use tunebirch_core::utils::online_switch::OnlineSwitch;
 use tunebirch_engine::player::engine::backend::PlaybackEngine;
 use tunebirch_engine::player::engine::event_sink::PlayerSinks;
 use tunebirch_engine::player::engine::state::PlayerStateHandle;
@@ -131,6 +132,7 @@ impl TestPlayback {
                 db,
                 paths: Arc::new(paths),
                 http: Arc::new(OnceLock::new()),
+                radio_enabled: OnlineSwitch::new(true),
                 output_changed: Signal::new(),
             },
             tmp,
