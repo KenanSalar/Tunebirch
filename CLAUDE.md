@@ -41,7 +41,7 @@ cargo run -p tunebirch                     # debug
 cargo mcp                                  # debug (preferred), with Slint's MCP server on 127.0.0.1:9315
 cargo build --release -p tunebirch && target/release/Tunebirch
 cargo fmt --all                            # CI gates it with --check
-cargo clippy --all-targets --locked --workspace -- -D warnings   # the whole gate; never cargo check
+cargo clippy --all-targets --locked --workspace -- -D warnings   # CI adds a stale-ban check; never cargo check
 cargo test --locked --workspace            # no doctests: `[lib] doctest = false`
 cargo llvm-cov --workspace --html          # coverage → target/llvm-cov/html/
 /usr/bin/time -v target/release/Tunebirch  # peak RSS (release only)
@@ -72,11 +72,11 @@ cargo llvm-cov --workspace --html          # coverage → target/llvm-cov/html/
   `library::lyrics` names `lyrics_directory` (`lyrics_switch.rs`), and nothing outside
   `library::correction` names `services::net::autoeq` (`correction_facade.rs`).
 - **A new ban on a call, a type or a macro goes in `clippy.toml`**, never in a walk, and a site that
-  has to make one carries `#[expect]` on its statement.
+  has to make one carries `#[expect]` on the narrowest statement or item that holds it.
 - **Every fetch parses its URL with `http_url`** (`net_primitives.rs`) **and reads its body through
   `read_capped`** (`clippy.toml`), the updater's download to a file excepted.
-- **An image decodes, resizes and encodes through `image_decode`'s primitives**, the tray icon we
-  ship excepted (`clippy.toml`).
+- **An image decodes and resizes through `image_decode`'s primitives**, the tray icon we ship
+  excepted (`clippy.toml`).
 - **Only `services::platform::allocator` names `libc`, and only `ui::file_dialog::parented` names
   `rfd`**, every native dialog going through it (`clippy.toml`).
 - **`open::that_detached`, never `open::that`**, which waits on the launcher (`clippy.toml`).

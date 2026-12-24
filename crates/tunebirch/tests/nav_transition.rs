@@ -8,7 +8,7 @@
 //! it happens in. Closing Now Playing is the worked example: five entry points, each
 //! destroying that branch and remounting the view underneath.
 //!
-//! **A walk rather than a list**, so a new mount is covered. `above` specifically, not any
+//! A walk rather than a list, so a new mount is covered. `above` specifically, not any
 //! direction — a Slint-side mount is lateral by construction, the two that aren't (a drill
 //! in, a back out) being Rust's and going through `ui::nav_transition`.
 

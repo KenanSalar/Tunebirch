@@ -182,10 +182,10 @@ The edges that change, by phase:
 | 8 | `tunebirch-lyrics` | new: `core` |
 | 8 | `tunebirch-app`, `tunebirch-views` | gain `tunebirch-lyrics` |
 
-Lines now (`wc -l`): the files that grow are `workspace_shape.rs` 283, `lyrics/mod.rs` 285,
+Lines now (`wc -l`): the files that grow are `workspace_shape.rs` 344, `lyrics/mod.rs` 285,
 `state/mod.rs` 296, which loses the levels in Phase 4, and `radio_browser/mod.rs` 318. The largest
-that moves is `ingest/metadata.rs`, 590, and it doesn't grow. Nothing comes near 800. `CLAUDE.md`
-is at 200, its limit, so every edit to it keeps or lowers its length.
+that moves is `ingest/metadata.rs`, 601, and it doesn't grow. Nothing comes near 800. `CLAUDE.md`
+is at 199 of its 200, so every edit to it keeps or lowers its length.
 
 Duplication collapsed first:
 - **The exemption list each walk restates**, replaced by a note at the call it allows (Phase 1).
@@ -224,10 +224,11 @@ Duplication collapsed first:
    - `reqwest::Response::{bytes, json, text, chunk, bytes_stream}`, and `reqwest::get`, which builds
      a client of its own;
    - `image::ImageReader::{new, open, with_format}`, `image::{open, load, load_from_memory,
-     load_from_memory_with_format}`, `image::DynamicImage`'s `thumbnail` and `resize` families, and
-     `image::imageops::{resize, thumbnail}`;
-   - `lofty::{read_from, read_from_path}`, `lofty::probe::Probe::{new, open, with_file_type}` and
-     `lofty::file::AudioFile::read_from`;
+     load_from_memory_with_format}`, `image::DynamicImage`'s `from_decoder` and its `thumbnail` and
+     `resize` families, and `image::imageops::{resize, thumbnail}`;
+   - `lofty::{read_from, read_from_path}`, `lofty::probe::Probe::{new, open, with_file_type}`,
+     `lofty::file::AudioFile::read_from`, and `lofty::file::BoundTaggedFile::read_from`, an inherent
+     function the trait's ban doesn't reach;
    - `stream_download::StreamDownload::{new, new_http}`;
    - `rfd::AsyncFileDialog::set_parent`, and the types `rfd::{FileDialog, AsyncFileDialog,
      MessageDialog, AsyncMessageDialog}`;
@@ -454,7 +455,7 @@ Duplication collapsed first:
      `sheets_around`, the query that fills it, stays;
    - `case_folded`, `names_one_file` and `DISK_IGNORES_CASE` go to `path_case.rs`, both halves
      using them.
-2. **The crate**: `media/ingest/` and `media/cue/` with their tests, 5,296 lines without them.
+2. **The crate**: `media/ingest/` and `media/cue/` with their tests, 5,300 lines without them.
    `ingest/`'s files sit at its root, `cue/` staying a folder. `rating_tags_tests.rs:246` reads
    `star-rating.slint` by relative path, which loses two levels.
 3. **The cue types the store reads**: `SheetJob`, `SheetRead`, `Claim` and `CueRow` become public

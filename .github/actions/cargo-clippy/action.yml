@@ -7,16 +7,12 @@ description: >-
 runs:
   using: composite
   steps:
-    # `--workspace` is redundant against a virtual root with no `default-members`,
-    # which already selects every member, and spelled anyway: it is what keeps the
-    # gate whole if either of those stops being true. Lints don't depend on it at
-    # all: cargo sets RUSTC_WORKSPACE_WRAPPER=clippy-driver for every member it
-    # compiles, so a member's lib is linted however it got selected.
+    # `--workspace` is redundant while the virtual root has no `default-members`,
+    # and spelled so the gate stays whole if that changes.
     #
-    # Clippy only warns about a ban it can't resolve, and `-D warnings` doesn't
-    # reach that warning, so the hint it prints beside one is what fails here.
-    # `shell: bash` turns on `pipefail`, without which `tee` would swallow
-    # clippy's own failure.
+    # The `grep` fails on the hint Clippy prints beside a ban that doesn't
+    # resolve, for the reason `clippy.toml` gives. `shell: bash` turns on
+    # `pipefail`, so `tee` can't swallow clippy's own failure.
     - name: cargo clippy
       shell: bash
       run: |

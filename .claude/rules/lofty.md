@@ -12,9 +12,8 @@ paths:
 
 ## Reading Metadata
 
-- Open a file through `media::ingest::metadata::read_tags`, `clippy.toml` banning lofty's own
-  openers: `read_from_path()` and `Probe::open()` refuse an extension lofty has no entry for, and
-  `guess_file_type()` takes arbitrary bytes for MPEG
+- Open a file through `media::ingest::metadata::read_tags`: `clippy.toml` bans lofty's own openers
+  and says why for each
 - `ItemKey` implements `Copy` — passed **by value** (not reference): `tag.get_string(ItemKey::Bpm)`
 - `tag.year()` removed — use `tag.date().map(|ts| ts.year as i32)`
   (`Timestamp { year: u16, month: Option<u8>, ... }`)

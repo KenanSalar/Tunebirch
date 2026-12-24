@@ -93,9 +93,8 @@ fn seed_from_pixels(pixels: &[Rgb]) -> Option<u32> {
     Score::score(&counts, Some(1), Some(dominant), None).first().map(Rgb::as_u32)
 }
 
-/// The seed for a cover, off the RGB8 thumbnail `CoverThumbs` already holds, skipping the decode
-/// peak a large embedded cover costs. Small enough that quantizing it directly is as good as
-/// quantizing a downsample of the source. **Blocking.**
+/// The seed for a cover, off the RGB8 thumbnail `CoverThumbs` already holds, so a large embedded
+/// cover isn't decoded again for it. **Blocking.**
 pub fn extract_source_rgb_from_rgb8(buf: &SharedPixelBuffer<Rgb8Pixel>) -> Option<u32> {
     let bytes = buf.as_bytes();
     let mut pixels: Vec<Rgb> = Vec::with_capacity(bytes.len() / 3);

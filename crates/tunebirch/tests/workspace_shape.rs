@@ -280,7 +280,6 @@ fn members_array(manifest: &str) -> Vec<String> {
         .collect()
 }
 
-/// A file at the repo root, read whole.
 fn root_file(name: &str) -> String {
     let path = Path::new(REPO_ROOT).join(name);
     let text = fs::read_to_string(&path).unwrap_or_default();
@@ -288,11 +287,8 @@ fn root_file(name: &str) -> String {
     text
 }
 
-/// **Every ban in `clippy.toml` names a crate the workspace has.**
-///
-/// Clippy warns about a path that stopped resolving inside a crate it knows, and CI fails on that
-/// warning. For a crate it doesn't know it prints nothing, so a renamed or dropped dependency would
-/// take its bans along with every check still green.
+/// Clippy says nothing about a path into a crate it doesn't know, so a renamed or dropped
+/// dependency would take its bans along with every check still green.
 #[test]
 fn every_ban_names_a_crate_the_workspace_has() {
     let config = root_file("clippy.toml");
@@ -318,14 +314,18 @@ fn every_ban_names_a_crate_the_workspace_has() {
     );
 }
 
-/// The path of every entry in `clippy.toml`'s ban lists, in either form Clippy takes: a table with
-/// a `path`, or the bare string. An inline table can't wrap, so an entry is always one line.
+/// The paths `clippy.toml` bans, one to a line in either form Clippy takes: the bare string, or a
+/// table's `path`, wherever on its line that key stands since a table can wrap.
 fn banned_paths(config: &str) -> Vec<&str> {
     config
         .lines()
+        .map(str::trim)
+        .filter(|line| !line.starts_with('#'))
         .filter_map(|line| {
-            let line = line.trim();
-            let entry = line.strip_prefix("{ path = ").unwrap_or(line);
+            let path_value = line
+                .match_indices("path")
+                .find_map(|(at, key)| line[at + key.len()..].trim_start().strip_prefix('='));
+            let entry = path_value.map_or(line, str::trim_start);
             entry.strip_prefix('"')?.split('"').next()
         })
         .collect()

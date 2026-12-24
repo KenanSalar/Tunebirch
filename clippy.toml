@@ -5,8 +5,8 @@ cognitive-complexity-threshold = 30
 too-many-arguments-threshold   = 8
 too-many-lines-threshold       = 100
 
-# The calls, types and macros this tree bans. A site that has to make one carries `#[expect]` on its
-# statement, so a second call beside it still fails.
+# The calls, types and macros this tree bans. A site that has to make one carries `#[expect]` on the
+# narrowest statement or item that holds it, so a call outside that still fails.
 #
 # Clippy only warns about a path that names nothing, even under `-D warnings`, and says nothing at
 # all where it doesn't know the crate. `.github/actions/cargo-clippy` fails on the first and
@@ -31,6 +31,7 @@ disallowed-methods = [
     { path = "image::load", reason = "decodes whatever size a forged header claims: use `image_decode`" },
     { path = "image::load_from_memory", reason = "decodes whatever size a forged header claims: use `image_decode`" },
     { path = "image::load_from_memory_with_format", reason = "decodes whatever size a forged header claims: use `image_decode`" },
+    { path = "image::DynamicImage::from_decoder", reason = "decodes whatever size a forged header claims: use `image_decode`" },
 
     { path = "image::DynamicImage::resize", reason = "slower, and filters differently from the stored covers: use `image_decode::resize_rgb8`" },
     { path = "image::DynamicImage::resize_exact", reason = "slower, and filters differently from the stored covers: use `image_decode::resize_rgb8`" },
@@ -45,7 +46,8 @@ disallowed-methods = [
     { path = "lofty::read_from", reason = "guesses from the content, and takes arbitrary bytes for MPEG: use `media::ingest::metadata::read_tags`" },
     { path = "lofty::probe::Probe::new", reason = "knows no format until it guesses, and takes arbitrary bytes for MPEG: use `media::ingest::metadata::read_tags`" },
     { path = "lofty::probe::Probe::with_file_type", reason = "trusts the caller for the format: use `media::ingest::metadata::read_tags`" },
-    { path = "lofty::file::AudioFile::read_from", reason = "trusts the caller for the format: use `media::ingest::metadata::read_tags`" },
+    { path = "lofty::file::AudioFile::read_from", reason = "trusts the caller for the format, or on a `TaggedFile` guesses it: use `media::ingest::metadata::read_tags`" },
+    { path = "lofty::file::BoundTaggedFile::read_from", reason = "guesses from the content, and takes arbitrary bytes for MPEG: use `media::ingest::metadata::read_tags`" },
 
     { path = "stream_download::StreamDownload::new", reason = "builds a client without our User-Agent or `Icy-MetaData`: use `from_stream` over the shared one" },
     { path = "stream_download::StreamDownload::new_http", reason = "builds a client without our User-Agent or `Icy-MetaData`: use `from_stream` over the shared one" },
