@@ -10,11 +10,11 @@ use zbus::object_server::SignalEmitter;
 use zbus::zvariant::{ObjectPath, Value};
 
 use tunebirch_core::config::Paths;
-use tunebirch_engine::player::engine::event_sink::PlayerEvent;
-use tunebirch_engine::player::engine::state::{
+use tunebirch_core::player::events::PlayerEvent;
+use tunebirch_core::player::levels::{
     MAX_SPEED, MIN_SPEED, amplitude_to_volume, volume_to_amplitude,
 };
-use tunebirch_engine::player::engine::types::{PlaybackStatus, RepeatMode};
+use tunebirch_core::player::status::{PlaybackStatus, RepeatMode};
 
 use crate::services::integrations::media_controls::published::{Published, PublishedRate};
 use crate::services::integrations::media_controls::{cover_url, forward};

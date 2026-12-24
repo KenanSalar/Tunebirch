@@ -29,7 +29,7 @@ log.workspace = true
 [dev-dependencies]
 # The persistence suites write a queue into a throwaway directory.
 tempfile.workspace = true
-# The persistence suites round-trip what queue.json and settings.json hold.
+# The persistence suites round-trip what queue.json holds.
 serde_json.workspace = true
 # The signal path suite spells a negotiated device format.
 cpal.workspace = true

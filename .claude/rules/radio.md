@@ -8,6 +8,7 @@ paths:
   - crates/tunebirch-app/src/library/radio/**/*.rs
   - crates/tunebirch-app/src/library/playback.rs
   - crates/tunebirch-audio/src/player/source/stream_source.rs
+  - crates/tunebirch-core/src/player/**/*.rs
   - crates/tunebirch-engine/src/player/engine/**/*.rs
 ---
 

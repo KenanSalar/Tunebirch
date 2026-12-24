@@ -3,9 +3,9 @@
 //! (UNIX **seconds**) is an input, as in [`crate::services::integrations::scrobble::detector`].
 
 use tunebirch_core::entities::integrations::DiscordFlags;
-use tunebirch_engine::player::engine::now_playing::{SourceId, SourceSummary};
-use tunebirch_engine::player::engine::state::PlayerViewModel;
-use tunebirch_engine::player::engine::types::PlaybackStatus;
+use tunebirch_core::player::now_playing::{SourceId, SourceSummary};
+use tunebirch_core::player::status::PlaybackStatus;
+use tunebirch_core::player::view_model::PlayerViewModel;
 
 /// Fallback album line / large-image caption when a track is untagged.
 const APP_NAME: &str = tunebirch_core::brand::NAME;

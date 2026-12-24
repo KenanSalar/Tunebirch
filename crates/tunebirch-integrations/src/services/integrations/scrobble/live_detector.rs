@@ -9,8 +9,8 @@
 //! services, and ends the song before it without starting one.
 
 use crate::services::integrations::scrobble::model::{MIN_TRACK_MS, ScrobbleTrack};
-use tunebirch_engine::player::engine::state::PlayerViewModel;
-use tunebirch_engine::player::engine::types::PlaybackStatus;
+use tunebirch_core::player::status::PlaybackStatus;
+use tunebirch_core::player::view_model::PlayerViewModel;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum LiveEffect {

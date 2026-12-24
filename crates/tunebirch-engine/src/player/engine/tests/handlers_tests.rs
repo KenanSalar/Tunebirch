@@ -12,12 +12,13 @@ use std::sync::Arc;
 
 use super::*;
 use crate::player::engine::fixtures::{test_start, whole_file};
-use crate::player::engine::state::PlayerViewModel;
 use tunebirch_audio::player::source::audio::{Sample, Shape};
 use tunebirch_audio::player::source::decode_ahead;
 use tunebirch_core::entities::loudness::GainOrigin;
 use tunebirch_core::entities::track::TrackSummary;
 use tunebirch_core::error::AppError;
+use tunebirch_core::player::fixtures::test_station;
+use tunebirch_core::player::view_model::PlayerViewModel;
 use tunebirch_playback::player::playback::crossfade::CrossfadeSettings;
 use tunebirch_playback::player::playback::decks::DECK_COUNT;
 use tunebirch_playback::player::playback::output::mixer;
@@ -638,8 +639,7 @@ fn playing_a_station() -> PlayerState {
 /// own toast out of a process-wide queue.
 fn playing_station_named(name: &str) -> PlayerState {
     let mut state = playing_state();
-    let (generation, _actions) =
-        state.build_station_connecting_actions(crate::player::engine::fixtures::test_station(name));
+    let (generation, _actions) = state.build_station_connecting_actions(test_station(name));
     let _started = state.build_station_connected_actions(generation);
     state
 }

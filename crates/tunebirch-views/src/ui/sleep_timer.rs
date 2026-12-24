@@ -21,7 +21,7 @@ use tunebirch_app::library;
 use tunebirch_app::state::AppState;
 use tunebirch_app::tasks::TaskSpawner;
 use tunebirch_core::error::describe;
-use tunebirch_engine::player::engine::types::PlaybackStatus;
+use tunebirch_core::player::status::PlaybackStatus;
 use tunebirch_ui::{AppWindow, Player};
 
 /// Bounds on a custom duration, mirroring the stepper's own in `sleep-timer-flyout.slint`.

@@ -9,7 +9,7 @@ use crate::library;
 use crate::state::AppState;
 use crate::tasks::TaskSpawner;
 use tunebirch_core::error::describe;
-use tunebirch_engine::player::engine::state::amplitude_to_volume;
+use tunebirch_core::player::levels::amplitude_to_volume;
 
 pub fn spawn(spawner: &TaskSpawner, state: &AppState) {
     let ctx = state.playback_ctx();

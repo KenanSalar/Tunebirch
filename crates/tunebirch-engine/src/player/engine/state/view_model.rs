@@ -1,70 +1,9 @@
 //! The projections `with_state_emit` publishes, and the derived fields they share.
 
-use std::sync::Arc;
-
 use super::PlayerState;
 use crate::player::engine::queue::current_index_to_i32;
-use crate::player::engine::types::{PlaybackSource, PlaybackStatus, RadioNowPlaying, RepeatMode};
-use tunebirch_core::entities::track::TrackSummary;
-
-/// The 500 ms position tick, on its own channel so a tick doesn't republish the view model.
-#[derive(Debug, Clone)]
-pub struct PositionTick {
-    pub position_ms: u64,
-    pub duration_ms: u64,
-    /// [`PlayerState::position_stamp`] at the read, for ordering against the view model.
-    pub stamp: u64,
-}
-
-/// Published on every state change, the queue's order left to [`QueueViewModel`].
-#[expect(
-    clippy::struct_excessive_bools,
-    reason = "ViewModel mirrors Slint struct shape across the FFI boundary"
-)]
-#[derive(Debug, Clone)]
-pub struct PlayerViewModel {
-    pub status: PlaybackStatus,
-    pub current_track: Option<Arc<TrackSummary>>,
-    pub position_ms: u64,
-    pub duration_ms: u64,
-    /// [`PlayerState::position_stamp`] at the emit, for ordering against the position ticks.
-    pub position_stamp: u64,
-    pub progress_percent: f64,
-    pub volume: u32,
-    pub is_muted: bool,
-    pub playback_speed: f64,
-    pub gapless_enabled: bool,
-    pub sleep_at_track_end: bool,
-    /// The station playing, when the source is a live one. `current_track` is `None` throughout,
-    /// so a surface reads whichever of the two is `Some` rather than a flag saying which to trust.
-    /// Its `buffering` is where the spinner comes from.
-    pub radio: Option<Arc<RadioNowPlaying>>,
-    pub has_next: bool,
-    pub has_previous: bool,
-    /// Copied from the queue, as `has_next` is, so an OS media panel reads them off the model it
-    /// is already synced with rather than waiting on a queue emit.
-    pub shuffle_enabled: bool,
-    pub repeat_mode: RepeatMode,
-}
-
-/// Emitted only when the queue changes. It carries no
-/// [`QueueEntry`](crate::player::engine::queue::QueueEntry)s: the latest one stays alive for every
-/// install, so the panel takes them through `QueueState::play_entries` while it is shown.
-#[derive(Debug, Clone)]
-pub struct QueueViewModel {
-    /// The queue in play order, shared with the state until the order moves: an advance publishes
-    /// the same allocation it published last.
-    pub ids: Arc<[i64]>,
-    /// The row shown as playing, `-1` with none.
-    pub queue_index: i32,
-    /// Where Up Next starts: the row after `queue_index`, or with the playing track gone from the
-    /// queue, the row that took its place.
-    pub upcoming_from: usize,
-    pub shuffle_enabled: bool,
-    pub repeat_mode: RepeatMode,
-    pub has_next: bool,
-    pub has_previous: bool,
-}
+use crate::player::engine::types::PlaybackSource;
+use tunebirch_core::player::view_model::{PlayerViewModel, QueueViewModel};
 
 impl PlayerState {
     fn progress_percent(&self) -> f64 {

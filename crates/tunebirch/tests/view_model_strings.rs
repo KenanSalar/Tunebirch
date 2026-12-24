@@ -8,7 +8,7 @@
 //!
 //! Here rather than beside either tree because the claim is about two trees at once, so neither
 //! the enum's own suite nor a `.slint` pin can hold it. The enums' Rust halves stay where they
-//! are, in `engine/tests/types_tests.rs`.
+//! are, in `tunebirch-core`'s `player/tests/status_tests.rs`.
 //!
 //! The direction is deliberate. **Every literal the sheet compares against must be one the enum
 //! can produce**, not the reverse: `RepeatMode::All` is legitimately never named in a comparison,
@@ -17,7 +17,7 @@
 
 use std::collections::BTreeSet;
 
-use tunebirch_engine::player::engine::types::{PlaybackStatus, RepeatMode};
+use tunebirch_core::player::status::{PlaybackStatus, RepeatMode};
 use tunebirch_testkit::{MIN_SLINT_SOURCES, UI_DIR, stripped_sources};
 
 /// Vacuity floors, one per walk. Each is under what the tree holds today and none is an

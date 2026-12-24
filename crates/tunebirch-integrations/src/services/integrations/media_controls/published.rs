@@ -3,9 +3,9 @@
 //! Both backends answer the same question before they spend a platform call, so the answer lives
 //! here once rather than drifting apart per platform.
 
-use tunebirch_engine::player::engine::now_playing::SourceSummary;
-use tunebirch_engine::player::engine::state::PlayerViewModel;
-use tunebirch_engine::player::engine::types::{PlaybackStatus, RepeatMode};
+use tunebirch_core::player::now_playing::SourceSummary;
+use tunebirch_core::player::status::{PlaybackStatus, RepeatMode};
+use tunebirch_core::player::view_model::PlayerViewModel;
 
 /// The metadata last handed to the panel.
 ///

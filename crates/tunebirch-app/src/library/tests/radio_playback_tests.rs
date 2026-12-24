@@ -9,8 +9,8 @@ use std::sync::Arc;
 
 use tunebirch_core::entities::radio::DirectoryStation;
 use tunebirch_core::error::AppError;
-use tunebirch_engine::player::engine::fixtures::test_station;
-use tunebirch_engine::player::engine::types::RadioNowPlaying;
+use tunebirch_core::player::fixtures::test_station;
+use tunebirch_core::player::now_playing::RadioNowPlaying;
 use tunebirch_store::database::queries::fixtures::execute;
 use tunebirch_store::database::{DbPool, queries};
 

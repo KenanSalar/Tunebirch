@@ -6,8 +6,71 @@
 //! reaching the catalogues. Same order, different empty arms: a label always paints something,
 //! where an OS surface wants an absent field.
 
-use super::state::PlayerViewModel;
-use super::types::RadioNowPlaying;
+use std::borrow::Cow;
+
+use super::view_model::PlayerViewModel;
+use crate::entities::radio::RadioStation;
+
+/// The station the player is tuned to: its own type rather than a `TrackSummary` with empty
+/// fields, which every surface would have to learn to disbelieve. `station_id` is `0` for a
+/// station only browsed to.
+///
+/// Behind an `Arc` for `current_track`'s reason, cloned into the view model on every emit; its
+/// two in-place writers pay one clone a song through `Arc::make_mut`.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct RadioNowPlaying {
+    pub station_id: i64,
+    /// radio-browser.info's id, `None` for a station typed in, which the directory can't be told
+    /// about.
+    pub station_uuid: Option<String>,
+    pub name: String,
+    pub stream_url: String,
+    pub artwork_path: Option<String>,
+    /// As the stream announces it, `None` until its first metadata block.
+    pub live_title: Option<String>,
+    /// Reconciled by the monitor; here rather than on `PlayerState`, meaning nothing without a
+    /// station.
+    pub buffering: bool,
+
+    // What the Now Playing surfaces state about the station, carried from the row in hand at the
+    // tune and read through `RadioStation`'s accessors, so the bar and the station's page agree.
+    pub country: Option<String>,
+    /// The directory's comma-separated list, verbatim; the UI trims and joins it.
+    pub tags: Option<String>,
+    pub homepage: Option<String>,
+    pub codec: Option<String>,
+    /// Advertised kbps, `0` where the directory doesn't know: a display hint, not a divisor.
+    pub bitrate: i32,
+    pub play_count: i32,
+}
+
+impl From<&RadioStation> for RadioNowPlaying {
+    fn from(station: &RadioStation) -> Self {
+        Self {
+            station_id: station.id,
+            station_uuid: station.station_uuid.clone(),
+            name: station.name.clone(),
+            stream_url: station.stream_url.clone(),
+            artwork_path: station.artwork_path.clone(),
+            live_title: None,
+            buffering: false,
+            country: station.country_name().map(str::to_owned),
+            tags: station.genre().map(str::to_owned),
+            homepage: station.website().map(str::to_owned),
+            codec: station.format().map(Cow::into_owned),
+            bitrate: station.bitrate,
+            play_count: station.play_count,
+        }
+    }
+}
+
+impl RadioNowPlaying {
+    /// What the stream announced, as artist and title, read by [`Announcement::parse`]: the
+    /// station's history splits its past lines through the same call.
+    pub fn announcement(&self) -> Option<Announcement<'_>> {
+        Announcement::parse(self.live_title.as_deref()?)
+    }
+}
 
 /// Which source a summary describes, and what tells one instance of it from the next.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -85,14 +148,6 @@ impl<'a> Announcement<'a> {
         let song = Self { artist: non_empty(artist)?, title: non_empty(title)? };
         let has_letter = |text: &str| text.chars().any(char::is_alphabetic);
         (has_letter(song.artist) || has_letter(song.title)).then_some(song)
-    }
-}
-
-impl RadioNowPlaying {
-    /// What the stream announced, as artist and title, read by [`Announcement::parse`]: the
-    /// station's history splits its past lines through the same call.
-    pub fn announcement(&self) -> Option<Announcement<'_>> {
-        Announcement::parse(self.live_title.as_deref()?)
     }
 }
 

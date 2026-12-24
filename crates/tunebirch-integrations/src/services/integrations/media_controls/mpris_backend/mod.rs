@@ -16,8 +16,8 @@ use zbus::blocking::object_server::InterfaceRef;
 
 use tunebirch_core::config::Paths;
 use tunebirch_core::error::describe;
-use tunebirch_engine::player::engine::event_sink::{MediaControlsSync, PlayerEvent};
-use tunebirch_engine::player::engine::state::PlayerViewModel;
+use tunebirch_core::player::events::{MediaControlsSync, PlayerEvent};
+use tunebirch_core::player::view_model::PlayerViewModel;
 
 use crate::services::integrations::media_controls::published::Published;
 use interface::{Player, Root, micros};

@@ -1,6 +1,7 @@
 use std::time::Duration;
 
 use tunebirch_core::error::AppError;
+use tunebirch_core::player::levels::MAX_VOLUME;
 use tunebirch_engine::player::engine::backend::OutputChoice;
 use tunebirch_playback::player::playback::output::convert::Resampler;
 use tunebirch_playback::player::playback::output::{
@@ -445,8 +446,8 @@ fn test_volume_clamped_to_max() -> Result<(), AppError> {
     let json = r#"{"volume": 999}"#;
     let mut settings: SettingsData = serde_json::from_str(json).map_err(json_err)?;
     // Simulate the clamping that read_settings performs
-    settings.volume = settings.volume.min(tunebirch_engine::player::engine::state::MAX_VOLUME);
-    assert_eq!(settings.volume, tunebirch_engine::player::engine::state::MAX_VOLUME);
+    settings.volume = settings.volume.min(MAX_VOLUME);
+    assert_eq!(settings.volume, MAX_VOLUME);
     Ok(())
 }
 

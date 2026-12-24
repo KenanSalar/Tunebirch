@@ -1,6 +1,7 @@
 ---
 paths:
   - crates/tunebirch-core/src/entities/**/*.rs
+  - crates/tunebirch-core/src/player/**/*.rs
   - crates/tunebirch-app/src/services/**/*.rs
   - crates/tunebirch-integrations/src/services/integrations/**/*.rs
   - crates/tunebirch-net/src/services/net/**/*.rs

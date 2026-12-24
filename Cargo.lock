@@ -6896,7 +6896,6 @@ dependencies = [
  "tokio",
  "tokio-util",
  "tunebirch-core",
- "tunebirch-engine",
  "tunebirch-net",
  "tunebirch-testkit",
  "windows",

@@ -21,9 +21,9 @@ use tunebirch_artwork::media::image::material_you::{
 };
 use tunebirch_core::config::Paths;
 use tunebirch_core::error::describe;
+use tunebirch_core::player::view_model::PlayerViewModel;
 use tunebirch_core::themes::material3::MATERIAL3;
 use tunebirch_core::themes::{Palette, SystemColorState};
-use tunebirch_engine::player::engine::state::PlayerViewModel;
 
 /// `repaint_tx` carries each snapshot to `ui::appearance::install`'s subscriber, `tasks/` naming no
 /// `ui::*`.

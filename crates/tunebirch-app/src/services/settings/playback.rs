@@ -8,8 +8,8 @@ use serde::{Deserialize, Serialize};
 use super::EqData;
 use tunebirch_core::entities::correction::Correction;
 use tunebirch_core::entities::device_map::DeviceMap;
+use tunebirch_core::player::status::RepeatMode;
 use tunebirch_engine::player::engine::backend::OutputChoice;
-use tunebirch_engine::player::engine::types::RepeatMode;
 use tunebirch_playback::player::playback::crossfade::DEFAULT_CROSSFADE_MS;
 use tunebirch_playback::player::playback::output::convert::Resampler;
 use tunebirch_playback::player::playback::output::{

@@ -250,9 +250,7 @@ fn wire_set_volume(player: &Player<'_>, state: &AppState) {
     let s = state.clone();
     player.on_set_volume(move |level| {
         let s = s.clone();
-        let vol = u32::try_from(level)
-            .unwrap_or(0)
-            .min(tunebirch_engine::player::engine::state::MAX_VOLUME);
+        let vol = u32::try_from(level).unwrap_or(0).min(tunebirch_core::player::levels::MAX_VOLUME);
         spawn_logged_sync!(
             s,
             "set_volume",

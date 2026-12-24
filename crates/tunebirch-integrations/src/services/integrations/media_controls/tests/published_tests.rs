@@ -3,8 +3,8 @@
 //! A dedupe that reads two different songs as one leaves the panel showing the previous one for
 //! as long as the station keeps playing.
 
-use tunebirch_engine::player::engine::fixtures::{test_track, test_view_model};
-use tunebirch_engine::player::engine::now_playing::SourceId;
+use tunebirch_core::player::fixtures::{test_track, test_view_model};
+use tunebirch_core::player::now_playing::SourceId;
 
 use super::*;
 

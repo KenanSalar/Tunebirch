@@ -12,7 +12,7 @@ use tunebirch_app::library;
 use tunebirch_app::state::AppState;
 use tunebirch_core::entities::track::TrackLinks;
 use tunebirch_core::error::describe;
-use tunebirch_engine::player::engine::state::PlayerViewModel;
+use tunebirch_core::player::view_model::PlayerViewModel;
 use tunebirch_ui::{AppWindow, Player};
 
 /// The FK trio as the Slint row spells it: 0 for absent, so the menu's `album-id != 0` gate

@@ -4,9 +4,9 @@ use super::{Presence, PresenceState, Update, clamp_field};
 use tunebirch_core::entities::integrations::DiscordFlags;
 use tunebirch_core::entities::loudness::GainOrigin;
 use tunebirch_core::entities::track::TrackSummary;
-use tunebirch_engine::player::engine::fixtures::test_view_model;
-use tunebirch_engine::player::engine::state::PlayerViewModel;
-use tunebirch_engine::player::engine::types::PlaybackStatus;
+use tunebirch_core::player::fixtures::test_view_model;
+use tunebirch_core::player::status::PlaybackStatus;
+use tunebirch_core::player::view_model::PlayerViewModel;
 
 /// A fixed UNIX-seconds "now" for anchor arithmetic.
 const NOW: i64 = 1_700_000_000;

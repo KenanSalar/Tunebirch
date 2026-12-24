@@ -5,10 +5,9 @@
 //! is the headline whatever the stages say, the user having asked for exclusive, and a lossy
 //! source the headline after it, since no setting puts one right.
 
+use tunebirch_core::player::levels::MAX_VOLUME;
 use tunebirch_playback::player::playback::output::Negotiated;
 use tunebirch_playback::player::playback::output::voice::PlayingSource;
-
-use super::state::MAX_VOLUME;
 
 /// How one stage left the samples, worst last so the verdict is the maximum.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]

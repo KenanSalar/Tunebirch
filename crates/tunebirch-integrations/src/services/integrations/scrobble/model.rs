@@ -1,7 +1,7 @@
 //! The provider-agnostic scrobble payload and the threshold rule both services share.
 
 use serde::{Deserialize, Serialize};
-use tunebirch_engine::player::engine::now_playing::Announcement;
+use tunebirch_core::player::now_playing::Announcement;
 
 /// What both services accept, persisted verbatim in the offline queue.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]

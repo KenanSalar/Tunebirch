@@ -3,9 +3,9 @@ use std::sync::Arc;
 use super::{DetectorState, Effect, NOW_PLAYING_AFTER_MS, SEEK_GUARD_MS};
 use tunebirch_core::entities::loudness::GainOrigin;
 use tunebirch_core::entities::track::TrackSummary;
-use tunebirch_engine::player::engine::fixtures::test_view_model;
-use tunebirch_engine::player::engine::state::{PlayerViewModel, PositionTick};
-use tunebirch_engine::player::engine::types::PlaybackStatus;
+use tunebirch_core::player::fixtures::test_view_model;
+use tunebirch_core::player::status::PlaybackStatus;
+use tunebirch_core::player::view_model::{PlayerViewModel, PositionTick};
 
 /// UNIX-seconds "now" at each play's start; every scrobble should carry it as its
 /// timestamp.

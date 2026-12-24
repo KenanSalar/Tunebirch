@@ -17,7 +17,7 @@ use super::*;
 use crate::state::fixtures::test_sinks;
 use tunebirch_core::config::Paths;
 use tunebirch_core::entities::integrations::ScrobbleFlags;
-use tunebirch_engine::player::engine::fixtures::test_track;
+use tunebirch_core::player::fixtures::test_track;
 use tunebirch_engine::player::engine::types::PlaybackSource;
 use tunebirch_integrations::services::integrations::scrobble::{
     ListenBrainzCredentials, LoveItem, ScrobbleQueue,

@@ -9,9 +9,9 @@ use super::{
     SlideKind, UpNextAnchor, classify_step, outgoing_row, play_order_move, upcoming_id_slice,
     upcoming_indices,
 };
+use tunebirch_core::player::status::RepeatMode;
+use tunebirch_core::player::view_model::QueueViewModel;
 use tunebirch_engine::player::engine::queue::{QueueState, current_index_to_i32};
-use tunebirch_engine::player::engine::state::QueueViewModel;
-use tunebirch_engine::player::engine::types::RepeatMode;
 use tunebirch_ui::QueueRow;
 
 fn queue(len: i64, index: i32, repeat_mode: RepeatMode) -> QueueViewModel {

@@ -6,7 +6,7 @@ use crate::library::playback;
 use crate::state::AppState;
 use tunebirch_core::entities::radio;
 use tunebirch_core::error::{AppError, describe};
-use tunebirch_engine::player::engine::types::RadioNowPlaying;
+use tunebirch_core::player::now_playing::RadioNowPlaying;
 use tunebirch_net::services::net::radio_browser;
 use tunebirch_store::database::{DbPool, queries};
 

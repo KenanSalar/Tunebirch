@@ -11,8 +11,8 @@ use std::sync::Arc;
 use async_compat::Compat;
 use slint::ComponentHandle;
 
+use tunebirch_core::player::now_playing::Announcement;
 use tunebirch_engine::player::engine::event_sink::PlayerSinks;
-use tunebirch_engine::player::engine::now_playing::Announcement;
 use tunebirch_ui::{AppWindow, StationHistoryRow};
 
 use super::{RadioUi, detail};

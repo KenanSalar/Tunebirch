@@ -10,8 +10,9 @@
 use super::*;
 use crate::services::settings::{SettingsData, read_settings, write_settings};
 use crate::state::fixtures::TestPlayback;
-use tunebirch_engine::player::engine::fixtures::test_station;
-use tunebirch_engine::player::engine::state::{MAX_SPEED, MAX_VOLUME, MIN_SPEED, PlayerState};
+use tunebirch_core::player::fixtures::test_station;
+use tunebirch_core::player::levels::{MAX_SPEED, MAX_VOLUME, MIN_SPEED};
+use tunebirch_engine::player::engine::state::PlayerState;
 
 /// Mutate the fixture's state through the shipped emit, so a test starts from a state the machine
 /// built rather than from fields poked into it.

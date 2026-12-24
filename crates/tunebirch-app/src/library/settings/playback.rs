@@ -5,8 +5,8 @@ use crate::services;
 use crate::services::settings::{PausedDevice, SettingsData};
 use tunebirch_core::config::Paths;
 use tunebirch_core::error::AppError;
+use tunebirch_core::player::levels::{MAX_SPEED, MAX_VOLUME, MIN_SPEED};
 use tunebirch_engine::player::engine::backend::OutputChoice;
-use tunebirch_engine::player::engine::state::{MAX_SPEED, MAX_VOLUME, MIN_SPEED};
 use tunebirch_playback::player::playback::output::convert::Resampler;
 
 pub fn set_gapless_playback(paths: &Paths, on: bool) -> Result<(), AppError> {

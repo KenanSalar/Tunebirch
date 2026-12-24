@@ -10,9 +10,10 @@ use tokio::sync::mpsc;
 
 use tunebirch_core::config::Paths;
 use tunebirch_core::error::describe;
-use tunebirch_engine::player::engine::event_sink::{MediaControlsSync, PlayerEvent};
-use tunebirch_engine::player::engine::state::{PlayerViewModel, amplitude_to_volume};
-use tunebirch_engine::player::engine::types::PlaybackStatus;
+use tunebirch_core::player::events::{MediaControlsSync, PlayerEvent};
+use tunebirch_core::player::levels::amplitude_to_volume;
+use tunebirch_core::player::status::PlaybackStatus;
+use tunebirch_core::player::view_model::PlayerViewModel;
 
 use super::published::Published;
 #[cfg(target_os = "windows")]

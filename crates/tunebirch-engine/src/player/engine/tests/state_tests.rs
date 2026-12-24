@@ -4,9 +4,12 @@ use super::*;
 use crate::player::engine::backend::TrackStart;
 use crate::player::engine::fixtures::{cut_rows, test_start, whole_file};
 use crate::player::engine::queue::current_index_from_i32;
-use crate::player::engine::types::{PersistableQueue, PersistedPlayback, RepeatMode};
+use crate::player::engine::types::{PersistableQueue, PersistedPlayback};
 use tunebirch_core::entities::loudness::GainOrigin;
 use tunebirch_core::error::AppError;
+use tunebirch_core::player::levels::{MAX_SPEED, MAX_VOLUME, MIN_SPEED};
+use tunebirch_core::player::status::RepeatMode;
+use tunebirch_core::player::view_model::PlayerViewModel;
 use tunebirch_playback::player::playback::crossfade::CrossfadeDecision;
 use tunebirch_playback::player::playback::replaygain::TrackReplayGain;
 
@@ -1372,20 +1375,6 @@ fn a_volume_is_held_only_at_its_own_level_unmuted() {
     }
 }
 
-/// souvlaki states that a host may send a value outside `[0, 1]`, so the clamp is the whole of
-/// what stands between an OS panel and a volume of 200. Half a percent is the other half:
-/// rounding is what makes the quietest step reachable, where a truncating cast needs a full
-/// percent before anything moves.
-#[test]
-fn the_volume_scale_clamps_its_input_and_rounds_its_output() {
-    assert_eq!(amplitude_to_volume(-0.5), 0, "below the floor");
-    assert_eq!(amplitude_to_volume(0.0), 0);
-    assert_eq!(amplitude_to_volume(0.004), 0, "under half a percent");
-    assert_eq!(amplitude_to_volume(0.005), 1, "and on it");
-    assert_eq!(amplitude_to_volume(1.0), 100);
-    assert_eq!(amplitude_to_volume(2.0), 100, "above the ceiling");
-}
-
 /// The unmute reads `pre_mute_volume`, so the mute edge has to save it and the unmute must
 /// not overwrite it — a toggle-off that re-stamped it would pin the volume at zero.
 #[test]
@@ -1443,7 +1432,7 @@ fn next_at_end_with_repeat_all_wraps() {
 // branch for it. What these pin is that the branch is taken *and* that the queue underneath comes
 // through untouched: stopping a station is supposed to hand the library back exactly as it was.
 
-use crate::player::engine::fixtures::test_station as station;
+use tunebirch_core::player::fixtures::test_station as station;
 
 /// A player mid-album, so every "the queue is untouched" assertion has something to be about.
 fn playing_a_queue() -> PlayerState {

@@ -26,17 +26,18 @@ use tunebirch_core::entities::crossfeed::CrossfeedSetting;
 use tunebirch_core::entities::device_map::DeviceMap;
 use tunebirch_core::entities::equalizer::EqSetting;
 use tunebirch_core::error::{AppError, AppResult, describe};
+use tunebirch_core::player::events::{MediaControlsSync, PlayerEvent};
+use tunebirch_core::player::levels::{MAX_SPEED, MAX_VOLUME, MIN_SPEED};
+use tunebirch_core::player::view_model::{PlayerViewModel, PositionTick, QueueViewModel};
 use tunebirch_core::utils::online_switch::{
     ArtistPictures, AutoEq, LyricsLookup, OnlineSwitch, Radio,
 };
 use tunebirch_core::utils::self_writes::SelfWrites;
 use tunebirch_core::utils::shared_flag::SharedFlag;
 use tunebirch_engine::player::engine::backend::{OutputChoice, PlaybackEngine};
-use tunebirch_engine::player::engine::event_sink::{MediaControlsSync, PlayerEvent, PlayerSinks};
+use tunebirch_engine::player::engine::event_sink::PlayerSinks;
 use tunebirch_engine::player::engine::signal_path::SignalPath;
-use tunebirch_engine::player::engine::state::{
-    PlayerStateHandle, PlayerViewModel, PositionTick, QueueViewModel, lock_state,
-};
+use tunebirch_engine::player::engine::state::{PlayerStateHandle, lock_state};
 use tunebirch_integrations::services::integrations::discord::DiscordPresenceService;
 use tunebirch_integrations::services::integrations::media_controls::{self, MediaControlsHandle};
 use tunebirch_integrations::services::integrations::scrobble::ScrobbleService;
@@ -352,14 +353,11 @@ fn seeded_player_state(
 ) -> Arc<PlayerStateHandle> {
     let player_state = Arc::new(PlayerStateHandle::default());
     let mut s = lock_state(&player_state);
-    s.volume = settings.volume.min(tunebirch_engine::player::engine::state::MAX_VOLUME);
+    s.volume = settings.volume.min(MAX_VOLUME);
     s.is_muted = settings.playback.is_muted;
     s.pre_mute_volume = s.volume;
     s.gapless_enabled = settings.playback.gapless_playback;
-    s.playback_speed = settings.playback.playback_speed.clamp(
-        tunebirch_engine::player::engine::state::MIN_SPEED,
-        tunebirch_engine::player::engine::state::MAX_SPEED,
-    );
+    s.playback_speed = settings.playback.playback_speed.clamp(MIN_SPEED, MAX_SPEED);
     let vol = s.effective_volume();
     let speed = s.playback_speed;
     drop(s);

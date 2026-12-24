@@ -5,9 +5,11 @@ use std::sync::{MutexGuard, TryLockError};
 use super::event_sink::PlayerSinks;
 use super::queue::{ClearedQueue, QueueCut, QueueEntry, QueueState};
 use super::queue_window::TrackWindow;
-use super::types::{PlaybackSource, PlaybackStatus, RadioNowPlaying};
+use super::types::PlaybackSource;
 use transport::SeatedStart;
 use tunebirch_core::entities::track::TrackSummary;
+use tunebirch_core::player::now_playing::RadioNowPlaying;
+use tunebirch_core::player::status::PlaybackStatus;
 
 mod action;
 mod persistence;
@@ -27,33 +29,9 @@ pub use summary_sync::{
 pub use transport::{
     ReleaseDecision, StagedTrack, play_track_inner, resume_from_stopped, stop_end_of_queue,
 };
-pub use view_model::{PlayerViewModel, PositionTick, QueueViewModel};
 
 /// Restart-from-beginning threshold for Previous command (ms).
 pub const RESTART_THRESHOLD_MS: u64 = 3000;
-/// Percent, and the true ceiling: amplitude tops out at unity, with no boost band above it. The
-/// mixer sums unclamped, so raising it owes clip protection.
-pub const MAX_VOLUME: u32 = 100;
-pub const MIN_SPEED: f64 = 0.25;
-/// Capped at 2×: speed is plain resampling, so it shifts pitch with it.
-pub const MAX_SPEED: f64 = 2.0;
-
-/// The one conversion from a stored volume and mute flag to the amplitude the backend and MPRIS
-/// both take.
-pub fn volume_to_amplitude(volume: u32, is_muted: bool) -> f64 {
-    if is_muted { 0.0 } else { f64::from(volume) / 100.0 }
-}
-
-/// The way back, for an OS media panel or the device's own control. Clamped, since a host may
-/// send anything, and rounded so the quietest step is reachable from half a percent.
-#[expect(
-    clippy::cast_possible_truncation,
-    clippy::cast_sign_loss,
-    reason = "clamped to [0, 1] before the scale, so the rounded value fits a u32"
-)]
-pub fn amplitude_to_volume(amplitude: f64) -> u32 {
-    (amplitude.clamp(0.0, 1.0) * 100.0).round() as u32
-}
 
 fn duration_ms_of(track: &TrackSummary) -> u64 {
     u64::try_from(track.duration_ms.max(0)).unwrap_or(0)

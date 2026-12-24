@@ -14,9 +14,10 @@ use tokio::sync::watch;
 use crate::ui::util::{clamp_i64_to_i32, len_as_i32, opt_shared};
 use tunebirch_artwork::media::image::cover_thumbs::CoverThumbs;
 use tunebirch_core::entities::track::TrackSummary;
+use tunebirch_core::player::now_playing::RadioNowPlaying;
+use tunebirch_core::player::status::PlaybackStatus;
+use tunebirch_core::player::view_model::{PlayerViewModel, PositionTick, QueueViewModel};
 use tunebirch_engine::player::engine::event_sink::PlayerSinks;
-use tunebirch_engine::player::engine::state::{PlayerViewModel, PositionTick, QueueViewModel};
-use tunebirch_engine::player::engine::types::{PlaybackStatus, RadioNowPlaying};
 use tunebirch_ui::{AppWindow, Player, PlayerVm, QueueVm, RadioVm, TrackSummaryRow};
 
 /// How near a reported position has to land to a held seek target to release it. The seek's own

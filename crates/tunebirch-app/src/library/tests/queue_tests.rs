@@ -241,7 +241,7 @@ fn a_repeat_request_lands_on_the_mode_it_names_rather_than_the_next_one() {
 // shuffle and repeat come back as.
 
 use tempfile::TempDir;
-use tunebirch_engine::player::engine::fixtures::test_station;
+use tunebirch_core::player::fixtures::test_station;
 use tunebirch_engine::player::engine::types::PersistableQueue;
 use tunebirch_store::database::queries::fixtures::insert_test_track;
 

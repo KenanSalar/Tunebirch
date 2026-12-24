@@ -13,7 +13,7 @@ use tempfile::TempDir;
 
 use super::*;
 use tunebirch_core::error::AppError;
-use tunebirch_engine::player::engine::fixtures::{test_track, test_view_model};
+use tunebirch_core::player::fixtures::{test_track, test_view_model};
 
 /// The style every case here generates under. Any of the seven would do; `None` is the off
 /// switch and has its own case.

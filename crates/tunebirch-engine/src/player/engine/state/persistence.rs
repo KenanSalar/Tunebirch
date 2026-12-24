@@ -5,10 +5,10 @@ use std::sync::Arc;
 
 use super::{PlayerAction, PlayerState, duration_ms_of};
 use crate::player::engine::queue::QueueState;
-use crate::player::engine::types::{
-    PersistedPlayback, PlaybackSource, PlaybackStatus, RadioNowPlaying,
-};
+use crate::player::engine::types::{PersistedPlayback, PlaybackSource};
 use tunebirch_core::entities::track::TrackSummary;
+use tunebirch_core::player::now_playing::RadioNowPlaying;
+use tunebirch_core::player::status::PlaybackStatus;
 
 impl PlayerState {
     /// Takes the whole state, a station riding beside the queue rather than in it.

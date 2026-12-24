@@ -55,7 +55,7 @@ const GRAPH: [(&str, &[&str]); 14] = [
     ("tunebirch-audio", &["tunebirch-core", "tunebirch-net"]),
     ("tunebirch-core", &[]),
     ("tunebirch-engine", &["tunebirch-audio", "tunebirch-core", "tunebirch-playback"]),
-    ("tunebirch-integrations", &["tunebirch-core", "tunebirch-engine", "tunebirch-net"]),
+    ("tunebirch-integrations", &["tunebirch-core", "tunebirch-net"]),
     ("tunebirch-net", &["tunebirch-core"]),
     ("tunebirch-platform", &["tunebirch-core"]),
     ("tunebirch-playback", &["tunebirch-audio", "tunebirch-core"]),

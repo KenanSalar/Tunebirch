@@ -21,8 +21,9 @@ use tunebirch_app::state::AppState;
 use tunebirch_artwork::media::image::cover_thumbs::CoverThumbs;
 use tunebirch_core::entities::track::TrackSummary;
 use tunebirch_core::error::describe;
-use tunebirch_engine::player::engine::now_playing::SourceId;
-use tunebirch_engine::player::engine::state::{PlayerViewModel, QueueViewModel, lock_state};
+use tunebirch_core::player::now_playing::SourceId;
+use tunebirch_core::player::view_model::{PlayerViewModel, QueueViewModel};
+use tunebirch_engine::player::engine::state::lock_state;
 use tunebirch_ui::{AppWindow, MiniLayout, MiniPlayer, Nav, NowPlaying, Player, QueueRow, Theme};
 
 use async_compat::Compat;

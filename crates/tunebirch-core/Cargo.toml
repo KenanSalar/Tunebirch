@@ -5,7 +5,7 @@ edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
 repository.workspace = true
-description = "Errors, paths, boundary DTOs, themes and shared primitives for Tunebirch"
+description = "Errors, paths, boundary DTOs, the player's published types, themes and shared primitives for Tunebirch"
 publish = false
 
 [lib]

@@ -12,9 +12,9 @@ use crate::ui::window_chrome::geometry::{self, Reshow};
 use tunebirch_app::state::AppState;
 use tunebirch_app::tasks::TaskSpawner;
 use tunebirch_core::error::describe;
-use tunebirch_engine::player::engine::event_sink::{EventSink, PlayerEvent};
-use tunebirch_engine::player::engine::state::PlayerViewModel;
-use tunebirch_engine::player::engine::types::PlaybackStatus;
+use tunebirch_core::player::events::{EventSink, PlayerEvent};
+use tunebirch_core::player::status::PlaybackStatus;
+use tunebirch_core::player::view_model::PlayerViewModel;
 use tunebirch_platform::services::platform::launch::StartMode;
 use tunebirch_platform::services::platform::tray::{
     self, TRAY_ACTION_CHANNEL_CAP, TrayAction, TraySnapshot,

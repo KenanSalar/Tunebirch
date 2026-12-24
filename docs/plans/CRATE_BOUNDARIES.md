@@ -1,11 +1,11 @@
 # Plan: tighter crate boundaries
 
-Status: Phases 1 to 3 are done, Phase 4 is next. Each phase is ticked here in its own change.
+Status: Phases 1 to 4 are done, Phase 5 is next. Each phase is ticked here in its own change.
 
 - [x] Phase 1: banned calls, held by Clippy
 - [x] Phase 2: the crate graph and the player's lock rule
 - [x] Phase 3: online clients handed out behind their switch
-- [ ] Phase 4: the player's vocabulary in `tunebirch-core`
+- [x] Phase 4: the player's vocabulary in `tunebirch-core`
 - [ ] Phase 5: `tunebirch-thumbnails`, and a backend without Slint
 - [ ] Phase 6: `tunebirch-media`, and a database only its own crate can open
 - [ ] Phase 7: `tunebirch-updater`
@@ -146,6 +146,7 @@ Paths are under `crates/` unless they start at the root.
 | `tunebirch-net/src/services/net/switched_client.rs` (new) | `SwitchedClient<S>`, built only from a switch that is on |
 | `tunebirch-app/src/library/{radio,correction,lyrics}/mod.rs` | what each says when its switch is off |
 | `tunebirch-app/src/state/contexts.rs` | Radio's switch, carried beside the client's cell for the stream |
+| `tunebirch-core/src/player/mod.rs` (new) | what the folder is, and its modules |
 | `tunebirch-core/src/player/status.rs` (new) | `PlaybackStatus`, `RepeatMode` |
 | `tunebirch-core/src/player/now_playing.rs` (new) | `RadioNowPlaying`, `SourceId`, `SourceSummary`, `Announcement` |
 | `tunebirch-core/src/player/view_model.rs` (new) | `PlayerViewModel`, `QueueViewModel`, `PositionTick` |
@@ -398,7 +399,8 @@ Duplication collapsed first:
    - the `//!` of `tunebirch-integrations`, which argues around having the engine below it, and of
      `tunebirch-core`, with its manifest's description;
    - `flyout-presets.slint:14` and `view_model_strings.rs:11`, which name the old files;
-   - the manifests' comments on what each crate may name.
+   - the manifests' comments on what each crate may name, and the engine's on `serde_json`, whose
+     suites round-trip only `queue.json` from here.
 
 **Hand checks:**
 - Play, pause, next, a seek and the volume from the desktop's media controls, and the track shown

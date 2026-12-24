@@ -3,13 +3,14 @@
 
 use tunebirch_core::config::Paths;
 use tunebirch_core::error::AppResult;
+use tunebirch_core::player::levels::MAX_VOLUME;
 
 use super::{MAX_CORNER_RADIUS, SettingsData};
 
 pub fn read_settings(paths: &Paths) -> AppResult<SettingsData> {
     let mut settings: SettingsData =
         tunebirch_core::utils::atomic_file::load_json_or_default_sync(&paths.settings_path)?;
-    settings.volume = settings.volume.min(tunebirch_engine::player::engine::state::MAX_VOLUME);
+    settings.volume = settings.volume.min(MAX_VOLUME);
     settings.corner_radius = settings.corner_radius.min(MAX_CORNER_RADIUS);
     Ok(settings)
 }

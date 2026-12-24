@@ -77,5 +77,5 @@ not at all, on at least one platform.
   is how a login start opens: the entry's command carries it. The autostart file's name is spelled
   in `login_entry` and `uninstall-linux.sh`, the Run value's in `login_entry` and `main.wxs`, and
   nothing pins either pair together.
-- **`player::engine::state::volume_to_amplitude` is the one volume conversion**, which the OS media
-  panel and the device's own control both take; never re-roll `/ 100`.
+- **`player::levels::volume_to_amplitude` is the one volume conversion**, which the OS media panel
+  and the device's own control both take; never re-roll `/ 100`.

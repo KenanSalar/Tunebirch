@@ -18,8 +18,6 @@ doctest = false
 [dependencies]
 tunebirch-core = { path = "../tunebirch-core" }
 tunebirch-net = { path = "../tunebirch-net" }
-# What is playing, as the state machine publishes it, plus the transport commands that come back.
-tunebirch-engine = { path = "../tunebirch-engine" }
 
 reqwest.workspace = true
 serde.workspace = true

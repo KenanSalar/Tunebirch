@@ -5,8 +5,8 @@
 //! met [`scrobble_threshold_ms`]. Now-playing goes out once per play, `NOW_PLAYING_AFTER_MS` in.
 
 use crate::services::integrations::scrobble::model::{MIN_TRACK_MS, scrobble_threshold_ms};
-use tunebirch_engine::player::engine::state::{PlayerViewModel, PositionTick};
-use tunebirch_engine::player::engine::types::PlaybackStatus;
+use tunebirch_core::player::status::PlaybackStatus;
+use tunebirch_core::player::view_model::{PlayerViewModel, PositionTick};
 
 /// Played time a play needs before its now-playing goes out, so a burst of skips sends one only
 /// for the song it lands on.
