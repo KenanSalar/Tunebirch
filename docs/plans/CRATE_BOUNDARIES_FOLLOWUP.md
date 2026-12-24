@@ -1,10 +1,10 @@
 # Plan: tighter crate boundaries, the follow-up
 
-Status: Phases 1 and 2 done, Phase 3 next. Each phase is ticked here in its own change.
+Status: Phases 1 to 3 done, Phase 4 next. Each phase is ticked here in its own change.
 
 - [x] Phase 1: the player, read from above and driven only below
 - [x] Phase 2: the network client, kept inside `tunebirch-app`
-- [ ] Phase 3: the outside crates in the graph test
+- [x] Phase 3: the outside crates in the graph test
 - [ ] Phase 4: the edges one call or three types hold
 - [ ] Phase 5: `tunebirch-stream`
 - [ ] Phase 6: Tests
@@ -245,7 +245,8 @@ Duplication collapsed on the way:
 
 2. **`graph_dependencies`** takes the names to look for, one parser serving both tables.
 3. **`every_edge_in_the_graph_is_used`** walks both tables. It holds `slint` through `GRAPH` today,
-   so the move would drop that check.
+   so the move would drop that check. A name counts only at the head of a path, the playback crate
+   having an `alsa` module of its own.
 4. **Docs**:
    - `workspace_shape.rs`'s `//!`, which counts its properties;
    - `CLAUDE.md`: the crates rule names the table. The `libc` rule says the table holds it to
@@ -255,9 +256,10 @@ Duplication collapsed on the way:
    - the manifest comments that argue a missing dependency, in `tunebirch-audio` and
      `tunebirch-playback`.
 
-**Hand checks:**
+**Hand checks, passed:**
 - `rusqlite.workspace = true` added to `tunebirch-views`: the test fails and names both.
 - A row given a crate that doesn't declare its dependency: the test fails.
+- An edge listed and declared that no source uses: the test fails.
 
 ## Phase 4: the edges one call or three types hold
 
