@@ -3,7 +3,7 @@
 //! `SwitchedClient` holds that `AutoEq` is asked nothing with the switch off. What is left is the
 //! client the facade could still get another way.
 
-use tunebirch_testkit::stripped_sources;
+use tunebirch_testkit::{RAW_CLIENT_SPELLINGS, stripped_sources};
 
 /// The facade's own tree, from the repo root.
 const FACADE_DIR: &str =
@@ -19,8 +19,8 @@ const FACADE_TESTS: &str = "tests";
 /// Every production file the facade is made of, concatenated, line comments stripped.
 ///
 /// Read off the directory, so a submodule nobody has written yet is covered the day it lands.
-/// `tests/` is dropped: a test may build a client of its own, and the facade's tests outnumber its
-/// floor, so they could otherwise stand in for a facade deleted under them.
+/// `tests/` is dropped: a test may build a client of its own, and a test file counted toward the
+/// floor could stand in for a facade file deleted under it.
 fn facade_source() -> String {
     let mut source = String::new();
     let mut files = 0usize;
@@ -42,16 +42,12 @@ fn facade_source() -> String {
     source
 }
 
-/// A client built here, the app's raw one, and a switch built already on each cost a line and read
-/// like plumbing, not like a hole in a switch.
 #[test]
 fn the_correction_facade_builds_no_client_of_its_own() {
-    const WAYS_ROUND: [&str; 5] =
-        ["Client::new", "Client::builder", "ClientBuilder", ".http_client()", "OnlineSwitch"];
     let source = facade_source();
 
     let named: Vec<&str> =
-        WAYS_ROUND.into_iter().filter(|needle| source.contains(needle)).collect();
+        RAW_CLIENT_SPELLINGS.into_iter().filter(|spelling| source.contains(spelling)).collect();
 
     assert!(
         named.is_empty(),

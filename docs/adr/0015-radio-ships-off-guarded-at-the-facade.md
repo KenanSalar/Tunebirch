@@ -32,8 +32,9 @@ selection has to move if that is where the user is standing, and a persisted ind
 has to be folded on read at the next boot. Four consequences, and they are the real work of the
 switch.
 
-**Amendment, 2026-12-24:** no grep proves there is one place any more, a type does. Every directory
-call, logo download and stream takes a `SwitchedClient`, which only Radio's switch hands out and
-only while it is on, so a fetch that skipped the guard doesn't compile. That closed a gap the
-decision missed: a stream opened on the shared client without asking, and only a check further up
-stopped it. The facade still decides what a refusal says.
+**Amendment, 2026-12-24:** a type holds the guard now, where a grep did. Every directory call, logo
+download and stream takes a `SwitchedClient`, which only Radio's switch hands out and only while it
+is on, and `clippy.toml` keeps anything but `AppState` from building a switch. So none of them can
+be called without asking it. That closed a gap the decision missed: a stream opened on the shared
+client without asking, and only a check further up stopped it. The facade still decides what a
+refusal says.

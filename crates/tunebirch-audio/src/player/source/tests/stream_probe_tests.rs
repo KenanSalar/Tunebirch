@@ -22,6 +22,7 @@ const MOUNT: &str = "/live.mp3";
 const POINTER: &str = "/station.pls";
 
 fn switched_on() -> SwitchedClient<Radio> {
+    #[expect(clippy::disallowed_methods, reason = "a test has no setting to take one from")]
     let Some(client) = SwitchedClient::when_on(&OnlineSwitch::new(true), &OnceLock::new()) else {
         unreachable!("the switch was built on")
     };

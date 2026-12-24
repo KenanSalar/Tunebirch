@@ -69,8 +69,8 @@ cargo llvm-cov --workspace --html          # coverage → target/llvm-cov/html/
 ### Facades and primitives
 
 - **A fetch behind the Radio, AutoEq, lyrics lookup or artist pictures switch takes a
-  `SwitchedClient`**, asked for per request or batch, never the raw client, and only `AppState`
-  builds an `OnlineSwitch` (`radio_facade.rs` and `correction_facade.rs` hold their own to both).
+  `SwitchedClient`**, asked for per request or batch, never the raw client (`radio_facade.rs` and
+  `correction_facade.rs` pin only theirs); only `AppState` builds an `OnlineSwitch` (`clippy.toml`).
 - **A new ban on a call, a type or a macro goes in `clippy.toml`**, never in a walk, and a site that
   has to make one carries `#[expect]` on the narrowest statement or item that holds it.
 - **Every fetch parses its URL with `http_url`** (`net_primitives.rs`) **and reads its body through

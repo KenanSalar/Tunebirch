@@ -2,8 +2,8 @@
 //!
 //! No second context exists: elsewhere in `library` a function takes the one field it reads or the
 //! whole state, and a struct between the two would only rename one of them. The context owns its
-//! `Arc`s rather than borrowing from `AppState`, so building one is eight clones and it moves into
-//! an `async move` without a lifetime to satisfy.
+//! `Arc`s rather than borrowing from `AppState`, so building one is a clone per field and it moves
+//! into an `async move` without a lifetime to satisfy.
 
 use std::sync::{Arc, OnceLock};
 

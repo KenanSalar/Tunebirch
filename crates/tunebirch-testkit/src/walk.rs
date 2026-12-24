@@ -18,6 +18,17 @@ pub const MIN_SLINT_SOURCES: usize = 100;
 /// apiece is a copy that can disagree about how much of it has to be there.
 pub const MIN_SOURCES: usize = 200;
 
+/// Ways to a client that ask no switch, for a walk over a facade whose fetches all sit behind one.
+/// Each costs a line and reads like plumbing, not like a hole in a setting.
+pub const RAW_CLIENT_SPELLINGS: [&str; 6] = [
+    "Client::new",
+    "Client::default",
+    "Client::builder",
+    "ClientBuilder",
+    ".http_client()",
+    "build_http_client",
+];
+
 /// Every module that owns callback wiring: the cross-cutting root plus the twelve view
 /// slices that keep their own.
 ///

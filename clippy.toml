@@ -53,6 +53,8 @@ disallowed-methods = [
     { path = "stream_download::StreamDownload::new_http", reason = "builds a client without our User-Agent or `Icy-MetaData`: use `from_stream` over the shared one" },
 
     { path = "rfd::AsyncFileDialog::set_parent", reason = "`ui::file_dialog::parented` has already parented the dialog it hands out" },
+
+    { path = "tunebirch_core::utils::online_switch::OnlineSwitch::new", reason = "hands a client out whatever the user's setting says: take the switch from `AppState`" },
 ]
 
 disallowed-types = [

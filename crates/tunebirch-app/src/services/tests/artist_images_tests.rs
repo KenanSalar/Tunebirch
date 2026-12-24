@@ -66,8 +66,13 @@ fn data_root() -> Result<(TempDir, Paths), AppError> {
     Ok((tmp, paths))
 }
 
+#[expect(clippy::disallowed_methods, reason = "a test has no setting to take one from")]
+fn online_switch(on: bool) -> OnlineSwitch<ArtistPictures> {
+    OnlineSwitch::new(on)
+}
+
 fn switched_on(paths: &Paths, db: DbPool, client: reqwest::Client) -> Lookup {
-    lookup(paths, db, client, OnlineSwitch::new(true))
+    lookup(paths, db, client, online_switch(true))
 }
 
 fn lookup(
@@ -202,7 +207,7 @@ async fn a_switched_off_lookup_asks_deezer_nothing() -> Result<(), AppError> {
     let db = one_artist().await?;
     let (proxy, client) = refusing_client()?;
 
-    fetch_artist_images(&lookup(&paths, db, client, OnlineSwitch::new(false))).await?;
+    fetch_artist_images(&lookup(&paths, db, client, online_switch(false))).await?;
 
     assert_eq!(proxy.requests().len(), 0, "an artist's name left the machine with the switch off");
     Ok(())
@@ -215,7 +220,7 @@ async fn switching_the_lookup_off_stops_a_running_pass_at_its_next_batch() -> Re
     let _serialized = PASS_LOCK.lock().await;
     let (_tmp, paths) = data_root()?;
     let db = artists(BATCH_SIZE + 1).await?;
-    let online = OnlineSwitch::new(true);
+    let online = online_switch(true);
     let switch = online.flag().clone();
     let proxy = TestServer::start(move |_| {
         switch.set(false);

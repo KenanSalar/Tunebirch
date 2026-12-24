@@ -88,8 +88,10 @@ What keeps working:
   - The switch is a type too: `OnlineSwitch<S>`, around the `SharedFlag` it is today. Both sit in
     `tunebirch-core`, where views can name them and `tunebirch-net` can take one.
   - `SwitchedClient`'s one constructor takes the `OnlineSwitch<S>` and the shared client's cell, and
-    answers `None` with the switch off. So a second reader of the flag is harmless, nothing needs a
-    Clippy ban, and a lookup that is off never builds the client.
+    answers `None` with the switch off. So a second reader of the flag is harmless, and a lookup that
+    is off never builds the client.
+  - What the type leaves open is a switch built on. `clippy.toml` bans `OnlineSwitch::new`, and only
+    `AppState` and the tests carry an `#[expect]` for it.
   - It owns its clone of the client, which is a refcount: a stream reconnects from its feed thread,
     and artist pictures fetch from spawned tasks.
 - **The player's published types move down to `tunebirch-core`, not into a crate of their own.** They
@@ -344,9 +346,10 @@ Duplication collapsed first:
    - deleted, the type holding each: "only this facade reaches the directory" in all three files, the
      client taken from behind the switch, the switch read in one place, and a station reaching the
      deck only from behind it;
-   - kept: a play counted before the stream opens, the station table's one door, the lyrics cards'
-     tests, and radio's and AutoEq's "builds no client of its own", which refuse `http_client()` and
-     `OnlineSwitch` too, a switch built on being the way round the type leaves.
+   - kept: a play counted before the stream opens and refused before it is counted, which the type
+     doesn't see, the station table's one door, the lyrics cards' tests, and radio's and AutoEq's
+     "builds no client of its own", which share one list and refuse `http_client()` and
+     `build_http_client` too.
 7. **Tests that call one of these fetches** take a client from a switch built on: the suites of
    `radio_browser`, `logo_discovery`, `station_logo` and `deezer` in `net`, `stream_probe_tests.rs` in
    `audio` and `artist_images_tests.rs` in the app. The last goes through a proxy, so it fills the

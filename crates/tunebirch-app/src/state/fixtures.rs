@@ -124,6 +124,9 @@ impl TestPlayback {
             }
         });
 
+        #[expect(clippy::disallowed_methods, reason = "a test has no setting to take one from")]
+        let radio_enabled = OnlineSwitch::new(true);
+
         Ok(Self {
             ctx: PlaybackContext {
                 player_state: Arc::new(PlayerStateHandle::default()),
@@ -132,7 +135,7 @@ impl TestPlayback {
                 db,
                 paths: Arc::new(paths),
                 http: Arc::new(OnceLock::new()),
-                radio_enabled: OnlineSwitch::new(true),
+                radio_enabled,
                 output_changed: Signal::new(),
             },
             tmp,

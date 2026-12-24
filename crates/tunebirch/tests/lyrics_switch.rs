@@ -1,5 +1,4 @@
-//! The lyrics feature's contract with the user, in the parts only the markup carries: the lookup
-//! switch worded alike on both cards, the menu's reserved height, and what the panel mounts.
+//! The lyrics feature's contract with the user, in the parts only the markup carries.
 
 use tunebirch_testkit::strip_line_comments;
 

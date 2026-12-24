@@ -36,6 +36,7 @@ impl<S> SwitchedClient<S> {
 /// A client from a switch that is on, for this crate's suites.
 #[cfg(test)]
 pub(crate) fn switched_on<S>() -> SwitchedClient<S> {
+    #[expect(clippy::disallowed_methods, reason = "a test has no setting to take one from")]
     let Some(client) = SwitchedClient::when_on(&OnlineSwitch::new(true), &OnceLock::new()) else {
         unreachable!("the switch was built on")
     };

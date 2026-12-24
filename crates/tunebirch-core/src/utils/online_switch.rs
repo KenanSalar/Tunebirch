@@ -13,11 +13,9 @@ pub struct Radio;
 #[derive(Clone)]
 pub struct AutoEq;
 
-/// Looking lyrics up online.
 #[derive(Clone)]
 pub struct LyricsLookup;
 
-/// Looking artist pictures up online.
 #[derive(Clone)]
 pub struct ArtistPictures;
 
@@ -34,7 +32,7 @@ impl<S> OnlineSwitch<S> {
         Self { flag: SharedFlag::new(on), switch: PhantomData }
     }
 
-    /// For a caller that shows or flips the switch and fetches nothing.
+    /// To show, flip or check the switch. What lets a fetch through is a `SwitchedClient`.
     pub fn flag(&self) -> &SharedFlag {
         &self.flag
     }

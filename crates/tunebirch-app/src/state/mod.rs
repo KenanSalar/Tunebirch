@@ -226,6 +226,7 @@ impl AppState {
         let discord =
             Arc::new(DiscordPresenceService::init(&settings.discord, http_client.clone()));
 
+        #[expect(clippy::disallowed_methods, reason = "each switch starts from its saved setting")]
         let state = Self {
             paths,
             runtime,

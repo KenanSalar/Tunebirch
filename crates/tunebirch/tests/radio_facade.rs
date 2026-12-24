@@ -1,10 +1,9 @@
 //! The `library::radio` facade's contract, in the parts only its source text carries.
 //!
-//! `SwitchedClient` holds that nothing is fetched with Radio off. What is left here is the client
-//! the facade could still get another way, the order a play is counted in, and the station table's
-//! one door.
+//! `SwitchedClient` holds that nothing is fetched with Radio off, and the pins here what it can't
+//! see.
 
-use tunebirch_testkit::{rust_sources, stripped_sources};
+use tunebirch_testkit::{RAW_CLIENT_SPELLINGS, block_after, rust_sources, stripped_sources};
 
 /// The facade's own tree, from the repo root.
 const FACADE_DIR: &str =
@@ -28,6 +27,28 @@ fn facade_source() -> String {
     source
 }
 
+fn play_station_body() -> String {
+    let body = block_after(&facade_source(), "pub async fn play_station(").to_owned();
+    assert!(!body.is_empty(), "`play_station` moved or changed shape, so its pins read nothing");
+    body
+}
+
+/// The switch refuses the stream by itself, but not the count: without the guard first, a play with
+/// Radio off lands in the recents list and ends in a failure toast.
+#[test]
+fn a_play_with_radio_off_is_refused_before_it_is_counted() {
+    let body = play_station_body();
+
+    assert!(
+        matches!(
+            (body.find("ensure_enabled(state)?"), body.find("mark_played")),
+            (Some(asked), Some(counted)) if asked < counted
+        ),
+        "`play_station` must ask `ensure_enabled` before it counts the play: the client it needs \
+         later refuses only the stream"
+    );
+}
+
 /// The count records that the user *chose* a station, so it must not be conditional on the server
 /// being up, and the natural spelling, `player_play_station(..).await?` ahead of `mark_played`,
 /// makes it exactly that. Pinned by reading the source because the alternative needs an
@@ -35,13 +56,8 @@ fn facade_source() -> String {
 /// and it is legible from the text.
 #[test]
 fn a_station_that_cannot_be_reached_is_still_counted_as_played() {
-    let source = facade_source();
-    let body = source
-        .split_once("pub async fn play_station")
-        .and_then(|(_, rest)| rest.split_once("\n}\n"))
-        .map_or("", |(body, _)| body);
+    let body = play_station_body();
 
-    assert!(!body.is_empty(), "`play_station` moved or changed shape, so this pin reads nothing");
     assert!(
         matches!(
             (body.find("mark_played"), body.find("player_play_station")),
@@ -52,15 +68,12 @@ fn a_station_that_cannot_be_reached_is_still_counted_as_played() {
     );
 }
 
-/// A client built here, the app's raw one, and a switch built already on each cost a line and read
-/// like plumbing rather than like a hole in a setting.
 #[test]
 fn the_facade_builds_no_client_of_its_own() {
-    const WAYS_ROUND: [&str; 5] =
-        ["Client::new", "Client::builder", "ClientBuilder", ".http_client()", "OnlineSwitch"];
     let src = facade_source();
 
-    let named: Vec<&str> = WAYS_ROUND.into_iter().filter(|needle| src.contains(needle)).collect();
+    let named: Vec<&str> =
+        RAW_CLIENT_SPELLINGS.into_iter().filter(|spelling| src.contains(spelling)).collect();
     assert!(
         named.is_empty(),
         "`library::radio` names {named:?}, so it can reach the network with Radio off. Take the \
@@ -74,8 +87,7 @@ const STATION_WRITERS: [&str; 2] = ["library/radio/", "library/radio_files.rs"];
 /// `tunebirch-store`'s own tree, where naming the module next door is not a door question at all.
 const STORE_TREE: &str = "database/";
 
-/// Vacuity floor. The facade is five files and `radio_files` is a sixth, and a walk that stopped
-/// matching would take this pin with it while still passing.
+/// Vacuity floor: a walk that stopped matching would take this pin with it while still passing.
 const MIN_STATION_WRITERS: usize = 4;
 
 /// **`queries::radio` is `library::radio`'s to name, and `library::radio_files`'s by the written
