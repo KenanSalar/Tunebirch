@@ -1,11 +1,11 @@
 //! The workspace's own shape, in the parts nothing else is looking at.
 //!
-//! Three properties the split rests on and no compile can answer: no member re-exports another,
-//! every member sits under the lint table, and every member sits where the corpus walks can
-//! reach it. Each is violable from a single line in a `lib.rs` or a `Cargo.toml`, and breaking
-//! any of them costs nothing and shows up nowhere — a re-export compiles, a member without
-//! `[lints]` compiles, and a member outside `crates/` compiles and takes every walk in
-//! `crates/tunebirch/tests/` quietly out of its own source with it.
+//! Four properties the split rests on and no compile can answer: each crate depends on what
+//! [`GRAPH`] lists for it, no member re-exports another, every member sits under the lint table,
+//! and every member sits where the corpus walks can reach it. Each is violable from a single line
+//! in a `lib.rs` or a `Cargo.toml`, and breaking any of them costs nothing and shows up nowhere: a
+//! new edge compiles, so do a re-export and a member without `[lints]`, and a member outside
+//! `crates/` takes every walk in `crates/tunebirch/tests/` quietly out of its own source with it.
 //!
 //! `clippy.toml`'s bans are checked here too, each having to name a crate that exists.
 
@@ -13,11 +13,70 @@ use std::collections::BTreeSet;
 use std::fs;
 use std::path::Path;
 
-use tunebirch_testkit::{REPO_ROOT, rust_sources};
+use tunebirch_testkit::{REPO_ROOT, rust_sources, stripped_sources};
 
 /// Vacuity floor for the manifest walk, loose for the reason every floor here is: one tight
 /// enough to matter would trip on an ordinary member being folded away.
 const MIN_MEMBERS: usize = 10;
+
+/// What each crate may depend on outside its dev-dependencies: the members below it, and Slint
+/// where it names the toolkit.
+const GRAPH: [(&str, &[&str]); 14] = [
+    (
+        "tunebirch",
+        &[
+            "slint",
+            "tunebirch-app",
+            "tunebirch-artwork",
+            "tunebirch-core",
+            "tunebirch-engine",
+            "tunebirch-integrations",
+            "tunebirch-platform",
+            "tunebirch-store",
+            "tunebirch-ui",
+            "tunebirch-views",
+        ],
+    ),
+    (
+        "tunebirch-app",
+        &[
+            "tunebirch-artwork",
+            "tunebirch-audio",
+            "tunebirch-core",
+            "tunebirch-engine",
+            "tunebirch-integrations",
+            "tunebirch-net",
+            "tunebirch-platform",
+            "tunebirch-playback",
+            "tunebirch-store",
+        ],
+    ),
+    ("tunebirch-artwork", &["slint", "tunebirch-core"]),
+    ("tunebirch-audio", &["tunebirch-core", "tunebirch-net"]),
+    ("tunebirch-core", &[]),
+    ("tunebirch-engine", &["tunebirch-audio", "tunebirch-core", "tunebirch-playback"]),
+    ("tunebirch-integrations", &["tunebirch-core", "tunebirch-engine", "tunebirch-net"]),
+    ("tunebirch-net", &["tunebirch-core"]),
+    ("tunebirch-platform", &["tunebirch-core"]),
+    ("tunebirch-playback", &["tunebirch-audio", "tunebirch-core"]),
+    ("tunebirch-store", &["tunebirch-artwork", "tunebirch-audio", "tunebirch-core"]),
+    ("tunebirch-testkit", &[]),
+    ("tunebirch-ui", &["slint"]),
+    (
+        "tunebirch-views",
+        &[
+            "slint",
+            "tunebirch-app",
+            "tunebirch-artwork",
+            "tunebirch-core",
+            "tunebirch-engine",
+            "tunebirch-integrations",
+            "tunebirch-platform",
+            "tunebirch-playback",
+            "tunebirch-ui",
+        ],
+    ),
+];
 
 /// Every member's `Cargo.toml`, paired with the directory name that identifies it.
 ///
@@ -52,6 +111,83 @@ fn member_manifests() -> Vec<(String, String)> {
     );
     manifests.sort();
     manifests
+}
+
+/// **Every crate depends on exactly what [`GRAPH`] lists for it.**
+///
+/// A missing manifest line is all that keeps two crates apart, and adding it compiles.
+#[test]
+fn every_crate_depends_on_exactly_what_the_graph_lists() {
+    let manifests = member_manifests();
+    let crates: Vec<&str> = manifests.iter().map(|(name, _)| name.as_str()).collect();
+    let listed: Vec<&str> = GRAPH.iter().map(|(name, _)| *name).collect();
+    assert_eq!(crates, listed, "`GRAPH` owes every crate one entry, sorted by name");
+
+    let mut unlisted = Vec::new();
+    let mut undeclared = Vec::new();
+    for ((name, manifest), (_, allowed)) in manifests.iter().zip(GRAPH) {
+        let declared = graph_dependencies(manifest);
+        let allowed: BTreeSet<&str> = allowed.iter().copied().collect();
+        unlisted.extend(declared.difference(&allowed).map(|on| format!("{name} -> {on}")));
+        undeclared.extend(allowed.difference(&declared).map(|on| format!("{name} -> {on}")));
+    }
+
+    assert!(
+        unlisted.is_empty(),
+        "{unlisted:?} are edges `GRAPH` doesn't list. Reach the crate through one already below, \
+         or list the edge if it is meant"
+    );
+    assert!(
+        undeclared.is_empty(),
+        "{undeclared:?} are listed in `GRAPH` and declared by no manifest, so the table allows an \
+         edge nobody decided on. Drop them from it"
+    );
+}
+
+/// The members `manifest` depends on, and Slint, in every table but the dev ones.
+///
+/// Read off each word rather than each key, a renamed dependency still spelling its path.
+fn graph_dependencies(manifest: &str) -> BTreeSet<&str> {
+    let mut found = BTreeSet::new();
+    let mut in_table = false;
+    for line in manifest.lines() {
+        let line = line.split('#').next().unwrap_or(line);
+        if line.starts_with('[') {
+            in_table = line.contains("dependencies") && !line.contains("dev-dependencies");
+        }
+        if in_table {
+            let words = line.split(|c: char| !c.is_ascii_alphanumeric() && c != '-');
+            found.extend(words.filter(|word| *word == "slint" || word.starts_with("tunebirch-")));
+        }
+    }
+    found
+}
+
+/// **Every edge in [`GRAPH`] is one its crate's own source takes**, which an equality with the
+/// manifests can't see. Read as text, since a build leaves out the code of every other OS.
+#[test]
+fn every_edge_in_the_graph_is_used() {
+    let mut unused = Vec::new();
+    for (name, allowed) in GRAPH {
+        let src = Path::new(REPO_ROOT).join("crates").join(name).join("src");
+        let production: Vec<String> = stripped_sources(&src.display().to_string(), "rs", 1)
+            .into_iter()
+            .filter(|(path, _)| !path.split('/').any(|segment| segment == "tests"))
+            .map(|(_, code)| code)
+            .collect();
+        for on in allowed {
+            let path = format!("{}::", on.replace('-', "_"));
+            if !production.iter().any(|code| code.contains(&path)) {
+                unused.push(format!("{name} -> {on}"));
+            }
+        }
+    }
+
+    assert!(
+        unused.is_empty(),
+        "{unused:?} are edges the crate's source never names outside its tests. Drop them from the \
+         manifest and from `GRAPH`, or make them dev-dependencies"
+    );
 }
 
 /// **No crate re-exports another member's items.**

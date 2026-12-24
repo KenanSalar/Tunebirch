@@ -94,9 +94,6 @@ assets = [
 tunebirch-ui = { path = "../tunebirch-ui" }
 # The UI layer, whose `ui` module is what `boot/` wires.
 tunebirch-views = { path = "../tunebirch-views" }
-# The seven the binary itself spells. `tunebirch-net` is absent because nothing here
-# opens a socket, and `tunebirch-audio` and `tunebirch-playback` are dev-dependencies
-# below: only `tests/` reaches under the DSP chain.
 tunebirch-core = { path = "../tunebirch-core" }
 tunebirch-artwork = { path = "../tunebirch-artwork" }
 tunebirch-platform = { path = "../tunebirch-platform" }

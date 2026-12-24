@@ -1,9 +1,9 @@
 # Plan: tighter crate boundaries
 
-Status: Phase 1 is done, Phase 2 is next. Each phase is ticked here in its own change.
+Status: Phases 1 and 2 are done, Phase 3 is next. Each phase is ticked here in its own change.
 
 - [x] Phase 1: banned calls, held by Clippy
-- [ ] Phase 2: the crate graph and the player's lock rule
+- [x] Phase 2: the crate graph and the player's lock rule
 - [ ] Phase 3: online clients handed out behind their switch
 - [ ] Phase 4: the player's vocabulary in `tunebirch-core`
 - [ ] Phase 5: `tunebirch-thumbnails`, and a backend without Slint
@@ -293,7 +293,7 @@ Duplication collapsed first:
 3. **`state/mod.rs`**: `republish(state, sinks)`, called by `discord_settings.rs` and
    `boot/ui_setup/install.rs`.
 4. **Two dependencies nothing uses**: `dunce` leaves `tunebirch-store`'s manifest and
-   `unicode-normalization` leaves `tunebirch-app`'s.
+   `unicode-normalization` leaves `tunebirch-app`'s, each with its line in `Cargo.lock`.
 5. **Docs**:
    - `CLAUDE.md`: the layering rules name `workspace_shape.rs` for the graph. The lock rule says the
      compiler holds one half, and that the other stays review's: `with_state_emit` is public, a
@@ -301,8 +301,8 @@ Duplication collapsed first:
      late;
    - ADR 16 gets a dated amendment, its three properties held by a test being four;
    - `workspace_shape.rs`'s `//!`, which counts them too, the ban check from Phase 1 included;
-   - the manifest comments in `net`, `platform`, `views`, `app` and `tunebirch` that restate the
-     graph, which the table now owns.
+   - the manifest comments in `net`, `platform`, `views`, `app`, `core` and `tunebirch` that restate
+     the graph, which the table now owns.
 
 **Hand checks:**
 - `tunebirch-store` added to `tunebirch-views`' manifest: the test fails and names the edge. Added to

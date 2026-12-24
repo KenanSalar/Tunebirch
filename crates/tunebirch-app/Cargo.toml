@@ -11,11 +11,7 @@ publish = false
 [lib]
 doctest = false
 
-# Names every crate below it, which is what makes it the app layer rather than another tier: the
-# question it answers is what to do, and every answer needs a database, a socket, a decoder or the
-# OS. What it must not name is `tunebirch-views` or `tunebirch-ui`, the second because a `.slint`
-# edit would then rebuild this crate. `lib.rs` re-exports nothing, so the crates absent from views'
-# own table stay unreachable rather than arriving through here.
+# Not `tunebirch-ui`: a `.slint` edit would then rebuild this crate.
 [dependencies]
 tunebirch-core = { path = "../tunebirch-core" }
 tunebirch-artwork = { path = "../tunebirch-artwork" }
@@ -36,7 +32,6 @@ rand.workspace = true
 rayon.workspace = true
 blake3.workspace = true
 natord.workspace = true
-unicode-normalization.workspace = true
 # `library::lyrics::romanize` and nowhere else. Declared here rather than in a leaf crate of
 # their own because the isolation is the same either way (a package's dependencies reach only
 # the packages that name it), and a private module under `library/lyrics/` is unreachable from

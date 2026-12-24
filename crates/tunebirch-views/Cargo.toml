@@ -15,10 +15,6 @@ publish = false
 [lib]
 doctest = false
 
-# The top of the graph and the whole point of it. **Neither `tunebirch-store` nor
-# `tunebirch-net`**: the UI reaches the database through `tunebirch-app`'s library API and
-# nowhere else, and it opens no socket at all. Both used to be one `use` away; now they
-# are absent from this table, so rustc is what says no rather than a grep.
 [dependencies]
 tunebirch-core = { path = "../tunebirch-core" }
 tunebirch-artwork = { path = "../tunebirch-artwork" }

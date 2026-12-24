@@ -325,11 +325,7 @@ fn attach_media_controls(hwnd: *mut std::ffi::c_void, state: &AppState) {
     let Some(mc) = &state.media_controls else { return };
     if mc.attach_smtc(hwnd) {
         // `sync()` skipped every change while inert, leaving the OS panel empty.
-        tunebirch_engine::player::engine::state::with_state_emit(
-            &state.player_state,
-            &state.sinks,
-            |_| {},
-        );
+        tunebirch_engine::player::engine::state::republish(&state.player_state, &state.sinks);
     }
 }
 

@@ -14,7 +14,7 @@ use super::state::{
 /// Runs `actions` after the state lock drops. A start that fails auto-skips, so a stale
 /// double-click inside the watcher's debounce doesn't dead-end playback; the track stays queued
 /// until `tasks::queue_prune` removes it.
-pub fn execute_actions<B: PlayerBackend>(
+pub(crate) fn execute_actions<B: PlayerBackend>(
     actions: Vec<PlayerAction>,
     engine: &B,
     player_state: &PlayerStateHandle,

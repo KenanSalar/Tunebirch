@@ -52,15 +52,15 @@ cargo llvm-cov --workspace --html          # coverage → target/llvm-cov/html/
 ### Crates and layering
 
 - **No crate re-exports another member's items**, generated Slint types included
-  (`tunebirch_ui::AppWindow`). Every member carries `[lints] workspace = true` and sits directly
-  under `crates/`. `workspace_shape.rs` holds all three; the ADRs carry why.
+  (`tunebirch_ui::AppWindow`). Every member carries `[lints] workspace = true`, sits directly under
+  `crates/` and depends on what `GRAPH` lists. `workspace_shape.rs` holds all four; ADRs carry why.
 - **The UI reaches the database only through `tunebirch-app`'s `library/`**: `tunebirch-views` names
   neither `tunebirch-store` nor `tunebirch-net` in its manifest. A library API returning a type
   views can't name means an entity missing from `tunebirch-core`, never a re-export.
 - **A write transaction opens only in `tunebirch-store`**, each unit of work a store function taking
   plain data, every query that takes a transaction `pub(crate)`.
 - **`tasks/` names no `ui::*` and no Slint**, its manifest holding both; a task that needs the UI
-  takes it from its caller. `tunebirch-platform` names `tunebirch-core` and nothing else.
+  takes it from its caller.
 - **An engine or cover cache that raises a toast, counts a play or reports a missing file** goes
   through `tunebirch-core`'s `utils` bridges (`toast`, `play_counts`, `missing_artwork`).
 - **No Rust or `.slint` file under `crates/` runs past 800 lines** (`tests/` excepted): split by
@@ -100,9 +100,9 @@ cargo llvm-cov --workspace --html          # coverage → target/llvm-cov/html/
 
 ### State, threads and process
 
-- **Lock discipline**: pair `with_state_emit` and `execute_actions` only through
-  `emit_and_execute`, whose `exec_lock` spans both and never crosses `.await`. The order is
-  `exec_lock → PlayerState → decks → output`, never reversed.
+- **Lock discipline**: player actions run only inside `emit_and_execute`, whose `exec_lock` never
+  crosses `.await`. The compiler holds that, except that `with_state_emit` is public: never carry
+  its actions off to run later. `exec_lock → PlayerState → decks → output` never reverses.
 - **A `Signal` moves only through `bump()`**, its subscribers taking `ui::signal::on_signal`, and a
   `SharedFlag`'s mirror is set before its persist is spawned.
 - **Kick after persist**: a `mutate_settings` consumer kicks inside the same `spawn_blocking`, after

@@ -147,7 +147,7 @@ impl Default for PlayerStateHandle {
 
 impl PlayerStateHandle {
     /// Recovers from poison: the guard carries no data, only the order.
-    pub fn lock_exec(&self) -> MutexGuard<'_, ()> {
+    pub(crate) fn lock_exec(&self) -> MutexGuard<'_, ()> {
         self.exec_lock.lock().unwrap_or_else(|poisoned| {
             log::error!("PlayerState exec lock was poisoned, recovering");
             poisoned.into_inner()
@@ -156,7 +156,7 @@ impl PlayerStateHandle {
 
     /// [`Self::lock_exec`] for a caller that would rather skip than wait behind a transport op,
     /// `None` while one holds it.
-    pub fn try_lock_exec(&self) -> Option<MutexGuard<'_, ()>> {
+    pub(crate) fn try_lock_exec(&self) -> Option<MutexGuard<'_, ()>> {
         match self.exec_lock.try_lock() {
             Ok(guard) => Some(guard),
             Err(TryLockError::WouldBlock) => None,
@@ -172,7 +172,7 @@ impl PlayerStateHandle {
         *self.seek_target.lock() = Some(position_ms);
     }
 
-    /// Under [`Self::lock_exec`]; `None` once an earlier holder applied the newest.
+    /// Called inside `emit_and_execute`; `None` once an earlier call applied the newest.
     pub fn take_seek(&self) -> Option<u64> {
         self.seek_target.lock().take()
     }
@@ -289,6 +289,12 @@ where
     let _ = sinks.view_model.send(Some(vm));
 
     result
+}
+
+/// Publishes the state as it stands, for a listener that ignored the last publish and won't see
+/// another until something moves.
+pub fn republish(state: &PlayerStateHandle, sinks: &PlayerSinks) {
+    with_state_emit(state, sinks, |_| {});
 }
 
 #[cfg(test)]

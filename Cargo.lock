@@ -6791,7 +6791,6 @@ dependencies = [
  "tunebirch-playback",
  "tunebirch-store",
  "tunebirch-testkit",
- "unicode-normalization",
  "unicode-script",
  "uroman",
  "windows-sys 0.61.2",
@@ -6977,7 +6976,6 @@ version = "0.28.0"
 dependencies = [
  "blake3",
  "chardetng",
- "dunce",
  "encoding_rs",
  "image",
  "jiff",
