@@ -4,7 +4,7 @@
 
 use std::sync::Arc;
 
-use super::{PlayerAction, PlayerStateHandle, lock_state, with_state_emit};
+use super::{PlayerStateHandle, lock_state, with_state_emit};
 use crate::player::engine::event_sink::PlayerSinks;
 use tunebirch_core::entities::track::TrackSummary;
 
@@ -26,7 +26,6 @@ pub fn sync_current_track_if_in(
         {
             apply(Arc::make_mut(track));
         }
-        Vec::<PlayerAction>::new()
     });
 }
 
@@ -98,7 +97,6 @@ pub fn seat_window_records(
         {
             *track = record;
         }
-        Vec::<PlayerAction>::new()
     });
 }
 

@@ -939,7 +939,6 @@ fn seated_records_refresh_the_playing_track_and_the_window_and_republish() {
         s.source = Some(PlaybackSource::Track(Arc::clone(&t1)));
         queue_up(s, vec![t1, t2]);
         s.queue.current_index = Some(0);
-        Vec::<PlayerAction>::new()
     });
     drop(vm_rx.borrow_and_update());
 

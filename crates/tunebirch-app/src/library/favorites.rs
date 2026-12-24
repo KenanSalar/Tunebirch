@@ -10,7 +10,7 @@ use tunebirch_core::error::{AppError, describe};
 use tunebirch_core::utils::toast::{self, ToastKind};
 use tunebirch_engine::player::engine::event_sink::PlayerSinks;
 use tunebirch_engine::player::engine::state::{
-    PlayerAction, PlayerStateHandle, lock_state, sync_current_track_if_in, with_state_emit,
+    PlayerStateHandle, lock_state, sync_current_track_if_in, with_state_emit,
 };
 use tunebirch_integrations::services::integrations::scrobble::{LoveTarget, ScrobbleService};
 use tunebirch_store::database::{DbPool, queries};
@@ -84,7 +84,6 @@ impl FavoriteWrite {
             {
                 Arc::make_mut(track).is_favorite = new_fav;
             }
-            Vec::<PlayerAction>::new()
         });
 
         self.library_changed.bump();

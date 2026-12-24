@@ -4,8 +4,8 @@
 //! [`GRAPH`] lists for it, no member re-exports another, every member sits under the lint table,
 //! and every member sits where the corpus walks can reach it. Each is violable from a single line
 //! in a `lib.rs` or a `Cargo.toml`, and breaking any of them costs nothing and shows up nowhere: a
-//! new edge compiles, so do a re-export and a member without `[lints]`, and a member outside
-//! `crates/` takes every walk in `crates/tunebirch/tests/` quietly out of its own source with it.
+//! new edge that closes no cycle compiles, so do a re-export and a member without `[lints]`, and a
+//! member outside `crates/` takes every walk in `crates/tunebirch/tests/` out of its own source.
 //!
 //! `clippy.toml`'s bans are checked here too, each having to name a crate that exists.
 
@@ -113,9 +113,6 @@ fn member_manifests() -> Vec<(String, String)> {
     manifests
 }
 
-/// **Every crate depends on exactly what [`GRAPH`] lists for it.**
-///
-/// A missing manifest line is all that keeps two crates apart, and adding it compiles.
 #[test]
 fn every_crate_depends_on_exactly_what_the_graph_lists() {
     let manifests = member_manifests();
@@ -163,8 +160,8 @@ fn graph_dependencies(manifest: &str) -> BTreeSet<&str> {
     found
 }
 
-/// **Every edge in [`GRAPH`] is one its crate's own source takes**, which an equality with the
-/// manifests can't see. Read as text, since a build leaves out the code of every other OS.
+/// An equality with the manifests can't see an edge nothing takes. Read as text, since a build
+/// leaves out the code of every other OS.
 #[test]
 fn every_edge_in_the_graph_is_used() {
     let mut unused = Vec::new();
@@ -172,7 +169,7 @@ fn every_edge_in_the_graph_is_used() {
         let src = Path::new(REPO_ROOT).join("crates").join(name).join("src");
         let production: Vec<String> = stripped_sources(&src.display().to_string(), "rs", 1)
             .into_iter()
-            .filter(|(path, _)| !path.split('/').any(|segment| segment == "tests"))
+            .filter(|(path, _)| !is_test_support(path))
             .map(|(_, code)| code)
             .collect();
         for on in allowed {
@@ -185,9 +182,16 @@ fn every_edge_in_the_graph_is_used() {
 
     assert!(
         unused.is_empty(),
-        "{unused:?} are edges the crate's source never names outside its tests. Drop them from the \
-         manifest and from `GRAPH`, or make them dev-dependencies"
+        "{unused:?} are edges the crate's source never names outside its tests and fixtures. Drop \
+         them from the manifest and from `GRAPH`, or make them dev-dependencies. A `pub` fixture \
+         can't use one of those, so it moves to a crate that has the edge"
     );
+}
+
+/// Whether the file at `path` serves only tests. A `fixtures.rs` sits beside the code it is for, so
+/// no `tests/` in its path says so.
+fn is_test_support(path: &str) -> bool {
+    path.split('/').any(|segment| matches!(segment, "tests" | "fixtures.rs"))
 }
 
 /// **No crate re-exports another member's items.**

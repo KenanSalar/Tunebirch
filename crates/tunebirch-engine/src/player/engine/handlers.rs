@@ -13,8 +13,8 @@ use super::event_sink::PlayerSinks;
 use super::signal_path::{SignalPath, Transport};
 use super::silence_scan::SilenceScan;
 use super::state::{
-    MAX_SPEED, PlayerAction, PlayerState, PlayerStateHandle, PositionTick, ReleaseDecision,
-    StagedTrack, lock_state, with_state_emit,
+    MAX_SPEED, PlayerState, PlayerStateHandle, PositionTick, ReleaseDecision, StagedTrack,
+    lock_state, with_state_emit,
 };
 use super::types::{PersistedPlayback, PlaybackSource, PlaybackStatus};
 use tunebirch_audio::player::source::decode_ahead;
@@ -323,7 +323,6 @@ fn reconcile_live_stream(
                 radio.live_title = title;
             }
         }
-        Vec::<PlayerAction>::new()
     });
 }
 

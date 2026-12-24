@@ -125,8 +125,8 @@ impl TrackEndStop {
 pub struct PlayerStateHandle {
     mutex: std::sync::Mutex<PlayerState>,
     pub status_atomic: AtomicU8,
-    /// Held by `emit_and_execute` across a mutation and its side effects, so mutation order is
-    /// side-effect order across tasks. Never held across an `.await`.
+    /// Held across a mutation and its side effects, so mutation order is side-effect order across
+    /// tasks, and across the monitor's read and publish. Never held across an `.await`.
     exec_lock: std::sync::Mutex<()>,
     /// The newest seek not yet applied. Recorded where requests still arrive in order and taken
     /// under `exec_lock`, so a burst lands on its last request whatever order its tasks reach the
@@ -261,8 +261,8 @@ pub fn lock_state(handle: &PlayerStateHandle) -> MutexGuard<'_, PlayerState> {
 }
 
 /// Mutates the state and publishes its view model after dropping the lock, so no mutation can
-/// forget to; the queue's only when its version moved. Paired with `execute_actions` only through
-/// `emit_and_execute`.
+/// forget to; the queue's only when its version moved. A caller running the actions `f` returns
+/// holds `exec_lock` across this call and their run, as `emit_and_execute` does.
 pub fn with_state_emit<F, R>(state: &PlayerStateHandle, sinks: &PlayerSinks, f: F) -> R
 where
     F: FnOnce(&mut PlayerState) -> R,

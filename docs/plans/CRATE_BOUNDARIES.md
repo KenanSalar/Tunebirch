@@ -182,8 +182,8 @@ The edges that change, by phase:
 | 8 | `tunebirch-lyrics` | new: `core` |
 | 8 | `tunebirch-app`, `tunebirch-views` | gain `tunebirch-lyrics` |
 
-Lines now (`wc -l`): the files that grow are `workspace_shape.rs` 344, `lyrics/mod.rs` 285,
-`state/mod.rs` 296, which loses the levels in Phase 4, and `radio_browser/mod.rs` 318. The largest
+Lines now (`wc -l`): the files that grow are `workspace_shape.rs` 484, `lyrics/mod.rs` 285,
+`state/mod.rs` 302, which loses the levels in Phase 4, and `radio_browser/mod.rs` 318. The largest
 that moves is `ingest/metadata.rs`, 601, and it doesn't grow. Nothing comes near 800. `CLAUDE.md`
 is at 199 of its 200, so every edit to it keeps or lowers its length.
 

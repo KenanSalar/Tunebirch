@@ -47,3 +47,7 @@ halves argues its own mechanism at its definition.
 ([ADR 41](0041-sqlite-through-rusqlite.md)). The reasoning above doesn't depend on the driver: a
 database pool on the engine's side would tie the engine to whichever driver the store uses, so
 persistence stays off the action list.
+
+**Amendment, 2026-12-24:** two functions pair the halves, not one. `start_awaited` runs a start that
+had to wait for its track's record, and holds the same execution lock across both. Running a bare
+action list is private to the engine, so no other crate can pair the halves by hand.

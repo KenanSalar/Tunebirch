@@ -40,8 +40,8 @@ instead: every member carries the workspace lint set, every member sits directly
 and no crate re-exports another's items ([ADR 17](0017-no-cross-crate-re-exports.md)).
 
 **Amendment, 2026-12-24:** the properties held there are four. The compiler refuses an import no
-manifest allows, but it accepts any line added to a manifest, so which edges exist was left to
-review. `workspace_shape.rs` now lists what each crate may depend on, Slint included, and fails on
-an edge the list doesn't have and on a listed one the crate's source never uses. Dev-dependencies
-are left out, tests being free to reach further. What it costs is a second place to edit when an
-edge is meant.
+manifest allows, but Cargo accepts a new manifest line wherever it closes no cycle, so which edges
+exist was left to review. `workspace_shape.rs` now lists what each crate may depend on, Slint
+included, and fails on an edge the list doesn't have and on a listed one the crate's source never
+uses. Dev-dependencies are left out, tests being free to reach further. What it costs is a second
+place to edit when an edge is meant.
