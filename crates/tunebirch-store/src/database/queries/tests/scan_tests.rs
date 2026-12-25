@@ -11,6 +11,7 @@ use tunebirch_core::entities::artist::ArtistCredit;
 use tunebirch_core::entities::credits::{CreditRole, RoleCredit, RoleCredits};
 use tunebirch_core::entities::genre::GenreList;
 use tunebirch_core::entities::scan::ExtractedMetadata;
+use tunebirch_core::entities::tags::{ArtworkEdit, TagEdit};
 use tunebirch_core::error::AppError;
 use tunebirch_media::fixtures::make_test_metadata;
 
@@ -361,6 +362,57 @@ async fn an_album_keeps_a_cover_one_of_its_tracks_still_holds() -> Result<(), Ap
     roll_up_album_covers(&db).await?;
 
     assert_eq!(album_artwork(&db).await?.as_deref(), Some("/art/chosen.jpg"));
+    Ok(())
+}
+
+/// Another program gives the files a new cover without touching the album's own column.
+#[tokio::test]
+async fn an_album_takes_its_tracks_new_cover_once_none_holds_the_old_one() -> Result<(), AppError> {
+    let db = DbPool::test_pool().await?;
+    queries::folder::insert_folder(&db, "/music", true).await?;
+    let id = insert_test_track(&db, "/music/1.mp3", "One", "Artist", "Album", "Rock").await?;
+    execute(&db, "UPDATE albums SET artwork_path = '/art/old.jpg'").await?;
+    set_test_artwork(&db, id, "/art/new.jpg").await?;
+
+    roll_up_album_covers(&db).await?;
+
+    assert_eq!(album_artwork(&db).await?.as_deref(), Some("/art/new.jpg"));
+    Ok(())
+}
+
+#[tokio::test]
+async fn an_album_none_of_whose_tracks_has_a_cover_keeps_the_one_it_shows() -> Result<(), AppError>
+{
+    let db = DbPool::test_pool().await?;
+    queries::folder::insert_folder(&db, "/music", true).await?;
+    insert_test_track(&db, "/music/1.mp3", "One", "Artist", "Album", "Rock").await?;
+    execute(&db, "UPDATE albums SET artwork_path = '/art/shown.jpg'").await?;
+
+    roll_up_album_covers(&db).await?;
+
+    assert_eq!(album_artwork(&db).await?.as_deref(), Some("/art/shown.jpg"));
+    Ok(())
+}
+
+/// A cover edit re-homes no track, so nothing but the removal itself settles the album.
+#[tokio::test]
+async fn removing_the_cover_an_album_shows_moves_it_to_another_tracks() -> Result<(), AppError> {
+    let db = DbPool::test_pool().await?;
+    queries::folder::insert_folder(&db, "/music", true).await?;
+    let path = "/music/1.mp3";
+    let bare = make_test_metadata("One");
+    let one = insert_tagged_track(&db, path, &bare).await?;
+    let two = insert_tagged_track(&db, "/music/2.mp3", &make_test_metadata("Two")).await?;
+    set_test_artwork(&db, one, "/art/one.jpg").await?;
+    set_test_artwork(&db, two, "/art/two.jpg").await?;
+    roll_up_album_covers(&db).await?;
+    let edit = TagEdit { artwork: ArtworkEdit::Remove, ..TagEdit::default() };
+    let file = queries::scan::RetaggedFile { id: one, path: path.to_owned(), meta: bare };
+
+    queries::scan::commit_retag(&db, vec![file], &edit, None).await?;
+
+    let shown: Option<String> = fetch_one(&db, "SELECT artwork_path FROM albums").await?;
+    assert_eq!(shown.as_deref(), Some("/art/two.jpg"));
     Ok(())
 }
 

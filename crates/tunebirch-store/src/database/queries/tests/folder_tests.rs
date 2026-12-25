@@ -209,6 +209,26 @@ async fn deleting_a_folder_moves_a_playlist_cover_off_the_tracks_it_took() -> Re
     Ok(())
 }
 
+/// An album can span library folders, so one the prune keeps may show a cover the delete took.
+#[tokio::test]
+async fn deleting_a_folder_moves_an_album_cover_off_the_tracks_it_took() -> Result<(), AppError> {
+    let db = DbPool::test_pool().await?;
+    queries::folder::insert_folder(&db, "/music", true).await?;
+    let removed = queries::folder::insert_folder(&db, "/other", true).await?;
+    let gone = insert_test_track(&db, "/other/a.mp3", "A", "Artist", "Album", "Rock").await?;
+    let stays = insert_test_track(&db, "/music/b.mp3", "B", "Artist", "Album", "Rock").await?;
+    file_under(&db, gone, removed.id).await?;
+    set_test_artwork(&db, gone, "/art/gone.jpg").await?;
+    set_test_artwork(&db, stays, "/art/stays.jpg").await?;
+    execute(&db, "UPDATE albums SET artwork_path = '/art/gone.jpg'").await?;
+
+    queries::folder::delete_folder(&db, removed.id).await?;
+
+    let shown: Option<String> = fetch_one(&db, "SELECT artwork_path FROM albums").await?;
+    assert_eq!(shown.as_deref(), Some("/art/stays.jpg"));
+    Ok(())
+}
+
 /// The cascade on `excluded_files.folder_id` would take the exclusion, and the next scan would
 /// bring a removed duplicate back as a new track.
 #[tokio::test]

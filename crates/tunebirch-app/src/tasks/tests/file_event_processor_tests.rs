@@ -89,6 +89,20 @@ fn dedup_rename_then_modified_keeps_rename() {
     assert!(matches!(&result[0], FileEvent::Renamed { .. }));
 }
 
+/// Each lands on the name the other left, so clearing a rename's old path would drop the first.
+#[test]
+fn dedup_keeps_both_renames_of_a_swap() {
+    let (a, b) = (PathBuf::from("/music/a.mp3"), PathBuf::from("/music/b.mp3"));
+    let a_to_b = FileEvent::Renamed { from: a.clone(), to: b.clone() };
+    let b_to_a = FileEvent::Renamed { from: b, to: a };
+
+    let result = deduplicate_events(vec![a_to_b.clone(), b_to_a.clone()]);
+
+    assert_eq!(result.len(), 2);
+    assert!(result.contains(&a_to_b), "the first rename was dropped: {result:?}");
+    assert!(result.contains(&b_to_a), "the second rename was dropped: {result:?}");
+}
+
 #[test]
 fn dedup_empty_returns_empty() {
     let events: Vec<FileEvent> = vec![];
