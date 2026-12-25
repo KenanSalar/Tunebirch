@@ -1,6 +1,5 @@
 use super::{KeysetTickets, Load, Ticket};
 
-/// The ticket inside a load, whichever kind it runs as.
 fn ticket(load: Load) -> Ticket {
     match load {
         Load::Requery(ticket) | Load::Reload(ticket) => ticket,
@@ -98,7 +97,6 @@ fn a_revoke_refuses_the_newest_load() {
     assert!(!tickets.is_latest(reload));
 }
 
-/// The next load seats a fresh keyset, so a released list owes no re-read.
 #[test]
 fn a_revoke_leaves_no_reload_owed() {
     let tickets = KeysetTickets::default();

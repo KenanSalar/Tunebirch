@@ -9,8 +9,8 @@ import { Radio } from "../globals/radio.slint";
 import { Search } from "../globals/search.slint";
 import { Tracks, Browse } from "../globals/tracks.slint";
 
-// One gate per section in nav-index order, plus one per tab where a tab leave has to be a section
-// leave. Mounted on the `AppWindow` root, which outlives every view.
+// Section gates in nav-index order, one per tab where a tab leave has to be a section leave.
+// Mounted on the `AppWindow` root, which outlives every view.
 export component SectionGates {
     in property <bool> mini-active;
 
@@ -32,7 +32,6 @@ export component SectionGates {
         active-changed(active) => { Favorites.section-active-changed(active); }
     }
 
-    // My Library: one gate per tab, each tab having been a section with its own hook.
     SectionActiveGate {
         index: 3;
         tab-index: MyLibrary.tab-songs;
@@ -79,8 +78,7 @@ export component SectionGates {
         active-changed(active) => { RecentlyPlayed.section-active-changed(active); }
     }
 
-    // **One gate for all three tabs**: a per-tab gate makes a tab flip a section leave, handing
-    // back a directory answer paid for in a network round trip. No `if` around it: its tracker
+    // One gate for all three tabs, as `ui/radio/mod.rs` argues. No `if` around it: its tracker
     // reads `Nav`, which outlives a branch, so the switch gates the row and the router instead.
     SectionActiveGate {
         index: 10;

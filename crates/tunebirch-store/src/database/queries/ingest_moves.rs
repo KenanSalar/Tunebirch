@@ -65,8 +65,8 @@ fn keep_gone(
 /// make walk sequentially.
 const STAT_PAR_THRESHOLD: usize = 32;
 
-/// The subset of `paths` `exists()` answers for, a batch past [`STAT_PAR_THRESHOLD`] stat'ed on the
-/// scan pool.
+/// The subset of `paths` `exists()` answers for, a batch of [`STAT_PAR_THRESHOLD`] or more stat'ed
+/// on the scan pool.
 fn batch_existing(paths: Vec<String>, pool: &ScanPool) -> HashSet<String> {
     if paths.is_empty() {
         return HashSet::new();

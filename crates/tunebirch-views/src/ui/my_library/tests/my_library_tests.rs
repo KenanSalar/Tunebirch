@@ -9,6 +9,7 @@ use super::{NAV_MY_LIBRARY, fold_retired_nav_index};
 
 const GLOBAL: &str = include_str!("../../../../../tunebirch-ui/ui/globals/my-library.slint");
 const VIEW: &str = include_str!("../../../../../tunebirch-ui/ui/views/my-library-view.slint");
+const APP_WINDOW: &str = include_str!("../../../../../tunebirch-ui/ui/app-window.slint");
 const SECTION_GATES: &str =
     include_str!("../../../../../tunebirch-ui/ui/components/section-gates.slint");
 const SIDEBAR: &str = include_str!("../../../../../tunebirch-ui/ui/layout/sidebar.slint");
@@ -138,17 +139,27 @@ fn tab_count_matches_the_tabs_slint_declares() {
 /// library behind whichever tab is on screen.
 #[test]
 fn every_tab_carries_its_own_section_gate() {
+    assert_eq!(
+        tunebirch_testkit::code_tokens(APP_WINDOW)
+            .matches("SectionGates { mini-active: mini-switch.active; }")
+            .count(),
+        1,
+        "`app-window.slint` must mount `SectionGates` once, or no section hears its enter or its \
+         leave, and hand it `mini-switch.active`, or a section stays active under the miniplayer",
+    );
+
     let tabs = declared_tabs();
+    let gates = code(SECTION_GATES);
     for tab in &tabs {
         let mount = format!("tab-index: MyLibrary.tab-{tab};");
         assert_eq!(
-            SECTION_GATES.matches(&mount).count(),
+            gates.matches(&mount).count(),
             1,
             "`section-gates.slint` must mount exactly one `SectionActiveGate` for `tab-{tab}`",
         );
     }
     assert_eq!(
-        SECTION_GATES.matches("current-tab: MyLibrary.tab-idx;").count(),
+        gates.matches("current-tab: MyLibrary.tab-idx;").count(),
         tabs.len(),
         "every tab-scoped gate needs `current-tab` too — without it `tab-index` compares \
          against the gate's own `-1` default and the section never activates",
