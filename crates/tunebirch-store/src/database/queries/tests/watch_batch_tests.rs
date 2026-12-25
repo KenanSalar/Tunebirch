@@ -102,7 +102,7 @@ async fn a_rename_stores_the_mtime_it_is_handed() -> Result<(), AppError> {
                     tx,
                     &from,
                     &to,
-                    Some(&make_test_metadata("After")),
+                    Some(&make_test_metadata("Before")),
                     Some(SENTINEL_MTIME),
                     &mut Batch::default(),
                 )
@@ -140,7 +140,6 @@ async fn a_created_file_inside_a_library_folder_lands_as_a_row() -> Result<(), A
     Ok(())
 }
 
-/// A file moved or saved over a track's reaches the watcher as a create.
 #[tokio::test]
 async fn a_created_path_already_in_the_library_is_not_inserted_twice() -> Result<(), AppError> {
     let tmp = TempDir::new()?;

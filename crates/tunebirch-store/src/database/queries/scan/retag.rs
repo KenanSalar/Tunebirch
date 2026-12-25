@@ -6,7 +6,7 @@ use std::collections::HashMap;
 use rusqlite::Transaction;
 
 use super::{
-    NameCache, ResolvedIds, TrackFolder, prune_orphans, resolve_track_context,
+    NameCache, ResolvedIds, TrackFolder, prune_orphans, resolve_track_context, roll_up_covers,
     update_album_artwork_from_tracks, update_track_metadata,
 };
 use crate::database::queries::{album, loudness, playlist, track};
@@ -166,7 +166,7 @@ fn refresh_rows(
             if !remove_null_ids.is_empty() {
                 track::set_track_artwork(tx, &remove_null_ids, None)?;
             }
-            playlist::refresh_automatic_thumbnails(tx)?;
+            roll_up_covers(tx)?;
         }
         ArtworkEdit::Keep => {}
     }
@@ -179,7 +179,7 @@ fn refresh_rows(
     // re-homed by the re-extract, stranding its old parent and leaving the new one coverless until
     // the next scan or watcher batch that writes.
     if edit.moves_between_parents {
-        // The old album drops a cover only the moved track held, and a coverless new one takes it.
+        // Either album may now show a cover none of its tracks holds, or the new one none at all.
         update_album_artwork_from_tracks(tx)?;
         prune_orphans(tx)?;
     }
@@ -219,8 +219,8 @@ fn rows_on_record(
 }
 
 /// Overwrites every updated track's and album's cover with the one just cached, the roll-up keeping
-/// one any track still holds. Does nothing where the cache write failed: keeping the old cover beats
-/// nulling one that can't be re-pointed.
+/// one any track still holds. Does nothing where the cache write failed: keeping the old cover
+/// beats nulling one that can't be re-pointed.
 fn apply_replace_artwork(
     tx: &Transaction<'_>,
     updated_ids: &[i64],

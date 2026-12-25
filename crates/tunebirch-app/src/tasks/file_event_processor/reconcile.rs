@@ -18,8 +18,8 @@ use tunebirch_store::database::queries::scan::WatchedChange;
 
 use super::sheets::{self, SheetBatch};
 
-/// The paths whose tags the batch needs, each once, a cue sheet having none. A kept-out file is read
-/// too, for its exclusion to take the new hash, or for the track it was renamed onto.
+/// The paths whose tags the batch needs, each once, a cue sheet having none. A kept-out file is
+/// read too, for its exclusion to take the new hash, or for the track it was renamed onto.
 fn paths_to_extract(events: &[FileEvent]) -> Vec<PathBuf> {
     let mut seen = HashSet::with_capacity(events.len());
     let mut paths: Vec<PathBuf> = Vec::with_capacity(events.len());

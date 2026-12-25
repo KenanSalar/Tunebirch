@@ -70,7 +70,6 @@ async fn set_album_artwork_replaces_existing_cover() -> Result<(), AppError> {
         .read(|conn| sql::fetch_one(conn, "SELECT id FROM albums WHERE name = 'Album One'", ()))
         .await?;
 
-    // Give the album an existing cover — the roll-up refuses to touch this case.
     db.write(move |conn| {
         sql::execute(
             conn,

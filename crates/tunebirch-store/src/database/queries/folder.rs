@@ -1,6 +1,6 @@
 use rusqlite::{Connection, Transaction};
 
-use crate::database::queries::{playlist, scan};
+use crate::database::queries::scan;
 use crate::database::{DbPool, chunked_in_execute, chunked_in_statements, sql};
 use tunebirch_core::entities::folder;
 use tunebirch_core::error::AppError;
@@ -62,15 +62,14 @@ pub async fn get_folder_by_id(db: &DbPool, id: i64) -> Result<folder::Folder, Ap
 
 /// Deletes the folder, its tracks by cascade, and whatever those tracks leave behind.
 ///
-/// The prune and the thumbnail refresh share the delete's transaction because nothing else would
-/// run them: only a scan that changed something does, and an album left without tracks or a
-/// playlist still showing one of their covers keeps that cover referenced, so the artwork sweep
-/// never retires it.
+/// The prune and the cover roll-ups share the delete's transaction because the delete starts no
+/// scan to run them. An album or playlist still naming a deleted track's cover, an emptied album
+/// included, would keep that file from the artwork sweep.
 pub async fn delete_folder(db: &DbPool, id: i64) -> Result<(), AppError> {
     db.transaction(move |tx| {
         sql::execute(tx, "DELETE FROM folders WHERE id = ?", (id,))?;
         scan::prune_orphans(tx)?;
-        playlist::refresh_automatic_thumbnails(tx)
+        scan::roll_up_covers(tx)
     })
     .await
 }

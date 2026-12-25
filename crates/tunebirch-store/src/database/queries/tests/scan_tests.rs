@@ -340,7 +340,7 @@ async fn an_album_takes_the_cover_of_its_lowest_id_track_that_has_one() -> Resul
     Ok(())
 }
 
-/// A cover picked for one track is the album's too, and outlives any scan while that track holds it.
+/// A cover picked for one track is the album's too, and outlives a scan while that track holds it.
 #[tokio::test]
 async fn an_album_keeps_a_cover_one_of_its_tracks_still_holds() -> Result<(), AppError> {
     let db = DbPool::test_pool().await?;
