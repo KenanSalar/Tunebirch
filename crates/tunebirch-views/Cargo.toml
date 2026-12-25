@@ -4,10 +4,7 @@ version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
-# Not decoration: `ui::settings::about` reads `CARGO_PKG_REPOSITORY` for the link it
-# opens, and `ui::settings::updater_settings` reads `CARGO_PKG_VERSION` for the label.
-# A member inheriting neither ships an empty link and a version of "0.0.0", and only
-# *logs* about the first.
+# Read through `env!`, as the version is; the root's `[workspace.package]` says why it's inherited.
 repository.workspace = true
 description = "The Slint bridge: every view slice's wiring, the shared component library and the callbacks over both"
 publish = false

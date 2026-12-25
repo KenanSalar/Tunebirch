@@ -11,8 +11,6 @@ publish = false
 [lib]
 doctest = false
 
-# Neither `cpal` nor `reqwest`. The device is `tunebirch-playback`'s and the socket
-# `tunebirch-stream`'s, and `workspace_shape.rs` fails if any but a dev table declares one here.
 [dependencies]
 tunebirch-core = { path = "../tunebirch-core" }
 

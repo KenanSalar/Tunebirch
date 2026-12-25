@@ -11,8 +11,6 @@ publish = false
 [lib]
 doctest = false
 
-# No `reqwest`. The network is `tunebirch-stream`'s end of the chain, and `workspace_shape.rs` fails
-# if any but a dev table declares it.
 [dependencies]
 tunebirch-core = { path = "../tunebirch-core" }
 tunebirch-audio = { path = "../tunebirch-audio" }

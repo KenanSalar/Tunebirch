@@ -1,7 +1,8 @@
 //! One station's logo, off a third-party host, as bytes for the store.
 //!
 //! The guards are about the host being unknown: the scheme, the deadline and the byte cap.
-//! Whether the image is drawable is `media::image::logo_tile`'s. Nothing here logs a URL.
+//! Whether the image is drawable is `tunebirch_artwork::media::image::logo_tile`'s. The errors leave
+//! the URL out, a caller logging them.
 
 use std::time::Duration;
 
@@ -39,7 +40,7 @@ pub async fn fetch(
         .timeout(LOGO_REQUEST_TIMEOUT)
         .send()
         .await
-        .map_err(|e| AppError::network("Station logo download failed", e))?;
+        .map_err(|e| AppError::network("Station logo download failed", e.without_url()))?;
 
     let status = response.status();
     if !status.is_success() {
