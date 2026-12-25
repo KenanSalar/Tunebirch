@@ -1,4 +1,4 @@
-//! The `TrackListRow` fetches every track list renders from.
+//! The tracks directly in a directory, whether any sits under one, and the recently played.
 
 use std::path::{MAIN_SEPARATOR, MAIN_SEPARATOR_STR};
 use std::sync::LazyLock;

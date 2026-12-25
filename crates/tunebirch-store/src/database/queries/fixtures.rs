@@ -204,7 +204,7 @@ pub async fn setup_seeded_db() -> Result<DbPool, AppError> {
     Ok(db)
 }
 
-/// The scan-time natural key, a fixed order for the suites that index into a whole-table fetch.
+/// The scan-time natural key, a fixed order for the fixture fetches a suite indexes into.
 pub(crate) const TRACK_LIST_ORDER: &str = "sort_key COLLATE NOCASE ASC";
 
 static ALL_TRACK_LIST_ROWS: LazyLock<String> = LazyLock::new(|| {
@@ -214,7 +214,7 @@ static ALL_TRACK_LIST_ROWS: LazyLock<String> = LazyLock::new(|| {
     )
 });
 
-/// Every library track as a list row, where production fetches a list's rows by id.
+/// Every library track as a list row, a whole-table read no list in the app makes.
 pub async fn get_all_tracks_for_list(db: &DbPool) -> Result<Vec<TrackListRow>, AppError> {
     db.read(|conn| sql::fetch_all(conn, ALL_TRACK_LIST_ROWS.as_str(), ())).await
 }
