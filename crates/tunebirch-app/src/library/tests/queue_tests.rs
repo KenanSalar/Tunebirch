@@ -508,6 +508,20 @@ async fn the_station_over_the_queue_is_written_with_it() -> Result<(), AppError>
     Ok(())
 }
 
+/// The position is written first, so stopping at its failure would lose the queue as well.
+#[tokio::test]
+async fn a_position_that_cannot_be_saved_still_leaves_the_queue_written() -> Result<(), AppError> {
+    let (_tmp, paths, db, id) = one_track_library().await?;
+    let playback = persisted(vec![id], 0, None);
+    let snapshot = PlaybackSnapshot { track: Some((id, 42_000)), playback: playback.clone() };
+    db.close().await;
+
+    save_playback(&db, &paths, snapshot).await;
+
+    assert_eq!(load_persisted_playback(&paths), Some(playback));
+    Ok(())
+}
+
 // --- what a "Play Next" owes its input order ---
 
 /// "Play Next" on a multi-row selection has to land in the order the rows were listed, as one

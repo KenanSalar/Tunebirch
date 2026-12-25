@@ -667,3 +667,7 @@ mod tests;
 #[cfg(test)]
 #[path = "tests/stream_probe_tests.rs"]
 mod probe_tests;
+
+#[cfg(test)]
+#[path = "tests/station_failure_tests.rs"]
+mod failure_tests;

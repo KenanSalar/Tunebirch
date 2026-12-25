@@ -250,6 +250,39 @@ fn names_crate(code: &str, krate: &str) -> bool {
     })
 }
 
+/// One of these missed reports a used edge as unused.
+#[test]
+fn a_crate_named_at_the_head_of_a_path_is_used() {
+    let cases = [
+        ("imported", "alsa", "use alsa::Card;"),
+        ("inline", "alsa", "let card = alsa::Card::new(0);"),
+        ("inside brackets", "rusqlite", "fn read(row: &rusqlite::Row<'_>) {}"),
+        ("rooted", "rusqlite", "impl From<::rusqlite::Row<'_>> for Track {}"),
+        ("hyphenated", "opus-pure", "use opus_pure::Decoder;"),
+        ("after a module of its name", "alsa", "use super::alsa::Card; use alsa::Direction;"),
+    ];
+
+    for (case, krate, code) in cases {
+        assert!(names_crate(code, krate), "{case}: a use of {krate} went unseen");
+    }
+}
+
+/// One of these counted keeps an edge nothing uses, and the walk above still passes.
+#[test]
+fn a_name_that_only_looks_like_the_crate_is_no_use_of_it() {
+    let cases = [
+        ("a module beside us", "use super::alsa::Card;"),
+        ("a module from the root", "use crate::output::alsa::Card;"),
+        ("a longer name ending in it", "use our_alsa::Card;"),
+        ("a longer name starting with it", "use alsa_sys::snd_pcm_t;"),
+        ("a declaration", "mod alsa;"),
+    ];
+
+    for (case, code) in cases {
+        assert!(!names_crate(code, "alsa"), "{case}: read as the crate");
+    }
+}
+
 /// Whether the file at `path` serves only tests. A `fixtures.rs` sits beside the code it is for, so
 /// no `tests/` in its path says so.
 fn is_test_support(path: &str) -> bool {

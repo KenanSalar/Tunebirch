@@ -1893,6 +1893,22 @@ fn a_restart_puts_the_queue_back_under_the_station() -> Result<(), AppError> {
     Ok(())
 }
 
+/// The periodic save and the one at quit both write this, so a half it dropped would be lost to a
+/// crash and a clean exit alike.
+#[test]
+fn a_snapshot_holds_the_playing_track_its_position_and_the_queue() {
+    let mut state = playing_a_queue();
+    state.position_ms = 42_000;
+
+    let snapshot = state.playback_snapshot();
+
+    let queue = PersistableQueue { track_ids: vec![1, 2], current_index: 0 };
+    assert_eq!(
+        (snapshot.track, snapshot.playback),
+        (Some((1, 42_000)), PersistedPlayback { queue, station_id: None })
+    );
+}
+
 #[test]
 fn a_restart_after_the_playing_row_left_resumes_the_row_that_took_its_place() {
     let mut state = playing_a_queue();

@@ -68,3 +68,7 @@ fn lastfm_keys() -> Result<(&'static str, &'static str), LoginError> {
         LoginError::Unreachable(AppError::network_msg("this build has no Last.fm keys").into())
     })
 }
+
+#[cfg(test)]
+#[path = "tests/login_tests.rs"]
+mod tests;
