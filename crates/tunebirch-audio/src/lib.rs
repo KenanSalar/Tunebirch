@@ -3,8 +3,7 @@
 //! file's audio.
 //!
 //! A new source kind is a new `AudioSource` and nothing else: from here it can't reach the mixer,
-//! the state machine or a socket, none being in this crate's manifest. One read off the network is
-//! fed from `tunebirch-stream`, as [`player::source::prebuffer`] is.
+//! the state machine or a socket, none being in this crate's manifest.
 
 pub mod audio_match;
 pub mod loudness;

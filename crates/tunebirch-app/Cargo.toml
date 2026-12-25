@@ -19,7 +19,6 @@ tunebirch-net = { path = "../tunebirch-net" }
 tunebirch-platform = { path = "../tunebirch-platform" }
 # The loudness pass measures through it.
 tunebirch-audio = { path = "../tunebirch-audio" }
-# `library::playback` opens a station through it, and `library::radio::authoring` probes one.
 tunebirch-stream = { path = "../tunebirch-stream" }
 tunebirch-playback = { path = "../tunebirch-playback" }
 tunebirch-engine = { path = "../tunebirch-engine" }

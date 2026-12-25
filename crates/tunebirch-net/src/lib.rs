@@ -1,5 +1,4 @@
-//! The HTTP primitives every fetch shares, in `services::net`, the radio, lyrics and `AutoEq`
-//! clients built on them, and the artwork and logo fetchers.
+//! The HTTP primitives every fetch shares, and the clients and fetchers built on them.
 
 pub mod services {
     pub mod net;

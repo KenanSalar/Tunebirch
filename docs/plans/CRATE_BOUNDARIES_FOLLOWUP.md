@@ -341,6 +341,9 @@ Duplication collapsed on the way:
 - None of these logs a stream's URL. A refused or unreachable station did, on `main` as well, and it
   is fixed here: `reqwest`'s error leaves the URL out in `stream_source`'s client and in
   `tunebirch-net`'s `send`.
+- `StationUrl` keeps the URL out of what `stream-download` prints itself: its error when a mount that
+  stated a length ends short of it, which the app's own filter lets through, and its span from
+  `RUST_LOG=info` up. Run in the app under the default filter, `info` and `debug`.
 - Peak RSS of a release build, `/usr/bin/time -v`, the same as `main`'s.
 
 ## Phase 6: Tests

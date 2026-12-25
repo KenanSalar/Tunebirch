@@ -8,6 +8,7 @@
 //! its decoder through `stall_watch`. **Nothing here logs a stream URL**, which can carry a session
 //! token into a log tail users attach to public issues.
 
+use std::fmt;
 use std::num::NonZeroUsize;
 use std::sync::Arc;
 use std::time::Duration;
@@ -16,7 +17,9 @@ use icy_metadata::error::MetadataParseError;
 use icy_metadata::{IcyHeaders, IcyMetadata, IcyMetadataReader, RequestIcyMetadata};
 use reqwest::Url;
 use stream_download::StreamDownload;
-use stream_download::http::{Client as StreamClient, HttpStream, format_range_header_bytes};
+use stream_download::http::{
+    Client as StreamClient, HttpStream, HttpStreamError, format_range_header_bytes,
+};
 use stream_download::storage::bounded::BoundedStorageProvider;
 use stream_download::storage::memory::MemoryStorageProvider;
 use symphonia::core::codecs::audio::AudioCodecId;
@@ -91,7 +94,7 @@ type StreamReader =
 struct IcyClient(reqwest::Client);
 
 impl StreamClient for IcyClient {
-    type Url = Url;
+    type Url = StationUrl;
     type Headers = reqwest::header::HeaderMap;
     type Response = reqwest::Response;
     type Error = reqwest::Error;
@@ -102,11 +105,11 @@ impl StreamClient for IcyClient {
     }
 
     async fn get(&self, url: &Self::Url) -> Result<Self::Response, Self::Error> {
-        send_for_titles(self.0.get(url.clone())).await
+        send_for_titles(self.0.get(url.0.clone())).await
     }
 
-    /// Asked only by stream-download's reconnect and a seek, and a live mount gets neither. The
-    /// header stays so turning that reconnect on can't quietly cost a station its track names.
+    /// Asked only for the rest of a mount that stated a length and ended short of it. It asks for
+    /// titles too, the metadata reader still expecting their blocks.
     async fn get_range(
         &self,
         url: &Self::Url,
@@ -114,7 +117,17 @@ impl StreamClient for IcyClient {
         end: Option<u64>,
     ) -> Result<Self::Response, Self::Error> {
         let range = format_range_header_bytes(start, end);
-        send_for_titles(self.0.get(url.clone()).header(reqwest::header::RANGE, range)).await
+        send_for_titles(self.0.get(url.0.clone()).header(reqwest::header::RANGE, range)).await
+    }
+}
+
+/// A station's address as stream-download holds it. That crate prints it in a span and in its range
+/// errors, both of which can reach our log, so `Display` leaves the address out.
+struct StationUrl(Url);
+
+impl fmt::Display for StationUrl {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.write_str("a station")
     }
 }
 
@@ -310,9 +323,9 @@ async fn connect(
     url: &Url,
     shared: &Arc<StreamShared>,
 ) -> Result<Opened, AppError> {
-    let stream = HttpStream::<IcyClient>::new(IcyClient(client.clone()), url.clone())
+    let stream = HttpStream::new(IcyClient(client.clone()), StationUrl(url.clone()))
         .await
-        .map_err(|e| AppError::network("Could not open the station's stream", e))?;
+        .map_err(open_failure)?;
 
     let mime = stream.content_type().as_ref().map(|ct| format!("{}/{}", ct.r#type, ct.subtype));
     if mime.as_deref().is_some_and(is_playlist_content_type) {
@@ -356,6 +369,16 @@ async fn connect(
     }
 
     Ok(Opened::Audio(Box::new(OpenedStream { shape: decoder.shape(), decoder, facts })))
+}
+
+/// Hands on the error inside: `HttpStreamError` prints it but doesn't return it as its source, so
+/// the log would say that a station failed and not why.
+fn open_failure(error: HttpStreamError<IcyClient>) -> AppError {
+    let cause: Box<dyn std::error::Error + Send + Sync> = match error {
+        HttpStreamError::FetchFailure(request) => request.into(),
+        HttpStreamError::ResponseFailure(status) => status.into(),
+    };
+    AppError::network("Could not open the station's stream", cause)
 }
 
 /// Strips the ICY blocks out of `inner`, keeping `shared`'s title current.
