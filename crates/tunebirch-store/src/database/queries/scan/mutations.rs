@@ -377,11 +377,12 @@ pub(crate) fn update_cue_track(
     replace_track_joins(tx, track_id, meta, ids, names)
 }
 
-/// Gives each album missing a cover the artwork of its lowest-id track that has one.
+/// Gives each album whose cover none of its tracks holds, one with no cover included, the artwork
+/// of its lowest-id track that has one. Where no track has any, the album keeps what it shows.
 ///
-/// Driven from the albums, so the cost follows the albums still missing a cover, each one
-/// `idx_tracks_album_id` seek in `id` order. Not a window over `tracks`: `SQLite` scans a
-/// materialized CTE once per album written, and a first scan writes nearly every album.
+/// Driven from the albums, each an `idx_tracks_album_id` seek that ends at the first track holding
+/// its cover. Not a window over `tracks`: `SQLite` scans a materialized CTE once per album written,
+/// and a first scan writes nearly every album.
 pub(crate) fn update_album_artwork_from_tracks(tx: &Transaction<'_>) -> Result<(), AppError> {
     sql::execute(
         tx,
@@ -393,7 +394,10 @@ pub(crate) fn update_album_artwork_from_tracks(tx: &Transaction<'_>) -> Result<(
                       AND tracks.artwork_path != ''
                     ORDER BY tracks.id LIMIT 1) AS artwork_path
             FROM albums
-            WHERE albums.artwork_path IS NULL OR albums.artwork_path = ''
+            WHERE NOT EXISTS (SELECT 1 FROM tracks
+                              WHERE tracks.album_id = albums.id
+                                AND tracks.artwork_path = albums.artwork_path
+                                AND tracks.artwork_path != '')
         )
         UPDATE albums SET artwork_path = first_art.artwork_path
         FROM first_art
@@ -404,8 +408,8 @@ pub(crate) fn update_album_artwork_from_tracks(tx: &Transaction<'_>) -> Result<(
     Ok(())
 }
 
-/// Fills each album missing a cover from its tracks, then re-points each automatic playlist at
-/// its first track's cover.
+/// Settles each album's cover from its tracks, then re-points each automatic playlist at its first
+/// track's cover.
 ///
 /// One call for a pass that can change which cover a playlisted track holds: refreshing only the
 /// albums leaves a playlist naming a cover none of its tracks hold, which keeps the file

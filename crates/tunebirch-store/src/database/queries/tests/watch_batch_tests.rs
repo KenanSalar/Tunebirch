@@ -13,7 +13,9 @@ use std::path::Path;
 use tempfile::TempDir;
 
 use super::*;
-use crate::database::queries::fixtures::{insert_test_track, keep_out};
+use crate::database::queries::fixtures::{
+    execute, fetch_one, insert_tagged_track, insert_test_track, keep_out, set_test_artwork,
+};
 use crate::database::{queries, sql};
 use tunebirch_media::fixtures::make_test_metadata;
 
@@ -75,6 +77,36 @@ async fn rating_at(db: &DbPool, path: &Path) -> Result<i32, AppError> {
     .await
 }
 
+/// A track at `path` with [`bytes_of`] `title`, its rating standing for the history a row keeps.
+async fn seed_rated(db: &DbPool, path: &Path, title: &str, stars: i32) -> Result<(), AppError> {
+    let id = insert_test_track(db, &spelled(path), title, "Artist A", "Album One", "Rock").await?;
+    queries::track::set_rating(db, &[id], stars).await?;
+    Ok(())
+}
+
+fn bytes_of(title: &str) -> String {
+    make_test_metadata(title).file_hash
+}
+
+/// The rating and hash at `path`: whose history the row carries, and whose bytes.
+async fn row_at(db: &DbPool, path: &Path) -> Result<(i32, String), AppError> {
+    let path = spelled(path);
+    db.read(move |conn| {
+        sql::fetch_one(conn, "SELECT rating, file_hash FROM tracks WHERE file_path = ?", (path,))
+    })
+    .await
+}
+
+/// A rename that leaves [`bytes_of`] `title` at `to`.
+fn renamed(from: &Path, to: &Path, title: &str) -> WatchedChange {
+    WatchedChange::Renamed {
+        from: from.to_path_buf(),
+        to: to.to_path_buf(),
+        meta: Some(make_test_metadata(title)),
+        date_modified: None,
+    }
+}
+
 /// A batch whose one move candidate is the row `id`, last seen at `vanished`.
 fn batch_with_candidate(hash: &str, id: i64, vanished: &Path) -> Batch {
     let candidate = (id, vanished.to_string_lossy().into_owned());
@@ -102,7 +134,7 @@ async fn a_rename_stores_the_mtime_it_is_handed() -> Result<(), AppError> {
                     tx,
                     &from,
                     &to,
-                    Some(&make_test_metadata("After")),
+                    Some(&make_test_metadata("Before")),
                     Some(SENTINEL_MTIME),
                     &mut Batch::default(),
                 )
@@ -131,7 +163,7 @@ async fn a_created_file_inside_a_library_folder_lands_as_a_row() -> Result<(), A
     let changed = db
         .transaction({
             let path = path.clone();
-            move |tx| handle_created(tx, &path, &make_test_metadata("New"), &mut Batch::default())
+            move |tx| handle_written(tx, &path, &make_test_metadata("New"), &mut Batch::default())
         })
         .await?;
 
@@ -140,24 +172,69 @@ async fn a_created_file_inside_a_library_folder_lands_as_a_row() -> Result<(), A
     Ok(())
 }
 
-/// The watcher and the boot rescan both see a file that is already in the library, so the
-/// exists-by-path guard is the common case rather than an edge one.
+/// A file moved over a track's arrives as a create, and one saved through a temporary file as a
+/// rename from a name the library doesn't know.
 #[tokio::test]
-async fn a_created_path_already_in_the_library_is_not_inserted_twice() -> Result<(), AppError> {
+async fn a_file_moved_or_saved_over_a_track_is_read_into_its_row() -> Result<(), AppError> {
     let tmp = TempDir::new()?;
-    let (db, id) = seed_folder_with_track(tmp.path()).await?;
+    let song = tmp.path().join("song.mp3");
+    let moved = WatchedChange::Created { path: song.clone(), meta: make_test_metadata("New") };
+    let saved = renamed(&tmp.path().join("song.tmp"), &song, "New");
 
-    let path = tmp.path().join("from.mp3");
-    let changed = db
-        .transaction({
-            let path = path.clone();
-            move |tx| handle_created(tx, &path, &make_test_metadata("Again"), &mut Batch::default())
-        })
-        .await?;
+    for (arrival, change) in [("moved", moved), ("saved", saved)] {
+        let db = seed_folder(tmp.path()).await?;
+        seed_rated(&db, &song, "Old", 4).await?;
 
-    assert!(!changed, "a path already in the library is not a change");
-    assert_eq!(track_count(&db).await?, 1);
-    assert_eq!(track_id_at(&db, &path).await?, Some(id));
+        apply_watch_batch(&db, vec![change]).await?;
+
+        assert_eq!(row_at(&db, &song).await?, (4, bytes_of("New")), "{arrival}");
+    }
+    Ok(())
+}
+
+/// The read finds the cover beside the file, which a write would put in the picked one's place.
+#[tokio::test]
+async fn a_file_whose_bytes_the_row_holds_keeps_its_picked_cover() -> Result<(), AppError> {
+    let tmp = TempDir::new()?;
+    let (path, to) = (tmp.path().join("from.mp3"), tmp.path().join("to.mp3"));
+    let mut meta = make_test_metadata("Before");
+    meta.artwork_path = Some("/art/beside.jpg".to_owned());
+    let reports = [
+        ("created", WatchedChange::Created { path: path.clone(), meta: meta.clone() }),
+        ("modified", WatchedChange::Modified { path: path.clone(), meta: meta.clone() }),
+        (
+            "renamed",
+            WatchedChange::Renamed { from: path, to, meta: Some(meta), date_modified: None },
+        ),
+    ];
+
+    for (report, change) in reports {
+        let (db, id) = seed_folder_with_track(tmp.path()).await?;
+        set_test_artwork(&db, id, "/art/picked.jpg").await?;
+
+        apply_watch_batch(&db, vec![change]).await?;
+
+        let cover: Option<String> = fetch_one(&db, "SELECT artwork_path FROM tracks").await?;
+        assert_eq!(cover.as_deref(), Some("/art/picked.jpg"), "{report}");
+    }
+    Ok(())
+}
+
+/// The album has a cover column of its own, which no write to its tracks reaches.
+#[tokio::test]
+async fn a_track_rewritten_with_a_new_cover_hands_it_to_its_album() -> Result<(), AppError> {
+    let tmp = TempDir::new()?;
+    let db = seed_folder(tmp.path()).await?;
+    let song = tmp.path().join("song.mp3");
+    insert_tagged_track(&db, &spelled(&song), &make_test_metadata("Before")).await?;
+    execute(&db, "UPDATE albums SET artwork_path = '/art/old.jpg'").await?;
+    let mut rewritten = make_test_metadata("After");
+    rewritten.artwork_path = Some("/art/new.jpg".to_owned());
+
+    apply_watch_batch(&db, vec![WatchedChange::Modified { path: song, meta: rewritten }]).await?;
+
+    let shown: Option<String> = fetch_one(&db, "SELECT artwork_path FROM albums").await?;
+    assert_eq!(shown.as_deref(), Some("/art/new.jpg"));
     Ok(())
 }
 
@@ -169,7 +246,7 @@ async fn a_created_file_outside_every_library_folder_is_skipped() -> Result<(), 
     let outside = tmp.path().join("elsewhere.mp3");
     let changed = db
         .transaction(move |tx| {
-            handle_created(tx, &outside, &make_test_metadata("Stray"), &mut Batch::default())
+            handle_written(tx, &outside, &make_test_metadata("Stray"), &mut Batch::default())
         })
         .await?;
 
@@ -196,8 +273,8 @@ async fn a_created_file_matching_a_vanished_row_repoints_it_once() -> Result<(),
         .transaction({
             let moved = moved.clone();
             move |tx| {
-                let repointed = handle_created(tx, &moved, &meta, &mut batch)?;
-                let inserted = handle_created(tx, &twin, &meta, &mut batch)?;
+                let repointed = handle_written(tx, &moved, &meta, &mut batch)?;
+                let inserted = handle_written(tx, &twin, &meta, &mut batch)?;
                 Ok((repointed, inserted, batch))
             }
         })
@@ -234,8 +311,8 @@ async fn each_twin_in_a_batch_takes_the_row_with_its_name() -> Result<(), AppErr
     db.transaction({
         let (new_a, new_b) = (new_a.clone(), new_b.clone());
         move |tx| {
-            handle_created(tx, &new_b, &meta, &mut batch)?;
-            handle_created(tx, &new_a, &meta, &mut batch)
+            handle_written(tx, &new_b, &meta, &mut batch)?;
+            handle_written(tx, &new_a, &meta, &mut batch)
         }
     })
     .await?;
@@ -264,9 +341,9 @@ async fn a_move_out_of_the_watched_tree_leaves_the_candidate_alone() -> Result<(
         .transaction({
             let inside = inside.clone();
             move |tx| {
-                let refused = handle_created(tx, &outside, &meta, &mut batch)?;
+                let refused = handle_written(tx, &outside, &meta, &mut batch)?;
                 let still_a_candidate = batch.moved.tracks.contains_key(&meta.file_hash);
-                let repointed = handle_created(tx, &inside, &meta, &mut batch)?;
+                let repointed = handle_written(tx, &inside, &meta, &mut batch)?;
                 Ok((refused, still_a_candidate, repointed))
             }
         })
@@ -379,7 +456,7 @@ async fn a_modify_rewrites_the_hash_in_place() -> Result<(), AppError> {
     let changed = db
         .transaction({
             let retagged = retagged.clone();
-            move |tx| handle_modified(tx, &from, &retagged, &mut Batch::default())
+            move |tx| handle_written(tx, &from, &retagged, &mut Batch::default())
         })
         .await?;
 
@@ -389,23 +466,115 @@ async fn a_modify_rewrites_the_hash_in_place() -> Result<(), AppError> {
     Ok(())
 }
 
-/// The watcher can report a write to a file that was never scanned, so `handle_modified` owes
-/// the same answer `handle_created` would have given.
+/// The watcher can report a write to a file that was never scanned, so a modify owes the same
+/// answer a create would have given.
 #[tokio::test]
 async fn a_modify_of_a_path_the_library_does_not_know_inserts_it() -> Result<(), AppError> {
     let tmp = TempDir::new()?;
     let db = seed_folder(tmp.path()).await?;
-
     let path = tmp.path().join("unscanned.mp3");
-    let changed = db
-        .transaction({
-            let path = path.clone();
-            move |tx| handle_modified(tx, &path, &make_test_metadata("Late"), &mut Batch::default())
-        })
-        .await?;
+    let modified = WatchedChange::Modified { path: path.clone(), meta: make_test_metadata("Late") };
 
-    assert!(changed);
+    apply_watch_batch(&db, vec![modified]).await?;
+
     assert!(track_id_at(&db, &path).await?.is_some());
+    Ok(())
+}
+
+/// Dedup reports the two as one rename, so a re-point alone would leave the old tags.
+#[tokio::test]
+async fn a_track_edited_and_renamed_in_one_go_takes_its_new_tags() -> Result<(), AppError> {
+    let tmp = TempDir::new()?;
+    let db = seed_folder(tmp.path()).await?;
+    let (from, to) = (tmp.path().join("from.mp3"), tmp.path().join("to.mp3"));
+    seed_rated(&db, &from, "Before", 4).await?;
+
+    apply_watch_batch(&db, vec![renamed(&from, &to, "After")]).await?;
+
+    assert_eq!(row_at(&db, &to).await?, (4, bytes_of("After")));
+    Ok(())
+}
+
+/// A twin's row already holds the bytes landing on it, yet the row at the old name has to go.
+#[tokio::test]
+async fn a_track_renamed_over_another_leaves_one_row_with_that_ones_history() -> Result<(), AppError>
+{
+    let tmp = TempDir::new()?;
+    let (from, to) = (tmp.path().join("from.mp3"), tmp.path().join("to.mp3"));
+
+    for (replaced, title) in [("another song", "Other"), ("its twin", "Moved")] {
+        let db = seed_folder(tmp.path()).await?;
+        seed_rated(&db, &from, "Moved", 2).await?;
+        seed_rated(&db, &to, title, 5).await?;
+
+        apply_watch_batch(&db, vec![renamed(&from, &to, "Moved")]).await?;
+
+        assert_eq!(row_at(&db, &to).await?, (5, bytes_of("Moved")), "{replaced}");
+        assert_eq!(track_id_at(&db, &from).await?, None, "{replaced}");
+    }
+    Ok(())
+}
+
+/// In the worst order dedup can emit: all but the last land on a row that has yet to move.
+#[tokio::test]
+async fn renumbered_tracks_each_keep_their_history() -> Result<(), AppError> {
+    let tmp = TempDir::new()?;
+    let db = seed_folder(tmp.path()).await?;
+    let [one, two, three, four] =
+        ["1.mp3", "2.mp3", "3.mp3", "4.mp3"].map(|name| tmp.path().join(name));
+    seed_rated(&db, &one, "One", 1).await?;
+    seed_rated(&db, &two, "Two", 2).await?;
+    seed_rated(&db, &three, "Three", 3).await?;
+    let renumbered = vec![
+        renamed(&one, &two, "One"),
+        renamed(&two, &three, "Two"),
+        renamed(&three, &four, "Three"),
+    ];
+
+    apply_watch_batch(&db, renumbered).await?;
+
+    let ratings =
+        (rating_at(&db, &two).await?, rating_at(&db, &three).await?, rating_at(&db, &four).await?);
+    assert_eq!(ratings, (1, 2, 3), "(2.mp3, 3.mp3, 4.mp3)");
+    Ok(())
+}
+
+/// Written first, the new file would land on the row the rename has yet to carry away.
+#[tokio::test]
+async fn a_file_saved_where_a_renamed_track_was_gets_its_own_row() -> Result<(), AppError> {
+    let tmp = TempDir::new()?;
+    let db = seed_folder(tmp.path()).await?;
+    let (song, backup) = (tmp.path().join("song.mp3"), tmp.path().join("backup.mp3"));
+    seed_rated(&db, &song, "Old", 4).await?;
+    let saved = WatchedChange::Created { path: song.clone(), meta: make_test_metadata("New") };
+
+    apply_watch_batch(&db, vec![saved, renamed(&song, &backup, "Old")]).await?;
+
+    assert_eq!(row_at(&db, &backup).await?, (4, bytes_of("Old")));
+    assert_eq!(row_at(&db, &song).await?, (0, bytes_of("New")));
+    Ok(())
+}
+
+/// Every path holds a file again, so no order of renames is right and no row moves.
+#[tokio::test]
+async fn tracks_trading_names_keep_their_rows_and_take_what_is_there() -> Result<(), AppError> {
+    let tmp = TempDir::new()?;
+    let db = seed_folder(tmp.path()).await?;
+    let [one, two, three] = ["1.mp3", "2.mp3", "3.mp3"].map(|name| tmp.path().join(name));
+    seed_rated(&db, &one, "One", 1).await?;
+    seed_rated(&db, &two, "Two", 2).await?;
+    seed_rated(&db, &three, "Three", 3).await?;
+    let traded = vec![
+        renamed(&one, &two, "One"),
+        renamed(&two, &three, "Two"),
+        renamed(&three, &one, "Three"),
+    ];
+
+    apply_watch_batch(&db, traded).await?;
+
+    assert_eq!(row_at(&db, &one).await?, (1, bytes_of("Three")));
+    assert_eq!(row_at(&db, &two).await?, (2, bytes_of("One")));
+    assert_eq!(row_at(&db, &three).await?, (3, bytes_of("Two")));
     Ok(())
 }
 
@@ -551,6 +720,22 @@ async fn a_kept_out_file_renamed_onto_a_tracks_path_is_lifted() -> Result<(), Ap
     apply_watch_batch(&db, vec![renamed]).await?;
 
     assert_eq!(kept_out_paths(&db).await?, [] as [String; 0]);
+    Ok(())
+}
+
+#[tokio::test]
+async fn a_track_and_a_kept_out_file_swapping_names_each_stay_at_their_path() -> Result<(), AppError>
+{
+    let tmp = TempDir::new()?;
+    let (db, spare) = seed_kept_out(tmp.path()).await?;
+    let song = tmp.path().join("song.mp3");
+    seed_rated(&db, &song, "Song", 4).await?;
+    let swapped = vec![renamed(&song, &spare, "Song"), renamed(&spare, &song, "Spare")];
+
+    apply_watch_batch(&db, swapped).await?;
+
+    assert_eq!(row_at(&db, &song).await?, (4, bytes_of("Spare")));
+    assert_eq!(kept_out_paths(&db).await?, [spelled(&spare)]);
     Ok(())
 }
 

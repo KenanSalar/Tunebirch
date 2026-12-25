@@ -3,7 +3,8 @@
 //! Metadata comes in already extracted: the tag reads and the rename's fallback `stat` happen
 //! before the batch reaches here, so nothing in the transaction touches a file.
 
-use std::collections::HashSet;
+use std::collections::{HashMap, HashSet};
+use std::iter;
 use std::path::{Path, PathBuf};
 
 use rusqlite::Transaction;
@@ -13,7 +14,7 @@ use super::{
     MoveCandidates, NameCache, SheetWriter, TrackFolder, delete_track_by_path,
     embedded_images_among, file_name_of, find_folder_for_path, insert_track, prune_orphans,
     release_embedded, resolve_track_context, roll_up_covers, track_exists_by_path,
-    update_track_location, update_track_metadata,
+    track_holds_bytes, update_track_location, update_track_metadata,
 };
 use crate::database::queries::ingest;
 use crate::database::queries::{excluded_files, stats};
@@ -37,13 +38,12 @@ pub enum WatchedChange {
     Renamed {
         from: PathBuf,
         to: PathBuf,
-        /// `None` where `to` could not be read, or vanished before the batch was extracted.
+        /// `None` where `to` could not be read, vanished first, or its read went to a sheet's job.
         meta: Option<ExtractedMetadata>,
         /// The mtime a re-pointed row stores, `meta`'s wherever there is one.
-        /// `update_track_location` writes the mtime but not the size or hash, so a fresher `stat`
-        /// would sit beside the previous scan's size, and a size-preserving tag edit would read as
-        /// current to `scanner::file_is_current` from then on. An older mtime only fails toward a
-        /// re-parse.
+        /// `update_track_location` writes the mtime but not the size or hash, so a `stat` fresher
+        /// than the read would let a size-preserving tag edit between them read as current to
+        /// `scanner::file_is_current`. An older mtime only fails toward a re-parse.
         date_modified: Option<String>,
     },
     Removed {
@@ -80,30 +80,69 @@ struct Batch {
 /// the `Created` needs and land the move as a fresh insert without the user's rating, play count
 /// and favourite. Dedup emits from a `HashMap`, so the sort is what decides; stable, so nothing
 /// else moves.
-pub async fn apply_watch_batch(
-    db: &DbPool,
-    mut changes: Vec<WatchedChange>,
-) -> Result<(), AppError> {
+pub async fn apply_watch_batch(db: &DbPool, changes: Vec<WatchedChange>) -> Result<(), AppError> {
+    let renames = renames_among(&changes);
+    let mut changes: Vec<WatchedChange> =
+        changes.into_iter().filter_map(|change| settle_cycle(change, &renames)).collect();
+    changes.sort_by_cached_key(|change| apply_order(change, &renames));
+
     let mut batch = Batch {
         moved: moved_candidates(db, &changes).await,
         names: NameCache::for_chunk(changes.len()),
     };
-    changes.sort_by_key(apply_order);
     db.transaction(move |tx| apply_changes(tx, &changes, &mut batch)).await
 }
 
-/// The sheets apply after the other changes, so a renamed image's rows sit at its new path for its
-/// sheet to update, and before the deletes, so a moved image's rows are still there to take. A
-/// removed sheet goes last, once a removed image's rows no longer name it.
-fn apply_order(change: &WatchedChange) -> u8 {
+/// Where each renamed file went, by the path it left.
+fn renames_among(changes: &[WatchedChange]) -> HashMap<PathBuf, PathBuf> {
+    changes
+        .iter()
+        .filter_map(|change| match change {
+            WatchedChange::Renamed { from, to, .. } => Some((from.clone(), to.clone())),
+            _ => None,
+        })
+        .collect()
+}
+
+/// Turns a rename in a cycle, as where two files swap names, into a write: each path holds a file
+/// again, so its row or exclusion stays and takes what is there now. One with no read here is left
+/// to the sheet's job that took it, or to the next scan.
+fn settle_cycle(
+    change: WatchedChange,
+    renames: &HashMap<PathBuf, PathBuf>,
+) -> Option<WatchedChange> {
     match change {
-        WatchedChange::Created { .. }
-        | WatchedChange::Modified { .. }
-        | WatchedChange::Renamed { .. } => 0,
-        WatchedChange::Sheets { .. } => 1,
-        WatchedChange::Removed { path, .. } if is_sheet_file(path) => 3,
-        WatchedChange::Removed { .. } => 2,
+        WatchedChange::Renamed { from, to, meta, .. }
+            if names_ahead(&to, renames).any(|name| *name == from) =>
+        {
+            meta.map(|meta| WatchedChange::Modified { path: to, meta })
+        }
+        change => Some(change),
     }
+}
+
+/// The renames go first, each behind the one freeing the path it lands on, so no file is written
+/// onto a row that has yet to move. The sheets apply after the other changes, so a renamed image's
+/// rows sit at its new path for its sheet to update, and before the deletes, so a moved image's
+/// rows are still there to take. A removed sheet goes last, once a removed image's rows no longer
+/// name it.
+fn apply_order(change: &WatchedChange, renames: &HashMap<PathBuf, PathBuf>) -> (u8, usize) {
+    match change {
+        WatchedChange::Renamed { to, .. } => (0, names_ahead(to, renames).count()),
+        WatchedChange::Created { .. } | WatchedChange::Modified { .. } => (1, 0),
+        WatchedChange::Sheets { .. } => (2, 0),
+        WatchedChange::Removed { path, .. } if is_sheet_file(path) => (4, 0),
+        WatchedChange::Removed { .. } => (3, 0),
+    }
+}
+
+/// The names the renames ahead of a file landing on `to` go to, nearest first. The cap ends the
+/// walk where they go round in a cycle.
+fn names_ahead<'a>(
+    to: &Path,
+    renames: &'a HashMap<PathBuf, PathBuf>,
+) -> impl Iterator<Item = &'a PathBuf> {
+    iter::successors(renames.get(to), |name| renames.get(*name)).take(renames.len())
 }
 
 fn apply_changes(
@@ -151,12 +190,13 @@ fn apply_change(
     batch: &mut Batch,
 ) -> Result<bool, AppError> {
     match change {
-        WatchedChange::Created { path, meta } => handle_created(tx, path, meta, batch),
+        WatchedChange::Created { path, meta } | WatchedChange::Modified { path, meta } => {
+            write_if_changed(tx, path, meta, batch)
+        }
         WatchedChange::Removed { path, .. } => handle_removed(tx, path),
         WatchedChange::Renamed { from, to, meta, date_modified } => {
             handle_renamed(tx, from, to, meta.as_ref(), date_modified.as_deref(), batch)
         }
-        WatchedChange::Modified { path, meta } => handle_modified(tx, path, meta, batch),
         WatchedChange::Sheets { cue, images } => handle_sheets(tx, cue, images, batch),
     }
 }
@@ -247,9 +287,24 @@ async fn read_candidates(
     .await
 }
 
-/// Whether a row was written, by an insert or a re-point. A path already holding rows, a split
-/// image's included, writes none beside them.
-fn handle_created(
+/// Whether a row was written. Bytes the row at `path` already holds write nothing, as where a scan
+/// got there first or `SelfWrites` missed a save of ours: read again, that save would trade a cover
+/// picked in Edit Tags for the one beside the file.
+fn write_if_changed(
+    tx: &Transaction<'_>,
+    path: &Path,
+    meta: &ExtractedMetadata,
+    batch: &mut Batch,
+) -> Result<bool, AppError> {
+    if track_holds_bytes(tx, &path.to_string_lossy(), &meta.file_hash)? {
+        return Ok(false);
+    }
+    handle_written(tx, path, meta, batch)
+}
+
+/// Whether a row was written: the one already at `path`, a file moved or saved over a track's
+/// arriving as a create, or a new one.
+fn handle_written(
     tx: &Transaction<'_>,
     path: &Path,
     meta: &ExtractedMetadata,
@@ -258,10 +313,22 @@ fn handle_created(
     if let Some(wrote) = handle_embedded(tx, path, meta, batch)? {
         return Ok(wrote);
     }
-    if track_exists_by_path(tx, &path.to_string_lossy())? {
-        return Ok(false);
+    let path_str = path.to_string_lossy().into_owned();
+
+    if !track_exists_by_path(tx, &path_str)? {
+        return create_track(tx, path, meta, batch);
     }
-    create_track(tx, path, meta, batch)
+
+    let Some(folder) = library_folder(tx, path, &path_str, "Modified")? else {
+        return Ok(false);
+    };
+    let ids = resolve_track_context(tx, folder, meta, &mut batch.names)?;
+
+    let updated = update_track_metadata(tx, &path_str, meta, &ids, &mut batch.names)?;
+    if updated {
+        log::info!("Updated metadata for: {path_str}");
+    }
+    Ok(updated)
 }
 
 /// Writes a file whose rows the sheet inside it decides: the tracks it carves, or the whole-file
@@ -327,8 +394,8 @@ fn in_unit(
     Ok(wrote)
 }
 
-/// [`handle_created`] past its guard, for a new file or an image its sheet gives back. A kept-out
-/// file writes no row: it is restamped, or its exclusion follows it where it moved.
+/// Whether a row was written, for a new file or an image its sheet gives back. A kept-out file
+/// writes none: it is restamped, or its exclusion follows it where it moved.
 fn create_track(
     tx: &Transaction<'_>,
     path: &Path,
@@ -435,6 +502,11 @@ fn handle_renamed(
     let to_str = to.to_string_lossy().into_owned();
 
     if track_exists_by_path(tx, &from_str)? {
+        if let Some(meta) = meta
+            && track_exists_by_path(tx, &to_str)?
+        {
+            return replace_track(tx, from, to, meta, batch);
+        }
         let Some(folder) = library_folder(tx, to, &to_str, "Renamed")? else {
             return Ok(false);
         };
@@ -446,17 +518,39 @@ fn handle_renamed(
         // The row's file now sits where the kept-out one did.
         excluded_files::lift_on(tx, &[to_str.as_str()])?;
         log::info!("Renamed track: {from_str} -> {to_str}");
+        // Dedup keeps only the rename of a file edited and renamed in one go, so its new bytes are
+        // written here.
+        if let Some(meta) = meta {
+            write_if_changed(tx, to, meta, batch)?;
+        }
         return Ok(true);
     }
     if let Some(exclusion_id) = excluded_files::id_at_on(tx, &from_str)? {
         carry_kept_out(tx, exclusion_id, &from_str, &to_str)?;
-        return Ok(false);
     }
     if let Some(meta) = meta {
-        return handle_created(tx, to, meta, batch);
+        return write_if_changed(tx, to, meta, batch);
     }
 
     Ok(false)
+}
+
+/// Whether a row was written, for a track's file renamed onto another track's. The row at `to`
+/// keeps its history and takes what the file now holds, and the one at `from` goes, as a scan
+/// settles it. One that can't be written leaves both to that scan.
+fn replace_track(
+    tx: &Transaction<'_>,
+    from: &Path,
+    to: &Path,
+    meta: &ExtractedMetadata,
+    batch: &mut Batch,
+) -> Result<bool, AppError> {
+    if !handle_written(tx, to, meta, batch)? {
+        return Ok(false);
+    }
+    delete_track_by_path(tx, &from.to_string_lossy())?;
+    log::info!("Replaced track: {} -> {}", from.display(), to.display());
+    Ok(true)
 }
 
 /// Carries a kept-out file's exclusion to where it was renamed or moved. It lifts instead where the
@@ -480,34 +574,6 @@ fn carry_kept_out(
         }
     }
     Ok(())
-}
-
-/// Whether a row was written.
-fn handle_modified(
-    tx: &Transaction<'_>,
-    path: &Path,
-    meta: &ExtractedMetadata,
-    batch: &mut Batch,
-) -> Result<bool, AppError> {
-    if let Some(wrote) = handle_embedded(tx, path, meta, batch)? {
-        return Ok(wrote);
-    }
-    let path_str = path.to_string_lossy().into_owned();
-
-    if !track_exists_by_path(tx, &path_str)? {
-        return create_track(tx, path, meta, batch);
-    }
-
-    let Some(folder) = library_folder(tx, path, &path_str, "Modified")? else {
-        return Ok(false);
-    };
-    let ids = resolve_track_context(tx, folder, meta, &mut batch.names)?;
-
-    let updated = update_track_metadata(tx, &path_str, meta, &ids, &mut batch.names)?;
-    if updated {
-        log::info!("Updated metadata for: {path_str}");
-    }
-    Ok(updated)
 }
 
 /// Whether a row was written. Each job is a unit of its own, so a sheet failing leaves nothing

@@ -69,8 +69,8 @@ async fn a_reference_to_a_file_still_in_the_store_is_left_alone() -> Result<(), 
     Ok(())
 }
 
-/// Every refill fills an empty column and leaves a set one alone, and the scan's size and mtime
-/// gate never re-reads an unchanged track, so only clearing the row lets a scan put it back.
+/// No refill replaces a cover a track still holds, and the scan's size and mtime gate never
+/// re-reads an unchanged track, so only clearing the row lets a scan put it back.
 #[tokio::test]
 async fn a_reference_to_a_file_gone_from_every_store_is_cleared() -> Result<(), AppError> {
     let library = Library::new().await?;

@@ -219,8 +219,8 @@ async fn forget(db: &DbPool, missing: &str) -> Result<(), AppError> {
     Ok(())
 }
 
-/// Every refill fills an empty column and leaves a set one alone, so a column left naming the
-/// gone file is one no scan ever repairs.
+/// A refill keeps a cover a track holds and leaves a set artist image alone, so a column left
+/// naming the gone file can outlast every scan.
 #[tokio::test]
 async fn forgetting_a_path_clears_every_library_column_naming_it() -> Result<(), AppError> {
     let db = setup_seeded_db().await?;

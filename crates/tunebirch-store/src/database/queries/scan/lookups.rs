@@ -22,6 +22,20 @@ pub(crate) fn track_exists_by_path(
     Ok(exists.is_some())
 }
 
+/// Whether the rows at `file_path` were read from the bytes `file_hash` names, a sheet's tracks
+/// carrying their image's hash.
+pub(crate) fn track_holds_bytes(
+    tx: &Transaction<'_>,
+    file_path: &str,
+    file_hash: &str,
+) -> Result<bool, AppError> {
+    sql::fetch_one(
+        tx,
+        "SELECT EXISTS (SELECT 1 FROM tracks WHERE file_path = ? AND file_hash = ?)",
+        (file_path, file_hash),
+    )
+}
+
 /// The library folder holding `file_path`, by longest prefix, or `None` outside every one. An
 /// import's folder is passed by, so a file below a directory something was once imported from is
 /// filed under its library folder rather than with that import.

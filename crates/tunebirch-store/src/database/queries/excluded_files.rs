@@ -101,16 +101,7 @@ pub async fn paths(db: &DbPool) -> Result<Vec<String>, AppError> {
     db.read(|conn| sql::fetch_all(conn, "SELECT path FROM excluded_files ORDER BY path", ())).await
 }
 
-/// The kept-out paths among `paths`, off the read pool.
-pub async fn among(db: &DbPool, paths: Vec<String>) -> Result<HashSet<String>, AppError> {
-    db.read(move |conn| {
-        let paths: Vec<&str> = paths.iter().map(String::as_str).collect();
-        among_on(conn, &paths)
-    })
-    .await
-}
-
-/// [`among`] on a connection the caller holds, inside the transaction that would insert them.
+/// The kept-out paths among `paths`, read inside the transaction that would insert them.
 pub(crate) fn among_on(conn: &Connection, paths: &[&str]) -> Result<HashSet<String>, AppError> {
     let rows: Vec<String> = chunked_in_query(conn, paths, |placeholders| {
         format!("SELECT path FROM excluded_files WHERE path IN ({placeholders})")

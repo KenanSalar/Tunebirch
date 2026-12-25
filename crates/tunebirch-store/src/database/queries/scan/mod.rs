@@ -20,7 +20,7 @@ mod watch_batch;
 
 pub(crate) use cue_units::{CueWrites, SheetWriter, embedded_images_among, release_embedded};
 pub use finish::{Unwalked, commit_scan, purge_unwalked};
-pub(crate) use lookups::{find_folder_for_path, track_exists_by_path};
+pub(crate) use lookups::{find_folder_for_path, track_exists_by_path, track_holds_bytes};
 pub use lookups::{fold_folder_sheets, fold_folder_tracks, sheet_claims, sheets_around};
 pub(crate) use moves::MoveCandidates;
 pub use mutations::{CuePlacement, INSERT_CHUNK_ROWS, NewTrackRow};

@@ -3,7 +3,7 @@
 //! [`queries::scan::apply_watch_batch`].
 
 use std::collections::{HashMap, HashSet};
-use std::path::{Path, PathBuf};
+use std::path::PathBuf;
 
 use tunebirch_artwork::media::image::artwork::CoverCache;
 use tunebirch_core::config::Paths;
@@ -18,17 +18,16 @@ use tunebirch_store::database::queries::scan::WatchedChange;
 
 use super::sheets::{self, SheetBatch};
 
-/// The paths whose tags the batch needs, each once, a cue sheet having none. A kept-out file written
-/// to is read too, for its exclusion to take the new hash; one renamed away needs no read, its
-/// exclusion following the name.
-fn paths_to_extract(events: &[FileEvent], kept_out_renamed: &HashSet<String>) -> Vec<PathBuf> {
-    let is_kept_out = |path: &Path| kept_out_renamed.contains(path.to_string_lossy().as_ref());
+/// The paths whose tags the batch needs, each once, a cue sheet having none. A kept-out file is
+/// read too, for its exclusion to take the new hash, or for the track it was renamed onto.
+fn paths_to_extract(events: &[FileEvent]) -> Vec<PathBuf> {
     let mut seen = HashSet::with_capacity(events.len());
     let mut paths: Vec<PathBuf> = Vec::with_capacity(events.len());
     for event in events {
         let wanted = match event {
-            FileEvent::Created(path) | FileEvent::Modified(path) => Some(path),
-            FileEvent::Renamed { from, to } => (!is_kept_out(from)).then_some(to),
+            FileEvent::Created(path)
+            | FileEvent::Modified(path)
+            | FileEvent::Renamed { to: path, .. } => Some(path),
             FileEvent::Removed(_) => None,
             // The caller reconciles on these, or has dropped a gone path holding no tracks.
             FileEvent::RescanNeeded | FileEvent::DirectoryRenamed | FileEvent::DirectoryGone(_) => {
@@ -44,22 +43,6 @@ fn paths_to_extract(events: &[FileEvent], kept_out_renamed: &HashSet<String>) ->
         }
     }
     paths
-}
-
-/// The kept-out paths the batch renames away, so the parse of their new names can be skipped. A
-/// failed read only costs that saving: the write transaction asks again before it inserts anything.
-async fn kept_out_renamed(db: &DbPool, events: &[FileEvent]) -> HashSet<String> {
-    let paths: Vec<String> = events
-        .iter()
-        .filter_map(|event| match event {
-            FileEvent::Renamed { from, .. } => Some(from.to_string_lossy().into_owned()),
-            _ => None,
-        })
-        .collect();
-    queries::excluded_files::among(db, paths).await.unwrap_or_else(|e| {
-        log::warn!("Kept-out check skipped for this batch: {}", describe(&e));
-        HashSet::new()
-    })
 }
 
 /// Outside any transaction, so the write lock isn't held across the I/O.
@@ -117,9 +100,8 @@ pub(super) async fn process_batch(
     cover_cache: &CoverCache,
     events: Vec<FileEvent>,
 ) -> AppResult<()> {
-    let kept_out_renamed = kept_out_renamed(db, &events).await;
     let SheetBatch { events, cue } = sheets::settle(db, events).await;
-    let mut to_extract = paths_to_extract(&events, &kept_out_renamed);
+    let mut to_extract = paths_to_extract(&events);
     to_extract.extend(cue.images());
     to_extract.sort_unstable();
     to_extract.dedup();

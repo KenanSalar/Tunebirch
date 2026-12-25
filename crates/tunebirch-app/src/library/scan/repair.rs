@@ -1,7 +1,6 @@
 //! What a scan does first: clear every reference to cover art whose stored file is gone, the
-//! inverse of `tasks::artwork_sweep`. Every refill fills an empty column and leaves a set one
-//! alone, and the size and mtime gate never re-reads an unchanged track, so a path to a deleted
-//! file stops them all.
+//! inverse of `tasks::artwork_sweep`. A refill keeps a cover a track holds or a set artist image,
+//! and the size and mtime gate never re-reads an unchanged track, so a deleted file's path stays.
 
 use rayon::prelude::*;
 

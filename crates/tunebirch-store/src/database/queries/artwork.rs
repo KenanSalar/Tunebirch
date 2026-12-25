@@ -84,7 +84,7 @@ pub async fn referenced_library_paths(db: &DbPool) -> Result<Vec<String>, AppErr
 /// Clears every library reference to `missing`, returning rows touched.
 ///
 /// Each cleared column is one an existing refill answers: the album roll-up and the artist image
-/// fill only an empty column, and a playlist falls back to its automatic thumbnail. A track also
+/// fill an empty column, and a playlist falls back to its automatic thumbnail. A track also
 /// loses its `date_modified`, `tasks::tag_backfill`'s lever, so the next scan re-extracts its
 /// cover. The roll-ups run in the same transaction, so a cover a sibling track holds is back
 /// before that scan starts.

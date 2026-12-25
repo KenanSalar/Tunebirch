@@ -17,6 +17,7 @@ use super::*;
 use tunebirch_artwork::media::image::artwork;
 use tunebirch_core::error::AppError;
 use tunebirch_media::fixtures::make_test_metadata;
+use tunebirch_media::metadata::compute_file_hash;
 use tunebirch_store::database::DbPool;
 use tunebirch_store::database::queries::fixtures::{
     execute, fetch_one, fetch_optional, insert_test_track, quoted,
@@ -229,6 +230,34 @@ async fn a_rename_by_case_alone_keeps_the_original_row() -> Result<(), AppError>
         (4, 7),
         "rating and play count are not in the file, so a re-import loses them for good"
     );
+    Ok(())
+}
+
+/// The exclusion follows the rename by name alone, so only the track it lands on needs the read.
+#[tokio::test]
+async fn a_kept_out_file_renamed_onto_a_track_is_read_into_its_row() -> Result<(), AppError> {
+    let tmp = TempDir::new()?;
+    let paths = paths_in(&tmp)?;
+    let cover_cache = artwork::new_cover_cache();
+    let (db, song, _) = seed_ingested(&tmp, &paths, &cover_cache).await?;
+    let spare = song.with_file_name("spare.mp3");
+    let path = quoted(&spare.to_string_lossy());
+    execute(
+        &db,
+        &format!(
+            "INSERT INTO excluded_files (path, folder_id, excluded_at) \
+             VALUES ({path}, 1, '2026-01-01T00:00:00+00:00')"
+        ),
+    )
+    .await?;
+    stage("silence-id3v1.mp3", &spare)?;
+    std::fs::rename(&spare, &song)?;
+
+    let events = vec![FileEvent::Renamed { from: spare, to: song.clone() }];
+    process_batch(&db, &paths, &cover_cache, events).await?;
+
+    let hash: String = fetch_one(&db, "SELECT file_hash FROM tracks").await?;
+    assert_eq!(hash, compute_file_hash(&song)?);
     Ok(())
 }
 
