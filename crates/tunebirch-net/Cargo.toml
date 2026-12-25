@@ -11,9 +11,8 @@ publish = false
 [lib]
 doctest = false
 
-# `tunebirch-core` and nothing else. A second workspace member here is the regression:
-# `tunebirch-audio` and the audio crates above it build on this one, so `tunebirch-artwork` would
-# carry Slint into all of them. A fetcher hands its download up to `tunebirch-app` to store instead.
+# Not `tunebirch-artwork`, which would carry the image codecs into every crate built on this one.
+# A fetcher hands its download up to `tunebirch-app` to store instead.
 [dependencies]
 tunebirch-core = { path = "../tunebirch-core" }
 

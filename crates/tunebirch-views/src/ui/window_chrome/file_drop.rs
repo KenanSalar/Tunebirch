@@ -105,8 +105,8 @@ pub(super) fn import(state: &AppState, route: DropRoute, paths: &[PathBuf]) {
 
 async fn import_to_queue(state: &AppState, paths: Vec<String>) {
     match library::queue::queue_import_files(state, paths).await {
-        // The queue itself updates through `sinks.queue`, but no other view sees freshly-imported
-        // tracks without this bump.
+        // The import publishes the queue itself, but no other view sees freshly-imported tracks
+        // without this bump.
         Ok(_) => state.library_changed.bump(),
         Err(e) => {
             log::warn!("queue_import_files (drop): {}", describe(&e));

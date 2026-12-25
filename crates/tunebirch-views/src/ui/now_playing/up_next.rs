@@ -17,7 +17,7 @@ use crate::ui::util::{clamp_i64_to_i32, len_as_i32};
 use tunebirch_app::library;
 use tunebirch_app::state::AppState;
 use tunebirch_core::error::describe;
-use tunebirch_engine::player::engine::state::QueueViewModel;
+use tunebirch_core::player::view_model::QueueViewModel;
 use tunebirch_ui::{AppWindow, Drag, DragOrigin, Nav, NowPlaying, QueueRow};
 
 /// Closed, only stashes the snapshot; open, follows the queue, and reads the rows again on a
@@ -30,7 +30,7 @@ pub(super) fn spawn_up_next_subscriber(
 ) -> Result<(), slint::EventLoopError> {
     let weak = ui.as_weak();
     let state = state.clone();
-    let mut queue_rx = state.sinks.queue.subscribe();
+    let mut queue_rx = state.subscribe_queue();
     let mut library_rx = state.library_changed.subscribe();
     slint::spawn_local(Compat::new(async move {
         loop {

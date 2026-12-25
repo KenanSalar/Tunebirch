@@ -18,6 +18,17 @@ pub const MIN_SLINT_SOURCES: usize = 100;
 /// apiece is a copy that can disagree about how much of it has to be there.
 pub const MIN_SOURCES: usize = 200;
 
+/// Ways to a client that ask no switch, for a walk over a facade whose fetches all sit behind one.
+/// Each costs a line and reads like plumbing, not like a hole in a setting.
+pub const RAW_CLIENT_SPELLINGS: [&str; 6] = [
+    "Client::new",
+    "Client::default",
+    "Client::builder",
+    "ClientBuilder",
+    ".http_client()",
+    "build_http_client",
+];
+
 /// Every module that owns callback wiring: the cross-cutting root plus the twelve view
 /// slices that keep their own.
 ///
@@ -232,7 +243,7 @@ pub fn rust_sources() -> Vec<(String, String)> {
 /// one crate, so `utils/exe.rs` is still `utils/exe.rs` whichever crate it ended up in, and
 /// every exemption table naming one reads the same. Files sitting *directly* in a crate's
 /// `src/` are the exception, every crate having a `lib.rs`, so those take their crate's
-/// directory name in front.
+/// directory name in front (`tunebirch-thumbnails/cover_thumbs.rs`).
 ///
 /// # Panics
 ///

@@ -43,7 +43,7 @@ pub(super) fn spawn_source_change_subscriber(
 ) -> Result<(), slint::EventLoopError> {
     let weak = ui.as_weak();
     let state = state.clone();
-    let mut rx = state.sinks.view_model.subscribe();
+    let mut rx = state.subscribe_player();
     // So the restored source, already seeded, doesn't fire again.
     let mut last_key = initial_key;
     slint::spawn_local(Compat::new(async move {

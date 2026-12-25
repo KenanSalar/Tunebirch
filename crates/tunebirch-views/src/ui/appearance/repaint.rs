@@ -12,9 +12,9 @@ use super::{apply_and_seed_to_i32, theme_picker};
 use tunebirch_app::library;
 use tunebirch_app::services::settings::SettingsData;
 use tunebirch_app::state::AppState;
-use tunebirch_artwork::media::image::material_you::SchemeStyle;
 use tunebirch_core::error::describe;
 use tunebirch_core::themes::{self, SystemColorState};
+use tunebirch_thumbnails::material_you::SchemeStyle;
 use tunebirch_ui::{AppWindow, Settings};
 
 /// Repaints the persisted pick against `system`, for the Material You coordinator once it has

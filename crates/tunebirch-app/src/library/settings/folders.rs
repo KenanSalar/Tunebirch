@@ -9,8 +9,8 @@ use crate::state::AppState;
 use crate::tasks::{self, TaskSpawner};
 use tunebirch_core::entities::folder;
 use tunebirch_core::error::{AppError, describe};
+use tunebirch_media::watcher::FolderWatcher;
 use tunebirch_store::database::{DbPool, queries};
-use tunebirch_store::media::ingest::watcher::FolderWatcher;
 
 /// Refuses a new folder path that isn't a directory, or is already in the library or inside a
 /// folder that is, and answers it canonicalized. A path *around* existing folders is accepted: the

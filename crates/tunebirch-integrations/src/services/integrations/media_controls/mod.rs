@@ -14,7 +14,7 @@ use tokio_util::task::TaskTracker;
 
 use tunebirch_core::config::Paths;
 use tunebirch_core::error::describe;
-use tunebirch_engine::player::engine::event_sink::{EventSink, PlayerEvent};
+use tunebirch_core::player::events::{EventSink, PlayerEvent};
 
 #[cfg(target_os = "linux")]
 mod mpris_backend;

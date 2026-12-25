@@ -11,9 +11,9 @@ use lofty::file::FileType;
 use crate::state::AppState;
 use crate::tasks::{TaskSpawner, one_shot};
 use tunebirch_core::error::{AppError, AppResult, describe};
+use tunebirch_media::iff_repair::{self, Damage, Verdict};
+use tunebirch_media::metadata::extract_metadata;
 use tunebirch_store::database::queries;
-use tunebirch_store::media::ingest::iff_repair::{self, Damage, Verdict};
-use tunebirch_store::media::ingest::metadata::extract_metadata;
 
 /// [`one_shot::OnFailure::Retry`]: nothing else mends these files, and a pass run again reads only
 /// headers. No switch, since a tag edit broke a chunk as surely as a star.

@@ -18,8 +18,8 @@ use crate::ui::my_library::MyLibraryTab;
 use crate::ui::paged_rows::track_rows::{ListLoads, ListQuery, PagedTrackList, TrackRows};
 use crate::ui::section_state::SectionState;
 use crate::ui::track_list_view::{TrackListActions, TrackListColumnState};
-use tunebirch_artwork::media::image::cover_thumbs::CoverThumbs;
 use tunebirch_core::entities::track_list::TrackListScope;
+use tunebirch_thumbnails::cover_thumbs::CoverThumbs;
 use tunebirch_ui::{AlbumDetail, ArtistDetail, GenreDetail, PlaylistDetail};
 
 /// The Slint surface of a detail global the shared wiring needs beyond what every track list has.

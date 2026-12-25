@@ -2,9 +2,8 @@
 
 use ebur128::{EbuR128, Error, Mode};
 use symphonia::core::audio::Position;
-use tunebirch_core::entities::loudness::REPLAYGAIN_REFERENCE_LUFS;
+use tunebirch_core::entities::loudness::{Gain, REPLAYGAIN_REFERENCE_LUFS};
 
-use super::Gain;
 use super::channels::channel_map;
 use crate::player::source::audio::{AudioSource, Shape};
 use crate::player::source::file_decode::FileDecoder;

@@ -47,15 +47,13 @@ fn playing_when_single_source_no_gapless() {
 
 use std::num::NonZero;
 use std::path::Path;
-use std::sync::Weak;
+use std::sync::{Arc, Weak};
 
-use tunebirch_audio::player::source::audio::Shape;
+use tunebirch_audio::player::source::audio::{Shape, SourceFormat};
 use tunebirch_audio::player::source::decode_ahead;
-use tunebirch_audio::player::source::stream_source::{PreparedStream, prepared_stream_for_test};
+use tunebirch_audio::player::source::prebuffer::{PrebufferSource, PreparedStream, StreamShared};
 use tunebirch_playback::player::playback::decks::DECK_COUNT;
 use tunebirch_playback::player::playback::output::mixer;
-
-use tunebirch_audio::player::source::prebuffer::StreamShared;
 
 use super::PlaybackEngine;
 use crate::player::engine::fixtures::whole_file;
@@ -79,8 +77,13 @@ fn engine_without_a_card() -> Result<PlaybackEngine, AppError> {
     PlaybackEngine::new(&mixer, tokio::runtime::Handle::current(), decode_ahead::DEPTH)
 }
 
+/// A station with no socket behind it. Every strong reference to its cell lives in the stream, so
+/// the `Weak` failing to upgrade is the stage having been dropped.
 fn staged_stream() -> (PreparedStream, Weak<StreamShared>) {
-    prepared_stream_for_test(test_shape())
+    let shared = StreamShared::new();
+    let watching = Arc::downgrade(&shared);
+    let (source, _writer) = PrebufferSource::new(shared, test_shape(), SourceFormat::F32);
+    (PreparedStream::new(source, String::new()), watching)
 }
 
 /// A discard naming a session that has already been superseded must leave the newer stage alone.

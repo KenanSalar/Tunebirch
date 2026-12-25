@@ -78,7 +78,7 @@ fn reseed(weak: &Weak<AppWindow>, state: &AppState, np_state: &Rc<NowPlayingStat
         ly.lookup.take();
         // A task that never finished still brings the panel off Loading.
         let outcome = outcome.unwrap_or(LyricsOutcome::Absent);
-        apply(&ui, ly, &track, &outcome, state.lyrics_online_enabled.get());
+        apply(&ui, ly, &track, &outcome, state.lyrics_online_enabled.flag().get());
         timing::open_awaited(&weak, &np_state, track.id);
     });
     *ly.lookup.borrow_mut() = landing;

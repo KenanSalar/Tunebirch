@@ -9,12 +9,13 @@ pub mod contexts;
 #[cfg(test)]
 pub(crate) mod fixtures;
 pub mod loudness;
+mod player;
 pub mod scan;
 pub mod signal;
 pub use contexts::PlaybackContext;
 pub use loudness::{LoudnessControl, MeasurePhase, MeasureProgress};
 pub use scan::{ScanControl, ScanPhase, ScanProgressTick};
-pub use signal::{Hold, HoldCount, Shadowed, SharedFlag, Signal};
+pub use signal::{Hold, HoldCount, Shadowed, Signal};
 
 use crate::services::search_history::SearchHistoryState;
 use crate::services::settings::{self, DeviceRecords};
@@ -26,39 +27,49 @@ use tunebirch_core::entities::crossfeed::CrossfeedSetting;
 use tunebirch_core::entities::device_map::DeviceMap;
 use tunebirch_core::entities::equalizer::EqSetting;
 use tunebirch_core::error::{AppError, AppResult, describe};
-use tunebirch_core::utils::self_writes::SelfWrites;
-use tunebirch_engine::player::engine::backend::{OutputChoice, PlaybackEngine};
-use tunebirch_engine::player::engine::event_sink::{MediaControlsSync, PlayerEvent, PlayerSinks};
-use tunebirch_engine::player::engine::signal_path::SignalPath;
-use tunebirch_engine::player::engine::state::{
-    PlayerStateHandle, PlayerViewModel, PositionTick, QueueViewModel, lock_state,
+use tunebirch_core::player::events::{MediaControlsSync, PlayerEvent};
+use tunebirch_core::player::levels::{MAX_SPEED, MAX_VOLUME, MIN_SPEED};
+use tunebirch_core::player::view_model::{PlayerViewModel, PositionTick, QueueViewModel};
+use tunebirch_core::utils::online_switch::{
+    ArtistPictures, AutoEq, LyricsLookup, OnlineSwitch, Radio,
 };
+use tunebirch_core::utils::self_writes::SelfWrites;
+use tunebirch_core::utils::shared_flag::SharedFlag;
+use tunebirch_engine::player::engine::backend::{OutputChoice, PlaybackEngine};
+use tunebirch_engine::player::engine::signal_path::SignalPath;
+use tunebirch_engine::player::engine::sinks::PlayerSinks;
+use tunebirch_engine::player::engine::state::{PlayerState, PlayerStateHandle};
 use tunebirch_integrations::services::integrations::discord::DiscordPresenceService;
 use tunebirch_integrations::services::integrations::media_controls::{self, MediaControlsHandle};
 use tunebirch_integrations::services::integrations::scrobble::ScrobbleService;
+use tunebirch_media::watcher::{FileEvent, FolderWatcher};
+use tunebirch_net::services::net::lyrics_directory;
 use tunebirch_net::services::net::pacer::RequestPacer;
 use tunebirch_platform::services::platform::always_on_top::{self, AlwaysOnTopCapability};
 use tunebirch_playback::player::playback::decks::DECK_COUNT;
 use tunebirch_playback::player::playback::output::{AudioOutput, OutputMode};
 use tunebirch_playback::player::playback::stream_health::AudioStreamHealth;
 use tunebirch_store::database::{self, DbPool};
-use tunebirch_store::media::ingest::watcher::{FileEvent, FolderWatcher};
 
+/// The handles every layer above the engine shares.
+///
+/// A field is `pub` where the views or the binary name it and nothing its type offers changes the
+/// player or hands out the HTTP client. Any other stays in the crate, and what a caller above needs
+/// of it is a method, the player's in `state/player.rs`.
 #[derive(Clone)]
 pub struct AppState {
     pub paths: Arc<Paths>,
     pub runtime: Handle,
     pub db: DbPool,
-    pub cover_cache: CoverCache,
-    pub player_state: Arc<PlayerStateHandle>,
-    pub engine: Arc<PlaybackEngine>,
+    pub(crate) cover_cache: CoverCache,
+    pub(crate) player_state: Arc<PlayerStateHandle>,
+    pub(crate) engine: Arc<PlaybackEngine>,
     /// Fault counters the output's error callback writes on the audio thread, drained by
     /// `tasks::audio_health` and read by the output's reopen.
-    pub audio_health: Arc<AudioStreamHealth>,
-    pub sinks: Arc<PlayerSinks>,
-    pub position_tx: watch::Sender<Option<PositionTick>>,
-    /// What the playing source goes through on its way to the device, `None` while stopped.
-    pub signal_path_tx: watch::Sender<Option<SignalPath>>,
+    pub(crate) audio_health: Arc<AudioStreamHealth>,
+    pub(crate) sinks: Arc<PlayerSinks>,
+    pub(crate) position_tx: watch::Sender<Option<PositionTick>>,
+    pub(crate) signal_path_tx: watch::Sender<Option<SignalPath>>,
     /// Bumped after a write that changes what a library list shows. Each subscriber re-fetches
     /// what it shows, so a write that changes nothing on screen doesn't bump it.
     pub library_changed: Signal,
@@ -98,13 +109,13 @@ pub struct AppState {
     pub scan: Arc<ScanControl>,
     /// The loudness pass over untagged tracks: its progress, and its stop, resume and wake.
     pub loudness: Arc<LoudnessControl>,
-    pub play_count_flush: PlayCountFlush,
-    pub watcher: Arc<parking_lot::Mutex<FolderWatcher>>,
+    pub(crate) play_count_flush: PlayCountFlush,
+    pub(crate) watcher: Arc<parking_lot::Mutex<FolderWatcher>>,
     /// Files this process just wrote (tag edits), so the watcher drops the `Modified` events of
     /// its own writes. See [`SelfWrites`].
-    pub self_writes: Arc<SelfWrites>,
+    pub(crate) self_writes: Arc<SelfWrites>,
     pub always_on_top: AlwaysOnTopCapability,
-    pub search_history: Arc<SearchHistoryState>,
+    pub(crate) search_history: Arc<SearchHistoryState>,
     /// Scrobbling's credential and enabled shadow, and its durable offline queue.
     pub scrobble: Arc<ScrobbleService>,
     /// Discord Rich Presence, whose blocking IPC worker is spawned lazily;
@@ -113,7 +124,7 @@ pub struct AppState {
     /// The Radio master switch, mirrored off `settings.json` at boot because no reader may read a
     /// file: `library::radio`'s guard runs per directory call on a worker, and `boot::ui_setup`
     /// asks before the window shows.
-    pub radio_enabled: SharedFlag,
+    pub radio_enabled: OnlineSwitch<Radio>,
     /// Whether directory results drop segmented stations, read per page by
     /// `library::radio::search`.
     pub radio_hide_segmented: SharedFlag,
@@ -126,7 +137,7 @@ pub struct AppState {
     /// Playing switch and the Settings card both write it.
     pub lyrics_enabled: SharedFlag,
     /// Whether the lyrics panel may look a sheet up online, read once per track change.
-    pub lyrics_online_enabled: SharedFlag,
+    pub lyrics_online_enabled: OnlineSwitch<LyricsLookup>,
     /// Whether that lookup runs on a track change rather than only from the finder, read beside it.
     pub lyrics_auto_lookup: SharedFlag,
     /// Whether the panel draws the romanization it holds. No worker reads it: it is mirrored
@@ -135,32 +146,32 @@ pub struct AppState {
     pub lyrics_romanization_shown: SharedFlag,
     /// How often the lyrics directory may be asked, and the stop it can impose. State rather than a
     /// `static`, so a test builds one fresh; shared by every clone, the floor being per host.
-    pub lyrics_pacer: Arc<RequestPacer>,
+    pub(crate) lyrics_pacer: Arc<RequestPacer>,
     /// Whether a star rating is also written into the file's own tag, asked by
     /// `tasks::rating_writeback` once per coalesced burst.
     pub write_ratings_to_tags: SharedFlag,
     /// Whether `services::artist_images` may ask Deezer, read before each batch of a pass.
-    pub artist_images_online: SharedFlag,
+    pub artist_images_online: OnlineSwitch<ArtistPictures>,
     /// Up while the welcome card is owed, so a scan finished under it can't ask Deezer before the
     /// card has shown the switch. `services::artist_images::release_hold` lowers it on the close.
-    pub artist_images_held: SharedFlag,
+    pub(crate) artist_images_held: SharedFlag,
     /// Whether `library::correction` may reach `AutoEq`, read on a worker at each fetch.
-    pub correction_online: SharedFlag,
+    pub correction_online: OnlineSwitch<AutoEq>,
     /// Every device's headphone correction as last set. Each of `library::correction`'s writes
     /// edits this rather than the file's copy, so two in flight can't undo each other.
-    pub corrections: Arc<Shadowed<DeviceMap<Correction>>>,
+    pub(crate) corrections: Arc<Shadowed<DeviceMap<Correction>>>,
     /// Every device's crossfeed as last set, shadowed for [`Self::corrections`]' reason.
-    pub crossfeed: Arc<Shadowed<DeviceMap<CrossfeedSetting>>>,
+    pub(crate) crossfeed: Arc<Shadowed<DeviceMap<CrossfeedSetting>>>,
     /// Every device's equalizer curve as last set, shadowed for [`Self::corrections`]' reason.
-    pub eq_curves: Arc<Shadowed<DeviceMap<EqSetting>>>,
+    pub(crate) eq_curves: Arc<Shadowed<DeviceMap<EqSetting>>>,
     /// The hardware each output device was seen as, which `library::device_identity` moves a
     /// device's settings by.
-    pub device_records: Arc<Shadowed<DeviceRecords>>,
+    pub(crate) device_records: Arc<Shadowed<DeviceRecords>>,
     /// The output choice as last picked, written by the Output card, Make Bit-Perfect and the
     /// reclaim of a device listed under a new id, each aiming through `library::output_choice`.
     pub output_choice: Arc<Shadowed<OutputChoice>>,
     pub media_controls: Option<Arc<MediaControlsHandle>>,
-    /// Built on first use by [`AppState::http_client`], one client for every clone.
+    /// One client for every clone, built by the first request.
     http_client: Arc<OnceLock<reqwest::Client>>,
     /// Every spawned background task, so shutdown can wait for their current writes.
     pub task_tracker: TaskTracker,
@@ -221,6 +232,7 @@ impl AppState {
         let discord =
             Arc::new(DiscordPresenceService::init(&settings.discord, http_client.clone()));
 
+        #[expect(clippy::disallowed_methods, reason = "each switch starts from its saved setting")]
         let state = Self {
             paths,
             runtime,
@@ -252,19 +264,19 @@ impl AppState {
             search_history,
             scrobble,
             discord,
-            radio_enabled: SharedFlag::new(settings.radio.radio_enabled),
+            radio_enabled: OnlineSwitch::new(settings.radio.radio_enabled),
             radio_hide_segmented: SharedFlag::new(settings.radio.radio_hide_segmented),
             radio_send_clicks: SharedFlag::new(settings.radio.radio_send_clicks),
             radio_scrobble: SharedFlag::new(settings.radio.radio_scrobble),
             lyrics_enabled: SharedFlag::new(settings.lyrics.lyrics_enabled),
-            lyrics_online_enabled: SharedFlag::new(settings.lyrics.lyrics_online_enabled),
+            lyrics_online_enabled: OnlineSwitch::new(settings.lyrics.lyrics_online_enabled),
             lyrics_auto_lookup: SharedFlag::new(settings.lyrics.lyrics_auto_lookup),
             lyrics_romanization_shown: SharedFlag::new(settings.lyrics.lyrics_romanization_shown),
-            lyrics_pacer: Arc::new(crate::library::lyrics::pacer()),
+            lyrics_pacer: Arc::new(lyrics_directory::pacer()),
             write_ratings_to_tags: SharedFlag::new(settings.library.write_ratings_to_tags),
-            artist_images_online: SharedFlag::new(settings.library.artist_images_online),
+            artist_images_online: OnlineSwitch::new(settings.library.artist_images_online),
             artist_images_held: SharedFlag::new(settings.onboarding.needs_onboarding()),
-            correction_online: SharedFlag::new(settings.correction.correction_online),
+            correction_online: OnlineSwitch::new(settings.correction.correction_online),
             corrections: Arc::new(Shadowed::new(eq.corrections)),
             crossfeed: Arc::new(Shadowed::new(settings.crossfeed)),
             eq_curves: Arc::new(Shadowed::new(eq.curves)),
@@ -307,15 +319,23 @@ impl AppState {
     /// The shared `reqwest::Client`, built on first call so rustls and the connection pool never
     /// load at boot or idle. The pool lives on the client, so every remote call reuses this rather
     /// than building one.
-    pub fn http_client(&self) -> &reqwest::Client {
+    pub(crate) fn http_client(&self) -> &reqwest::Client {
         self.http_client.get_or_init(tunebirch_net::services::net::build_http_client)
     }
 
-    /// The still-unbuilt cell behind [`Self::http_client`], for `PlaybackContext`, whose transport
-    /// commands re-open a paused station. The cell rather than the client keeps construction lazy:
-    /// a player that never tunes in never loads rustls.
-    pub fn http_client_cell(&self) -> Arc<OnceLock<reqwest::Client>> {
+    /// The cell behind [`Self::http_client`], which a `SwitchedClient` is handed out of. The cell
+    /// rather than the client, so one that is refused, its switch being off, never loads rustls.
+    pub(crate) fn http_client_cell(&self) -> Arc<OnceLock<reqwest::Client>> {
         self.http_client.clone()
+    }
+
+    /// Puts `client` in [`Self::http_client`]'s place, for a suite outside this crate that routes
+    /// every request somewhere local. Fails once a client is built, the pool being shared by then.
+    #[doc(hidden)]
+    pub fn set_http_client(&self, client: reqwest::Client) -> AppResult<()> {
+        self.http_client
+            .set(client)
+            .map_err(|_| AppError::validation_msg("the shared client is already built"))
     }
 }
 
@@ -345,22 +365,15 @@ fn seeded_player_state(
     engine: &PlaybackEngine,
     settings: &settings::SettingsData,
 ) -> Arc<PlayerStateHandle> {
-    let player_state = Arc::new(PlayerStateHandle::default());
-    let mut s = lock_state(&player_state);
-    s.volume = settings.volume.min(tunebirch_engine::player::engine::state::MAX_VOLUME);
-    s.is_muted = settings.playback.is_muted;
-    s.pre_mute_volume = s.volume;
-    s.gapless_enabled = settings.playback.gapless_playback;
-    s.playback_speed = settings.playback.playback_speed.clamp(
-        tunebirch_engine::player::engine::state::MIN_SPEED,
-        tunebirch_engine::player::engine::state::MAX_SPEED,
-    );
-    let vol = s.effective_volume();
-    let speed = s.playback_speed;
-    drop(s);
-    engine.set_volume(vol);
-    engine.set_speed(speed);
-    player_state
+    let mut seeded = PlayerState::default();
+    seeded.volume = settings.volume.min(MAX_VOLUME);
+    seeded.is_muted = settings.playback.is_muted;
+    seeded.pre_mute_volume = seeded.volume;
+    seeded.gapless_enabled = settings.playback.gapless_playback;
+    seeded.playback_speed = settings.playback.playback_speed.clamp(MIN_SPEED, MAX_SPEED);
+    engine.set_volume(seeded.effective_volume());
+    engine.set_speed(seeded.playback_speed);
+    Arc::new(PlayerStateHandle::new(seeded))
 }
 
 /// Both files, each falling back to its defaults, `eq.json` after the curve older files kept has

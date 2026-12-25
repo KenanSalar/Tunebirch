@@ -15,7 +15,7 @@ use tokio::time::Instant;
 use tokio_util::sync::CancellationToken;
 
 use crate::tasks::TaskSpawner;
-use tunebirch_engine::player::engine::state::PlayerViewModel;
+use tunebirch_core::player::view_model::PlayerViewModel;
 use tunebirch_platform::services::platform::allocator::trim;
 use tunebirch_store::database::IDLE_CONNECTIONS_CLOSED_WITHIN;
 

@@ -1,12 +1,11 @@
 use super::{FILL_PAGE_ROWS, fill_missing};
-use crate::database::queries::fixtures::{
-    execute, insert_tagged_track, make_test_metadata, numbered_library,
-};
+use crate::database::queries::fixtures::{execute, insert_tagged_track, numbered_library};
 use crate::database::queries::folder::insert_folder;
 use crate::database::{DbPool, sql};
 use tunebirch_core::entities::artist::ArtistCredit;
 use tunebirch_core::entities::genre::GenreList;
 use tunebirch_core::error::AppError;
+use tunebirch_media::fixtures::make_test_metadata;
 
 /// Every row back to how a library written before the keys holds it.
 const FORGET_KEYS: &str = "UPDATE tracks SET artist_key = NULL, album_key = NULL, genre_key = NULL";

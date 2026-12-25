@@ -1,12 +1,14 @@
 //! One station's logo, off a third-party host, as bytes for the store.
 //!
 //! The guards are about the host being unknown: the scheme, the deadline and the byte cap.
-//! Whether the image is drawable is `media::image::logo_tile`'s. Reached only through
-//! `library::radio::fetch_logo`, behind the switch that turns Radio off. Nothing here logs a URL.
+//! Whether the image is drawable is `tunebirch_artwork::media::image::logo_tile`'s. The errors leave
+//! the URL out, a caller logging them.
 
 use std::time::Duration;
 
+use crate::services::net::switched_client::SwitchedClient;
 use tunebirch_core::error::AppError;
+use tunebirch_core::utils::online_switch::Radio;
 
 /// Below the artist path's: a site icon rather than a press photo, bounding a host that answers a
 /// favicon request with a hero image.
@@ -27,17 +29,18 @@ pub struct FetchedLogo {
 /// `Ok(None)` is a host that answered with something other than an image; `Err` is a failure
 /// worth retrying later.
 pub async fn fetch(
-    client: &reqwest::Client,
+    client: &SwitchedClient<Radio>,
     favicon_url: &str,
 ) -> Result<Option<FetchedLogo>, AppError> {
     let parsed = fetchable_url(favicon_url)?;
 
     let response = client
+        .raw()
         .get(parsed)
         .timeout(LOGO_REQUEST_TIMEOUT)
         .send()
         .await
-        .map_err(|e| AppError::network("Station logo download failed", e))?;
+        .map_err(|e| AppError::network("Station logo download failed", e.without_url()))?;
 
     let status = response.status();
     if !status.is_success() {

@@ -1,8 +1,8 @@
 //! The Output card's signal path: what the playing track goes through to reach the device, and the
 //! button that turns off whatever the user chose that changes it.
 //!
-//! The grading is `signal_path::evaluate`'s and arrives finished on `AppState::signal_path_tx`.
-//! This module only turns it into the `SignalPathUi` global's numbers and strings.
+//! The grading is `signal_path::evaluate`'s and arrives finished on `subscribe_signal_path`. This
+//! module only turns it into the `SignalPathUi` global's numbers and strings.
 
 use async_compat::Compat;
 use slint::{ComponentHandle, SharedString};
@@ -18,7 +18,7 @@ use tunebirch_ui::{
 };
 
 pub fn install(ui: &AppWindow, state: &AppState) {
-    let mut rx = state.signal_path_tx.subscribe();
+    let mut rx = state.subscribe_signal_path();
     paint(ui, rx.borrow_and_update().as_ref());
     let weak = ui.as_weak();
     let _ = slint::spawn_local(Compat::new(async move {

@@ -2,11 +2,11 @@
 //! override on a station the directory owns.
 
 use crate::state::AppState;
-use tunebirch_audio::player::source::stream_source::{self, StationFacts};
 use tunebirch_core::entities::radio;
 use tunebirch_core::error::AppError;
 use tunebirch_net::services::net::radio_blocklist;
 use tunebirch_store::database::{DbPool, queries};
+use tunebirch_stream::stream_source::{self, StationFacts};
 
 use super::logos::{AnswerSeed, adopted, ask_logo_url};
 use super::{directory_client, get_station, save_station, set_favorite};
@@ -14,7 +14,7 @@ use super::{directory_client, get_station, save_station, set_favorite};
 /// Open a URL far enough to know it plays, and report what the server said about itself. Behind
 /// the switch like every other outbound call, a URL the user typed included.
 async fn probe_station(state: &AppState, stream_url: &str) -> Result<StationFacts, AppError> {
-    stream_source::probe(directory_client(state)?, stream_url).await
+    stream_source::probe(&directory_client(state)?, stream_url).await
 }
 
 /// What to call a station: the user's text, then what the server calls itself, then the host, a

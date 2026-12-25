@@ -31,10 +31,10 @@ use crate::ui::util::StringPool;
 use crate::ui::view_ctx::ViewCtx;
 use tunebirch_app::services::view_state;
 use tunebirch_app::state::AppState;
-use tunebirch_artwork::media::image::cover_thumbs::CoverThumbs;
 use tunebirch_core::entities::browse::{BrowseFile, BrowseFolder};
 use tunebirch_core::entities::track::TrackListRow as RsTrackListRow;
 use tunebirch_core::error::describe;
+use tunebirch_thumbnails::cover_thumbs::CoverThumbs;
 use tunebirch_ui::{
     AppWindow, Browse, BrowseCardGridRow as UiBrowseCardGridRow,
     BrowseFolderRow as UiBrowseFolderRow, TrackListRow as UiTrackListRow,

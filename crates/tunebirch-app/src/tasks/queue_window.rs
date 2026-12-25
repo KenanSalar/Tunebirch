@@ -13,7 +13,7 @@ use crate::state::{AppState, LoudnessControl, PlaybackContext};
 use crate::tasks::TaskSpawner;
 use tunebirch_core::error::{AppResult, describe};
 use tunebirch_engine::player::engine::actions::start_awaited;
-use tunebirch_engine::player::engine::event_sink::PlayerSinks;
+use tunebirch_engine::player::engine::sinks::PlayerSinks;
 use tunebirch_engine::player::engine::state::{
     PlayerStateHandle, WindowFill, seat_window_records, window_ungained, window_wanted,
 };

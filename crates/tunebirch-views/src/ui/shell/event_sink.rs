@@ -4,7 +4,7 @@
 use tunebirch_app::library;
 use tunebirch_app::state::AppState;
 use tunebirch_core::error::describe;
-use tunebirch_engine::player::engine::event_sink::{EventSink, PlayerEvent};
+use tunebirch_core::player::events::{EventSink, PlayerEvent};
 
 pub struct SlintEventSink {
     pub state: AppState,

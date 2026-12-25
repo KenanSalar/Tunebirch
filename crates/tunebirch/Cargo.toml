@@ -29,7 +29,7 @@ name = "Tunebirch"
 path = "src/main.rs"
 
 # Drives the `.deb` in release CI; the polkit helper and policy are what
-# `updater/install/swap.rs` looks for at `/usr/libexec/tunebirch-update-helper`. Dest
+# `tunebirch-updater`'s `swap.rs` looks for at `/usr/libexec/tunebirch-update-helper`. Dest
 # paths follow the Debian FHS and match the RPM `%files` layout, except licences:
 # Policy 12.5 wants `/usr/share/doc/<pkg>/copyright` and Debian has no
 # `/usr/share/licenses`, while RPM's `%license` tag survives `--excludedocs`.
@@ -94,15 +94,11 @@ assets = [
 tunebirch-ui = { path = "../tunebirch-ui" }
 # The UI layer, whose `ui` module is what `boot/` wires.
 tunebirch-views = { path = "../tunebirch-views" }
-# The seven the binary itself spells. `tunebirch-net` is absent because nothing here
-# opens a socket, and `tunebirch-audio` and `tunebirch-playback` are dev-dependencies
-# below: only `tests/` reaches under the DSP chain.
 tunebirch-core = { path = "../tunebirch-core" }
-tunebirch-artwork = { path = "../tunebirch-artwork" }
+tunebirch-thumbnails = { path = "../tunebirch-thumbnails" }
 tunebirch-platform = { path = "../tunebirch-platform" }
-tunebirch-engine = { path = "../tunebirch-engine" }
-tunebirch-store = { path = "../tunebirch-store" }
 tunebirch-integrations = { path = "../tunebirch-integrations" }
+tunebirch-updater = { path = "../tunebirch-updater" }
 tunebirch-app = { path = "../tunebirch-app" }
 
 # What the binary itself draws with, once views owns the fifteen the UI layer
@@ -124,10 +120,16 @@ winresource.workspace = true
 [dev-dependencies]
 tokio = { workspace = true, features = ["test-util"] }
 tunebirch-testkit = { path = "../tunebirch-testkit" }
-# The suites mounting `tests/common/` drive the two lower audio tiers directly, the only
-# thing in this package that reaches below `tunebirch-engine`.
+# The suites mounting `tests/common/` drive an engine they build themselves and the two audio
+# tiers below it, where the binary reaches the player only through `AppState`.
+tunebirch-engine = { path = "../tunebirch-engine" }
 tunebirch-audio = { path = "../tunebirch-audio" }
 tunebirch-playback = { path = "../tunebirch-playback" }
+# The libraries `tests/headless.rs` and `tests/cross_tier.rs` seed and read back.
+tunebirch-store = { path = "../tunebirch-store" }
+# `tests/cross_tier.rs` reads `STORE_MAX_DIM`, and builds its libraries on the metadata fixture.
+tunebirch-artwork = { path = "../tunebirch-artwork" }
+tunebirch-media = { path = "../tunebirch-media" }
 tempfile.workspace = true
 # The rules pin asks whether each `.claude/rules` `paths:` entry still matches anything, and half
 # of them are globs. Hand-rolling `**` inside the one test that exists to catch silent drift is

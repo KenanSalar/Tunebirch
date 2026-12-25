@@ -1,12 +1,12 @@
 //! What an undone play returns the deck to: whatever the replaced queue had on it, as it was.
 
-use crate::player::engine::fixtures::{test_station, test_track};
 use crate::player::engine::state::{
     PlayerAction, PlayerState, ReplacedQueue, play_track_inner, restore_station,
     resume_from_stopped,
 };
-use crate::player::engine::types::PlaybackStatus;
 use tunebirch_core::error::AppError;
+use tunebirch_core::player::fixtures::{test_station, test_track};
+use tunebirch_core::player::status::PlaybackStatus;
 
 /// Where the held track was, apart from anywhere a fresh start would put it.
 const POSITION: u64 = 42_000;

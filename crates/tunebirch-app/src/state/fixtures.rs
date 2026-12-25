@@ -25,8 +25,9 @@ use tunebirch_audio::player::source::audio::{Sample, Shape};
 use tunebirch_audio::player::source::decode_ahead;
 use tunebirch_core::config::Paths;
 use tunebirch_core::error::AppError;
+use tunebirch_core::utils::online_switch::OnlineSwitch;
 use tunebirch_engine::player::engine::backend::PlaybackEngine;
-use tunebirch_engine::player::engine::event_sink::PlayerSinks;
+use tunebirch_engine::player::engine::sinks::PlayerSinks;
 use tunebirch_engine::player::engine::state::PlayerStateHandle;
 use tunebirch_playback::player::playback::decks::DECK_COUNT;
 use tunebirch_playback::player::playback::output::mixer;
@@ -123,6 +124,9 @@ impl TestPlayback {
             }
         });
 
+        #[expect(clippy::disallowed_methods, reason = "a test has no setting to take one from")]
+        let radio_enabled = OnlineSwitch::new(true);
+
         Ok(Self {
             ctx: PlaybackContext {
                 player_state: Arc::new(PlayerStateHandle::default()),
@@ -131,6 +135,7 @@ impl TestPlayback {
                 db,
                 paths: Arc::new(paths),
                 http: Arc::new(OnceLock::new()),
+                radio_enabled,
                 output_changed: Signal::new(),
             },
             tmp,

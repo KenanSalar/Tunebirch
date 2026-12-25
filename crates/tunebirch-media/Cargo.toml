@@ -1,0 +1,40 @@
+[package]
+name = "tunebirch-media"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "Music files on disk: their tags, their cue sheets, and the walk and watcher that find them"
+publish = false
+
+[lib]
+doctest = false
+
+[dependencies]
+tunebirch-core = { path = "../tunebirch-core" }
+# The scanner and the metadata reader both cache covers through its store.
+tunebirch-artwork = { path = "../tunebirch-artwork" }
+# The duration probe for the containers lofty can't measure, and the check that a tag write kept
+# the audio.
+tunebirch-audio = { path = "../tunebirch-audio" }
+
+tokio.workspace = true
+lofty.workspace = true
+walkdir.workspace = true
+notify.workspace = true
+notify-debouncer-full.workspace = true
+rayon.workspace = true
+blake3.workspace = true
+image.workspace = true
+jiff.workspace = true
+log.workspace = true
+chardetng.workspace = true
+encoding_rs.workspace = true
+
+[dev-dependencies]
+tunebirch-testkit = { path = "../tunebirch-testkit" }
+tempfile.workspace = true
+
+[lints]
+workspace = true

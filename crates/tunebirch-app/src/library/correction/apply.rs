@@ -16,7 +16,7 @@ pub async fn apply_from_list(
     target: DeviceTarget,
     entry: &AutoEqEntry,
 ) -> Result<(), AppError> {
-    let text = autoeq::fetch_profile(autoeq_client(state)?, entry).await?;
+    let text = autoeq::fetch_profile(&autoeq_client(state)?, entry).await?;
     let profile = parametric::parse(&text)
         .map_err(|e| AppError::validation("AutoEq's profile was refused", e))?;
     if !profile.skipped.is_empty() {

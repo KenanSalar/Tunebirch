@@ -1,9 +1,9 @@
 //! The two primitives every outbound fetch in the tree shares, and what each of them refuses.
 //!
-//! `crates/tunebirch/tests/net_primitives.rs` walks the corpus for who calls them, which is a
-//! different question and the only one anything was asking: nothing here had ever run.
+//! That every fetch goes through them is another question, held by
+//! `crates/tunebirch/tests/net_primitives.rs` for the URL and by `clippy.toml` for the body.
 
-use tunebirch_core::error::AppError;
+use tunebirch_core::error::{AppError, describe};
 use tunebirch_testkit::http::{TestResponse, TestServer};
 
 use super::{
@@ -158,6 +158,19 @@ async fn a_non_success_status_is_refused_and_says_which_one() -> TestResult {
         "a status in the message is what separates a host that is down from one that refused \
          us: {refused:?}"
     );
+    Ok(())
+}
+
+/// A station's playlist and its segments are fetched through here, under a URL that can carry a
+/// session token. Port 0 is one nothing can listen on.
+#[tokio::test]
+async fn a_host_that_cannot_be_reached_is_reported_without_its_url() -> TestResult {
+    let url = reqwest::Url::parse("http://127.0.0.1:0/live.m3u8?token=s3cr3t")?;
+
+    let fetched = get_capped(&reqwest::Client::new(), &url, &TEST_GET).await;
+
+    let logged = fetched.err().map(|e| describe(&e)).ok_or("port 0 answered")?;
+    assert!(!logged.contains("s3cr3t"), "{logged}");
     Ok(())
 }
 

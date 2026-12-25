@@ -4,8 +4,8 @@
 //! that goes out on every sync costs every listener a wake-up, KDE Connect a packet to each paired
 //! phone among them.
 
-use tunebirch_engine::player::engine::fixtures::{test_track, test_view_model};
-use tunebirch_engine::player::engine::types::{PlaybackStatus, RepeatMode};
+use tunebirch_core::player::fixtures::{test_track, test_view_model};
+use tunebirch_core::player::status::{PlaybackStatus, RepeatMode};
 
 use super::*;
 

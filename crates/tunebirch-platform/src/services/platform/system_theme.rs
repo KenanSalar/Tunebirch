@@ -120,8 +120,8 @@ fn watch_color_changes(
             let scheme = owned_value_to_u32(&value);
             let theme_str = color_scheme_to_str(scheme);
             log::info!("System theme changed: {theme_str}");
-            // `send_modify`, so the `material_you` palette `tasks::material_you` owns survives
-            // the flip until that coordinator regenerates it for the new `is_dark`.
+            // `send_modify`, so the `material_you` palette `ui::appearance::cover_palette` owns
+            // survives the flip until that coordinator regenerates it for the new `is_dark`.
             state_tx.send_modify(|s| {
                 theme_str.clone_into(&mut s.theme);
                 s.kde_palette = get_kde_colors();

@@ -12,6 +12,7 @@ use tunebirch_core::entities::credits::{CreditRole, RoleCredit, RoleCredits};
 use tunebirch_core::entities::genre::GenreList;
 use tunebirch_core::entities::scan::ExtractedMetadata;
 use tunebirch_core::error::AppError;
+use tunebirch_media::fixtures::make_test_metadata;
 
 /// The release side of what `upsert_album` reads, carrying nothing but the year.
 ///

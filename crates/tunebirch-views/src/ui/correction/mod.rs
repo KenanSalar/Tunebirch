@@ -21,7 +21,7 @@ pub(crate) fn install(ui: &AppWindow, undo: &Rc<UndoWindow>, settings: &Rc<Devic
     let state = settings.state();
     let g = ui.global::<HeadphoneCorrection>();
     g.set_enabled(read_or_default(state, "headphone correction").correction.correction_enabled);
-    g.set_online(state.correction_online.get());
+    g.set_online(state.correction_online.flag().get());
     g.on_set_enabled(toggle_binding(
         state,
         "persist correction_enabled",
@@ -30,7 +30,7 @@ pub(crate) fn install(ui: &AppWindow, undo: &Rc<UndoWindow>, settings: &Rc<Devic
     ));
     g.on_set_online(shadow_toggle(
         state,
-        &state.correction_online,
+        state.correction_online.flag(),
         "persist correction_online",
         library::settings::set_correction_online,
     ));

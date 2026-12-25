@@ -5,8 +5,8 @@ use std::collections::HashMap;
 
 use crate::player::engine::fixtures::{cut_rows, queue_of};
 use crate::player::engine::queue::{QueueCut, QueueEntry, QueueState};
-use crate::player::engine::types::RepeatMode;
 use tunebirch_core::error::AppError;
+use tunebirch_core::player::status::RepeatMode;
 
 const FIVE: [i64; 5] = [1, 2, 3, 4, 5];
 

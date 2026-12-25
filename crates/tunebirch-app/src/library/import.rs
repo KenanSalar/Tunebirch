@@ -13,14 +13,14 @@ use tunebirch_artwork::media::image::artwork::CoverCache;
 use tunebirch_core::entities::track::TrackSummary;
 use tunebirch_core::error::{AppError, describe};
 use tunebirch_core::utils::audio_ext::is_library_extension;
+use tunebirch_media::cue::{self, SheetsAround};
+use tunebirch_media::scan_pool::ScanPool;
+use tunebirch_media::scanner::{Unobserved, scan_files_parallel};
+use tunebirch_media::watcher::is_sheet_file;
 use tunebirch_store::database::queries::ingest::ScanChunk;
-use tunebirch_store::database::queries::scan::{self, SheetsAround};
+use tunebirch_store::database::queries::scan;
 use tunebirch_store::database::queries::track::FileTracks;
 use tunebirch_store::database::{DbPool, queries};
-use tunebirch_store::media::cue;
-use tunebirch_store::media::ingest::scan_pool::ScanPool;
-use tunebirch_store::media::ingest::scanner::{Unobserved, scan_files_parallel};
-use tunebirch_store::media::ingest::watcher::is_sheet_file;
 
 /// `summaries` costs a second query, so only [`import_and_summarize`] fills it.
 #[derive(Clone)]

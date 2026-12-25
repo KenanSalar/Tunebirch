@@ -12,9 +12,9 @@ use crate::ui::window_chrome::geometry::{self, Reshow};
 use tunebirch_app::state::AppState;
 use tunebirch_app::tasks::TaskSpawner;
 use tunebirch_core::error::describe;
-use tunebirch_engine::player::engine::event_sink::{EventSink, PlayerEvent};
-use tunebirch_engine::player::engine::state::PlayerViewModel;
-use tunebirch_engine::player::engine::types::PlaybackStatus;
+use tunebirch_core::player::events::{EventSink, PlayerEvent};
+use tunebirch_core::player::status::PlaybackStatus;
+use tunebirch_core::player::view_model::PlayerViewModel;
 use tunebirch_platform::services::platform::launch::StartMode;
 use tunebirch_platform::services::platform::tray::{
     self, TRAY_ACTION_CHANNEL_CAP, TrayAction, TraySnapshot,
@@ -251,7 +251,7 @@ pub fn install(spawner: &TaskSpawner, state: &AppState, ui: &AppWindow) {
     {
         // `tray-icon` wants the UI thread with the event loop already running, so defer
         // the way boot defers the SMTC attach.
-        let sinks = state.sinks.clone();
+        let player_rx = state.subscribe_player();
         let weak = ui.as_weak();
         if let Err(e) = slint::invoke_from_event_loop(move || {
             if tray::init_tray(tx) {
@@ -259,7 +259,7 @@ pub fn install(spawner: &TaskSpawner, state: &AppState, ui: &AppWindow) {
                 if let Some(ui) = weak.upgrade() {
                     ui.global::<Settings>().set_tray_active(true);
                 }
-                spawn_state_subscriber_local(&sinks);
+                spawn_state_subscriber_local(player_rx);
             } else {
                 log::info!("tray: not active — close-to-tray will fall back to quitting");
             }
@@ -347,7 +347,7 @@ fn snapshot_from_vm(vm: Option<&PlayerViewModel>) -> TraySnapshot {
 /// Owns the `Send` `LinuxTray`, whose drop at the task's end removes the icon.
 #[cfg(target_os = "linux")]
 fn spawn_state_subscriber_linux(spawner: &TaskSpawner, state: &AppState, tray: tray::LinuxTray) {
-    let mut rx = state.sinks.view_model.subscribe();
+    let mut rx = state.subscribe_player();
     spawner.spawn_cancellable(move |shutdown| async move {
         // `update` is a blocking D-Bus round trip, hence `block_in_place`. The channel emits on
         // every state change, so a snapshot unchanged from the last is skipped.
@@ -375,8 +375,7 @@ fn spawn_state_subscriber_linux(spawner: &TaskSpawner, state: &AppState, tray: t
 
 /// On the UI thread, the `tray-icon` handle being `!Send`; `install` spawns it from there.
 #[cfg(any(target_os = "windows", target_os = "macos"))]
-fn spawn_state_subscriber_local(sinks: &tunebirch_engine::player::engine::event_sink::PlayerSinks) {
-    let mut rx = sinks.view_model.subscribe();
+fn spawn_state_subscriber_local(mut rx: tokio::sync::watch::Receiver<Option<PlayerViewModel>>) {
     let res = slint::spawn_local(async_compat::Compat::new(async move {
         let mut last = snapshot_from_vm(rx.borrow_and_update().as_ref());
         tray::update_tray(&last);

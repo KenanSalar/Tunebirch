@@ -10,9 +10,9 @@ use std::collections::HashMap;
 use crate::state::{AppState, Signal};
 use crate::tasks::{TaskSpawner, one_shot};
 use tunebirch_core::error::AppResult;
+use tunebirch_media::rating_tags;
 use tunebirch_store::database::DbPool;
 use tunebirch_store::database::queries;
-use tunebirch_store::media::ingest::rating_tags;
 
 /// [`one_shot::OnFailure::Retry`]: two of the three failures write no rows, and a marker over them
 /// would put every rating in the files out of reach, nothing else repairing it. A half-run import

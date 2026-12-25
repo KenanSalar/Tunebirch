@@ -1,0 +1,29 @@
+[package]
+name = "tunebirch-lyrics"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "Lyric sheets as text: reading and rewriting LRC and TTML, romanizing them, and the timing editor's draft"
+publish = false
+
+[lib]
+doctest = false
+
+[dependencies]
+tunebirch-core = { path = "../tunebirch-core" }
+
+blake3.workspace = true
+log.workspace = true
+thiserror.workspace = true
+roxmltree.workspace = true
+uroman.workspace = true
+kakasi.workspace = true
+unicode-script.workspace = true
+
+[dev-dependencies]
+tunebirch-testkit = { path = "../tunebirch-testkit" }
+
+[lints]
+workspace = true

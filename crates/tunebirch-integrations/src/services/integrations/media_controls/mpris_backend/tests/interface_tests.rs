@@ -5,7 +5,7 @@
 
 use std::path::PathBuf;
 
-use tunebirch_engine::player::engine::event_sink::MediaControlsSync;
+use tunebirch_core::player::events::MediaControlsSync;
 
 use super::*;
 use crate::services::integrations::media_controls::MediaControlsHandle;

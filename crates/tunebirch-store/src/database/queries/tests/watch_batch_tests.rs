@@ -13,8 +13,9 @@ use std::path::Path;
 use tempfile::TempDir;
 
 use super::*;
-use crate::database::queries::fixtures::{insert_test_track, keep_out, make_test_metadata};
+use crate::database::queries::fixtures::{insert_test_track, keep_out};
 use crate::database::{queries, sql};
+use tunebirch_media::fixtures::make_test_metadata;
 
 /// An mtime no file on disk can have, so a value that reaches the row proves it
 /// came from what the handler was handed and not from a fresh `stat`.

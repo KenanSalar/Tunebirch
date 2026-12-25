@@ -2,9 +2,10 @@ mod removal;
 
 use std::sync::{Arc, OnceLock};
 
+use tunebirch_core::player::status::RepeatMode;
 use tunebirch_core::utils::block_move;
 
-use super::types::{PersistableQueue, RepeatMode};
+use super::types::PersistableQueue;
 
 pub use removal::{ClearedQueue, PruneOutcome, QueueCut};
 

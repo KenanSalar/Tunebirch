@@ -1,6 +1,6 @@
 //! Which install this is, and where the file a swap would replace lives. Here rather than in
-//! `updater/` because `crash_report` and `desktop_integration` ask too; what the updater does with
-//! the answers stays in the updater.
+//! `tunebirch-updater` because `crash_report` and `desktop_integration` ask too; what the updater
+//! does with the answers stays in the updater.
 
 use std::path::PathBuf;
 
@@ -31,3 +31,15 @@ pub fn install_target() -> AppResult<PathBuf> {
     }
     Ok(tunebirch_core::utils::exe::current_exe()?)
 }
+
+/// Whether this build has an in-app updater at all: not a source build, whose `target/` belongs to
+/// cargo and would lose a swapped-in release at the next build. A gate of its own rather than a
+/// case of [`is_system_install`], whose package-manager hint `cargo run` would then be offered.
+#[must_use]
+pub fn can_self_update() -> bool {
+    !tunebirch_core::utils::exe::is_dev_build()
+}
+
+#[cfg(test)]
+#[path = "tests/mod_tests.rs"]
+mod tests;

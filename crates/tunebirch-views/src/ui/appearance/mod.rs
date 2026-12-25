@@ -2,6 +2,7 @@
 //! [`theme_apply`], written by [`theme_paint`], and reached only through [`apply_palette`].
 
 mod accent_picker;
+mod cover_palette;
 mod install;
 pub(crate) mod login_start;
 mod material_you_sync;
@@ -19,7 +20,6 @@ use std::sync::Arc;
 use std::time::Duration;
 
 use slint::{ComponentHandle, ModelRc, SharedString, VecModel};
-use tokio::sync::watch;
 
 use tunebirch_app::library;
 use tunebirch_app::state::{AppState, Signal};
@@ -31,20 +31,6 @@ use tunebirch_ui::{AppWindow, Settings};
 
 pub use install::install;
 pub use repaint::{apply_and_seed, repaint_from_settings};
-
-/// What boot hands the Material You coordinator (`tasks::material_you`), so this module never
-/// reaches the player's view-model channel.
-pub struct AppearanceHandles {
-    /// The OS state, whose `material_you` the coordinator writes before sending the snapshot
-    /// through [`Self::repaint_tx`].
-    pub os_state: Arc<parking_lot::RwLock<SystemColorState>>,
-    /// Bumped by every appearance pick, so the coordinator re-evaluates against the settings just
-    /// written.
-    pub kick: Signal,
-    /// Where the coordinator publishes each generated palette's state, for the UI-thread
-    /// subscriber [`fn@install`] spawns to repaint from.
-    pub repaint_tx: watch::Sender<SystemColorState>,
-}
 
 /// The synchronous shadow of `settings.accent_color`, written by every appearance callback before
 /// it spawns the write and read by its siblings in place of the file.

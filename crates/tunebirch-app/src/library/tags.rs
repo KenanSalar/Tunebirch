@@ -31,10 +31,10 @@ use tunebirch_core::entities::track::TagEditRow;
 use tunebirch_core::error::AppError;
 use tunebirch_core::error::describe;
 use tunebirch_core::utils::self_writes::SelfWrites;
+use tunebirch_media::cue::{self, SheetEdit};
+use tunebirch_media::metadata::extract_metadata;
+use tunebirch_media::{cover_embed, tag_writer};
 use tunebirch_store::database::{DbPool, queries};
-use tunebirch_store::media::cue::{self, SheetEdit};
-use tunebirch_store::media::ingest::metadata::extract_metadata;
-use tunebirch_store::media::ingest::{cover_embed, tag_writer};
 
 /// The MP4 save clones the embedded cover, so unbounded width would hold `num_cpus` × (image + its
 /// clone) at once, and tag writing is I/O-bound anyway.

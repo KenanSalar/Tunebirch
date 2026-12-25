@@ -5,13 +5,12 @@ edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
 repository.workspace = true
-description = "Errors, paths, boundary DTOs, themes and shared primitives for Tunebirch"
+description = "Errors, paths, boundary DTOs, the player's published types, themes and shared primitives for Tunebirch"
 publish = false
 
 [lib]
 doctest = false
 
-# No workspace member appears here, and none may: this is the crate every other one depends on.
 [dependencies]
 # `AppError`'s two database variants, and `DismissalSet`'s `FromSql`.
 rusqlite.workspace = true

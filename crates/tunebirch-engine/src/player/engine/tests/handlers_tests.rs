@@ -12,12 +12,13 @@ use std::sync::Arc;
 
 use super::*;
 use crate::player::engine::fixtures::{test_start, whole_file};
-use crate::player::engine::state::PlayerViewModel;
 use tunebirch_audio::player::source::audio::{Sample, Shape};
 use tunebirch_audio::player::source::decode_ahead;
 use tunebirch_core::entities::loudness::GainOrigin;
 use tunebirch_core::entities::track::TrackSummary;
 use tunebirch_core::error::AppError;
+use tunebirch_core::player::fixtures::test_station;
+use tunebirch_core::player::view_model::PlayerViewModel;
 use tunebirch_playback::player::playback::crossfade::CrossfadeSettings;
 use tunebirch_playback::player::playback::decks::DECK_COUNT;
 use tunebirch_playback::player::playback::output::mixer;
@@ -583,8 +584,6 @@ fn monitor_on_a_dry_deck(
     let engine =
         PlaybackEngine::new(&mixer, tokio::runtime::Handle::current(), decode_ahead::DEPTH)?;
     let (handle, sinks, _published) = seated(state);
-    // The monitor reads the status through the mirror only an emit stores.
-    with_state_emit(&handle, &sinks, |_| ());
     let player_state = Arc::new(handle);
     let save: SnapshotSink =
         Arc::new(|_snapshot| -> Pin<Box<dyn Future<Output = ()> + Send>> { Box::pin(async {}) });
@@ -638,8 +637,7 @@ fn playing_a_station() -> PlayerState {
 /// own toast out of a process-wide queue.
 fn playing_station_named(name: &str) -> PlayerState {
     let mut state = playing_state();
-    let (generation, _actions) =
-        state.build_station_connecting_actions(crate::player::engine::fixtures::test_station(name));
+    let (generation, _actions) = state.build_station_connecting_actions(test_station(name));
     let _started = state.build_station_connected_actions(generation);
     state
 }
@@ -681,13 +679,11 @@ fn a_live_source_still_publishes_its_elapsed_time() {
 fn seated(
     state: PlayerState,
 ) -> (PlayerStateHandle, PlayerSinks, watch::Receiver<Option<PlayerViewModel>>) {
-    let handle = PlayerStateHandle::default();
-    *lock_state(&handle) = state;
     let (view_model, published) = watch::channel(None);
     let (queue, _) = watch::channel(None);
     let (awaited_start, _) = watch::channel(None);
     let sinks = PlayerSinks { view_model, queue, media_controls: None, awaited_start };
-    (handle, sinks, published)
+    (PlayerStateHandle::new(state), sinks, published)
 }
 
 /// The whole reason the change checks exist. A station that is playing happily changes neither
@@ -809,12 +805,8 @@ fn a_station_that_gave_up_is_named_in_the_toast_and_nothing_else_raises_one()
             .into());
     };
 
-    let handle = PlayerStateHandle::default();
-    *lock_state(&handle) = playing_station_named(SENTINEL);
-    notify_station_ended(&handle);
-
-    *lock_state(&handle) = playing_state();
-    notify_station_ended(&handle);
+    notify_station_ended(&PlayerStateHandle::new(playing_station_named(SENTINEL)));
+    notify_station_ended(&PlayerStateHandle::new(playing_state()));
 
     let raised: Vec<(tunebirch_core::utils::toast::ToastKind, String)> =
         std::iter::from_fn(|| toasts.try_recv().ok())

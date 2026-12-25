@@ -129,7 +129,7 @@ export component AppearanceSection inherits Rectangle {
 
         // Material 3 only. Same `<=>` requirement and same inlined-literal
         // labels as the two rows above; order MUST match
-        // `services::material_you::SchemeStyle::all()`, which
+        // `material_you::SchemeStyle::all()`, which
         // `Settings.color-style-idx` indexes alongside these chips.
         if root.any-above-color-style && root.show-color-style: SectionDivider {}
         if root.show-color-style: SettingRowStacked {

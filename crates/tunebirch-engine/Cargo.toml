@@ -11,8 +11,6 @@ publish = false
 [lib]
 doctest = false
 
-# Neither cpal nor the network: the two tiers below it own a device and a socket respectively,
-# and this one owns the decisions. What it takes from them is a `Deck` to drive.
 [dependencies]
 tunebirch-core = { path = "../tunebirch-core" }
 tunebirch-audio = { path = "../tunebirch-audio" }
@@ -29,7 +27,7 @@ log.workspace = true
 [dev-dependencies]
 # The persistence suites write a queue into a throwaway directory.
 tempfile.workspace = true
-# The persistence suites round-trip what queue.json and settings.json hold.
+# The persistence suites round-trip what queue.json holds.
 serde_json.workspace = true
 # The signal path suite spells a negotiated device format.
 cpal.workspace = true

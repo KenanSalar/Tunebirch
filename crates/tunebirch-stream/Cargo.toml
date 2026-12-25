@@ -1,0 +1,37 @@
+[package]
+name = "tunebirch-stream"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "Live stations for Tunebirch: opening one, following its playlists and keeping it fed"
+publish = false
+
+[lib]
+doctest = false
+
+[dependencies]
+tunebirch-core = { path = "../tunebirch-core" }
+# The ring a station is fed into, and the decoder that feeds it.
+tunebirch-audio = { path = "../tunebirch-audio" }
+tunebirch-net = { path = "../tunebirch-net" }
+
+# Only the codec ids, to say what a station serves. Decoding is `tunebirch-audio`'s.
+symphonia.workspace = true
+reqwest.workspace = true
+stream-download.workspace = true
+icy-metadata.workspace = true
+tokio.workspace = true
+# The `CancellationToken` stream-download hands out, which `stall_watch` holds.
+tokio-util.workspace = true
+log.workspace = true
+
+[dev-dependencies]
+tunebirch-testkit = { path = "../tunebirch-testkit" }
+# The suites walk their timeouts on a paused clock, which only `test-util` supplies, and
+# `cargo test -p tunebirch-stream` unifies no feature from another member.
+tokio = { workspace = true, features = ["test-util"] }
+
+[lints]
+workspace = true

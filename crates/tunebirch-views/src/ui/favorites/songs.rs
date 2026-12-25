@@ -8,9 +8,9 @@ use super::{FavoritesTab, FavoritesUi};
 use crate::ui::paged_rows::track_rows::{self, ListLoads, ListQuery, PagedTrackList, TrackRows};
 use tunebirch_app::services::settings::ViewSort;
 use tunebirch_app::state::AppState;
-use tunebirch_artwork::media::image::cover_thumbs::CoverThumbs;
 use tunebirch_core::entities::track_list::{SortDir, TrackListScope, TrackOrder};
 use tunebirch_core::utils::needle::{Needle, fold_needle};
+use tunebirch_thumbnails::cover_thumbs::CoverThumbs;
 use tunebirch_ui::Favorites;
 
 const TRACKS_LABEL: &str = "Favorites.tracks";

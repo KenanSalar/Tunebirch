@@ -11,7 +11,7 @@ publish = false
 [lib]
 doctest = false
 
-# Every other member dev-depends on this one, so it must name none of them: building a
+# Every other member with tests dev-depends on this one, so it must name none of them: building a
 # member's test target compiles that member a second time under `cfg(test)`, and a type
 # handed back by a testkit linked against the plain rlib would not be the same type. Two
 # helpers that did name workspace types were removed rather than carried, and the rule is

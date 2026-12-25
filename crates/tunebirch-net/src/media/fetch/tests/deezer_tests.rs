@@ -4,6 +4,7 @@ use super::{
     DeezerAlbumSearchResponse, DeezerAnswer, DeezerSearchResponse, classify, download_artist_image,
     halts_a_batch, quotable, search_album_cover_at, search_artist_image_url_at,
 };
+use crate::services::net::switched_client::switched_on;
 use tunebirch_core::error::AppError;
 
 type TestResult = Result<(), AppError>;
@@ -209,7 +210,7 @@ async fn a_refused_album_search_is_an_error_rather_than_a_definitive_miss() -> T
 /// `AppError::Network` passes with the allowlist deleted. Confirmed by mutation.
 #[tokio::test]
 async fn an_image_url_off_a_host_deezer_does_not_own_is_refused() -> TestResult {
-    let client = reqwest::Client::new();
+    let client = switched_on();
 
     for elsewhere in [
         "https://cdn.example/a.jpg",
@@ -230,8 +231,7 @@ async fn an_image_url_off_a_host_deezer_does_not_own_is_refused() -> TestResult 
 #[tokio::test]
 async fn an_image_url_that_is_not_https_is_refused() -> TestResult {
     let refused =
-        download_artist_image(&reqwest::Client::new(), "http://e-cdns-images.dzcdn.net/a.jpg")
-            .await;
+        download_artist_image(&switched_on(), "http://e-cdns-images.dzcdn.net/a.jpg").await;
 
     let Err(AppError::Network { msg, .. }) = refused else {
         return Err(AppError::validation_msg(format!("a plaintext URL was accepted: {refused:?}")));

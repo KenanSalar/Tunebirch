@@ -11,7 +11,7 @@ use slint::Color;
 
 use crate::ui::appearance::rgb::color_with_alpha;
 use crate::ui::backdrop::{SEED_COUNT, ThemeTokens};
-use tunebirch_artwork::media::image::material_you::{clamp_to_tone_band, rotate_hue, scale_tone};
+use tunebirch_thumbnails::material_you::{clamp_to_tone_band, rotate_hue, scale_tone};
 
 mod dither;
 

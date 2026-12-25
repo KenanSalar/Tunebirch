@@ -167,7 +167,7 @@ pub async fn recheck_list(state: &AppState, check: ListCheck) -> ListAnswer {
 }
 
 async fn fetch(state: &AppState, etag: Option<&str>) -> Result<ListFetch, AppError> {
-    autoeq::fetch_list(autoeq_client(state)?, etag).await
+    autoeq::fetch_list(&autoeq_client(state)?, etag).await
 }
 
 impl ListMeta {

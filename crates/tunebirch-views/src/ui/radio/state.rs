@@ -8,8 +8,8 @@ use parking_lot::Mutex;
 use crate::ui::artwork_cache::BlurSpec;
 use crate::ui::detail_artwork::DetailArtwork;
 use crate::ui::section_state::SectionState;
-use tunebirch_artwork::media::image::cover_thumbs::CoverThumbs;
 use tunebirch_core::config::Paths;
+use tunebirch_thumbnails::cover_thumbs::CoverThumbs;
 
 use super::browse::BrowseState;
 use super::logos::LogoMemo;

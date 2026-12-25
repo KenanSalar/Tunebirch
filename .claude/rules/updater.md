@@ -1,6 +1,6 @@
 ---
 paths:
-  - crates/tunebirch-app/src/services/updater/**/*.rs
+  - crates/tunebirch-updater/src/**/*.rs
   - crates/tunebirch-platform/src/services/platform/install_kind/**/*.rs
   - crates/tunebirch/Cargo.toml
   - packaging/tunebirch-update-helper

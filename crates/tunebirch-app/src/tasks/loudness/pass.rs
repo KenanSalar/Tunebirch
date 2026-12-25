@@ -16,10 +16,10 @@ use tokio_util::sync::CancellationToken;
 use super::pool::{MEASURE_WORKERS, Workers};
 use crate::library::playback::player_replaygain_levels_measured;
 use crate::state::{LoudnessControl, MeasurePhase, MeasureProgress, PlaybackContext, ScanControl};
-use tunebirch_audio::loudness::{
-    AlbumOutcome, Gain, Stopped, TrackOutcome, measure_album, measure_track,
+use tunebirch_audio::loudness::{Stopped, measure_album, measure_track};
+use tunebirch_core::entities::loudness::{
+    AlbumOutcome, Gain, REPLAYGAIN_REFERENCE_LUFS, TrackOutcome,
 };
-use tunebirch_core::entities::loudness::REPLAYGAIN_REFERENCE_LUFS;
 use tunebirch_core::error::{AppResult, describe};
 use tunebirch_platform::services::platform::allocator::trim;
 use tunebirch_store::database::DbPool;

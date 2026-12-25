@@ -9,17 +9,20 @@ use tokio_util::task::TaskTracker;
 
 use super::actions::emit_and_execute;
 use super::backend::{DeckClock, PlaybackCheck, PlaybackEngine};
-use super::event_sink::PlayerSinks;
 use super::signal_path::{SignalPath, Transport};
 use super::silence_scan::SilenceScan;
+use super::sinks::PlayerSinks;
 use super::state::{
-    MAX_SPEED, PlayerAction, PlayerState, PlayerStateHandle, PositionTick, ReleaseDecision,
-    StagedTrack, lock_state, with_state_emit,
+    PlaybackSnapshot, PlayerState, PlayerStateHandle, ReleaseDecision, StagedTrack, lock_state,
+    lock_state_mut, with_state_emit,
 };
-use super::types::{PersistedPlayback, PlaybackSource, PlaybackStatus};
+use super::types::PlaybackSource;
 use tunebirch_audio::player::source::decode_ahead;
 use tunebirch_audio::player::source::prebuffer::StreamShared;
 use tunebirch_core::entities::track::TrackSummary;
+use tunebirch_core::player::levels::MAX_SPEED;
+use tunebirch_core::player::status::PlaybackStatus;
+use tunebirch_core::player::view_model::PositionTick;
 use tunebirch_playback::player::playback::crossfade::{self, Joint, MusicEnd, MusicStart};
 use tunebirch_playback::player::playback::decks::DECK_COUNT;
 
@@ -316,22 +319,13 @@ fn reconcile_live_stream(
 
     with_state_emit(player_state, sinks, |state| {
         if let Some(radio) = state.station_mut() {
-            // The one in-flight mutation, so the copy-on-write lands here, once a song.
             let radio = std::sync::Arc::make_mut(radio);
             radio.buffering = buffering;
             if let Some(title) = title {
                 radio.live_title = title;
             }
         }
-        Vec::<PlayerAction>::new()
     });
-}
-
-/// What the monitor knows at a save point, for whoever owns the writing.
-pub struct PlaybackSnapshot {
-    /// What a restart resumes, [`PlayerState::resume_point`].
-    pub track: Option<(i64, u64)>,
-    pub playback: PersistedPlayback,
 }
 
 /// A sink rather than a `DbPool`, where playback is written down being a question one layer up.
@@ -500,8 +494,7 @@ impl Monitor {
     /// Whether the deck is still dry under a playing transport, which a skip, stop or pause
     /// during [`Self::end_of_stream`]'s wait would have changed.
     fn still_ended(&self) -> bool {
-        let status = self.player_state.status_atomic.load(std::sync::atomic::Ordering::Relaxed);
-        status == PlaybackStatus::Playing as u8
+        self.player_state.is_playing()
             && self.engine.check_playback_state() == PlaybackCheck::EndOfStream
     }
 
@@ -555,7 +548,7 @@ impl Monitor {
         let _exec = self.player_state.try_lock_exec()?;
         let backend = self.read_backend(asked)?;
         let (decided, transport) = {
-            let mut state = lock_state(&self.player_state);
+            let mut state = lock_state_mut(&self.player_state);
             let transport = Transport {
                 volume: state.volume,
                 muted: state.is_muted,
@@ -587,10 +580,7 @@ impl Monitor {
         if self.save_tick_counter != 0 {
             return;
         }
-        let snapshot = {
-            let state = lock_state(&self.player_state);
-            PlaybackSnapshot { track: state.resume_point(), playback: state.to_persisted() }
-        };
+        let snapshot = lock_state(&self.player_state).playback_snapshot();
         (self.save)(snapshot).await;
     }
 }

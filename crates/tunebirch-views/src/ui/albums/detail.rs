@@ -17,10 +17,10 @@ use crate::ui::track_list_view::view_id;
 use crate::ui::util::clamp_i64_to_i32;
 use tunebirch_app::library;
 use tunebirch_app::state::AppState;
-use tunebirch_artwork::media::image::cover_thumbs::CoverThumbs;
 use tunebirch_core::entities::album::AlbumStats;
 use tunebirch_core::entities::track_list::TrackListScope;
 use tunebirch_core::error::{AppResult, describe};
+use tunebirch_thumbnails::cover_thumbs::CoverThumbs;
 use tunebirch_ui::{AlbumDetail, AppWindow, NavEnterFrom};
 
 impl TrackDetail for AlbumsUi {

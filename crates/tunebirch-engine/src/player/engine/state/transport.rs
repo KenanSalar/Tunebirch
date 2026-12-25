@@ -3,13 +3,12 @@
 
 use std::sync::Arc;
 
-use super::{
-    AwaitedStart, MAX_SPEED, MAX_VOLUME, MIN_SPEED, PlayerAction, PlayerState, RESTART_THRESHOLD_MS,
-};
-use super::{duration_ms_of, volume_to_amplitude};
+use super::{AwaitedStart, PlayerAction, PlayerState, RESTART_THRESHOLD_MS, duration_ms_of};
 use crate::player::engine::backend::TrackStart;
-use crate::player::engine::types::{PlaybackSource, PlaybackStatus};
+use crate::player::engine::types::PlaybackSource;
 use tunebirch_core::entities::track::TrackSummary;
+use tunebirch_core::player::levels::{MAX_SPEED, MAX_VOLUME, MIN_SPEED, volume_to_amplitude};
+use tunebirch_core::player::status::PlaybackStatus;
 use tunebirch_playback::player::playback::crossfade::CrossfadeDecision;
 use tunebirch_playback::player::playback::replaygain::{GainPair, PlayOrder, TrackReplayGain};
 

@@ -41,7 +41,7 @@ cargo run -p tunebirch                     # debug
 cargo mcp                                  # debug (preferred), with Slint's MCP server on 127.0.0.1:9315
 cargo build --release -p tunebirch && target/release/Tunebirch
 cargo fmt --all                            # CI gates it with --check
-cargo clippy --all-targets --locked --workspace -- -D warnings   # the whole gate; never cargo check
+cargo clippy --all-targets --locked --workspace -- -D warnings   # CI adds a stale-ban check; never cargo check
 cargo test --locked --workspace            # no doctests: `[lib] doctest = false`
 cargo llvm-cov --workspace --html          # coverage → target/llvm-cov/html/
 /usr/bin/time -v target/release/Tunebirch  # peak RSS (release only)
@@ -51,16 +51,16 @@ cargo llvm-cov --workspace --html          # coverage → target/llvm-cov/html/
 
 ### Crates and layering
 
-- **No crate re-exports another member's items**, generated Slint types included
-  (`tunebirch_ui::AppWindow`). Every member carries `[lints] workspace = true` and sits directly
-  under `crates/`. `workspace_shape.rs` holds all three; the ADRs carry why.
-- **The UI reaches the database only through `tunebirch-app`'s `library/`**: `tunebirch-views` names
-  neither `tunebirch-store` nor `tunebirch-net` in its manifest. A library API returning a type
-  views can't name means an entity missing from `tunebirch-core`, never a re-export.
+- **No crate re-exports another member's items**, generated Slint types (`tunebirch_ui::AppWindow`)
+  included. Every member carries `[lints] workspace = true`, sits directly under `crates/` and
+  takes members by `GRAPH` and boundary crates by `OUTSIDE_CRATES` (`workspace_shape.rs`; ADRs why).
+- **The UI reaches the database only through `tunebirch-app`'s `library/`, the HTTP client never**:
+  `tunebirch-views`' manifest names neither `tunebirch-store` nor `tunebirch-net`, and `AppState`
+  keeps its client `pub(crate)`. A returned type views can't name goes in `tunebirch-core`.
 - **A write transaction opens only in `tunebirch-store`**, each unit of work a store function taking
   plain data, every query that takes a transaction `pub(crate)`.
 - **`tasks/` names no `ui::*` and no Slint**, its manifest holding both; a task that needs the UI
-  takes it from its caller. `tunebirch-platform` names `tunebirch-core` and nothing else.
+  takes it from its caller, and one that reads a thumbnail lives in `tunebirch-views`.
 - **An engine or cover cache that raises a toast, counts a play or reports a missing file** goes
   through `tunebirch-core`'s `utils` bridges (`toast`, `play_counts`, `missing_artwork`).
 - **No Rust or `.slint` file under `crates/` runs past 800 lines** (`tests/` excepted): split by
@@ -68,21 +68,20 @@ cargo llvm-cov --workspace --html          # coverage → target/llvm-cov/html/
 
 ### Facades and primitives
 
-- **Nothing outside `library::radio` names `radio_browser`** (`radio_facade.rs`), nothing outside
-  `library::lyrics` names `lyrics_directory` (`lyrics_switch.rs`), and nothing outside
-  `library::correction` names `services::net::autoeq` (`correction_facade.rs`).
-- **Every fetch parses its URL with `http_url` and reads its body through `read_capped`**, never
-  `bytes()` or `.json::<T>()`, the updater's download to a file excepted. `net_primitives.rs`
-  walks the scheme test and the streamed read; `bytes()` and `.json()` are review's,
-  `str::bytes()` and `RequestBuilder::json` sharing their spellings.
-- **An image decodes, resizes and encodes through `image_decode`'s primitives**; `resampler.rs`
-  and `bounded_decode.rs` hold the two exceptions.
-- **Only `services::platform::allocator` names `libc`, and only `ui::file_dialog::parented` names
-  `rfd`**, every native dialog going through it (`file_dialog.rs`).
-- **`open::that_detached`, never `open::that`**, which waits on the launcher, on Linux for the
-  browser's whole lifetime (`launcher.rs`).
+- **A fetch behind the Radio, AutoEq, lyrics lookup or artist pictures switch takes a
+  `SwitchedClient`**, asked for per request or batch, never the raw client (`radio_facade.rs` and
+  `correction_facade.rs` pin only theirs); only `AppState` builds an `OnlineSwitch` (`clippy.toml`).
+- **A new ban on a call, a type or a macro goes in `clippy.toml`**, never in a walk, and a site that
+  has to make one carries `#[expect]` on the narrowest statement or item that holds it.
+- **Every fetch parses its URL with `http_url`** (`net_primitives.rs`) **and reads its body through
+  `read_capped`** (`clippy.toml`), the updater's download to a file excepted.
+- **An image decodes and resizes through `image_decode`'s primitives**, the tray icon we ship
+  excepted (`clippy.toml`).
+- **Only `services::platform::allocator` names `libc`**, held to its crate by `OUTSIDE_CRATES`,
+  **and only `ui::file_dialog::parented` names `rfd`**, every dialog through it (`clippy.toml`).
+- **`open::that_detached`, never `open::that`**, which waits on the launcher (`clippy.toml`).
 - **`utils::exe::current_exe`, never `std::env::current_exe()`**, for a path you execute, install
-  to or write down, Linux appending `" (deleted)"` once an upgrade unlinks it (`binary_path.rs`).
+  to or write down, Linux appending `" (deleted)"` once an upgrade unlinks it (`clippy.toml`).
 
 ### Errors and logging
 
@@ -101,9 +100,9 @@ cargo llvm-cov --workspace --html          # coverage → target/llvm-cov/html/
 
 ### State, threads and process
 
-- **Lock discipline**: pair `with_state_emit` and `execute_actions` only through
-  `emit_and_execute`, whose `exec_lock` spans both and never crosses `.await`. The order is
-  `exec_lock → PlayerState → decks → output`, never reversed.
+- **Lock discipline**: player actions run only under `exec_lock`, which `emit_and_execute` takes and
+  no `.await` crosses. The compiler holds all above `tunebirch-app` to it; inside the app, never run
+  `with_state_emit`'s actions later. `exec_lock → PlayerState → decks → output` never reverses.
 - **A `Signal` moves only through `bump()`**, its subscribers taking `ui::signal::on_signal`, and a
   `SharedFlag`'s mirror is set before its persist is spawned.
 - **Kick after persist**: a `mutate_settings` consumer kicks inside the same `spawn_blocking`, after
@@ -133,7 +132,7 @@ cargo llvm-cov --workspace --html          # coverage → target/llvm-cov/html/
 Three rules share the UI globs: `slint.md` general, `slint-pitfalls.md` what builds and is wrong,
 `ui-patterns.md` the component to reach for first. The `.slint` tree is `crates/tunebirch-ui/ui/`.
 
-- **No `slint::slint!`**: `.slint` files compile through `crates/tunebirch-ui/build.rs`.
+- **No `slint::slint!`** (`clippy.toml`): `.slint` files compile through `tunebirch-ui`'s `build.rs`.
 - **Scrollbars only through `OverlayScrollbar`**, both stock scrollbar policies `always-off` on
   every scroller (`scrollbars.rs`).
 - **An `animate` that can read a palette brush carries `enabled: !Theme.recoloring`**, a Material

@@ -1,0 +1,44 @@
+[package]
+name = "tunebirch-updater"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+# Read through `env!`, as the version is; the root's `[workspace.package]` says why it's inherited.
+repository.workspace = true
+description = "The in-app updater: checking, downloading, verifying and installing a release"
+publish = false
+
+[lib]
+doctest = false
+
+[dependencies]
+tunebirch-core = { path = "../tunebirch-core" }
+tunebirch-net = { path = "../tunebirch-net" }
+# Which install this is and the file a swap replaces, both `install_kind`'s.
+tunebirch-platform = { path = "../tunebirch-platform" }
+
+tokio.workspace = true
+parking_lot.workspace = true
+futures-util.workspace = true
+reqwest.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+dirs.workspace = true
+log.workspace = true
+thiserror.workspace = true
+minisign-verify.workspace = true
+semver.workspace = true
+flate2.workspace = true
+tar.workspace = true
+
+# msiexec's exit codes.
+[target.'cfg(target_os = "windows")'.dependencies]
+windows-sys.workspace = true
+
+[dev-dependencies]
+tunebirch-testkit = { path = "../tunebirch-testkit" }
+tempfile.workspace = true
+
+[lints]
+workspace = true

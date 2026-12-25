@@ -33,14 +33,14 @@ use tunebirch_core::entities::folder::Folder;
 use tunebirch_core::entities::scan::ScannedFile;
 use tunebirch_core::error::{AppError, describe};
 use tunebirch_core::utils::toast::{self, ToastKind};
+use tunebirch_media::cue::{self, CueChunk, CuePlan, PlanInput};
+use tunebirch_media::scan_pool::ScanPool;
+use tunebirch_media::scanner::{
+    MediaWalk, ScanObserver, WalkIndex, collect_media_files, scan_files_parallel,
+};
 use tunebirch_store::database::queries::ingest::{Ingested, ScanChunk};
 use tunebirch_store::database::queries::scan::Unwalked;
 use tunebirch_store::database::{DbPool, queries};
-use tunebirch_store::media::cue::{self, CueChunk, CuePlan, PlanInput};
-use tunebirch_store::media::ingest::scan_pool::ScanPool;
-use tunebirch_store::media::ingest::scanner::{
-    MediaWalk, ScanObserver, WalkIndex, collect_media_files, scan_files_parallel,
-};
 
 /// How a scan ended, when it didn't fail.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

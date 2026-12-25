@@ -21,8 +21,7 @@ const STEP: Duration = Duration::from_millis(10);
 ///
 /// The pacer's own rather than a service's: the floor arrives as a constructor argument, and each
 /// service's number lives with the service that has to justify it. Reaching for one here would
-/// also put a consumer's name in a primitive that knows about none of them, which
-/// `crates/tunebirch/tests/lyrics_switch.rs` walks the tree for.
+/// also put a consumer's name in a primitive that knows about none of them.
 const FLOOR: Duration = Duration::from_millis(350);
 
 /// A state whose last send was `ago` in the past, or `None` where the clock cannot reach back that

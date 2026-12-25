@@ -1,7 +1,6 @@
 ---
 paths:
-  - crates/tunebirch-store/src/media/ingest/**/*.rs
-  - crates/tunebirch-store/src/media/cue/**/*.rs
+  - crates/tunebirch-media/src/**/*.rs
   - crates/tunebirch-artwork/src/media/image/**/*.rs
   - crates/tunebirch-app/src/library/tags.rs
   - crates/tunebirch-app/src/tasks/file_event_processor/**/*.rs
@@ -12,8 +11,8 @@ paths:
 
 ## Reading Metadata
 
-- Use `read_from_path()` when the file extension is known — fastest path, skips format guessing
-- Use `Probe::open().guess_file_type()` only when file type is uncertain
+- Open a file through `tunebirch_media::metadata::read_tags`: `clippy.toml` bans lofty's own openers
+  and says why for each
 - `ItemKey` implements `Copy` — passed **by value** (not reference): `tag.get_string(ItemKey::Bpm)`
 - `tag.year()` removed — use `tag.date().map(|ts| ts.year as i32)`
   (`Timestamp { year: u16, month: Option<u8>, ... }`)

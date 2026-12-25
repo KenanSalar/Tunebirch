@@ -14,8 +14,8 @@ use crate::state::fixtures::{seeded_root, seeded_root_with};
 use tunebirch_core::config::Paths;
 use tunebirch_core::entities::equalizer::{EqSetting, NUM_BANDS, TenBandCurve};
 use tunebirch_core::error::AppError;
+use tunebirch_core::player::levels::{MAX_SPEED, MAX_VOLUME, MIN_SPEED};
 use tunebirch_engine::player::engine::backend::OutputChoice;
-use tunebirch_engine::player::engine::state::{MAX_SPEED, MAX_VOLUME, MIN_SPEED};
 use tunebirch_playback::player::playback::output::{
     Drive, ExclusiveTuning, OutputMode, RateFallback,
 };

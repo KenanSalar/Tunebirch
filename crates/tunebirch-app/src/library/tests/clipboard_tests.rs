@@ -12,7 +12,7 @@ use std::path::Path;
 use std::sync::Arc;
 
 use super::*;
-use tunebirch_engine::player::engine::fixtures::test_track;
+use tunebirch_core::player::fixtures::test_track;
 use tunebirch_testkit::strip_line_comments;
 
 const TRACK_COPY_ITEMS: &str =

@@ -5,17 +5,20 @@ use crate::state::{AppState, PlaybackContext};
 use tunebirch_artwork::media::image::artwork::CoverCache;
 use tunebirch_core::config::Paths;
 use tunebirch_core::entities::track::TrackSummary;
-use tunebirch_core::error::{AppError, AppResult};
+use tunebirch_core::error::{AppError, AppResult, describe};
+use tunebirch_core::player::now_playing::RadioNowPlaying;
+use tunebirch_core::player::status::RepeatMode;
+use tunebirch_core::utils::atomic_file::write_json_sync;
 use tunebirch_engine::player::engine::actions::emit_and_execute;
-use tunebirch_engine::player::engine::event_sink::PlayerSinks;
 use tunebirch_engine::player::engine::queue::{
     ClearedQueue, QueueCut, QueueEntry, QueueState, current_index_from_i32,
 };
+use tunebirch_engine::player::engine::sinks::PlayerSinks;
 use tunebirch_engine::player::engine::state::{
-    PlayerAction, PlayerState, PlayerStateHandle, ReplacedQueue, lock_state, restore_queue,
-    restore_station, with_state_emit,
+    PlaybackSnapshot, PlayerAction, PlayerState, PlayerStateHandle, ReplacedQueue, lock_state,
+    restore_queue, restore_station, with_state_emit,
 };
-use tunebirch_engine::player::engine::types::{PersistedPlayback, RadioNowPlaying, RepeatMode};
+use tunebirch_engine::player::engine::types::PersistedPlayback;
 use tunebirch_store::database::{DbPool, queries};
 
 use super::import::{ImportFilesResult, import_and_summarize};
@@ -303,6 +306,29 @@ fn persist_repeat(state: &AppState, mode: RepeatMode) {
     state.persist_blocking("persist repeat_mode", move |paths| {
         mutate_settings(paths, |s| s.queue.repeat_mode = mode)
     });
+}
+
+/// Writes down what [`restore_persisted_playback`] puts back: the position on the track's own row,
+/// the queue and the station over it in `queue.json`. Either failing is only logged, and doesn't
+/// stop the other.
+pub async fn save_playback(db: &DbPool, paths: &Paths, snapshot: PlaybackSnapshot) {
+    let PlaybackSnapshot { track, playback } = snapshot;
+
+    if let Some((track_id, position_ms)) = track {
+        let position_ms = i64::try_from(position_ms).unwrap_or(i64::MAX);
+        if let Err(e) = queries::track::update_last_position(db, track_id, position_ms).await {
+            log::warn!("save playback: update_last_position {track_id}: {}", describe(&e));
+        }
+    }
+
+    let queue_path = paths.queue_path.clone();
+    let written =
+        tokio::task::spawn_blocking(move || write_json_sync(&queue_path, &playback)).await;
+    match written {
+        Ok(Ok(())) => {}
+        Ok(Err(e)) => log::warn!("save playback: write queue.json: {}", describe(&e)),
+        Err(e) => log::warn!("save playback: spawn_blocking: {}", describe(&e)),
+    }
 }
 
 /// Read `queue.json`. Best-effort: a missing or unparseable file restores nothing.

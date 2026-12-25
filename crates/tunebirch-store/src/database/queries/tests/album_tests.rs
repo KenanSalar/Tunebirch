@@ -3,6 +3,7 @@ use crate::database::{DbPool, queries, sql};
 use tunebirch_core::entities::scan::{ExtractedMetadata, ReleaseTags};
 use tunebirch_core::entities::tags::ClearedReleaseTags;
 use tunebirch_core::error::AppError;
+use tunebirch_media::fixtures::make_test_metadata;
 
 #[tokio::test]
 async fn the_albums_grid_lists_every_album_by_name() -> Result<(), AppError> {

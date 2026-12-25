@@ -10,8 +10,9 @@
 use super::*;
 use crate::services::settings::{SettingsData, read_settings, write_settings};
 use crate::state::fixtures::TestPlayback;
-use tunebirch_engine::player::engine::fixtures::test_station;
-use tunebirch_engine::player::engine::state::{MAX_SPEED, MAX_VOLUME, MIN_SPEED, PlayerState};
+use tunebirch_core::player::fixtures::test_station;
+use tunebirch_core::player::levels::{MAX_SPEED, MAX_VOLUME, MIN_SPEED};
+use tunebirch_engine::player::engine::state::PlayerState;
 
 /// Mutate the fixture's state through the shipped emit, so a test starts from a state the machine
 /// built rather than from fields poked into it.
@@ -626,10 +627,9 @@ async fn toggling_a_connecting_station_cancels_the_connect() -> Result<(), AppEr
 
     player_toggle_play_pause(&fx.ctx)?;
 
-    let mut state = lock_state(&fx.ctx.player_state);
-    assert_eq!(state.status, PlaybackStatus::Paused);
+    assert_eq!(lock_state(&fx.ctx.player_state).status, PlaybackStatus::Paused);
     assert_eq!(
-        state.build_station_connected_actions(generation),
+        seat(&fx, |s| s.build_station_connected_actions(generation)),
         vec![],
         "the session the connect was opened under is gone"
     );
@@ -652,6 +652,23 @@ async fn play_over_a_paused_station_re_opens_it_rather_than_resuming() -> Result
         PlaybackStatus::Loading,
         "a paused station re-opens; a Resume would play a socket that is already closed"
     );
+    Ok(())
+}
+
+/// The refusal comes after the connecting transition, so returning it early would leave the player
+/// connecting to a station nothing is opening.
+#[tokio::test]
+async fn a_station_refused_with_radio_off_stops_rather_than_connecting() -> Result<(), AppError> {
+    let fx = TestPlayback::empty().await?;
+    fx.ctx.radio_enabled.flag().set(false);
+
+    let played = player_play_station(&fx.ctx, &test_station("Example FM")).await;
+
+    assert!(matches!(played, Err(AppError::Settings { .. })), "the switch refuses, not the host");
+    assert!(fx.ctx.http.get().is_none(), "a refused station has no use for a client");
+    let state = lock_state(&fx.ctx.player_state);
+    assert_eq!(state.status, PlaybackStatus::Stopped);
+    assert!(state.station().is_none(), "a play button left on it would only be refused again");
     Ok(())
 }
 

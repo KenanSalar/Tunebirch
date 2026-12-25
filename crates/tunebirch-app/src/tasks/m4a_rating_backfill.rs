@@ -8,8 +8,8 @@ use crate::library::ratings;
 use crate::state::AppState;
 use crate::tasks::{TaskSpawner, one_shot};
 use tunebirch_core::error::AppResult;
+use tunebirch_media::rating_tags;
 use tunebirch_store::database::queries;
-use tunebirch_store::media::ingest::rating_tags;
 
 /// [`one_shot::OnFailure::Retry`]: nothing else writes these stars, and a pass run again rewrites
 /// only the files still disagreeing with their rows.

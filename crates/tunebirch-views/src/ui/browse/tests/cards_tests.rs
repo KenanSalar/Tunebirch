@@ -2,9 +2,9 @@ use std::sync::Arc;
 
 use super::*;
 use crate::ui::grid_prewarm::GRID_PREWARM_AHEAD;
-use tunebirch_artwork::media::image::cover_thumbs::CoverThumbs;
 use tunebirch_core::entities::track::TrackListRow as RsTrackListRow;
 use tunebirch_testkit::write_test_png;
+use tunebirch_thumbnails::cover_thumbs::CoverThumbs;
 
 fn folder(name: &str, path: &str) -> BrowseFolder {
     BrowseFolder { name: name.to_owned(), path: path.to_owned() }

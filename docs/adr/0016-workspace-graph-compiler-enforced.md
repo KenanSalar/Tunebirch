@@ -38,3 +38,27 @@ that the cost is paid once.
 Three properties no compile can answer are held by `crates/tunebirch/tests/workspace_shape.rs`
 instead: every member carries the workspace lint set, every member sits directly under `crates/`,
 and no crate re-exports another's items ([ADR 17](0017-no-cross-crate-re-exports.md)).
+
+**Amendment, 2026-12-24:** the properties held there are five. The compiler refuses an import no
+manifest allows, but Cargo accepts a new manifest line wherever it closes no cycle, so which edges
+exist was left to review. `workspace_shape.rs` now lists what each crate may depend on, and fails on
+an edge the list doesn't have and on a listed one the crate's source never uses. The outside crates
+that mark a boundary, such as the database driver, the HTTP client, the audio device and Slint, get
+a table of their own, held the same way: which crates may declare each. Dev-dependencies are left
+out of both, tests being free to reach further. What it costs is a second place to edit when an edge
+is meant.
+
+There are also more crates than the fourteen decided here. `tunebirch-thumbnails` holds the decoded
+cover cache and the palette read from a cover, on Slint's buffers, so that `tunebirch-app` and
+everything below it build without Slint ([ADR 33](0033-artwork-depends-on-slint.md)).
+`tunebirch-media` holds what reads, writes, finds and watches music files, and the cue sheets. It
+sits below the store, which carves a sheet's tracks inside its own transaction, so none of that code
+can open one. `tunebirch-updater` holds what checks for, downloads, verifies and installs a release,
+so the code that replaces the running binary can't reach the library, its database or the settings.
+`tunebirch-lyrics` holds what reads and rewrites a lyric sheet, romanizes it and edits its times. Its
+text comes from tags and uploads anyone could have written, and it depends on `tunebirch-core` alone,
+so a parser handed such text can't reach the app state, the database or the network.
+`tunebirch-stream` holds what opens a live station, follows its playlists and keeps it fed, the files
+the Trade counts as importing the network among them. So the code that decodes a music file can't
+open a socket, and the database, which reaches the decoders through `tunebirch-media`, builds without
+an HTTP client.

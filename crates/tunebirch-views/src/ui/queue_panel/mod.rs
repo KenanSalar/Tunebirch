@@ -20,7 +20,7 @@ use crate::ui::list_selection::write_selection_ids;
 use crate::ui::paged_rows::queue_rows::{self, QueueRows};
 use crate::ui::undo::UndoWindow;
 use tunebirch_app::state::AppState;
-use tunebirch_artwork::media::image::cover_thumbs::CoverThumbs;
+use tunebirch_thumbnails::cover_thumbs::CoverThumbs;
 use tunebirch_ui::{AppWindow, Queue};
 
 pub(in crate::ui) use callbacks::patch_rows;

@@ -10,10 +10,10 @@ use std::sync::LazyLock;
 use super::file_rows::FILE_ORDER;
 use super::keyset::detail_order;
 use crate::database::collation::UNICODE_LOWER;
-use crate::database::queries::DISK_IGNORES_CASE;
 use crate::database::{DbPool, chunked_in_query, sql};
 use tunebirch_core::entities::track_list::TrackSortField;
 use tunebirch_core::error::AppError;
+use tunebirch_core::utils::path_case::DISK_IGNORES_CASE;
 
 /// Album tracks in Album Detail's default order, `ui::track_sort`'s `"track_number"` arm rather
 /// than the bare columns, which sort a NULL first where the comparator puts an untagged track

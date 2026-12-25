@@ -11,15 +11,10 @@ publish = false
 [lib]
 doctest = false
 
-# The three surfaces outside the app that get told what is playing, and take transport commands
-# back. They share a crate because `cargo:rustc-env` reaches only the crate whose build script
-# emitted it and the `option_env!` key reads are split across scrobble and Discord: separating
-# them ships a build that is silently keyless and ListenBrainz-only.
+# `lib.rs` says what these three surfaces are and why they share a crate.
 [dependencies]
 tunebirch-core = { path = "../tunebirch-core" }
 tunebirch-net = { path = "../tunebirch-net" }
-# What is playing, as the state machine publishes it, plus the transport commands that come back.
-tunebirch-engine = { path = "../tunebirch-engine" }
 
 reqwest.workspace = true
 serde.workspace = true

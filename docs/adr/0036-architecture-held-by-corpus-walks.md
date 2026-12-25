@@ -40,3 +40,14 @@ turning them into manifest lines. A walk is the instrument for what is left over
 thing to reach for.
 
 This ADR was written in September 2026 from `.claude/rules/testing.md` and the tests themselves.
+
+**Amendment, 2026-12-24:** a lint of our own is still out of reach, but Clippy ships three that a
+config file fills in, `disallowed_methods`, `disallowed_types` and `disallowed_macros`, all of them
+on the pinned stable toolchain. So a ban on something with a path lives in `clippy.toml`: the file
+dialog's crate, every uncapped way to read an HTTP body, and the image, tag, stream and launcher
+calls that have a wrapper of their own. It fails at the line, a renamed import can't dodge it, and
+an allowed site carries an `#[expect]` that fails once it is stale. What it costs is a second
+silence to guard, Clippy only warning about a ban whose path stopped resolving, which the CI step
+and `crates/tunebirch/tests/workspace_shape.rs` turn into a failure. The radio directory, an example
+above, is held by a type now: its calls take a client only Radio's switch hands out, whichever
+module makes them. A walk still holds what neither reaches, such as how long a thread's name is.

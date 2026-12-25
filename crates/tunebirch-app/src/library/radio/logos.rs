@@ -26,7 +26,7 @@ pub async fn fetch_logo(
     favicon_url: &str,
 ) -> Result<Option<StoredLogo>, AppError> {
     let client = directory_client(state)?;
-    let Some(fetched) = station_logo::fetch(client, favicon_url).await? else {
+    let Some(fetched) = station_logo::fetch(&client, favicon_url).await? else {
         return Ok(None);
     };
     let dir = state.paths.radio_logos_dir.clone();
@@ -335,7 +335,7 @@ async fn note_site_miss(db: &DbPool, origin: &str) {
 
 async fn discover_logo_url(state: &AppState, origin: &reqwest::Url) -> Option<String> {
     let client = directory_client(state).ok()?;
-    match tunebirch_net::media::fetch::logo_discovery::icon_url(client, origin).await {
+    match tunebirch_net::media::fetch::logo_discovery::icon_url(&client, origin).await {
         Ok(url) => url,
         Err(e) => {
             log::debug!("radio: station site not read: {}", tunebirch_core::error::describe(&e));

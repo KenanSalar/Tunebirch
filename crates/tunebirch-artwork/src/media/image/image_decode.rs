@@ -2,17 +2,15 @@
 //! encode, and the gate that keeps two oversized decodes off the heap at once.
 //!
 //! Cover art comes from files the user didn't write, and a forged dimension header can ask for
-//! gigabytes before any downscale caps it, so every decode is bounded here. `cover_embed` decodes
-//! from memory and needs the guessed format back, so it builds its own reader around
-//! [`capped_limits`]. [`resize_rgb8`] is the one resampler, so the store can't filter differently
-//! from the tiers that read it back.
+//! gigabytes before any downscale caps it, so every decode is bounded here. [`resize_rgb8`] is the
+//! one resampler, so the store can't filter differently from the tiers that read it back.
 
 use std::borrow::Cow;
 use std::cell::RefCell;
 use std::path::Path;
 
 use fast_image_resize::{ResizeAlg, ResizeOptions, Resizer};
-use image::{DynamicImage, ExtendedColorType, GrayImage, ImageEncoder, RgbImage};
+use image::{DynamicImage, ExtendedColorType, GrayImage, ImageEncoder, ImageFormat, RgbImage};
 use jpeg_decoder::PixelFormat;
 
 /// Re-exported so a call site picks a filter without naming the resampler crate, keeping
@@ -24,6 +22,7 @@ pub const MAX_SOURCE_DIM: u32 = 8192;
 
 /// Decodes `path`, refusing anything wider or taller than `max_dim`. **Blocking.**
 pub fn decode_capped(path: &Path, max_dim: u32) -> image::ImageResult<DynamicImage> {
+    #[expect(clippy::disallowed_methods, reason = "capped on the next line")]
     let mut reader = image::ImageReader::open(path)?.with_guessed_format()?;
     reader.limits(capped_limits(max_dim));
     reader.decode()
@@ -93,22 +92,36 @@ fn short_edge_request(width: u16, height: u16, target: u32) -> u16 {
     u16::try_from(target.max(1).saturating_mul(long).div_ceil(short)).unwrap_or(u16::MAX)
 }
 
-/// [`decode_capped`] for bytes already in hand, for the store's own normalizer.
+/// [`decode_capped`] for bytes already in hand, with the format their header named, for a caller
+/// that keeps some containers' bytes as they are.
+pub fn decode_memory_with_format(
+    bytes: &[u8],
+    max_dim: u32,
+) -> image::ImageResult<(DynamicImage, Option<ImageFormat>)> {
+    let reader = memory_reader(bytes, max_dim)?;
+    let format = reader.format();
+    Ok((reader.decode()?, format))
+}
+
+/// [`decode_memory_with_format`] where neither the format nor the failure matters.
 pub fn decode_memory_capped(bytes: &[u8], max_dim: u32) -> Option<DynamicImage> {
-    memory_reader(bytes, max_dim)?.decode().ok()
+    decode_memory_with_format(bytes, max_dim).ok().map(|(decoded, _)| decoded)
 }
 
 /// The dimensions from the header alone, the cheap half of the store's bound check. Also its
 /// format check: a container `image` can't decode fails here, so nothing undrawable reaches disk.
 pub fn memory_dimensions(bytes: &[u8], max_dim: u32) -> Option<(u32, u32)> {
-    memory_reader(bytes, max_dim)?.into_dimensions().ok()
+    memory_reader(bytes, max_dim).ok()?.into_dimensions().ok()
 }
 
-fn memory_reader(bytes: &[u8], max_dim: u32) -> Option<image::ImageReader<std::io::Cursor<&[u8]>>> {
-    let mut reader =
-        image::ImageReader::new(std::io::Cursor::new(bytes)).with_guessed_format().ok()?;
+fn memory_reader(
+    bytes: &[u8],
+    max_dim: u32,
+) -> std::io::Result<image::ImageReader<std::io::Cursor<&[u8]>>> {
+    #[expect(clippy::disallowed_methods, reason = "capped on the next line")]
+    let mut reader = image::ImageReader::new(std::io::Cursor::new(bytes)).with_guessed_format()?;
     reader.limits(capped_limits(max_dim));
-    Some(reader)
+    Ok(reader)
 }
 
 /// Resamples `src` to exactly `width` × `height` as RGB8, stretching to fit. **Takes a target and
@@ -221,6 +234,10 @@ pub fn fit_within(width: u32, height: u32, max_w: u32, max_h: u32) -> (u32, u32)
 /// header lies here as it does to `decode_capped`, so callers use it to *order* work, never to
 /// trust a size.
 pub fn source_pixels(path: &Path) -> Option<u64> {
+    #[expect(
+        clippy::disallowed_methods,
+        reason = "stops at the header, so there is nothing to cap"
+    )]
     let reader = image::ImageReader::open(path).ok()?.with_guessed_format().ok()?;
     let (width, height) = reader.into_dimensions().ok()?;
     Some(u64::from(width) * u64::from(height))
@@ -248,8 +265,7 @@ pub fn large_decode_guard(pixels: u64) -> Option<parking_lot::MutexGuard<'static
 
 /// Decoder limits refusing anything wider or taller than `max_dim`. The rest stay at `image`'s
 /// defaults, which already cap a single allocation.
-#[must_use]
-pub fn capped_limits(max_dim: u32) -> image::Limits {
+fn capped_limits(max_dim: u32) -> image::Limits {
     let mut limits = image::Limits::default();
     limits.max_image_width = Some(max_dim);
     limits.max_image_height = Some(max_dim);

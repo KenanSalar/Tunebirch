@@ -9,6 +9,7 @@
 use tunebirch_testkit::http::{TestResponse, TestServer};
 
 use super::*;
+use crate::services::net::switched_client::switched_on;
 
 type TestResult = Result<(), Box<dyn std::error::Error>>;
 
@@ -71,7 +72,7 @@ fn logo_server(content_type: &'static str, body: Vec<u8>) -> std::io::Result<Tes
 
 /// One logo off `server`.
 async fn fetch_from(server: &TestServer) -> Result<Option<FetchedLogo>, AppError> {
-    fetch(&reqwest::Client::new(), &format!("{}/logo.png", server.base_url())).await
+    fetch(&switched_on(), &format!("{}/logo.png", server.base_url())).await
 }
 
 /// **A usable answer with no logo in it, which is not the same as a failure.** The content-type

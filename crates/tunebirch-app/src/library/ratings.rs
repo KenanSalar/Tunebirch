@@ -8,11 +8,11 @@ use tunebirch_core::entities::tags::{FieldEdit, TagEdit};
 use tunebirch_core::error::AppError;
 use tunebirch_core::utils::self_writes::SelfWrites;
 use tunebirch_engine::player::engine::state::{
-    PlayerAction, lock_state, sync_current_track_if_in, with_state_emit,
+    lock_state, sync_current_track_if_in, with_state_emit,
 };
+use tunebirch_media::rating_tags;
 use tunebirch_store::database::DbPool;
 use tunebirch_store::database::queries;
-use tunebirch_store::media::ingest::rating_tags;
 
 /// 0 is unrated. The bound is [`rating_tags`]'s, so what reaches the database and what reaches a
 /// file can't drift apart.
@@ -75,7 +75,6 @@ pub async fn set_current_rating(
         {
             Arc::make_mut(track).rating = rating;
         }
-        Vec::<PlayerAction>::new()
     });
 
     state.library_changed.bump();

@@ -11,12 +11,13 @@ use std::time::Duration;
 use tokio::sync::watch;
 use tokio_util::sync::CancellationToken;
 
-use crate::state::{AppState, SharedFlag};
+use crate::state::AppState;
 use crate::tasks::TaskSpawner;
 use tunebirch_core::entities::track::ScrobbleRow;
 use tunebirch_core::error::describe;
+use tunebirch_core::player::view_model::{PlayerViewModel, PositionTick};
 use tunebirch_core::utils::now_unix;
-use tunebirch_engine::player::engine::state::{PlayerViewModel, PositionTick};
+use tunebirch_core::utils::shared_flag::SharedFlag;
 use tunebirch_integrations::services::integrations::scrobble::detector::{DetectorState, Effect};
 use tunebirch_integrations::services::integrations::scrobble::live_detector::{
     LiveDetector, LiveEffect,

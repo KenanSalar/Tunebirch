@@ -12,12 +12,12 @@ use std::fs;
 use std::path::{Path, PathBuf};
 use std::time::{Duration, SystemTime};
 
-use super::sheet;
 use tunebirch_core::entities::cue::CueTrack;
 use tunebirch_core::entities::lyrics::{LyricsAnswer, LyricsOutcome, LyricsSource};
 use tunebirch_core::entities::track::{TagEditRow, TrackSummary};
 use tunebirch_core::error::AppError;
 use tunebirch_core::utils::atomic_file;
+use tunebirch_lyrics::sheet;
 
 /// The track the store files answers for.
 #[derive(Clone, Debug, PartialEq, Eq)]

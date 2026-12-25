@@ -13,8 +13,8 @@ use std::sync::{Arc, OnceLock};
 use slint::{ComponentHandle, Image};
 
 use tunebirch_artwork::media::image::artwork::STORE_MAX_DIM;
-use tunebirch_artwork::media::image::cover_thumbs::CoverThumbs;
 use tunebirch_core::config::Paths;
+use tunebirch_thumbnails::cover_thumbs::CoverThumbs;
 use tunebirch_ui::{AppWindow, WindowChrome};
 
 /// LRU capacity a tier carries until [`tune_for_display`] measures the window.

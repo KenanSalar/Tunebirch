@@ -10,7 +10,7 @@ use crate::tasks::TaskSpawner;
 use tunebirch_core::error::{AppResult, describe};
 use tunebirch_engine::player::engine::actions::emit_and_execute;
 use tunebirch_engine::player::engine::backend::PlaybackEngine;
-use tunebirch_engine::player::engine::event_sink::PlayerSinks;
+use tunebirch_engine::player::engine::sinks::PlayerSinks;
 use tunebirch_engine::player::engine::state::{PlayerStateHandle, lock_state, stop_end_of_queue};
 use tunebirch_engine::player::engine::types::PlaybackSource;
 use tunebirch_store::database::{DbPool, queries};

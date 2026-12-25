@@ -1,5 +1,5 @@
-//! The `sinks.queue` and `library_changed` subscriber, and what showing a new queue owes the
-//! panel's picks and its drag.
+//! The queue and `library_changed` subscriber, and what showing a new queue owes the panel's picks
+//! and its drag.
 
 use std::rc::Rc;
 use std::sync::Arc;
@@ -13,7 +13,6 @@ use crate::ui::paged_rows::queue_rows::QueueRows;
 use crate::ui::window_chrome::pointer;
 use tunebirch_app::state::AppState;
 use tunebirch_engine::player::engine::queue::{QueueEntry, current_index_to_i32};
-use tunebirch_engine::player::engine::state::lock_state;
 use tunebirch_ui::{AppWindow, Drag, DragOrigin, Queue};
 
 /// Follows the queue and the library while the panel is shown: a queue publish shows the queue,
@@ -30,7 +29,7 @@ pub(super) fn spawn_queue_rows_subscriber(
 ) -> Result<(), slint::EventLoopError> {
     let weak = ui.as_weak();
     let state = state.clone();
-    let mut queue_rx = state.sinks.queue.subscribe();
+    let mut queue_rx = state.subscribe_queue();
     let mut library_rx = state.library_changed.subscribe();
     slint::spawn_local(Compat::new(async move {
         loop {
@@ -76,11 +75,11 @@ pub(super) struct QueueRead {
     pub(super) index: i32,
 }
 
-/// Read the queue off the state rather than off `sinks.queue`'s view model, which carries no
+/// Read the queue off the state rather than off the published view model, which carries no
 /// entries (`QueueViewModel` says why). They are derived only where the order on show has moved:
 /// a track change hands back the ids it showed.
 pub(super) fn read_queue(state: &AppState, rows: &QueueRows) -> QueueRead {
-    let player = lock_state(&state.player_state);
+    let player = state.player();
     let ids = player.queue.play_ids();
     let entries = (!rows.shows(&ids)).then(|| player.queue.play_entries());
     QueueRead { ids, entries, index: current_index_to_i32(player.queue.playing_index()) }

@@ -1,8 +1,7 @@
 //! Headphone correction's library API, and the only door onto `AutoEq`.
 //!
-//! **`autoeq_client` may not move.** It is the one read of `correction_online`, so a submodule
-//! reaching `state.http_client()` directly is traffic a user who left the switch off still pays.
-//! An import, read by `library::parametric`, works with the switch off.
+//! Every fetch takes the client the online switch hands out ([`autoeq_client`]). An import, read by
+//! `library::parametric`, works with the switch off.
 
 mod apply;
 mod list;
@@ -17,6 +16,8 @@ use crate::state::AppState;
 use tunebirch_core::entities::correction::Correction;
 use tunebirch_core::entities::device_map::DeviceMap;
 use tunebirch_core::error::AppError;
+use tunebirch_core::utils::online_switch::AutoEq;
+use tunebirch_net::services::net::switched_client::SwitchedClient;
 
 /// The correction set for `device` as last written, `None` naming System default.
 pub fn correction_for(state: &AppState, device: Option<&str>) -> Option<Correction> {
@@ -33,12 +34,10 @@ pub fn restore(state: &AppState, device: Option<String>, correction: Correction)
     commit(state, |corrections| corrections.insert(device, correction));
 }
 
-/// The shared client, reachable only while finding corrections online is switched on.
-fn autoeq_client(state: &AppState) -> Result<&reqwest::Client, AppError> {
-    if !state.correction_online.get() {
-        return Err(AppError::settings_msg("Finding corrections online is switched off"));
-    }
-    Ok(state.http_client())
+/// The client every `AutoEq` fetch takes, or the refusal while finding corrections online is off.
+fn autoeq_client(state: &AppState) -> Result<SwitchedClient<AutoEq>, AppError> {
+    SwitchedClient::when_on(&state.correction_online, &state.http_client_cell())
+        .ok_or_else(|| AppError::settings_msg("Finding corrections online is switched off"))
 }
 
 /// Every write to the map: the shadow here, then the engine and the file handed the map as it

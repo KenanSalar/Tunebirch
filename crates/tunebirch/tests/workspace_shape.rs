@@ -1,21 +1,129 @@
 //! The workspace's own shape, in the parts nothing else is looking at.
 //!
-//! Three properties the split rests on and no compile can answer: no member re-exports another,
-//! every member sits under the lint table, and every member sits where the corpus walks can
-//! reach it. Each is violable from a single line in a `lib.rs` or a `Cargo.toml`, and breaking
-//! any of them costs nothing and shows up nowhere — a re-export compiles, a member without
-//! `[lints]` compiles, and a member outside `crates/` compiles and takes every walk in
-//! `crates/tunebirch/tests/` quietly out of its own source with it.
+//! Five properties the split rests on and no compile can answer: dev-dependencies aside, each crate
+//! depends on the members [`GRAPH`] lists for it and an outside crate in [`OUTSIDE_CRATES`] is
+//! declared only by the members beside it, no member re-exports another, every member sits under
+//! the lint table, and every one sits where the corpus walks can reach it. Each is violable from a
+//! single line in a `lib.rs` or a `Cargo.toml`, and breaking any of them costs nothing and shows up
+//! nowhere: a new edge that closes no cycle compiles, so do a re-export and a member without
+//! `[lints]`, and a member outside `crates/` takes every walk in `crates/tunebirch/tests/` out of
+//! its own source.
+//!
+//! `clippy.toml`'s bans are checked here too, each having to name a crate that exists.
 
 use std::collections::BTreeSet;
 use std::fs;
 use std::path::Path;
 
-use tunebirch_testkit::{REPO_ROOT, rust_sources};
+use tunebirch_testkit::{REPO_ROOT, rust_sources, stripped_sources};
 
 /// Vacuity floor for the manifest walk, loose for the reason every floor here is: one tight
 /// enough to matter would trip on an ordinary member being folded away.
 const MIN_MEMBERS: usize = 10;
+
+/// The members each crate may depend on outside its dev-dependencies.
+const GRAPH: [(&str, &[&str]); 19] = [
+    (
+        "tunebirch",
+        &[
+            "tunebirch-app",
+            "tunebirch-core",
+            "tunebirch-integrations",
+            "tunebirch-platform",
+            "tunebirch-thumbnails",
+            "tunebirch-ui",
+            "tunebirch-updater",
+            "tunebirch-views",
+        ],
+    ),
+    (
+        "tunebirch-app",
+        &[
+            "tunebirch-artwork",
+            "tunebirch-audio",
+            "tunebirch-core",
+            "tunebirch-engine",
+            "tunebirch-integrations",
+            "tunebirch-lyrics",
+            "tunebirch-media",
+            "tunebirch-net",
+            "tunebirch-platform",
+            "tunebirch-playback",
+            "tunebirch-store",
+            "tunebirch-stream",
+            "tunebirch-updater",
+        ],
+    ),
+    ("tunebirch-artwork", &["tunebirch-core"]),
+    ("tunebirch-audio", &["tunebirch-core"]),
+    ("tunebirch-core", &[]),
+    ("tunebirch-engine", &["tunebirch-audio", "tunebirch-core", "tunebirch-playback"]),
+    ("tunebirch-integrations", &["tunebirch-core", "tunebirch-net"]),
+    ("tunebirch-lyrics", &["tunebirch-core"]),
+    ("tunebirch-media", &["tunebirch-artwork", "tunebirch-audio", "tunebirch-core"]),
+    ("tunebirch-net", &["tunebirch-core"]),
+    ("tunebirch-platform", &["tunebirch-core"]),
+    ("tunebirch-playback", &["tunebirch-audio", "tunebirch-core"]),
+    ("tunebirch-store", &["tunebirch-core", "tunebirch-media"]),
+    ("tunebirch-stream", &["tunebirch-audio", "tunebirch-core", "tunebirch-net"]),
+    ("tunebirch-testkit", &[]),
+    ("tunebirch-thumbnails", &["tunebirch-artwork", "tunebirch-core"]),
+    ("tunebirch-ui", &[]),
+    ("tunebirch-updater", &["tunebirch-core", "tunebirch-net", "tunebirch-platform"]),
+    (
+        "tunebirch-views",
+        &[
+            "tunebirch-app",
+            "tunebirch-artwork",
+            "tunebirch-core",
+            "tunebirch-engine",
+            "tunebirch-integrations",
+            "tunebirch-lyrics",
+            "tunebirch-platform",
+            "tunebirch-playback",
+            "tunebirch-thumbnails",
+            "tunebirch-ui",
+            "tunebirch-updater",
+        ],
+    ),
+];
+
+/// The outside crates that mark a boundary, each with the members that may declare it outside their
+/// dev-dependencies. The others stay out, a row for each dependency being a second lock file.
+const OUTSIDE_CRATES: [(&str, &[&str]); 13] = [
+    ("alsa", &["tunebirch-playback"]),
+    ("cpal", &["tunebirch-playback"]),
+    ("icy-metadata", &["tunebirch-stream"]),
+    ("libc", &["tunebirch-platform"]),
+    ("lofty", &["tunebirch-app", "tunebirch-artwork", "tunebirch-media", "tunebirch-store"]),
+    ("opus-pure", &["tunebirch-audio"]),
+    (
+        "reqwest",
+        &[
+            "tunebirch-app",
+            "tunebirch-integrations",
+            "tunebirch-net",
+            "tunebirch-stream",
+            "tunebirch-updater",
+        ],
+    ),
+    ("rfd", &["tunebirch-views"]),
+    ("rusqlite", &["tunebirch-core", "tunebirch-store"]),
+    ("slint", &["tunebirch", "tunebirch-thumbnails", "tunebirch-ui", "tunebirch-views"]),
+    ("stream-download", &["tunebirch-stream"]),
+    ("symphonia", &["tunebirch-audio", "tunebirch-stream"]),
+    ("wasapi", &["tunebirch-playback"]),
+];
+
+/// Every edge the two tables allow, as the crate and what it depends on.
+fn listed_edges() -> BTreeSet<(&'static str, &'static str)> {
+    let members =
+        GRAPH.into_iter().flat_map(|(name, below)| below.iter().map(move |on| (name, *on)));
+    let outside = OUTSIDE_CRATES
+        .into_iter()
+        .flat_map(|(on, declaring)| declaring.iter().map(move |name| (*name, on)));
+    members.chain(outside).collect()
+}
 
 /// Every member's `Cargo.toml`, paired with the directory name that identifies it.
 ///
@@ -50,6 +158,135 @@ fn member_manifests() -> Vec<(String, String)> {
     );
     manifests.sort();
     manifests
+}
+
+#[test]
+fn every_crate_depends_on_exactly_what_the_graph_lists() {
+    let manifests = member_manifests();
+    let crates: Vec<&str> = manifests.iter().map(|(name, _)| name.as_str()).collect();
+    let in_graph: Vec<&str> = GRAPH.iter().map(|(name, _)| *name).collect();
+    assert_eq!(crates, in_graph, "`GRAPH` owes every crate one entry, sorted by name");
+
+    let outside = OUTSIDE_CRATES.iter().map(|(on, _)| *on);
+    let names: BTreeSet<&str> = crates.into_iter().chain(outside).collect();
+    let mut declared = BTreeSet::new();
+    for (name, manifest) in &manifests {
+        let dependencies = graph_dependencies(manifest, &names);
+        declared.extend(dependencies.into_iter().map(|on| (name.as_str(), on)));
+    }
+
+    let listed = listed_edges();
+    let arrow = |(name, on): &(&str, &str)| format!("{name} -> {on}");
+    let unlisted: Vec<String> = declared.difference(&listed).map(arrow).collect();
+    let undeclared: Vec<String> = listed.difference(&declared).map(arrow).collect();
+
+    assert!(
+        unlisted.is_empty(),
+        "{unlisted:?} are edges neither `GRAPH` nor `OUTSIDE_CRATES` lists. Reach the crate \
+         through one already below, or list the edge if it is meant"
+    );
+    assert!(
+        undeclared.is_empty(),
+        "{undeclared:?} are listed in `GRAPH` or `OUTSIDE_CRATES` and missing from the crate's \
+         manifest, so the table allows an edge nobody decided on. Drop them from it"
+    );
+}
+
+/// Which of `names` `manifest` depends on, in every table but the dev ones.
+///
+/// Read off each word rather than each key, a dependency renamed there still spelling its crate.
+fn graph_dependencies<'a>(manifest: &'a str, names: &BTreeSet<&str>) -> BTreeSet<&'a str> {
+    let mut found = BTreeSet::new();
+    let mut in_table = false;
+    for line in manifest.lines() {
+        let line = line.split('#').next().unwrap_or(line);
+        if line.starts_with('[') {
+            in_table = line.contains("dependencies") && !line.contains("dev-dependencies");
+        }
+        if in_table {
+            let words = line.split(|c: char| !c.is_ascii_alphanumeric() && c != '-');
+            found.extend(words.filter(|word| names.contains(word)));
+        }
+    }
+    found
+}
+
+/// An equality with the manifests can't see an edge nothing takes. Read as text, since a build
+/// leaves out the code of every other OS.
+#[test]
+fn every_edge_in_the_graph_is_used() {
+    let listed = listed_edges();
+    let mut unused = Vec::new();
+    for (name, _) in GRAPH {
+        let src = Path::new(REPO_ROOT).join("crates").join(name).join("src");
+        let production: Vec<String> = stripped_sources(&src.display().to_string(), "rs", 1)
+            .into_iter()
+            .filter(|(path, _)| !is_test_support(path))
+            .map(|(_, code)| code)
+            .collect();
+        for (_, on) in listed.iter().filter(|(from, _)| *from == name) {
+            if !production.iter().any(|code| names_crate(code, on)) {
+                unused.push(format!("{name} -> {on}"));
+            }
+        }
+    }
+
+    assert!(
+        unused.is_empty(),
+        "{unused:?} are edges the crate's source never names outside its tests and fixtures. Drop \
+         them from the manifest and from the table here, or make them dev-dependencies. A `pub` \
+         fixture can't use one of those, so it moves to a crate that has the edge"
+    );
+}
+
+/// Whether `code` names `krate` at the head of a path, rooted or not. Further along one it is a
+/// module of ours, as in `super::alsa::Card`.
+fn names_crate(code: &str, krate: &str) -> bool {
+    let path = format!("{}::", krate.replace('-', "_"));
+    code.match_indices(&path).any(|(at, _)| {
+        let before = &code[..at];
+        let before = before.strip_suffix("::").unwrap_or(before);
+        !before.ends_with(|c: char| c.is_alphanumeric() || c == '_')
+    })
+}
+
+/// One of these missed reports a used edge as unused.
+#[test]
+fn a_crate_named_at_the_head_of_a_path_is_used() {
+    let cases = [
+        ("imported", "alsa", "use alsa::Card;"),
+        ("inline", "alsa", "let card = alsa::Card::new(0);"),
+        ("inside brackets", "rusqlite", "fn read(row: &rusqlite::Row<'_>) {}"),
+        ("rooted", "rusqlite", "impl From<::rusqlite::Row<'_>> for Track {}"),
+        ("hyphenated", "opus-pure", "use opus_pure::Decoder;"),
+        ("after a module of its name", "alsa", "use super::alsa::Card; use alsa::Direction;"),
+    ];
+
+    for (case, krate, code) in cases {
+        assert!(names_crate(code, krate), "{case}: a use of {krate} went unseen");
+    }
+}
+
+/// One of these counted keeps an edge nothing uses, and the walk above still passes.
+#[test]
+fn a_name_that_only_looks_like_the_crate_is_no_use_of_it() {
+    let cases = [
+        ("a module beside us", "use super::alsa::Card;"),
+        ("a module from the root", "use crate::output::alsa::Card;"),
+        ("a longer name ending in it", "use our_alsa::Card;"),
+        ("a longer name starting with it", "use alsa_sys::snd_pcm_t;"),
+        ("a declaration", "mod alsa;"),
+    ];
+
+    for (case, code) in cases {
+        assert!(!names_crate(code, "alsa"), "{case}: read as the crate");
+    }
+}
+
+/// Whether the file at `path` serves only tests. A `fixtures.rs` sits beside the code it is for, so
+/// no `tests/` in its path says so.
+fn is_test_support(path: &str) -> bool {
+    path.split('/').any(|segment| matches!(segment, "tests" | "fixtures.rs"))
 }
 
 /// **No crate re-exports another member's items.**
@@ -231,11 +468,7 @@ fn inherits_workspace_lints(manifest: &str) -> bool {
 fn every_member_lives_where_the_corpus_walks_can_see_it() {
     const PATTERN: &str = "crates/*";
 
-    let root = Path::new(REPO_ROOT).join("Cargo.toml");
-    let manifest = fs::read_to_string(&root).unwrap_or_default();
-    assert!(!manifest.is_empty(), "`{}` would not read", root.display());
-
-    let members = members_array(&manifest);
+    let members = members_array(&root_file("Cargo.toml"));
     assert!(!members.is_empty(), "the root manifest declares no `members`, or the parse broke");
 
     let elsewhere: Vec<&String> = members.iter().filter(|entry| *entry != PATTERN).collect();
@@ -280,4 +513,67 @@ fn members_array(manifest: &str) -> Vec<String> {
         .map(|entry| entry.trim().trim_matches(['"', '\'']).to_owned())
         .filter(|entry| !entry.is_empty())
         .collect()
+}
+
+fn root_file(name: &str) -> String {
+    let path = Path::new(REPO_ROOT).join(name);
+    let text = fs::read_to_string(&path).unwrap_or_default();
+    assert!(!text.is_empty(), "`{}` would not read", path.display());
+    text
+}
+
+/// Clippy says nothing about a path into a crate it doesn't know, so a renamed or dropped
+/// dependency would take its bans along with every check still green.
+#[test]
+fn every_ban_names_a_crate_the_workspace_has() {
+    let config = root_file("clippy.toml");
+    let banned = banned_paths(&config);
+    assert!(!banned.is_empty(), "`clippy.toml` bans nothing, or the parse broke");
+
+    let manifest = root_file("Cargo.toml");
+    let members = member_manifests();
+    let known: BTreeSet<String> = workspace_dependencies(&manifest)
+        .chain(members.iter().map(|(name, _)| name.as_str()))
+        .chain(["std"])
+        .map(|name| name.replace('-', "_"))
+        .collect();
+
+    let orphaned: Vec<&str> = banned
+        .into_iter()
+        .filter(|path| path.split("::").next().is_none_or(|krate| !known.contains(krate)))
+        .collect();
+    assert!(
+        orphaned.is_empty(),
+        "{orphaned:?} are banned in `clippy.toml` but start at no crate of ours, so Clippy skips \
+         them in silence. Follow the rename, or drop the ban with the dependency"
+    );
+}
+
+/// The paths `clippy.toml` bans, one to a line in either form Clippy takes: the bare string, or a
+/// table's `path`, wherever on its line that key stands since a table can wrap.
+fn banned_paths(config: &str) -> Vec<&str> {
+    config
+        .lines()
+        .map(str::trim)
+        .filter(|line| !line.starts_with('#'))
+        .filter_map(|line| {
+            let path_value = line
+                .match_indices("path")
+                .find_map(|(at, key)| line[at + key.len()..].trim_start().strip_prefix('='));
+            let entry = path_value.map_or(line, str::trim_start);
+            entry.strip_prefix('"')?.split('"').next()
+        })
+        .collect()
+}
+
+/// Every key of the root manifest's `[workspace.dependencies]`. A wrapped feature list indents its
+/// entries and closes on a bracket, so only a key opens a line with a letter.
+fn workspace_dependencies(manifest: &str) -> impl Iterator<Item = &str> {
+    manifest
+        .lines()
+        .skip_while(|line| *line != "[workspace.dependencies]")
+        .skip(1)
+        .take_while(|line| !line.starts_with('['))
+        .filter(|line| line.starts_with(|c: char| c.is_ascii_alphabetic()))
+        .filter_map(|line| line.split_once('=').map(|(key, _)| key.trim()))
 }

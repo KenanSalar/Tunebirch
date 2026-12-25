@@ -24,9 +24,9 @@ fn paint_status(ui: &AppWindow, status: DiscordStatus) {
 /// so the detector and the worker see it at once (`set_flags` starts and stops the worker), then
 /// persisted.
 ///
-/// `nudge_detector`, the master toggle's, forces one no-op view-model emit: the detector reacts
-/// only to that watch, so enabling mid-playback would otherwise paint nothing until the player
-/// next moved. The enable edge resets its dedupe, so the republish paints.
+/// `nudge_detector`, the master toggle's, republishes the view model: the detector reacts only to
+/// that watch, so enabling mid-playback would otherwise paint nothing until the player next moved.
+/// The enable edge resets its dedupe, so the republish paints.
 fn discord_toggle_binding(
     state: &AppState,
     label: &'static str,
@@ -40,11 +40,7 @@ fn discord_toggle_binding(
         set_field(&mut flags, on);
         state.discord.set_flags(flags);
         if nudge_detector {
-            tunebirch_engine::player::engine::state::with_state_emit(
-                &state.player_state,
-                &state.sinks,
-                |_: &mut tunebirch_engine::player::engine::state::PlayerState| {},
-            );
+            state.republish_player();
         }
         state.persist_blocking(label, move |paths| persist(paths, on));
     }

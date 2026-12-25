@@ -211,8 +211,8 @@ pub(super) async fn fetch(
 /// of a recording's uploads only some time their words or gloss their lines, and which one the
 /// signature returns depends on how the length rounded.
 ///
-/// Gated on `is_ascii` as the cheap, loose stand-in for `romanize::needs_romanization`, a crate
-/// away: an accented Latin sheet pays for a request it rarely needs, the right direction to fail.
+/// Gated on `is_ascii` as the cheap, loose stand-in for `needs_romanization` in `tunebirch-lyrics`,
+/// out of reach: an accented Latin sheet pays for a request it rarely needs, the right way to fail.
 fn settles_it(row: &ApiLyrics) -> bool {
     if !row.is_timed() {
         return false;

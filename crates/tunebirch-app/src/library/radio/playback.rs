@@ -6,7 +6,7 @@ use crate::library::playback;
 use crate::state::AppState;
 use tunebirch_core::entities::radio;
 use tunebirch_core::error::{AppError, describe};
-use tunebirch_engine::player::engine::types::RadioNowPlaying;
+use tunebirch_core::player::now_playing::RadioNowPlaying;
 use tunebirch_net::services::net::radio_browser;
 use tunebirch_store::database::{DbPool, queries};
 
@@ -113,7 +113,7 @@ fn spawn_click(state: &AppState, station_uuid: Option<&str>) {
         let Ok(client) = directory_client(&s) else {
             return;
         };
-        if let Err(e) = radio_browser::count_click(client, &uuid).await {
+        if let Err(e) = radio_browser::count_click(&client, &uuid).await {
             log::debug!("radio: click report failed: {}", tunebirch_core::error::describe(&e));
         }
     });

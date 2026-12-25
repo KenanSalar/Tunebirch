@@ -5,7 +5,7 @@ use tunebirch_core::error::{AppError, describe};
 use tunebirch_core::utils::play_counts::{PlayCountEvent, try_send};
 
 use super::backend::PlayerBackend;
-use super::event_sink::PlayerSinks;
+use super::sinks::PlayerSinks;
 use super::state::{
     AwaitedStart, PlayerAction, PlayerState, PlayerStateHandle, lock_state, stop_end_of_queue,
     with_state_emit,
@@ -14,7 +14,7 @@ use super::state::{
 /// Runs `actions` after the state lock drops. A start that fails auto-skips, so a stale
 /// double-click inside the watcher's debounce doesn't dead-end playback; the track stays queued
 /// until `tasks::queue_prune` removes it.
-pub fn execute_actions<B: PlayerBackend>(
+pub(crate) fn execute_actions<B: PlayerBackend>(
     actions: Vec<PlayerAction>,
     engine: &B,
     player_state: &PlayerStateHandle,

@@ -10,16 +10,17 @@ use slint::ComponentHandle;
 
 use crate::ui::settings_bind::shadow_toggle;
 use tunebirch_app::library;
-use tunebirch_app::state::{AppState, SharedFlag};
+use tunebirch_app::state::AppState;
 use tunebirch_core::config::Paths;
 use tunebirch_core::error::AppError;
+use tunebirch_core::utils::shared_flag::SharedFlag;
 use tunebirch_ui::{AppWindow, Lyrics, Settings};
 
 pub fn install(ui: &AppWindow, state: &AppState) {
     let g = ui.global::<Settings>();
     // Off the shadows `AppState` filled at boot, as `radio_settings` seeds, not a second file read.
     g.set_lyrics_enabled(state.lyrics_enabled.get());
-    g.set_lyrics_online_enabled(state.lyrics_online_enabled.get());
+    g.set_lyrics_online_enabled(state.lyrics_online_enabled.flag().get());
     g.set_lyrics_auto_lookup(state.lyrics_auto_lookup.get());
     g.set_lyrics_romanization_shown(state.lyrics_romanization_shown.get());
 
@@ -55,7 +56,7 @@ pub(crate) fn online_handler(ui: &AppWindow, state: &AppState) -> impl Fn(bool) 
     mirrored(
         ui,
         state,
-        &state.lyrics_online_enabled,
+        state.lyrics_online_enabled.flag(),
         "set_lyrics_online_enabled",
         library::settings::set_lyrics_online_enabled,
         |ui, on| {

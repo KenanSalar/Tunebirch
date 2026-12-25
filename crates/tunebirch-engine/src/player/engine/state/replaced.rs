@@ -3,7 +3,8 @@
 
 use super::{PlayerAction, PlayerState, SeatedStart, restore_station};
 use crate::player::engine::queue::ClearedQueue;
-use crate::player::engine::types::{PlaybackSource, PlaybackStatus};
+use crate::player::engine::types::PlaybackSource;
+use tunebirch_core::player::status::PlaybackStatus;
 
 /// What a play took: the queue, moved, and the playback it ended.
 #[derive(Debug)]

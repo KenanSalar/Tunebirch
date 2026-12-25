@@ -1,4 +1,4 @@
-//! The `TrackListRow` fetches every track list renders from.
+//! The tracks directly in a directory, whether any sits under one, and the recently played.
 
 use std::path::{MAIN_SEPARATOR, MAIN_SEPARATOR_STR};
 use std::sync::LazyLock;
@@ -9,27 +9,6 @@ use crate::database::{DbPool, sql};
 use tunebirch_core::entities::browse::DirectoryTrack;
 use tunebirch_core::entities::track;
 use tunebirch_core::error::AppError;
-
-/// The `ORDER BY` body a whole-table fetch shares: the scan-time natural key.
-///
-/// **Not a page's order**, which is its keyset's: copied into a batch-action query it would queue
-/// Artist and Genre Detail's `"album"` default by title. The clause is for **determinism**, the
-/// comparator these rows feed breaking ties on `sort_key` with a stable sort, and costs an index
-/// scan of `idx_tracks_sort_key` rather than a sort.
-pub(super) const TRACK_LIST_ORDER: &str = "sort_key COLLATE NOCASE ASC";
-
-static ALL_TRACK_LIST_ROWS: LazyLock<String> = LazyLock::new(|| {
-    format!(
-        "SELECT {} FROM tracks WHERE {IN_LIBRARY} ORDER BY {TRACK_LIST_ORDER}",
-        columns::TRACK_LIST.joined()
-    )
-});
-
-/// Every library track as a list row, in [`TRACK_LIST_ORDER`], for the checks that hold an id query
-/// against them; a list fetches its rows by id.
-pub async fn get_all_tracks_for_list(db: &DbPool) -> Result<Vec<track::TrackListRow>, AppError> {
-    db.read(|conn| sql::fetch_all(conn, ALL_TRACK_LIST_ROWS.as_str(), ())).await
-}
 
 /// The byte after the native separator: a directory ended with it sorts past everything under it.
 const AFTER_SEPARATOR: char = (MAIN_SEPARATOR as u8 + 1) as char;

@@ -16,11 +16,11 @@ use crate::database::queries::loudness::MATCHING_MEASUREMENT;
 use crate::database::rows::FromRow;
 use crate::database::sql::{self, Sql};
 use crate::database::{DbPool, chunked_in_query, in_id_order, placeholders, select_in_id_order};
-use crate::media::ingest::metadata::codec_name;
 use tunebirch_core::entities::cue::{CueTrack, SheetFile, SheetTrack};
 use tunebirch_core::entities::track;
 use tunebirch_core::entities::track_list::TrackListScope;
 use tunebirch_core::error::AppError;
+use tunebirch_media::metadata::codec_name;
 
 static TRACK_META_BY_ID: LazyLock<String> = LazyLock::new(|| {
     format!("SELECT {} FROM tracks WHERE id = ? LIMIT 1", columns::TRACK_META.joined())

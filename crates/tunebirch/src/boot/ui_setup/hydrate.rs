@@ -5,20 +5,14 @@ use std::sync::Arc;
 use slint::ComponentHandle;
 use tunebirch_app::services;
 use tunebirch_app::state::AppState;
-use tunebirch_artwork::media::image;
 use tunebirch_core::error::describe;
+use tunebirch_thumbnails::cover_thumbs::CoverThumbs;
 use tunebirch_ui::{AppWindow, ArtistDetail, MiniPlayer, Nav, Player, Queue};
 use tunebirch_views::ui;
 
 /// Shows the restored source in the player bar before the first view-model push.
-pub fn seed_initial_view_model(
-    app: &AppWindow,
-    state: &AppState,
-    cover_thumbs: &Arc<image::cover_thumbs::CoverThumbs>,
-) {
-    use tunebirch_engine::player::engine::state::lock_state;
-
-    let s = lock_state(&state.player_state);
+pub fn seed_initial_view_model(app: &AppWindow, state: &AppState, cover_thumbs: &Arc<CoverThumbs>) {
+    let s = state.player();
     let vm = s.to_view_model();
     let qvm = s.to_queue_view_model();
     drop(s);

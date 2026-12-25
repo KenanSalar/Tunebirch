@@ -6,7 +6,7 @@ use std::sync::Arc;
 use slint::ComponentHandle;
 use tunebirch_app::services;
 use tunebirch_app::state::AppState;
-use tunebirch_artwork::media::image;
+use tunebirch_thumbnails::cover_thumbs::{CoverThumbs, row_cover_size};
 use tunebirch_ui::{AppWindow, Nav};
 use tunebirch_views::ui;
 use tunebirch_views::ui::shell::notifications::NotificationsUi;
@@ -17,7 +17,7 @@ use tunebirch_views::ui::undo::UndoWindow;
 /// Only handles a caller reads: every wired closure owns its own strong `Arc`, and nothing holds a
 /// `Weak<…Ui>`, so a field kept for the rest would guard nothing.
 pub struct UiHandles {
-    pub cover_thumbs: Arc<image::cover_thumbs::CoverThumbs>,
+    pub cover_thumbs: Arc<CoverThumbs>,
     pub tracks_ui: Arc<ui::tracks::TracksUi>,
     pub albums_ui: Arc<ui::albums::AlbumsUi>,
     pub artists_ui: Arc<ui::artists::ArtistsUi>,
@@ -28,7 +28,7 @@ pub struct UiHandles {
 
 /// Answers every track row's cover from the shared row tier. Rows carry only the path, so only
 /// instantiated rows pay a lookup and nothing pins an evicted buffer.
-fn install_row_covers(app: &AppWindow, cover_thumbs: &Arc<image::cover_thumbs::CoverThumbs>) {
+fn install_row_covers(app: &AppWindow, cover_thumbs: &Arc<CoverThumbs>) {
     let ct = cover_thumbs.clone();
     // `generation` is read for its effect on the binding, never its value — see `RowCovers`.
     app.global::<tunebirch_ui::RowCovers>().on_request(move |path, _generation| {
@@ -46,7 +46,7 @@ fn install_row_covers(app: &AppWindow, cover_thumbs: &Arc<image::cover_thumbs::C
 /// The one install for the one grid tier, `set_decoded_notifier` being a `OnceLock`. A bump on an
 /// unmounted page dirties nothing, so answering for every grid is cheaper than the tier knowing
 /// which one asked. Radio's logo tier is its own.
-fn install_grid_covers(app: &AppWindow, grid_tier: &Arc<image::cover_thumbs::CoverThumbs>) {
+fn install_grid_covers(app: &AppWindow, grid_tier: &Arc<CoverThumbs>) {
     ui::cover_generation::notify_on_decode(grid_tier, app, |app| {
         macro_rules! repaint {
             ($($global:ty),+ $(,)?) => {$({
@@ -80,7 +80,7 @@ pub fn install_views(
         // Radio switched off. Neither belongs inside the other.
         let idx = ui::radio::fold_disabled_nav_index(
             ui::my_library::fold_retired_nav_index(vs.last_nav_index),
-            state.radio_enabled.get(),
+            state.radio_enabled.flag().get(),
         );
         if (0..=services::view_state::MAX_NAV_INDEX).contains(&idx) {
             app.global::<Nav>().set_selected_index(idx);
@@ -97,7 +97,7 @@ pub fn install_views(
     ui::my_library::install(app, state);
 
     // Ahead of the first `install`, every slice cloning the row tier into its handle.
-    let cover_thumbs = Arc::new(image::cover_thumbs::CoverThumbs::new(Arc::clone(&state.paths)));
+    let cover_thumbs = Arc::new(CoverThumbs::new(Arc::clone(&state.paths)));
     install_row_covers(app, &cover_thumbs);
     install_grid_covers(app, grid_tier);
     ui::drag::install(app);
@@ -171,9 +171,7 @@ pub fn install_views(
         ui::grid_prewarm::tune_for_display(&app);
         // Radio's logo tier is its own, and `radio::covers` says why.
         ui::radio::tune_cache_for_display(&app, &tune_radio);
-        tune_rows.set_thumb_size(image::cover_thumbs::row_cover_size(f64::from(
-            app.window().scale_factor(),
-        )));
+        tune_rows.set_thumb_size(row_cover_size(f64::from(app.window().scale_factor())));
     };
     // Again on every resize, of the window or of the content panel the grids lay out in: a cap
     // read once at launch is one a later maximize overruns. A retune leaves the tier's buffers in

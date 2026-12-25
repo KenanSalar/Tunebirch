@@ -8,7 +8,7 @@ use parking_lot::Mutex;
 use tokio_util::sync::CancellationToken;
 
 use crate::state::{ScanControl, ScanPhase, ScanProgressTick};
-use tunebirch_store::media::ingest::scanner::ScanObserver;
+use tunebirch_media::scanner::ScanObserver;
 
 /// Floor between two progress ticks. A fast SSD scan reaches the scanner's every-10-files gate
 /// far faster than the UI can paint, and each tick allocates the file name it carries.

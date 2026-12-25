@@ -12,6 +12,8 @@ use tunebirch_app::{services, tasks};
 use tunebirch_core::error::{AppError, AppResult, describe};
 use tunebirch_platform::services::platform;
 use tunebirch_ui::AppWindow;
+use tunebirch_updater::event::UpdaterEvent;
+use tunebirch_updater::install::prune_stale_staging;
 use tunebirch_views::ui;
 use tunebirch_views::ui::shell::notifications::NotificationsUi;
 use tunebirch_views::ui::undo::UndoWindow;
@@ -77,17 +79,8 @@ fn install_shell(
     ui::radio::wire_files(app, state, &views.radio_ui, &notifications);
     ui::callbacks::wire_tags(app, state, &notifications);
 
-    match ui::appearance::install(app, state) {
-        Ok(h) => tasks::material_you::spawn(
-            spawner,
-            state.clone(),
-            h.os_state.clone(),
-            state.sinks.view_model.subscribe(),
-            h.kick.subscribe(),
-            h.repaint_tx.clone(),
-            views.cover_thumbs.clone(),
-        ),
-        Err(e) => log::warn!("appearance::install: {}", describe(&e)),
+    if let Err(e) = ui::appearance::install(app, state, spawner, &views.cover_thumbs) {
+        log::warn!("appearance::install: {}", describe(&e));
     }
 
     hydrate_ui_from_settings(app, state, settings, view_state);
@@ -128,21 +121,21 @@ fn install_player_surfaces(
     let shown = ui::shell::bridge::ShownPosition::default();
     ui::shell::bridge::spawn_view_model_subscriber(
         weak.clone(),
-        &state.sinks,
+        state.subscribe_player(),
         views.cover_thumbs.clone(),
         state.runtime.clone(),
         shown.clone(),
     )
     .map_err(|e| AppError::io("view-model subscriber", e))?;
-    ui::shell::bridge::spawn_queue_subscriber(weak.clone(), &state.sinks)
+    ui::shell::bridge::spawn_queue_subscriber(weak.clone(), state.subscribe_queue())
         .map_err(|e| AppError::io("queue subscriber", e))?;
-    ui::shell::bridge::spawn_position_subscriber(weak.clone(), &state.position_tx, shown)
+    ui::shell::bridge::spawn_position_subscriber(weak.clone(), state.subscribe_position(), shown)
         .map_err(|e| AppError::io("position subscriber", e))?;
     ui::track_links::spawn_playing_links_subscriber(weak.clone(), state)
         .map_err(|e| AppError::io("playing-track links subscriber", e))?;
     // Here rather than in `radio::install`, so every player-channel subscriber is spawned in one
     // place.
-    ui::radio::install_history(weak, &views.radio_ui, &state.sinks)
+    ui::radio::install_history(weak, &views.radio_ui, state.subscribe_player())
         .map_err(|e| AppError::io("station history subscriber", e))?;
 
     if let Err(e) = ui::queue_panel::install(app, state, &views.cover_thumbs, undo) {
@@ -210,8 +203,7 @@ fn install_updater_and_onboarding(
     let weak = app.as_weak();
     // One `watch` carries the daily task's and the `UpdaterUi.*` callbacks' events to the
     // subscriber that toasts them.
-    let (updater_event_tx, updater_event_rx) =
-        watch::channel::<Option<services::updater::UpdaterEvent>>(None);
+    let (updater_event_tx, updater_event_rx) = watch::channel::<Option<UpdaterEvent>>(None);
     ui::settings::updater_settings::install_event_subscriber(
         weak.clone(),
         notifications.clone(),
@@ -238,7 +230,8 @@ fn install_updater_and_onboarding(
 
         // Gated only on the install's shape, which can't change while running. The auto-check
         // switch is read per tick, the welcome card offering it after this point.
-        if services::updater::is_available() && !platform::install_kind::is_system_install() {
+        if platform::install_kind::can_self_update() && !platform::install_kind::is_system_install()
+        {
             tasks::updater_daily::spawn(
                 &deferred_spawner,
                 deferred_state.clone(),
@@ -248,7 +241,7 @@ fn install_updater_and_onboarding(
         } else {
             log::info!(
                 "updater_daily: not spawning (available={}, system_managed={})",
-                services::updater::is_available(),
+                platform::install_kind::can_self_update(),
                 platform::install_kind::is_system_install()
             );
         }
@@ -269,7 +262,7 @@ fn install_platform_hooks(
     // scan the disk first.
     state.runtime.spawn(async {
         tokio::time::sleep(std::time::Duration::from_secs(30)).await;
-        services::updater::prune_stale_staging().await;
+        prune_stale_staging().await;
     });
 
     #[cfg(target_os = "linux")]
@@ -325,11 +318,7 @@ fn attach_media_controls(hwnd: *mut std::ffi::c_void, state: &AppState) {
     let Some(mc) = &state.media_controls else { return };
     if mc.attach_smtc(hwnd) {
         // `sync()` skipped every change while inert, leaving the OS panel empty.
-        tunebirch_engine::player::engine::state::with_state_emit(
-            &state.player_state,
-            &state.sinks,
-            |_| {},
-        );
+        state.republish_player();
     }
 }
 

@@ -2,7 +2,7 @@
 //!
 //! `resolve` itself needs an `AppState`, which opens the audio card, so what is driven here is the
 //! three functions it is made of. Between them they carry every decision it makes except the
-//! online switch, which `crates/tunebirch/tests/lyrics_switch.rs` pins from the other side.
+//! automatic switch, and the online one, which `SwitchedClient` holds.
 //!
 //! Getting the order wrong is invisible: the panel draws a sheet either way, and the one it draws
 //! is the one the user did not put there.
@@ -17,7 +17,7 @@ use tempfile::TempDir;
 use super::*;
 use tunebirch_core::entities::lyrics::LyricsSource;
 use tunebirch_core::entities::tags::{FieldEdit, TagEdit};
-use tunebirch_store::media::ingest::tag_writer;
+use tunebirch_media::tag_writer;
 use tunebirch_testkit::ASSETS_DIR;
 
 /// A sheet the panel can follow, and one it cannot. The difference decides most of this module.

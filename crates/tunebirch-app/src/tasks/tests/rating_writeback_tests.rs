@@ -18,9 +18,9 @@ use super::*;
 use tunebirch_artwork::media::image::artwork;
 use tunebirch_core::error::AppError;
 use tunebirch_core::utils::self_writes::SelfWrites;
+use tunebirch_media::{metadata, rating_tags};
 use tunebirch_store::database::queries;
 use tunebirch_store::database::queries::fixtures::insert_test_track;
-use tunebirch_store::media::ingest::{metadata, rating_tags};
 use tunebirch_testkit::ASSETS_DIR;
 
 /// A staged library: one `Writeback` over a `test_pool`, plus the temp root its files live under.

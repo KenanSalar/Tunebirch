@@ -6,7 +6,7 @@ use std::sync::Arc;
 use crate::ui::undo::UndoWindow;
 use tunebirch_app::services::view_state::ViewStateData;
 use tunebirch_app::state::AppState;
-use tunebirch_artwork::media::image::cover_thumbs::CoverThumbs;
+use tunebirch_thumbnails::cover_thumbs::CoverThumbs;
 use tunebirch_ui::AppWindow;
 
 /// The window, the app state, the shared row-tier cover cache, the undo slot and `views.json` as

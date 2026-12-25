@@ -50,9 +50,7 @@ async fn boot(data_root: &Path) -> Result<Booted, AppError> {
         .proxy(Proxy::all(proxy.base_url()).map_err(|e| AppError::network("proxy", e))?)
         .build()
         .map_err(|e| AppError::network("client", e))?;
-    if state.http_client_cell().set(client).is_err() {
-        return Err(AppError::validation_msg("the client was built before it could be routed"));
-    }
+    state.set_http_client(client)?;
     // A fresh root owes the welcome card, whose hold would keep every scan's lookup idle. Not
     // before the client is routed, or the pass this starts could build an unrouted one first.
     services::artist_images::release_hold(&state);

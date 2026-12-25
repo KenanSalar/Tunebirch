@@ -1,5 +1,5 @@
-//! The shared resize primitive. That it stays the *only* one is a question about every
-//! crate, so `crates/tunebirch/tests/` holds it.
+//! The shared decode and resize primitives. That they stay the *only* ones is `clippy.toml`'s,
+//! which bans `image`'s own.
 
 use super::*;
 use tunebirch_testkit::{write_test_jpeg, write_test_jpeg_sized, write_test_png};
@@ -29,7 +29,7 @@ fn a_scaled_decode_still_covers_its_target() -> TestResult {
 /// The same contract on a source that isn't square, which is the half a square fixture cannot
 /// fail. `jpeg-decoder` takes the first scale where *either* axis clears the request, always the
 /// long one — so a request of `target` alone comes back under it on the short edge, and
-/// [`crate::media::image::cover_thumbs`]'s square resize enlarges what it was handed.
+/// the thumbnail cache's square resize enlarges what it was handed.
 #[test]
 fn a_scaled_decode_covers_its_target_on_the_short_edge_too() -> TestResult {
     // 16:9 and a banner, either side of the ratio where a long-edge bound starts falling short.
@@ -114,6 +114,26 @@ fn a_container_without_scale_on_decode_falls_back() -> TestResult {
     let (_tmp, path) = write_test_png(200)?;
     let decoded = decode_capped_to(&path, MAX_SOURCE_DIM, 48)?;
     assert_eq!((decoded.width(), decoded.height()), (200, 200));
+    Ok(())
+}
+
+// ── memory_reader ──
+
+/// Embedded covers and station logos arrive as bytes, on a reader the path decodes don't share.
+/// Each edge has a cap of its own, so each takes a turn as the long one.
+#[test]
+fn a_source_in_memory_over_the_cap_is_refused() -> TestResult {
+    for (width, height) in [(64, 32), (32, 64)] {
+        let (_tmp, path) = write_test_jpeg_sized(width, height)?;
+        let bytes = std::fs::read(&path)?;
+        let whole = Some((width, height));
+
+        for (cap, expected) in [(63, None), (64, whole), (65, whole)] {
+            let decoded = decode_memory_capped(&bytes, cap).map(|img| (img.width(), img.height()));
+            assert_eq!(memory_dimensions(&bytes, cap), expected, "the header, capped at {cap}px");
+            assert_eq!(decoded, expected, "the decode, capped at {cap}px");
+        }
+    }
     Ok(())
 }
 

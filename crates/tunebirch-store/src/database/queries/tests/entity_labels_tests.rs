@@ -8,6 +8,7 @@ use crate::database::sql::Sql;
 use crate::database::{DbPool, queries};
 use tunebirch_core::entities::artist::ArtistCredit;
 use tunebirch_core::error::AppError;
+use tunebirch_media::fixtures::make_test_metadata;
 
 /// An id no fixture reaches.
 const ABSENT_ID: i64 = 1_000_000;

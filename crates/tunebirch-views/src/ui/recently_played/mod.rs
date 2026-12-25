@@ -21,9 +21,9 @@ use crate::ui::hero_folds::HeroFold;
 use crate::ui::paged_rows::ScrollPoint;
 use crate::ui::section_state::{SectionState, impl_section_state_helpers};
 use crate::ui::view_ctx::ViewCtx;
-use tunebirch_artwork::media::image::cover_thumbs::CoverThumbs;
 use tunebirch_core::entities::track::TrackListRow as RsTrackListRow;
 use tunebirch_core::entities::track_list::MostPlayedTotals;
+use tunebirch_thumbnails::cover_thumbs::CoverThumbs;
 
 use state::{RecentlyPlayedUiState, SongsTotals};
 

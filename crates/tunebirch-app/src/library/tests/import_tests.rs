@@ -11,7 +11,7 @@ use tempfile::TempDir;
 use super::*;
 use tunebirch_artwork::media::image::artwork;
 use tunebirch_core::error::AppError;
-use tunebirch_engine::player::engine::fixtures::test_track;
+use tunebirch_core::player::fixtures::test_track;
 use tunebirch_testkit::ASSETS_DIR;
 
 /// A staging root plus the artwork directory the scan writes any embedded cover into.

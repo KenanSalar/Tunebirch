@@ -5,14 +5,15 @@ use std::path::PathBuf;
 use super::{Unwalked, commit_scan};
 use crate::database::queries;
 use crate::database::queries::fixtures::{
-    insert_test_track, keep_out, make_test_metadata, numbered_library, setup_seeded_db,
+    insert_test_track, keep_out, numbered_library, setup_seeded_db,
 };
 use crate::database::queries::ingest::{Ingested, ScanChunk, commit_scan_chunk};
 use crate::database::{DbPool, sql};
-use crate::media::cue::CueChunk;
-use crate::media::ingest::scan_pool::ScanPool;
 use tunebirch_core::entities::scan::ScannedFile;
 use tunebirch_core::error::AppError;
+use tunebirch_media::cue::CueChunk;
+use tunebirch_media::fixtures::make_test_metadata;
+use tunebirch_media::scan_pool::ScanPool;
 
 /// Orphans past [`BULK_THRESHOLD`](crate::database::queries::ingest::BULK_THRESHOLD), so the
 /// purge runs with the stats triggers dropped.

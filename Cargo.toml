@@ -24,9 +24,9 @@ edition = "2024"
 license = "AGPL-3.0-or-later"
 # Lockstep with `rust-toolchain.toml` and `clippy.toml`'s `msrv`.
 rust-version = "1.100"
-# Here rather than on `[package]` because `ui::settings::about` reads
-# `CARGO_PKG_REPOSITORY`, and a member that inherits nothing gets an empty string
-# and only *logs* about it.
+# Here rather than on `[package]` because members read `CARGO_PKG_REPOSITORY`, the
+# updater's release address and the About page's link among them, and one that
+# inherits nothing gets an empty string and still compiles.
 repository = "https://github.com/KenanSalar/Tunebirch"
 
 # Every dependency is declared here rather than in the member that uses it, and the
@@ -137,7 +137,7 @@ ebur128 = "0.1.11"
 # 0.26 is a floor: below it an Opus header stating no channels reaches an `expect` in lofty's
 # property read, ending the process mid-scan under `panic = "abort"`, and the generic save of a
 # Vorbis comment block drops every field with no `ItemKey`. Below 0.25 an Opus file's
-# `R128_*_GAIN` has no `ItemKey` either, so `media::ingest::metadata` can't read its loudness.
+# `R128_*_GAIN` has no `ItemKey` either, so `tunebirch_media::metadata` can't read its loudness.
 lofty = "0.26.0"
 walkdir = "2.5.1"
 notify = "9.0.0"
@@ -191,7 +191,7 @@ fast_image_resize = { version = "6.2.0", features = ["image"] }
 # IDCTs by coefficient content, not by request). Every tier draws a cover far smaller
 # than the store holds; `image_decode::decode_capped_to` falls back to `image`.
 jpeg-decoder = "0.3.2"
-# Material 3 dynamic colour. `quantize` is turned on by tunebirch-artwork alone, the one
+# Material 3 dynamic colour. `quantize` is turned on by tunebirch-thumbnails alone, the one
 # crate that picks a seed from pixels; `serde` and `libm` stay off.
 material-colors = "0.5.0"
 # The backdrop's quantizer, beside rather than instead of the one above: median-cut

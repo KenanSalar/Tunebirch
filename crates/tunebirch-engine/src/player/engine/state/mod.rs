@@ -1,13 +1,16 @@
+use std::ops::Deref;
 use std::sync::Arc;
 use std::sync::atomic::{AtomicU8, Ordering};
 use std::sync::{MutexGuard, TryLockError};
 
-use super::event_sink::PlayerSinks;
 use super::queue::{ClearedQueue, QueueCut, QueueEntry, QueueState};
 use super::queue_window::TrackWindow;
-use super::types::{PlaybackSource, PlaybackStatus, RadioNowPlaying};
+use super::sinks::PlayerSinks;
+use super::types::PlaybackSource;
 use transport::SeatedStart;
 use tunebirch_core::entities::track::TrackSummary;
+use tunebirch_core::player::now_playing::RadioNowPlaying;
+use tunebirch_core::player::status::PlaybackStatus;
 
 mod action;
 mod persistence;
@@ -18,7 +21,7 @@ mod transport;
 mod view_model;
 
 pub use action::{AwaitedStart, PlayerAction};
-pub use persistence::{restore_queue, restore_station};
+pub use persistence::{PlaybackSnapshot, restore_queue, restore_station};
 pub use replaced::ReplacedQueue;
 pub use summary_sync::{
     WindowFill, is_playing_one_of, seat_window_records, sync_current_track_if_in, window_ungained,
@@ -27,33 +30,9 @@ pub use summary_sync::{
 pub use transport::{
     ReleaseDecision, StagedTrack, play_track_inner, resume_from_stopped, stop_end_of_queue,
 };
-pub use view_model::{PlayerViewModel, PositionTick, QueueViewModel};
 
 /// Restart-from-beginning threshold for Previous command (ms).
 pub const RESTART_THRESHOLD_MS: u64 = 3000;
-/// Percent, and the true ceiling: amplitude tops out at unity, with no boost band above it. The
-/// mixer sums unclamped, so raising it owes clip protection.
-pub const MAX_VOLUME: u32 = 100;
-pub const MIN_SPEED: f64 = 0.25;
-/// Capped at 2×: speed is plain resampling, so it shifts pitch with it.
-pub const MAX_SPEED: f64 = 2.0;
-
-/// The one conversion from a stored volume and mute flag to the amplitude the backend and MPRIS
-/// both take.
-pub fn volume_to_amplitude(volume: u32, is_muted: bool) -> f64 {
-    if is_muted { 0.0 } else { f64::from(volume) / 100.0 }
-}
-
-/// The way back, for an OS media panel or the device's own control. Clamped, since a host may
-/// send anything, and rounded so the quietest step is reachable from half a percent.
-#[expect(
-    clippy::cast_possible_truncation,
-    clippy::cast_sign_loss,
-    reason = "clamped to [0, 1] before the scale, so the rounded value fits a u32"
-)]
-pub fn amplitude_to_volume(amplitude: f64) -> u32 {
-    (amplitude.clamp(0.0, 1.0) * 100.0).round() as u32
-}
 
 fn duration_ms_of(track: &TrackSummary) -> u64 {
     u64::try_from(track.duration_ms.max(0)).unwrap_or(0)
@@ -124,9 +103,9 @@ impl TrackEndStop {
 /// `PlayerState` behind its mutex, with a status mirror so an idle monitor skips the lock.
 pub struct PlayerStateHandle {
     mutex: std::sync::Mutex<PlayerState>,
-    pub status_atomic: AtomicU8,
-    /// Held by `emit_and_execute` across a mutation and its side effects, so mutation order is
-    /// side-effect order across tasks. Never held across an `.await`.
+    pub(crate) status_atomic: AtomicU8,
+    /// Held across a mutation and its side effects, so mutation order is side-effect order across
+    /// tasks, and across the monitor's read and publish. Never held across an `.await`.
     exec_lock: std::sync::Mutex<()>,
     /// The newest seek not yet applied. Recorded where requests still arrive in order and taken
     /// under `exec_lock`, so a burst lands on its last request whatever order its tasks reach the
@@ -136,18 +115,28 @@ pub struct PlayerStateHandle {
 
 impl Default for PlayerStateHandle {
     fn default() -> Self {
-        Self {
-            mutex: std::sync::Mutex::new(PlayerState::default()),
-            status_atomic: AtomicU8::new(PlaybackStatus::Stopped as u8),
-            exec_lock: std::sync::Mutex::new(()),
-            seek_target: parking_lot::Mutex::new(None),
-        }
+        Self::new(PlayerState::default())
     }
 }
 
 impl PlayerStateHandle {
+    /// The status mirror starts at `state`'s status, and only an emit moves it from there.
+    pub fn new(state: PlayerState) -> Self {
+        Self {
+            status_atomic: AtomicU8::new(state.status as u8),
+            mutex: std::sync::Mutex::new(state),
+            exec_lock: std::sync::Mutex::new(()),
+            seek_target: parking_lot::Mutex::new(None),
+        }
+    }
+
+    /// Off the status mirror, so a caller asking on a timer takes no lock.
+    pub fn is_playing(&self) -> bool {
+        self.status_atomic.load(Ordering::Relaxed) == PlaybackStatus::Playing as u8
+    }
+
     /// Recovers from poison: the guard carries no data, only the order.
-    pub fn lock_exec(&self) -> MutexGuard<'_, ()> {
+    pub(crate) fn lock_exec(&self) -> MutexGuard<'_, ()> {
         self.exec_lock.lock().unwrap_or_else(|poisoned| {
             log::error!("PlayerState exec lock was poisoned, recovering");
             poisoned.into_inner()
@@ -156,7 +145,7 @@ impl PlayerStateHandle {
 
     /// [`Self::lock_exec`] for a caller that would rather skip than wait behind a transport op,
     /// `None` while one holds it.
-    pub fn try_lock_exec(&self) -> Option<MutexGuard<'_, ()>> {
+    pub(crate) fn try_lock_exec(&self) -> Option<MutexGuard<'_, ()>> {
         match self.exec_lock.try_lock() {
             Ok(guard) => Some(guard),
             Err(TryLockError::WouldBlock) => None,
@@ -172,7 +161,7 @@ impl PlayerStateHandle {
         *self.seek_target.lock() = Some(position_ms);
     }
 
-    /// Under [`Self::lock_exec`]; `None` once an earlier holder applied the newest.
+    /// Called inside `emit_and_execute`; `None` once an earlier call applied the newest.
     pub fn take_seek(&self) -> Option<u64> {
         self.seek_target.lock().take()
     }
@@ -252,8 +241,27 @@ impl PlayerState {
     }
 }
 
+/// The player state, locked and read-only: a change goes through [`with_state_emit`], which
+/// publishes it.
+#[must_use = "the state unlocks as soon as this drops"]
+pub struct PlayerStateGuard<'a>(MutexGuard<'a, PlayerState>);
+
+impl Deref for PlayerStateGuard<'_> {
+    type Target = PlayerState;
+
+    fn deref(&self) -> &PlayerState {
+        &self.0
+    }
+}
+
+pub fn lock_state(handle: &PlayerStateHandle) -> PlayerStateGuard<'_> {
+    PlayerStateGuard(lock_state_mut(handle))
+}
+
+/// For a writer that publishes its own change, or changes nothing a view model carries.
+///
 /// Recovers from poison: a possibly inconsistent state beats a media player that crashes.
-pub fn lock_state(handle: &PlayerStateHandle) -> MutexGuard<'_, PlayerState> {
+pub(crate) fn lock_state_mut(handle: &PlayerStateHandle) -> MutexGuard<'_, PlayerState> {
     handle.mutex.lock().unwrap_or_else(|poisoned| {
         log::error!("PlayerState mutex was poisoned, recovering");
         poisoned.into_inner()
@@ -261,13 +269,13 @@ pub fn lock_state(handle: &PlayerStateHandle) -> MutexGuard<'_, PlayerState> {
 }
 
 /// Mutates the state and publishes its view model after dropping the lock, so no mutation can
-/// forget to; the queue's only when its version moved. Paired with `execute_actions` only through
-/// `emit_and_execute`.
+/// forget to; the queue's only when its version moved. A caller running the actions `f` returns
+/// holds `exec_lock` across this call and their run, as `emit_and_execute` does.
 pub fn with_state_emit<F, R>(state: &PlayerStateHandle, sinks: &PlayerSinks, f: F) -> R
 where
     F: FnOnce(&mut PlayerState) -> R,
 {
-    let mut guard = lock_state(state);
+    let mut guard = lock_state_mut(state);
     let queue_version_before = guard.queue.version;
     let result = f(&mut guard);
     guard.stamp_position();
@@ -289,6 +297,12 @@ where
     let _ = sinks.view_model.send(Some(vm));
 
     result
+}
+
+/// Publishes the state as it stands, for a listener that ignored the last publish and won't see
+/// another until something moves.
+pub fn republish(state: &PlayerStateHandle, sinks: &PlayerSinks) {
+    with_state_emit(state, sinks, |_| {});
 }
 
 #[cfg(test)]

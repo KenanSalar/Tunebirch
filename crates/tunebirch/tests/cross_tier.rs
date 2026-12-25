@@ -23,7 +23,7 @@ use tunebirch_views::ui::track_sort::TrackSortFields;
 #[test]
 fn every_cover_tier_decodes_within_the_store_cap() {
     use tunebirch_artwork::media::image::artwork::STORE_MAX_DIM;
-    use tunebirch_artwork::media::image::cover_thumbs::row_cover_size;
+    use tunebirch_thumbnails::cover_thumbs::row_cover_size;
     use tunebirch_views::ui::grid_prewarm::{GRID_COVER_FALLBACK, cover_size};
     use tunebirch_views::ui::util::COVER_SIZE;
 
@@ -185,11 +185,10 @@ struct Sorted {
 async fn sorted_library() -> Result<Sorted, AppError> {
     use tunebirch_core::entities::artist::ArtistCredit;
     use tunebirch_core::entities::genre::GenreList;
+    use tunebirch_media::fixtures::make_test_metadata;
     use tunebirch_store::database::DbPool;
     use tunebirch_store::database::queries;
-    use tunebirch_store::database::queries::fixtures::{
-        fetch_one, insert_tagged_track, make_test_metadata,
-    };
+    use tunebirch_store::database::queries::fixtures::{fetch_one, insert_tagged_track};
 
     let db = DbPool::test_pool().await?;
     queries::folder::insert_folder(&db, "/music", true).await?;
@@ -348,9 +347,10 @@ type ParityTrack = (
 async fn parity_library() -> Result<tunebirch_store::database::DbPool, AppError> {
     use tunebirch_core::entities::artist::ArtistCredit;
     use tunebirch_core::entities::genre::GenreList;
+    use tunebirch_media::fixtures::make_test_metadata;
     use tunebirch_store::database::DbPool;
     use tunebirch_store::database::queries;
-    use tunebirch_store::database::queries::fixtures::{insert_tagged_track, make_test_metadata};
+    use tunebirch_store::database::queries::fixtures::insert_tagged_track;
 
     let db = DbPool::test_pool().await?;
     queries::folder::insert_folder(&db, "/music", true).await?;
@@ -454,7 +454,8 @@ async fn keyset(
 async fn every_row_by_id(
     db: &tunebirch_store::database::DbPool,
 ) -> Result<Vec<TrackListRow>, AppError> {
-    let mut rows = tunebirch_store::database::queries::track::get_all_tracks_for_list(db).await?;
+    let mut rows =
+        tunebirch_store::database::queries::fixtures::get_all_tracks_for_list(db).await?;
     rows.sort_by_key(|r| r.id);
     Ok(rows)
 }

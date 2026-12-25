@@ -1,29 +1,26 @@
 //! What `main()` runs once the event loop has returned.
 
 use slint::ComponentHandle;
-use tunebirch_app::services;
 use tunebirch_app::state::AppState;
+use tunebirch_app::{library, services};
 use tunebirch_core::error::describe;
-use tunebirch_core::utils;
 use tunebirch_platform::services::platform::single_instance::RESPAWN_ENV;
 use tunebirch_ui::{AppWindow, Nav, Queue};
 use tunebirch_views::ui;
 
-/// Persists what only lives in memory during a session. Synchronous writes only: the runtime is
-/// about to go, and a spawned task could be dropped mid-write.
+/// Persists what only lives in memory during a session. Every write has ended when this returns,
+/// the runtime being about to go: a task left on it could be dropped mid-write.
 pub fn save_state_on_exit(app: &AppWindow, state: &AppState, runtime: &tokio::runtime::Runtime) {
     use std::sync::atomic::{AtomicBool, Ordering};
-    use tunebirch_engine::player::engine::state::lock_state;
-    use tunebirch_store::database::queries;
 
     static SAVED: AtomicBool = AtomicBool::new(false);
     if SAVED.swap(true, Ordering::AcqRel) {
         return;
     }
 
-    let (track_data, persistable, volume, is_muted) = {
-        let s = lock_state(&state.player_state);
-        (s.resume_point(), s.to_persisted(), s.volume, s.is_muted)
+    let (snapshot, volume, is_muted) = {
+        let s = state.player();
+        (s.playback_snapshot(), s.volume, s.is_muted)
     };
 
     // The expanded width, which the rail never writes, and the user's own fold rather than the
@@ -66,19 +63,7 @@ pub fn save_state_on_exit(app: &AppWindow, state: &AppState, runtime: &tokio::ru
         Err(e) => log::warn!("save_state_on_exit: read views.json: {}", describe(&e)),
     }
 
-    if let Some((track_id, position_ms)) = track_data
-        && let Err(e) = runtime.block_on(queries::track::update_last_position(
-            &state.db,
-            track_id,
-            i64::try_from(position_ms).unwrap_or(i64::MAX),
-        ))
-    {
-        log::warn!("save_state_on_exit: update_last_position {track_id}: {}", describe(&e));
-    }
-
-    if let Err(e) = utils::atomic_file::write_json_sync(&state.paths.queue_path, &persistable) {
-        log::warn!("save_state_on_exit: write queue.json: {}", describe(&e));
-    }
+    runtime.block_on(library::queue::save_playback(&state.db, &state.paths, snapshot));
 }
 
 /// Cancels every task and waits up to 3 s for them and the pool to settle, returning whether they

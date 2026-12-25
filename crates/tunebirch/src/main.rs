@@ -135,7 +135,7 @@ fn main() -> AppResult<()> {
 
     // Before `process::exit(0)` skips destructors: an exclusive claim hands the device back with
     // the volume it had, rather than leaving it at ours.
-    state.engine.close_output();
+    state.close_output();
 
     // Likewise, or `tray-icon` ghosts in the Windows notification area. On the main thread, the
     // Win/mac handle being `!Send`; Linux's drops with its subscriber task.
@@ -175,7 +175,7 @@ fn prepare_process() {
     // msiexec never leaves one.
     #[cfg(target_os = "linux")]
     {
-        if let Ok(stale) = services::updater::install_target_old() {
+        if let Ok(stale) = tunebirch_updater::install::install_target_old() {
             let _ = std::fs::remove_file(stale);
         }
     }

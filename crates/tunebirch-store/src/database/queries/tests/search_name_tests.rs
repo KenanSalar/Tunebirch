@@ -6,12 +6,13 @@ use std::path::Path;
 use crate::database::DbPool;
 use crate::database::queries;
 use crate::database::queries::artist::UNKNOWN_ARTIST_ID;
-use crate::database::queries::fixtures::{insert_tagged_track, make_test_metadata};
+use crate::database::queries::fixtures::insert_tagged_track;
 use crate::database::sql::{self, Sql};
 use tunebirch_core::entities::artist::ArtistCredit;
 use tunebirch_core::entities::genre::GenreList;
 use tunebirch_core::entities::scan::ExtractedMetadata;
 use tunebirch_core::error::AppError;
+use tunebirch_media::fixtures::make_test_metadata;
 
 fn track(title: &str, artist: &str, album: &str, genre: &str) -> ExtractedMetadata {
     let mut meta = make_test_metadata(title);

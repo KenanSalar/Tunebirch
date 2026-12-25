@@ -12,8 +12,8 @@ use crate::state::AppState;
 use crate::tasks::TaskSpawner;
 use tunebirch_core::error::describe;
 use tunebirch_core::utils::self_writes::SelfWrites;
+use tunebirch_media::watcher::FileEvent;
 use tunebirch_store::database::{DbPool, queries};
-use tunebirch_store::media::ingest::watcher::FileEvent;
 
 use dedup::deduplicate_events;
 use reconcile::process_batch;

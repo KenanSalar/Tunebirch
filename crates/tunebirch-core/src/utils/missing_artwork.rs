@@ -1,4 +1,4 @@
-//! The producer half of the artwork restore, for the cover caches in `tunebirch-artwork` and
+//! The producer half of the artwork restore, for the cover caches in `tunebirch-thumbnails` and
 //! `tunebirch-views`, which may not name the library. Nothing rides on the event:
 //! `tasks::artwork_restore` re-reads the reference set.
 

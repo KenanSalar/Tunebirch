@@ -2,8 +2,8 @@ use std::sync::Arc;
 
 use super::rows::Scrolls;
 use super::{FavoritesTab, FavoritesUi};
-use tunebirch_artwork::media::image::cover_thumbs::CoverThumbs;
 use tunebirch_testkit::write_test_png;
+use tunebirch_thumbnails::cover_thumbs::CoverThumbs;
 
 type TestResult = Result<(), Box<dyn std::error::Error>>;
 

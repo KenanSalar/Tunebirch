@@ -3,17 +3,18 @@ use std::path::PathBuf;
 
 use super::listed_as_spelled;
 use crate::database::queries;
-use crate::database::queries::fixtures::{insert_test_track, keep_out, make_test_metadata};
+use crate::database::queries::fixtures::{insert_test_track, keep_out};
 use crate::database::queries::ingest::{
     BULK_THRESHOLD, IngestResult, IngestSource, ScanChunk, commit_import, ingest_scanned_files,
 };
 use crate::database::{DbPool, sql};
-use crate::media::cue::CueChunk;
-use crate::media::ingest::scan_pool::ScanPool;
 use tunebirch_core::entities::artist::ArtistCredit;
 use tunebirch_core::entities::genre::GenreList;
 use tunebirch_core::entities::scan::ScannedFile;
 use tunebirch_core::error::AppError;
+use tunebirch_media::cue::CueChunk;
+use tunebirch_media::fixtures::make_test_metadata;
+use tunebirch_media::scan_pool::ScanPool;
 
 fn make_scanned_file(path: &str, title: &str) -> ScannedFile {
     let mut meta = make_test_metadata(title);
@@ -478,8 +479,7 @@ async fn ingest_moved_file_preserves_playback_state() -> Result<(), AppError> {
     let old_id = insert_test_track(&db, "/music/old.mp3", "Song", "Art", "Alb", "Rock").await?;
 
     // Set playback state on the existing track
-    queries::track::update_play_count(&db, old_id).await?;
-    queries::track::update_play_count(&db, old_id).await?;
+    queries::track::add_play_counts(&db, &[(old_id, 2)], "2026-01-01T00:00:00+00:00").await?;
 
     let hash = stored_hash(&db, old_id).await?;
 

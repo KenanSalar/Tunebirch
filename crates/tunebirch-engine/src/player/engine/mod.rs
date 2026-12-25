@@ -4,14 +4,13 @@
 
 pub mod actions;
 pub mod backend;
-pub mod event_sink;
 #[doc(hidden)]
 pub mod fixtures;
 pub mod handlers;
-pub mod now_playing;
 pub mod queue;
 pub mod queue_window;
 pub mod signal_path;
 pub mod silence_scan;
+pub mod sinks;
 pub mod state;
 pub mod types;

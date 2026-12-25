@@ -4,8 +4,8 @@
 
 use std::sync::Arc;
 
-use super::{PlayerAction, PlayerStateHandle, lock_state, with_state_emit};
-use crate::player::engine::event_sink::PlayerSinks;
+use super::{PlayerStateHandle, lock_state, lock_state_mut, with_state_emit};
+use crate::player::engine::sinks::PlayerSinks;
 use tunebirch_core::entities::track::TrackSummary;
 
 /// Applies a list-row edit (a heart, the stars) to the playing track where it is one of `ids`,
@@ -26,7 +26,6 @@ pub fn sync_current_track_if_in(
         {
             apply(Arc::make_mut(track));
         }
-        Vec::<PlayerAction>::new()
     });
 }
 
@@ -78,7 +77,7 @@ pub fn seat_window_records(
 ) {
     let fresh: Vec<Arc<TrackSummary>> = fresh.into_iter().map(Arc::new).collect();
     let playing_moved = {
-        let mut s = lock_state(state);
+        let mut s = lock_state_mut(state);
         let wanted = s.queue.window_ids();
         s.window.seat(&wanted, fresh.iter().cloned());
         s.current_track().and_then(|track| {
@@ -98,7 +97,6 @@ pub fn seat_window_records(
         {
             *track = record;
         }
-        Vec::<PlayerAction>::new()
     });
 }
 

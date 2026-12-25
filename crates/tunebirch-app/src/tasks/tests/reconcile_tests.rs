@@ -16,9 +16,10 @@ use tempfile::TempDir;
 use super::*;
 use tunebirch_artwork::media::image::artwork;
 use tunebirch_core::error::AppError;
+use tunebirch_media::fixtures::make_test_metadata;
 use tunebirch_store::database::DbPool;
 use tunebirch_store::database::queries::fixtures::{
-    execute, fetch_one, fetch_optional, insert_test_track, make_test_metadata, quoted,
+    execute, fetch_one, fetch_optional, insert_test_track, quoted,
 };
 use tunebirch_testkit::ASSETS_DIR;
 

@@ -58,3 +58,8 @@ nudged track beside a print of the sheet it was set on. It is the listener's wor
 lyrics folder, a cache keyed on the path and pruned to a budget, would lose to a move or a prune.
 What ADR 21 objected to was lyrics text in the rows a scan holds at once, and this table carries no
 text and stays outside `tracks` and the scan. The sheets themselves are still read from the file.
+
+**Amendment, 2026-12-24:** `lyrics_switch.rs` no longer holds the guard. The directory's calls take
+a `SwitchedClient`, which only the lookup's switch hands out and only while it is on, and
+`clippy.toml` keeps anything but `AppState` from building a switch. So neither a second reading of
+the flag nor a caller outside the facade can get past it.

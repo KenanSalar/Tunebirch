@@ -11,7 +11,7 @@ use crate::tasks::TaskSpawner;
 use tokio_util::sync::CancellationToken;
 use tunebirch_core::error::{AppError, AppResult, describe};
 use tunebirch_core::utils::reach;
-use tunebirch_store::media::ingest::scan_pool::ScanPool;
+use tunebirch_media::scan_pool::ScanPool;
 
 /// Whether a pass that failed part way still records its marker.
 #[derive(Clone, Copy)]

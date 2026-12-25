@@ -1,15 +1,19 @@
 //! The primitives every outbound fetch shares, and the directory clients built on them.
 //!
-//! Two rules, both violable from any file and neither visible when broken, so
-//! `crates/tunebirch/tests/net_primitives.rs` walks the corpus for them: a URL from outside the app
-//! is **parsed** rather than prefix-tested ([`http_url`]), and a body is **streamed under a cap**
-//! rather than collected and measured afterwards ([`read_capped`]).
+//! Two rules, both violable from any file and neither visible when broken. A URL from outside the
+//! app is **parsed** rather than prefix-tested ([`http_url`]), which
+//! `crates/tunebirch/tests/net_primitives.rs` walks the corpus for. A body is **streamed under a
+//! cap** rather than collected and measured afterwards ([`read_capped`]), `clippy.toml` banning
+//! every reader of `reqwest`'s own.
+//!
+//! A fetch behind a user's switch takes a [`switched_client::SwitchedClient`], never the raw one.
 
 pub mod autoeq;
 pub mod lyrics_directory;
 pub mod pacer;
 pub mod radio_blocklist;
 pub mod radio_browser;
+pub mod switched_client;
 
 use std::time::Duration;
 
@@ -117,15 +121,15 @@ pub async fn get_capped_if_changed(
     Ok(IfChanged::Fresh { body, etag })
 }
 
+/// The error names what was fetched and leaves the URL out: a station's can carry a session token,
+/// and the caller logs it.
 async fn send(
     request: reqwest::RequestBuilder,
     spec: &CappedGet,
 ) -> Result<reqwest::Response, AppError> {
-    request
-        .timeout(spec.timeout)
-        .send()
-        .await
-        .map_err(|e| AppError::network(format!("{} could not be fetched", spec.what), e))
+    request.timeout(spec.timeout).send().await.map_err(|e| {
+        AppError::network(format!("{} could not be fetched", spec.what), e.without_url())
+    })
 }
 
 /// Refuses a non-success status or an oversized `Content-Length` before a byte is read. The header
@@ -164,6 +168,7 @@ pub async fn read_capped(
     // The header the cap distrusts is still a fine allocation hint, clamped because it's a claim.
     let hint = response.content_length().unwrap_or(0).min(max_bytes).min(READ_HINT_MAX_BYTES);
     let mut body = Vec::with_capacity(usize::try_from(hint).unwrap_or(0));
+    #[expect(clippy::disallowed_methods, reason = "every chunk is counted against the cap below")]
     let mut chunks = response.bytes_stream();
     while let Some(chunk) = chunks.next().await {
         let chunk = chunk.map_err(|e| AppError::network(format!("{what} could not be read"), e))?;

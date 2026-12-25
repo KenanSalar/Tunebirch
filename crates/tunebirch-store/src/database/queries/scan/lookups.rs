@@ -11,6 +11,7 @@ use crate::database::queries::track::subtree_bounds;
 use crate::database::{DbPool, chunked_in_query, sql};
 use tunebirch_core::entities::scan::FileStamp;
 use tunebirch_core::error::AppError;
+use tunebirch_media::cue::SheetsAround;
 
 pub(crate) fn track_exists_by_path(
     tx: &Transaction<'_>,
@@ -92,24 +93,6 @@ async fn fold_stamps<A: Send + 'static>(
         Ok(acc)
     })
     .await
-}
-
-/// The cue sheets on record around a watcher batch or the files an import opens, and the claims a
-/// re-plan of them starts from.
-pub struct SheetsAround {
-    /// The directories asked about.
-    pub dirs: Vec<String>,
-    /// The sheets directly inside `dirs`.
-    pub sheets: Vec<String>,
-    /// Each image those sheets claim, and each claimed image among the audio asked about, mapped
-    /// to its sheet's path.
-    pub claims: HashMap<String, String>,
-}
-
-impl SheetsAround {
-    pub fn is_empty(&self) -> bool {
-        self.sheets.is_empty() && self.claims.is_empty()
-    }
 }
 
 const SHEETS_IN_DIRECTORY: &str = "SELECT path FROM cue_sheets \

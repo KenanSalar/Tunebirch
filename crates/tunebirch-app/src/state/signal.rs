@@ -1,31 +1,7 @@
 //! The shared cells [`super::AppState`] hands out by the handful, so no field hand-rolls one.
 
-use std::sync::Arc;
-use std::sync::atomic::{AtomicBool, Ordering};
-
 use parking_lot::{Mutex, MutexGuard};
 use tokio::sync::watch;
-
-/// A settings toggle's mirror, or a hold the UI lifts, that a worker reads without the disk.
-///
-/// The UI writes the mirror **synchronously before** spawning the persist, so a task that fires in
-/// the gap sees the new value. `Relaxed`, nothing being published alongside it.
-#[derive(Clone)]
-pub struct SharedFlag(Arc<AtomicBool>);
-
-impl SharedFlag {
-    pub fn new(value: bool) -> Self {
-        Self(Arc::new(AtomicBool::new(value)))
-    }
-
-    pub fn get(&self) -> bool {
-        self.0.load(Ordering::Relaxed)
-    }
-
-    pub fn set(&self, value: bool) {
-        self.0.store(value, Ordering::Relaxed);
-    }
-}
 
 /// A value as its writers last set it, and the lock a task holds from reading it through the
 /// apply that hands it on.

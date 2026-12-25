@@ -15,7 +15,6 @@ pub mod iff_tag_repair;
 pub mod loudness;
 pub mod lyrics_cache;
 pub mod m4a_rating_backfill;
-pub mod material_you;
 pub mod one_shot;
 pub mod play_count_flusher;
 pub mod playback_monitor;

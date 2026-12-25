@@ -15,8 +15,10 @@ use std::time::Duration;
 use tunebirch_core::entities::artist::ArtistCredit;
 use tunebirch_core::entities::lyrics::{LyricsAnswer, LyricsCandidate};
 use tunebirch_core::error::AppError;
+use tunebirch_core::utils::online_switch::LyricsLookup;
 
 use super::pacer::RequestPacer;
+use super::switched_client::SwitchedClient;
 
 /// The middle of the 200–500 ms lrclib documents between requests. Compliance rather than tuning:
 /// its limiter is per address, so one user is nowhere near it, but a misbehaving client is banned
@@ -66,27 +68,27 @@ impl std::error::Error for LookupError {
 /// Asks the directory about one track. The whole credit, because the signature asks with its
 /// printed line and the index with the names behind it.
 pub async fn fetch(
-    client: &reqwest::Client,
+    client: &SwitchedClient<LyricsLookup>,
     pacer: &RequestPacer,
     title: &str,
     credit: &ArtistCredit,
     album: &str,
     duration_ms: i64,
 ) -> Result<Option<LyricsAnswer>, LookupError> {
-    lrclib::fetch(client, pacer, title, credit, album, duration_ms).await
+    lrclib::fetch(client.raw(), pacer, title, credit, album, duration_ms).await
 }
 
 /// Every sheet the directory has for a typed query, best first for the track whose tags and length
 /// are given. Unlike [`fetch`] it keeps what a lookup would refuse, a person reading the list.
 pub async fn search(
-    client: &reqwest::Client,
+    client: &SwitchedClient<LyricsLookup>,
     pacer: &RequestPacer,
     query: &str,
     title: &str,
     credit: &ArtistCredit,
     duration_ms: i64,
 ) -> Result<Vec<LyricsCandidate>, LookupError> {
-    lrclib::search(client, pacer, query, title, credit, duration_ms).await
+    lrclib::search(client.raw(), pacer, query, title, credit, duration_ms).await
 }
 
 /// What a search for this track starts from: the terms [`fetch`]'s own search asks with, as one

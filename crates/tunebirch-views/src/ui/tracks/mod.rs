@@ -16,8 +16,8 @@ use crate::ui::section_state::{SectionState, impl_section_state_helpers};
 use crate::ui::util::{StringPool, clamp_i64_to_i32};
 use crate::ui::view_ctx::ViewCtx;
 use tunebirch_app::state::AppState;
-use tunebirch_artwork::media::image::cover_thumbs::CoverThumbs;
 use tunebirch_core::entities::track::TrackListRow as RsTrackListRow;
+use tunebirch_thumbnails::cover_thumbs::CoverThumbs;
 use tunebirch_ui::{AppWindow, TrackListRow as UiTrackListRow, Tracks};
 
 pub use fetch::{SongsQuery, refresh};

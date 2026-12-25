@@ -5,7 +5,7 @@ use std::collections::HashSet;
 use std::future::Future;
 
 use async_compat::Compat;
-use slint::{Model, ModelRc, Rgb8Pixel, SharedPixelBuffer, SharedString};
+use slint::{Model, ModelRc, SharedString};
 use tunebirch_core::error::describe;
 
 /// Side length (px) a sharp cover tile is downscaled to. Matches the 384 px maximum on-screen
@@ -28,15 +28,6 @@ pub const BLUR_TARGET: u32 = 128;
 /// strength. The Now Playing tier's, that being the one backdrop with nothing painted over it;
 /// every band runs lighter and says so at its own `BlurSpec`.
 pub const BLUR_SIGMA: f32 = 16.0;
-
-/// Copy an `image` RGB8 buffer into a Slint `SharedPixelBuffer`. Both are tightly packed,
-/// so the byte lengths match and one `copy_from_slice` suffices.
-pub fn buffer_from_rgb(img: &image::RgbImage) -> SharedPixelBuffer<Rgb8Pixel> {
-    let (w, h) = img.dimensions();
-    let mut buf = SharedPixelBuffer::<Rgb8Pixel>::new(w, h);
-    buf.make_mut_bytes().copy_from_slice(img.as_raw());
-    buf
-}
 
 /// The `M` behind `rows`, logged under `label` rather than passed over when it isn't one: the
 /// model and whatever the caller has in hand disagree from there on, and nothing else says so.

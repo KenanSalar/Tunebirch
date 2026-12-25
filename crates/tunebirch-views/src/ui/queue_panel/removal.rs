@@ -11,7 +11,7 @@ use crate::ui::undo::{Removal, UndoWindow};
 use tunebirch_app::library;
 use tunebirch_app::state::AppState;
 use tunebirch_engine::player::engine::queue::{ClearedQueue, QueueCut, QueueEntry};
-use tunebirch_engine::player::engine::state::{ReplacedQueue, lock_state};
+use tunebirch_engine::player::engine::state::ReplacedQueue;
 use tunebirch_ui::{AppWindow, Queue};
 
 /// What a run of removals from the queue took.
@@ -138,6 +138,6 @@ impl Remover {
     /// The row Up Next drew at play-order `index`, if it still holds `track_id`.
     fn upcoming_entry(&self, index: i32, track_id: i32) -> Option<QueueEntry> {
         let index = usize::try_from(index).ok()?;
-        lock_state(&self.state.player_state).queue.entry_holding(index, i64::from(track_id))
+        self.state.player().queue.entry_holding(index, i64::from(track_id))
     }
 }

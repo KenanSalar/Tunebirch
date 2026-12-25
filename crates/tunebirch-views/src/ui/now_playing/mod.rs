@@ -18,11 +18,11 @@ use crate::ui::now_playing_artwork::NowPlayingArtwork;
 use crate::ui::undo::UndoWindow;
 use crate::ui::util::item_at;
 use tunebirch_app::state::AppState;
-use tunebirch_artwork::media::image::cover_thumbs::CoverThumbs;
 use tunebirch_core::entities::track::TrackSummary;
 use tunebirch_core::error::describe;
-use tunebirch_engine::player::engine::now_playing::SourceId;
-use tunebirch_engine::player::engine::state::{PlayerViewModel, QueueViewModel, lock_state};
+use tunebirch_core::player::now_playing::SourceId;
+use tunebirch_core::player::view_model::{PlayerViewModel, QueueViewModel};
+use tunebirch_thumbnails::cover_thumbs::CoverThumbs;
 use tunebirch_ui::{AppWindow, MiniLayout, MiniPlayer, Nav, NowPlaying, Player, QueueRow, Theme};
 
 use async_compat::Compat;
@@ -233,7 +233,7 @@ pub fn install(
 
     // Seeded from the state: the startup queue restore broadcast before anything subscribed.
     let (current_source, qvm) = {
-        let s = lock_state(&state.player_state);
+        let s = state.player();
         (NowPlayingSource::from_vm(&s.to_view_model()), s.to_queue_view_model())
     };
     let initial_key = current_source.as_ref().map(|s| s.key.clone());

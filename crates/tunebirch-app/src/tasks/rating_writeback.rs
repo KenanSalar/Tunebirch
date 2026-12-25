@@ -15,12 +15,13 @@ use tokio::sync::mpsc::UnboundedReceiver;
 use tokio_util::sync::CancellationToken;
 
 use crate::library::ratings;
-use crate::state::{AppState, SharedFlag};
+use crate::state::AppState;
 use crate::tasks::TaskSpawner;
 use tunebirch_artwork::media::image::artwork::CoverCache;
 use tunebirch_core::error::{AppError, describe};
 use tunebirch_core::utils::event_bridge::EventBridge;
 use tunebirch_core::utils::self_writes::SelfWrites;
+use tunebirch_core::utils::shared_flag::SharedFlag;
 use tunebirch_store::database::DbPool;
 
 /// Claimed once by [`spawn`]. A bridge rather than an `AppState` field, as `play_count_flusher`'s

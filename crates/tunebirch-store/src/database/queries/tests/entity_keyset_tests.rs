@@ -7,7 +7,7 @@ use std::path::Path;
 use crate::database::DbPool;
 use crate::database::queries;
 use crate::database::queries::entity_keyset;
-use crate::database::queries::fixtures::{insert_tagged_track, make_test_metadata};
+use crate::database::queries::fixtures::insert_tagged_track;
 use crate::database::sql::{self, Sql};
 use tunebirch_core::entities::artist::ArtistCredit;
 use tunebirch_core::entities::genre::GenreList;
@@ -16,6 +16,7 @@ use tunebirch_core::entities::scan::ExtractedMetadata;
 use tunebirch_core::entities::track_list::SortDir;
 use tunebirch_core::error::AppError;
 use tunebirch_core::utils::needle::{Needle, fold_needle};
+use tunebirch_media::fixtures::make_test_metadata;
 
 async fn library() -> Result<DbPool, AppError> {
     let db = DbPool::test_pool().await?;

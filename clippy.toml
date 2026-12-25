@@ -4,3 +4,72 @@ msrv = "1.100.0"
 cognitive-complexity-threshold = 30
 too-many-arguments-threshold   = 8
 too-many-lines-threshold       = 100
+
+# The calls, types and macros this tree bans. A site that has to make one carries `#[expect]` on the
+# narrowest statement or item that holds it, so a call outside that still fails.
+#
+# Clippy only warns about a path that names nothing, even under `-D warnings`, and says nothing at
+# all where it doesn't know the crate. `.github/actions/cargo-clippy` fails on the first and
+# `workspace_shape.rs` on the second.
+disallowed-methods = [
+    { path = "std::env::current_exe", reason = "Linux appends ` (deleted)` once an upgrade unlinks the binary: use `utils::exe::current_exe`" },
+
+    { path = "open::that", reason = "waits on the launcher, on Linux for the browser's whole lifetime: use `open::that_detached`" },
+    { path = "open::with", reason = "waits on the launcher: use `open::with_detached`" },
+
+    { path = "reqwest::get", reason = "builds a client of its own: use the shared one" },
+    { path = "reqwest::Response::bytes", reason = "allocates whatever the host sends: use `services::net::read_capped`" },
+    { path = "reqwest::Response::json", reason = "allocates whatever the host sends: use `services::net::read_capped`, then `serde_json`" },
+    { path = "reqwest::Response::text", reason = "allocates whatever the host sends: use `services::net::read_capped`" },
+    { path = "reqwest::Response::chunk", reason = "puts no cap on the body: use `services::net::read_capped`" },
+    { path = "reqwest::Response::bytes_stream", reason = "puts no cap on the body: use `services::net::read_capped`" },
+
+    { path = "image::ImageReader::new", reason = "decodes whatever size a forged header claims: use `image_decode`" },
+    { path = "image::ImageReader::open", reason = "decodes whatever size a forged header claims: use `image_decode`" },
+    { path = "image::ImageReader::with_format", reason = "decodes whatever size a forged header claims: use `image_decode`" },
+    { path = "image::open", reason = "decodes whatever size a forged header claims: use `image_decode`" },
+    { path = "image::load", reason = "decodes whatever size a forged header claims: use `image_decode`" },
+    { path = "image::load_from_memory", reason = "decodes whatever size a forged header claims: use `image_decode`" },
+    { path = "image::load_from_memory_with_format", reason = "decodes whatever size a forged header claims: use `image_decode`" },
+    { path = "image::DynamicImage::from_decoder", reason = "decodes whatever size a forged header claims: use `image_decode`" },
+
+    { path = "image::DynamicImage::resize", reason = "slower, and filters differently from the stored covers: use `image_decode::resize_rgb8`" },
+    { path = "image::DynamicImage::resize_exact", reason = "slower, and filters differently from the stored covers: use `image_decode::resize_rgb8`" },
+    { path = "image::DynamicImage::resize_to_fill", reason = "slower, and filters differently from the stored covers: use `image_decode::resize_rgb8`" },
+    { path = "image::DynamicImage::thumbnail", reason = "slower, and filters differently from the stored covers: use `image_decode::resize_rgb8`" },
+    { path = "image::DynamicImage::thumbnail_exact", reason = "slower, and filters differently from the stored covers: use `image_decode::resize_rgb8`" },
+    { path = "image::imageops::resize", reason = "slower, and filters differently from the stored covers: use `image_decode::resize_rgb8_image`" },
+    { path = "image::imageops::thumbnail", reason = "slower, and filters differently from the stored covers: use `image_decode::resize_rgb8_image`" },
+
+    { path = "lofty::read_from_path", reason = "refuses a file whose extension lofty has no entry for: use `tunebirch_media::metadata::read_tags`" },
+    { path = "lofty::probe::Probe::open", reason = "refuses a file whose extension lofty has no entry for: use `tunebirch_media::metadata::read_tags`" },
+    { path = "lofty::read_from", reason = "guesses from the content, and takes arbitrary bytes for MPEG: use `tunebirch_media::metadata::read_tags`" },
+    { path = "lofty::probe::Probe::new", reason = "knows no format until it guesses, and takes arbitrary bytes for MPEG: use `tunebirch_media::metadata::read_tags`" },
+    { path = "lofty::probe::Probe::with_file_type", reason = "trusts the caller for the format: use `tunebirch_media::metadata::read_tags`" },
+    { path = "lofty::file::AudioFile::read_from", reason = "trusts the caller for the format, or on a `TaggedFile` guesses it: use `tunebirch_media::metadata::read_tags`" },
+    { path = "lofty::file::BoundTaggedFile::read_from", reason = "guesses from the content, and takes arbitrary bytes for MPEG: use `tunebirch_media::metadata::read_tags`" },
+
+    { path = "stream_download::StreamDownload::new", reason = "builds a client without our User-Agent or `Icy-MetaData`: use `from_stream` over the shared one" },
+    { path = "stream_download::StreamDownload::new_http", reason = "builds a client without our User-Agent or `Icy-MetaData`: use `from_stream` over the shared one" },
+
+    { path = "rfd::AsyncFileDialog::set_parent", reason = "`ui::file_dialog::parented` has already parented the dialog it hands out" },
+
+    { path = "tunebirch_core::utils::online_switch::OnlineSwitch::new", reason = "hands a client out whatever the user's setting says: take the switch from `AppState`" },
+]
+
+disallowed-types = [
+    { path = "rfd::AsyncFileDialog", reason = "opens behind the window on Windows and macOS unless parented: use `ui::file_dialog::parented`" },
+    { path = "rfd::FileDialog", reason = "blocks, and opens behind the window on Windows and macOS: use `ui::file_dialog::parented`" },
+    { path = "rfd::AsyncMessageDialog", reason = "opens behind the window on Windows and macOS: use the app's own `Dialog`" },
+    { path = "rfd::MessageDialog", reason = "blocks, and opens behind the window on Windows and macOS: use the app's own `Dialog`" },
+]
+
+disallowed-macros = [
+    { path = "slint::slint", reason = "`.slint` files compile through `crates/tunebirch-ui/build.rs`" },
+]
+
+# `await_holding_lock` knows the standard guards by their type and doesn't see one inside a type of
+# ours.
+await-holding-invalid-types = [
+    { path = "tunebirch_engine::player::engine::state::PlayerStateGuard", reason = "every reader and writer of the player waits on this lock: copy what you need out and drop it first" },
+]

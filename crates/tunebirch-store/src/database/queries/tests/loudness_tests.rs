@@ -6,17 +6,17 @@
 use super::{AlbumJob, MeasureTrack, Pending};
 use crate::database::DbPool;
 use crate::database::queries::fixtures::{
-    execute, fetch_one, insert_tagged_track, insert_test_track, make_test_metadata,
+    execute, fetch_one, insert_tagged_track, insert_test_track,
 };
 use crate::database::queries::scan::{RetaggedFile, commit_retag};
 use crate::database::queries::{self, loudness};
-use tunebirch_audio::loudness::{AlbumOutcome, Gain, TrackOutcome};
 use tunebirch_core::entities::artist::ArtistCredit;
 use tunebirch_core::entities::genre::GenreList;
-use tunebirch_core::entities::loudness::GainOrigin;
+use tunebirch_core::entities::loudness::{AlbumOutcome, Gain, GainOrigin, TrackOutcome};
 use tunebirch_core::entities::tags::TagEdit;
 use tunebirch_core::entities::track::TrackSummary;
 use tunebirch_core::error::AppError;
+use tunebirch_media::fixtures::make_test_metadata;
 
 const TRACK_GAIN: Gain = Gain { db: -4.5, peak: 0.5 };
 const ALBUM_GAIN: Gain = Gain { db: -1.5, peak: 0.75 };

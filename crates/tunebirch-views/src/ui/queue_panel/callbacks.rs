@@ -25,7 +25,7 @@ pub(super) fn wire_callbacks(ui: &AppWindow, state: &AppState, rows: &Rc<QueueRo
     wire_selection(ui, rows);
 }
 
-/// A row's play, which reports nothing back: the skip lands on `sinks.queue` and the subscriber
+/// A row's play, which reports nothing back: the skip publishes the queue and the subscriber
 /// shows it from there.
 fn wire_skip_to(ui: &AppWindow, state: &AppState) {
     let s = state.clone();

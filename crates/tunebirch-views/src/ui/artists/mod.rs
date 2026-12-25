@@ -24,8 +24,8 @@ use crate::ui::track_detail::DetailCache;
 use crate::ui::util::{clamp_i64_to_i32, opt_shared};
 use crate::ui::view_ctx::ViewCtx;
 use tunebirch_app::state::AppState;
-use tunebirch_artwork::media::image::cover_thumbs::CoverThumbs;
 use tunebirch_core::entities::artist::ArtistStats;
+use tunebirch_thumbnails::cover_thumbs::CoverThumbs;
 use tunebirch_ui::{
     AppWindow, ArtistDetail, ArtistGridRow as UiArtistGridRow, ArtistRow as UiArtistRow, Artists,
     EntityStripRow as UiEntityStripRow,

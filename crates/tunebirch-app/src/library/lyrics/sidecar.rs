@@ -3,9 +3,9 @@
 use std::io::ErrorKind;
 use std::path::{Path, PathBuf};
 
-use super::sheet;
 use tunebirch_core::entities::lyrics::{Lyrics, LyricsSource};
 use tunebirch_core::error::describe;
+use tunebirch_lyrics::sheet;
 
 /// The `.lrc` first, so it shows over a `.ttml` timed alike.
 const EXTENSIONS: [&str; 2] = ["lrc", "ttml"];

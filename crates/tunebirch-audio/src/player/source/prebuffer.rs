@@ -13,9 +13,9 @@ use std::time::Duration;
 use super::audio::{AudioSource, ChannelCount, Sample, SampleRate, SeekError, Shape, SourceFormat};
 use super::sample_ring::{self, FeedState, Pulled, RingReader, RingWriter, SampleRing};
 
-/// The decode and scheduling cushion, deliberately not the network one, which sits upstream in
-/// compressed bytes (`stream_source::DOWNLOAD_BUFFER_BYTES`). Widening it trades resident memory
-/// for a tolerance the layer above already has.
+/// The decode and scheduling cushion, deliberately not the network one, which `tunebirch-stream`
+/// holds upstream in compressed bytes. Widening it trades resident memory for a tolerance the
+/// layer above already has.
 const PREBUFFER: Duration = Duration::from_millis(1_500);
 
 /// A healthy stream's ring is full, so this is the feed thread's wake-up rate: short enough that a
@@ -230,6 +230,30 @@ impl AudioSource for PrebufferSource {
     /// than when it is next collected.
     fn release_claims(&mut self) {
         self.reader.abandon();
+    }
+}
+
+/// A station opened and waiting for its deck. Its feed thread is already running, so dropping one
+/// unplayed is how a superseded station cancels.
+pub struct PreparedStream {
+    source: PrebufferSource,
+    codec: String,
+}
+
+impl PreparedStream {
+    pub fn new(source: PrebufferSource, codec: String) -> Self {
+        Self { source, codec }
+    }
+
+    /// The source the deck plays, and the cell everyone else watches.
+    pub fn into_parts(self) -> (PrebufferSource, Arc<StreamShared>) {
+        let shared = Arc::clone(&self.source.shared);
+        (self.source, shared)
+    }
+
+    /// What the mount that just opened serves, for the station's row to record.
+    pub fn codec(&self) -> &str {
+        &self.codec
     }
 }
 

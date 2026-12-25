@@ -5,9 +5,8 @@
 //! (`docs/adr/0015-radio-ships-off-guarded-at-the-facade.md`). The door is the module rather than
 //! this file: every submodule is re-exported here, and what stays is what all of them need.
 //!
-//! **`ensure_enabled` and `directory_client` may not move.** A submodule reaching
-//! `state.http_client()` directly is traffic a user who turned Radio off still pays;
-//! `crates/tunebirch/tests/radio_facade.rs` walks every file under this directory for it.
+//! Off means no traffic: every fetch here and the stream itself take the client Radio's switch
+//! hands out, through [`directory_client`] and [`stream_client`].
 //!
 //! Writes here don't bump `library_changed`: none of its subscribers shows a station.
 
@@ -36,30 +35,38 @@ pub use removal::{
 // `library::radio_files` composes these with its own write, argued at each definition.
 pub(super) use authoring::{resolve_station_name, validated_overrides};
 
-use crate::state::AppState;
+use crate::state::{AppState, PlaybackContext};
 use tunebirch_core::entities::radio;
 use tunebirch_core::error::AppError;
+use tunebirch_core::utils::online_switch::Radio;
+use tunebirch_net::services::net::switched_client::SwitchedClient;
 use tunebirch_store::database::{DbPool, queries};
 
 /// How far back the recently-played station list reaches. It is a way back to what you were just
 /// listening to rather than a record, so it is sized to a session or two of tuning around.
 pub const RECENT_STATIONS_LIMIT: i64 = 50;
 
-/// A refusal when the user has switched Radio off: **this is where "off" means no traffic**, the
-/// sidebar row being something a stale callback is already past. The getters below stay open,
+/// A refusal when the user has switched Radio off, for a door with work of its own ahead of the
+/// client: a play then counts nothing, and a restart seats no station. The getters below stay open,
 /// hiding a feature not being deleting what the user kept.
-pub(super) fn ensure_enabled(state: &AppState) -> Result<(), AppError> {
-    if state.radio_enabled.get() {
-        return Ok(());
-    }
-    Err(AppError::settings_msg("Radio is switched off"))
+fn ensure_enabled(state: &AppState) -> Result<(), AppError> {
+    state.radio_enabled.flag().get().ok_or_else(switched_off)
 }
 
-/// The shared client, reachable only past [`ensure_enabled`]. The logo download takes it too, the
-/// guard being about traffic rather than about who answers.
-pub(super) fn directory_client(state: &AppState) -> Result<&reqwest::Client, AppError> {
-    ensure_enabled(state)?;
-    Ok(state.http_client())
+/// The client every directory call takes, and the logo download too, the switch being about traffic
+/// rather than about who answers.
+fn directory_client(state: &AppState) -> Result<SwitchedClient<Radio>, AppError> {
+    SwitchedClient::when_on(&state.radio_enabled, &state.http_client_cell())
+        .ok_or_else(switched_off)
+}
+
+/// [`directory_client`] for the stream, which a transport command opens with only its context.
+pub(super) fn stream_client(ctx: &PlaybackContext) -> Result<SwitchedClient<Radio>, AppError> {
+    SwitchedClient::when_on(&ctx.radio_enabled, &ctx.http).ok_or_else(switched_off)
+}
+
+fn switched_off() -> AppError {
+    AppError::settings_msg("Radio is switched off")
 }
 
 /// Every favorited station, naturally name-ordered.

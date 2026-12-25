@@ -13,7 +13,7 @@ use tempfile::TempDir;
 use super::*;
 use tunebirch_core::entities::tags::{FieldEdit, TagEdit};
 use tunebirch_core::error::AppError;
-use tunebirch_store::media::ingest::tag_writer;
+use tunebirch_media::tag_writer;
 use tunebirch_testkit::ASSETS_DIR;
 
 /// Stage a fixture and, when `stars` is given, put a rating in it through the production writer.
@@ -70,7 +70,7 @@ fn every_rating_survives_the_round_trip_out_of_the_file() -> Result<(), AppError
 // decides which files get read at all. One-shot and `OnFailure::Retry`, so a row this walk steps
 // over keeps its stars in the file and nowhere else for the life of the install.
 
-use tunebirch_store::database::queries::fixtures::insert_test_track;
+use tunebirch_store::database::queries::fixtures::{get_all_tracks_for_list, insert_test_track};
 
 /// A row per entry, each pointing at a real fixture carrying `stars` (or none), in id order.
 ///
@@ -92,11 +92,8 @@ async fn staged_library(
 }
 
 async fn ratings_by_id(db: &DbPool) -> Result<Vec<(i64, i32)>, AppError> {
-    let mut rows: Vec<(i64, i32)> = queries::track::get_all_tracks_for_list(db)
-        .await?
-        .into_iter()
-        .map(|row| (row.id, row.rating))
-        .collect();
+    let mut rows: Vec<(i64, i32)> =
+        get_all_tracks_for_list(db).await?.into_iter().map(|row| (row.id, row.rating)).collect();
     rows.sort_unstable();
     Ok(rows)
 }

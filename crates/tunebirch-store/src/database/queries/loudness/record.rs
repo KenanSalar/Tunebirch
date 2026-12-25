@@ -2,12 +2,12 @@
 //! recorded.
 
 use rusqlite::Transaction;
-use tunebirch_audio::loudness::{AlbumOutcome, Gain, TrackOutcome};
 
 use super::{AlbumJob, MeasureTrack, untagged};
 use crate::database::queries::track::json_array;
 use crate::database::{DbPool, sql};
 use tunebirch_core::entities::cue::CueSpan;
+use tunebirch_core::entities::loudness::{AlbumOutcome, Gain, TrackOutcome};
 use tunebirch_core::error::AppError;
 
 /// Records a measurement on its track, unless the row's hash or span moved, or it gained a tag,

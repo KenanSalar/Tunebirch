@@ -5,15 +5,18 @@ use tokio::sync::watch;
 
 use crate::player::engine::actions::{emit_and_execute, execute_actions, start_awaited};
 use crate::player::engine::backend::{PlayerBackend, TrackStart};
-use crate::player::engine::event_sink::{MediaControlsSync, PlayerSinks};
-use crate::player::engine::fixtures::{test_start, test_track, whole_file};
+use crate::player::engine::fixtures::{test_start, whole_file};
+use crate::player::engine::sinks::PlayerSinks;
 use crate::player::engine::state::{
-    AwaitedStart, PlayerAction, PlayerState, PlayerStateHandle, PlayerViewModel, lock_state,
+    AwaitedStart, PlayerAction, PlayerState, PlayerStateHandle, lock_state, lock_state_mut,
     with_state_emit,
 };
-use crate::player::engine::types::{PlaybackStatus, RepeatMode};
 use tunebirch_core::entities::track::{TrackAudio, TrackSummary};
 use tunebirch_core::error::AppError;
+use tunebirch_core::player::events::MediaControlsSync;
+use tunebirch_core::player::fixtures::{test_station, test_track};
+use tunebirch_core::player::status::{PlaybackStatus, RepeatMode};
+use tunebirch_core::player::view_model::PlayerViewModel;
 use tunebirch_playback::player::playback::replaygain::TrackReplayGain;
 
 /// Records all `PlayerBackend` calls for assertion in tests.
@@ -470,10 +473,8 @@ async fn execute_empty_actions_is_noop() -> Result<(), AppError> {
 
 /// Tune the fixture's state to a station and hand back the session generation.
 fn tune_in(player_state: &PlayerStateHandle) -> u64 {
-    let mut state = crate::player::engine::state::lock_state(player_state);
-    let (generation, _actions) = state.build_station_connecting_actions(
-        crate::player::engine::fixtures::test_station("Example FM"),
-    );
+    let mut state = lock_state_mut(player_state);
+    let (generation, _actions) = state.build_station_connecting_actions(test_station("Example FM"));
     generation
 }
 
@@ -507,7 +508,7 @@ async fn execute_play_stream_failure_clears_the_station() -> Result<(), AppError
 
     let state = crate::player::engine::state::lock_state(&fx.player_state);
     assert!(state.station().is_none(), "a station that could not start must not sit on Loading");
-    assert_eq!(state.status, crate::player::engine::types::PlaybackStatus::Stopped);
+    assert_eq!(state.status, PlaybackStatus::Stopped);
     // The failure path is `build_station_failed_actions`, not `enqueue_auto_skip`: there is no
     // next station to fall through to, and reaching into the queue would be a change of source.
     assert_eq!(mock.inner().play_media_calls, [] as [(String, f64, f64, Option<u64>); 0]);
@@ -556,7 +557,7 @@ fn start_queue_holding(
 
 /// The window task landing the record of every one of `paths` the window still wants.
 fn land_every_record(fx: &ActionsFixture, paths: &[&str]) {
-    let mut state = lock_state(&fx.player_state);
+    let mut state = lock_state_mut(&fx.player_state);
     let wanted = state.queue.window_ids();
     state.window.seat(&wanted, records_for(paths));
 }

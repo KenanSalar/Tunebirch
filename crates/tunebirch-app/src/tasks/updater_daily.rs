@@ -12,11 +12,12 @@ use std::time::Duration;
 use tokio::sync::watch;
 
 use crate::services::settings;
-use crate::services::updater::{PanelPaint, UpdaterEvent, run_check};
+use crate::services::update_check::{PanelPaint, run_check};
 use crate::state::AppState;
 use crate::tasks::TaskSpawner;
 use tunebirch_core::error::describe;
 use tunebirch_core::utils::now_unix;
+use tunebirch_updater::event::UpdaterEvent;
 
 const STARTUP_DELAY: Duration = Duration::from_secs(30);
 const NORMAL_CADENCE: Duration = Duration::from_hours(6);
@@ -97,7 +98,7 @@ async fn run_one_iteration(
 
     log::info!("updater_daily: checking for updates");
     paint(PanelPaint::CheckStarted);
-    let checked = run_check(state.http_client(), &state.paths).await;
+    let checked = run_check(state).await;
     paint(PanelPaint::CheckEnded);
 
     match checked {

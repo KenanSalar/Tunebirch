@@ -8,6 +8,7 @@ mod meter;
 
 use std::path::Path;
 
+use tunebirch_core::entities::loudness::{AlbumOutcome, Gain, TrackOutcome};
 use tunebirch_core::entities::track::TrackAudio;
 use tunebirch_core::error::{AppError, describe};
 use tunebirch_core::utils::reach;
@@ -19,38 +20,6 @@ use crate::player::source::file_decode::FileDecoder;
 /// Frames fed to the meters between two stop checks, bounding how long a stop waits and the
 /// buffer a measurement holds.
 const BLOCK_FRAMES: usize = 4096;
-
-/// A gain and the peak its clipping guard caps it by, as a gain tag and its peak tag state them.
-#[derive(Debug, Clone, Copy, PartialEq)]
-pub struct Gain {
-    /// Against `tunebirch_core`'s `REPLAYGAIN_REFERENCE_LUFS`.
-    pub db: f64,
-    /// The loudest sample over every channel, linear with 1.0 at full scale. A sample peak, not a
-    /// true peak: the guard caps a boost at `1 / peak` to keep the samples we produce under
-    /// full scale, which a sample peak bounds exactly.
-    pub peak: f64,
-}
-
-/// What a track's measurement leaves to record. [`Self::OutOfReach`] alone records nothing.
-#[derive(Debug, Clone, Copy, PartialEq)]
-pub enum TrackOutcome {
-    Measured(Gain),
-    /// Nothing to level: silent, under one gating block, or a file that is there but would not
-    /// open or read through, which would fail the same way next time.
-    NoResult,
-    /// The decode failed on a file that has gone, as on an unmounted drive, or that another program
-    /// held locked, either of which may come back.
-    OutOfReach,
-}
-
-/// Each member's outcome, and the album's gain metered over all of them as one whole.
-#[derive(Debug, Clone, PartialEq)]
-pub struct AlbumOutcome {
-    /// One per member, in the order given.
-    pub tracks: Vec<TrackOutcome>,
-    /// Only where every member was read to its end and some block rose above the gate.
-    pub album: Option<Gain>,
-}
 
 /// A measurement stopped before its end, leaving nothing partial.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

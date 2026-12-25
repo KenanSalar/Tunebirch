@@ -7,7 +7,7 @@ use std::sync::Arc;
 
 use slint::ComponentHandle;
 
-use tunebirch_artwork::media::image::cover_thumbs::CoverThumbs;
+use tunebirch_thumbnails::cover_thumbs::CoverThumbs;
 use tunebirch_ui::AppWindow;
 
 /// Calls `bump` on the UI thread whenever `tier` finishes a batch a miss handed it. A closure

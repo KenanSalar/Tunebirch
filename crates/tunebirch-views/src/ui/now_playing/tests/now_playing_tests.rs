@@ -2,8 +2,8 @@ use std::cell::Cell;
 use std::sync::Arc;
 
 use super::{NowPlayingSource, SourceKey, Surfaces, clear_unshown_slot};
-use tunebirch_engine::player::engine::fixtures::{test_station, test_track, test_view_model};
-use tunebirch_engine::player::engine::now_playing::SourceId;
+use tunebirch_core::player::fixtures::{test_station, test_track, test_view_model};
+use tunebirch_core::player::now_playing::SourceId;
 use tunebirch_ui::MiniLayout;
 
 /// The key the subscriber would have built for `id`, which is what `describes` answers without

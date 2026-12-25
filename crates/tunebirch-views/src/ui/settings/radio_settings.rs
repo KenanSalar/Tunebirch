@@ -19,7 +19,7 @@ use tunebirch_ui::{AppWindow, Settings};
 
 pub fn install_radio(ui: &AppWindow, state: &AppState) {
     let g = ui.global::<Settings>();
-    g.set_radio_enabled(state.radio_enabled.get());
+    g.set_radio_enabled(state.radio_enabled.flag().get());
     g.set_radio_hide_segmented(state.radio_hide_segmented.get());
     g.set_radio_send_clicks(state.radio_send_clicks.get());
     g.set_radio_scrobble(state.radio_scrobble.get());
@@ -28,7 +28,7 @@ pub fn install_radio(ui: &AppWindow, state: &AppState) {
         let s = state.clone();
         let weak = ui.as_weak();
         g.on_radio_enabled_changed(move |on| {
-            s.radio_enabled.set(on);
+            s.radio_enabled.flag().set(on);
             if !on && let Some(app) = weak.upgrade() {
                 crate::ui::radio::disable(&app, &s);
             }

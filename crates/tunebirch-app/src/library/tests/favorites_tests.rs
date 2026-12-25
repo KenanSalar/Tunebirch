@@ -17,7 +17,7 @@ use super::*;
 use crate::state::fixtures::test_sinks;
 use tunebirch_core::config::Paths;
 use tunebirch_core::entities::integrations::ScrobbleFlags;
-use tunebirch_engine::player::engine::fixtures::test_track;
+use tunebirch_core::player::fixtures::test_track;
 use tunebirch_engine::player::engine::types::PlaybackSource;
 use tunebirch_integrations::services::integrations::scrobble::{
     ListenBrainzCredentials, LoveItem, ScrobbleQueue,
@@ -86,7 +86,9 @@ impl Fixture {
         let mut track = (*test_track("Song", Some("Artist"), None)).clone();
         track.id = id;
         track.is_favorite = favorite;
-        lock_state(&self.write.player_state).source = Some(PlaybackSource::Track(Arc::new(track)));
+        with_state_emit(&self.write.player_state, &self.write.sinks, |s| {
+            s.source = Some(PlaybackSource::Track(Arc::new(track)));
+        });
     }
 
     fn deck_favorite(&self) -> Option<bool> {

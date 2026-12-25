@@ -9,6 +9,7 @@ use tunebirch_core::entities::scan::ExtractedMetadata;
 use tunebirch_core::entities::track_list::{SortDir, TrackListScope, TrackOrder};
 use tunebirch_core::error::AppError;
 use tunebirch_core::utils::needle::Needle;
+use tunebirch_media::fixtures::make_test_metadata;
 
 #[tokio::test]
 async fn recalculate_stats_produces_correct_counts() -> Result<(), AppError> {

@@ -2,7 +2,7 @@
 
 use std::sync::Arc;
 
-use super::sheet;
+use super::lookup_client;
 use super::store::{self, Fetched, LyricsKey};
 use crate::state::AppState;
 use tunebirch_core::entities::artist::ArtistCredit;
@@ -10,6 +10,7 @@ use tunebirch_core::entities::lyrics::{LyricsAnswer, LyricsOutcome, LyricsSource
 use tunebirch_core::entities::track::TrackSummary;
 use tunebirch_core::error::{AppError, describe};
 use tunebirch_core::utils::text::filled;
+use tunebirch_lyrics::sheet;
 use tunebirch_net::services::net::lyrics_directory as directory;
 use tunebirch_store::database::{DbPool, queries};
 
@@ -25,9 +26,13 @@ pub(super) async fn look_up(
     if track.duration_ms <= 0 {
         return Ok(LyricsOutcome::Absent);
     }
+    // The lookup off is how most libraries run, so it reads as no lyrics rather than a failure.
+    let Ok(client) = lookup_client(state) else {
+        return Ok(LyricsOutcome::Absent);
+    };
 
     let answer = match directory::fetch(
-        state.http_client(),
+        &client,
         &state.lyrics_pacer,
         &track.title,
         &credit_for(&state.db, track.id, artist).await,

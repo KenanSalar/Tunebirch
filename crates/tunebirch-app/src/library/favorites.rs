@@ -8,9 +8,9 @@ use crate::state::{AppState, Signal};
 use tunebirch_core::entities::track;
 use tunebirch_core::error::{AppError, describe};
 use tunebirch_core::utils::toast::{self, ToastKind};
-use tunebirch_engine::player::engine::event_sink::PlayerSinks;
+use tunebirch_engine::player::engine::sinks::PlayerSinks;
 use tunebirch_engine::player::engine::state::{
-    PlayerAction, PlayerStateHandle, lock_state, sync_current_track_if_in, with_state_emit,
+    PlayerStateHandle, lock_state, sync_current_track_if_in, with_state_emit,
 };
 use tunebirch_integrations::services::integrations::scrobble::{LoveTarget, ScrobbleService};
 use tunebirch_store::database::{DbPool, queries};
@@ -84,7 +84,6 @@ impl FavoriteWrite {
             {
                 Arc::make_mut(track).is_favorite = new_fav;
             }
-            Vec::<PlayerAction>::new()
         });
 
         self.library_changed.bump();
@@ -182,7 +181,7 @@ async fn queue_favorite_loves(
             return None;
         }
     };
-    log::info!("love backfill: queued {queued}/{total} favorites for {}", provider_name(target));
+    log::info!("love backfill: queued {queued}/{total} favorites for {}", target.name());
     Some(queued)
 }
 
@@ -192,20 +191,12 @@ async fn queue_favorite_loves(
 /// favorites carries the `MusicBrainz` ID its feedback keys on.
 fn backfill_detail(queued: usize, target: LoveTarget) -> Option<String> {
     if queued > 0 {
-        return Some(format!("Syncing {queued} loved track(s) to {}", provider_name(target)));
+        return Some(format!("Syncing {queued} loved track(s) to {}", target.name()));
     }
     matches!(target, LoveTarget::ListenBrainz).then(|| {
         "No favorites have a MusicBrainz ID yet — turn on \"Add MusicBrainz IDs to your music\""
             .to_owned()
     })
-}
-
-/// The provider's own spelling, shared by the backfill's log line and its toast.
-fn provider_name(target: LoveTarget) -> &'static str {
-    match target {
-        LoveTarget::Lastfm => "Last.fm",
-        LoveTarget::ListenBrainz => "ListenBrainz",
-    }
 }
 
 pub async fn get_favorite_stats(db: &DbPool) -> Result<track::FavoriteStats, AppError> {
