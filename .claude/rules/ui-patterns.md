@@ -52,7 +52,7 @@ Paths are under `crates/tunebirch-ui/ui/components/` unless stated.
   `MosaicHeroTile`, `HeroChipStrip`, and `HeroBackdropStack` (bands) / `NpBackdropStack` (Now
   Playing, miniplayer) over `HeroBlurBackdrop` and `AuroraBackdrop`.
 - **Navigation.** `ViewTransition` around every page's mount, `SectionActiveGate` for a section's
-  visibility, mounted on the `AppWindow` root in nav-index order.
+  visibility, mounted in `SectionGates` in nav-index order.
 - **Rounded edges.** `EdgeOutline` strokes inside a rounded clip; `RoundedFrame` rounds a panel
   without one, only over an opaque fill of exactly its `ground`; `TuckedFill` fills under a host's
   own rounded stroke.

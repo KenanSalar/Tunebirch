@@ -16,8 +16,7 @@ use super::{
     release_embedded, resolve_track_context, roll_up_covers, track_exists_by_path,
     track_holds_bytes, update_track_location, update_track_metadata,
 };
-use crate::database::queries::ingest;
-use crate::database::queries::{excluded_files, stats};
+use crate::database::queries::{excluded_files, ingest, ingest_moves, stats};
 use crate::database::{DbPool, sql};
 use tunebirch_core::entities::cue::EmbeddedCue;
 use tunebirch_core::entities::scan::{ExtractedMetadata, ScannedFile};
@@ -268,7 +267,7 @@ async fn moved_candidates(db: &DbPool, changes: &[WatchedChange]) -> MoveCandida
         let existing: HashSet<String> =
             candidates.old_paths().into_iter().filter(|path| Path::new(path).exists()).collect();
         let new_paths: Vec<&Path> = new_paths.iter().map(PathBuf::as_path).collect();
-        ingest::keep_gone_from(candidates, existing, &new_paths)
+        ingest_moves::keep_gone_from(candidates, existing, &new_paths)
     })
     .await
     .unwrap_or_default()

@@ -1,0 +1,90 @@
+import { SectionActiveGate } from "section-active-gate.slint";
+import { Albums } from "../globals/albums.slint";
+import { Artists } from "../globals/artists.slint";
+import { Favorites, RecentlyPlayed } from "../globals/curated.slint";
+import { Genres } from "../globals/genres.slint";
+import { MyLibrary } from "../globals/my-library.slint";
+import { Playlists } from "../globals/playlists.slint";
+import { Radio } from "../globals/radio.slint";
+import { Search } from "../globals/search.slint";
+import { Tracks, Browse } from "../globals/tracks.slint";
+
+// One gate per section in nav-index order, plus one per tab where a tab leave has to be a section
+// leave. Mounted on the `AppWindow` root, which outlives every view.
+export component SectionGates {
+    in property <bool> mini-active;
+
+    SectionActiveGate {
+        index: 0;
+        mini-active: root.mini-active;
+        active-changed(active) => { Search.section-active-changed(active); }
+    }
+
+    SectionActiveGate {
+        index: 1;
+        mini-active: root.mini-active;
+        active-changed(active) => { Browse.section-active-changed(active); }
+    }
+
+    SectionActiveGate {
+        index: 2;
+        mini-active: root.mini-active;
+        active-changed(active) => { Favorites.section-active-changed(active); }
+    }
+
+    // My Library: one gate per tab, each tab having been a section with its own hook.
+    SectionActiveGate {
+        index: 3;
+        tab-index: MyLibrary.tab-songs;
+        current-tab: MyLibrary.tab-idx;
+        mini-active: root.mini-active;
+        active-changed(active) => { Tracks.section-active-changed(active); }
+    }
+
+    SectionActiveGate {
+        index: 3;
+        tab-index: MyLibrary.tab-albums;
+        current-tab: MyLibrary.tab-idx;
+        mini-active: root.mini-active;
+        active-changed(active) => { Albums.section-active-changed(active); }
+    }
+
+    SectionActiveGate {
+        index: 3;
+        tab-index: MyLibrary.tab-artists;
+        current-tab: MyLibrary.tab-idx;
+        mini-active: root.mini-active;
+        active-changed(active) => { Artists.section-active-changed(active); }
+    }
+
+    SectionActiveGate {
+        index: 3;
+        tab-index: MyLibrary.tab-genres;
+        current-tab: MyLibrary.tab-idx;
+        mini-active: root.mini-active;
+        active-changed(active) => { Genres.section-active-changed(active); }
+    }
+
+    SectionActiveGate {
+        index: 3;
+        tab-index: MyLibrary.tab-playlists;
+        current-tab: MyLibrary.tab-idx;
+        mini-active: root.mini-active;
+        active-changed(active) => { Playlists.section-active-changed(active); }
+    }
+
+    SectionActiveGate {
+        index: 8;
+        mini-active: root.mini-active;
+        active-changed(active) => { RecentlyPlayed.section-active-changed(active); }
+    }
+
+    // **One gate for all three tabs**: a per-tab gate makes a tab flip a section leave, handing
+    // back a directory answer paid for in a network round trip. No `if` around it: its tracker
+    // reads `Nav`, which outlives a branch, so the switch gates the row and the router instead.
+    SectionActiveGate {
+        index: 10;
+        mini-active: root.mini-active;
+        active-changed(active) => { Radio.section-active-changed(active); }
+    }
+}

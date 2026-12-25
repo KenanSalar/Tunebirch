@@ -9,7 +9,8 @@ use super::{NAV_MY_LIBRARY, fold_retired_nav_index};
 
 const GLOBAL: &str = include_str!("../../../../../tunebirch-ui/ui/globals/my-library.slint");
 const VIEW: &str = include_str!("../../../../../tunebirch-ui/ui/views/my-library-view.slint");
-const APP_WINDOW: &str = include_str!("../../../../../tunebirch-ui/ui/app-window.slint");
+const SECTION_GATES: &str =
+    include_str!("../../../../../tunebirch-ui/ui/components/section-gates.slint");
 const SIDEBAR: &str = include_str!("../../../../../tunebirch-ui/ui/layout/sidebar.slint");
 const PILLS: &str = include_str!("../../../../../tunebirch-ui/ui/views/my-library/tab-pills.slint");
 const SORT_ROW: &str =
@@ -141,13 +142,13 @@ fn every_tab_carries_its_own_section_gate() {
     for tab in &tabs {
         let mount = format!("tab-index: MyLibrary.tab-{tab};");
         assert_eq!(
-            APP_WINDOW.matches(&mount).count(),
+            SECTION_GATES.matches(&mount).count(),
             1,
-            "`app-window.slint` must mount exactly one `SectionActiveGate` for `tab-{tab}`",
+            "`section-gates.slint` must mount exactly one `SectionActiveGate` for `tab-{tab}`",
         );
     }
     assert_eq!(
-        APP_WINDOW.matches("current-tab: MyLibrary.tab-idx;").count(),
+        SECTION_GATES.matches("current-tab: MyLibrary.tab-idx;").count(),
         tabs.len(),
         "every tab-scoped gate needs `current-tab` too — without it `tab-index` compares \
          against the gate's own `-1` default and the section never activates",

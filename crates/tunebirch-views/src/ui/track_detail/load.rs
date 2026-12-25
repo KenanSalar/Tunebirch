@@ -6,8 +6,9 @@ use std::sync::Arc;
 
 use super::{DetailGlobal, TrackDetail};
 use crate::ui::list_selection::{self, RowSelectionView};
+use crate::ui::paged_rows::Keyset;
+use crate::ui::paged_rows::tickets::Ticket;
 use crate::ui::paged_rows::track_rows::{self, ListQuery, TrackRows};
-use crate::ui::paged_rows::{Keyset, Ticket};
 use tunebirch_app::state::AppState;
 use tunebirch_core::entities::track_list::{SortDir, TrackOrder};
 use tunebirch_core::error::AppResult;

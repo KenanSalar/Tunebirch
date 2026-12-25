@@ -77,7 +77,7 @@ import { LiveAnnouncer } from "components/live-announcer.slint";
 import { DragGhost } from "components/drag-ghost.slint";
 import { WindowRectReport } from "components/window-rect-report.slint";
 import { MiniPlayerSwitch } from "components/mini-player-switch.slint";
-import { SectionActiveGate } from "components/section-active-gate.slint";
+import { SectionGates } from "components/section-gates.slint";
 import { Tooltip, TooltipSide } from "components/tooltip.slint";
 import { ViewTransition } from "components/view-transition.slint";
 
@@ -375,81 +375,7 @@ export component AppWindow inherits Window {
         clipboard-sink.text = "";
     }
 
-    // One gate per section in nav-index order, plus one per tab where a tab leave has to be a
-    // section leave. On the root because a view can't observe its own leave.
-    SectionActiveGate {
-        index: 0;
-        mini-active: mini-switch.active;
-        active-changed(active) => { Search.section-active-changed(active); }
-    }
-
-    SectionActiveGate {
-        index: 1;
-        mini-active: mini-switch.active;
-        active-changed(active) => { Browse.section-active-changed(active); }
-    }
-
-    SectionActiveGate {
-        index: 2;
-        mini-active: mini-switch.active;
-        active-changed(active) => { Favorites.section-active-changed(active); }
-    }
-
-    // My Library: one gate per tab, each tab having been a section with its own hook.
-    SectionActiveGate {
-        index: 3;
-        tab-index: MyLibrary.tab-songs;
-        current-tab: MyLibrary.tab-idx;
-        mini-active: mini-switch.active;
-        active-changed(active) => { Tracks.section-active-changed(active); }
-    }
-
-    SectionActiveGate {
-        index: 3;
-        tab-index: MyLibrary.tab-albums;
-        current-tab: MyLibrary.tab-idx;
-        mini-active: mini-switch.active;
-        active-changed(active) => { Albums.section-active-changed(active); }
-    }
-
-    SectionActiveGate {
-        index: 3;
-        tab-index: MyLibrary.tab-artists;
-        current-tab: MyLibrary.tab-idx;
-        mini-active: mini-switch.active;
-        active-changed(active) => { Artists.section-active-changed(active); }
-    }
-
-    SectionActiveGate {
-        index: 3;
-        tab-index: MyLibrary.tab-genres;
-        current-tab: MyLibrary.tab-idx;
-        mini-active: mini-switch.active;
-        active-changed(active) => { Genres.section-active-changed(active); }
-    }
-
-    SectionActiveGate {
-        index: 3;
-        tab-index: MyLibrary.tab-playlists;
-        current-tab: MyLibrary.tab-idx;
-        mini-active: mini-switch.active;
-        active-changed(active) => { Playlists.section-active-changed(active); }
-    }
-
-    SectionActiveGate {
-        index: 8;
-        mini-active: mini-switch.active;
-        active-changed(active) => { RecentlyPlayed.section-active-changed(active); }
-    }
-
-    // **One gate for all three tabs**: a per-tab gate makes a tab flip a section leave, handing
-    // back a directory answer paid for in a network round trip. No `if` around it: its tracker
-    // reads `Nav`, which outlives a branch, so the switch gates the row and the router instead.
-    SectionActiveGate {
-        index: 10;
-        mini-active: mini-switch.active;
-        active-changed(active) => { Radio.section-active-changed(active); }
-    }
+    SectionGates { mini-active: mini-switch.active; }
 
     // The window outline. Its clip is the corner's only antialiased pass, since a second stacks
     // into a harder arc: no `background` here, and whatever reaches the edge mounts inside.
