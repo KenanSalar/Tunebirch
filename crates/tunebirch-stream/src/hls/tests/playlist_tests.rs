@@ -8,7 +8,7 @@
 use tunebirch_testkit::random_input::{Corpus, Sweep};
 
 use super::*;
-use crate::player::source::hls::reader::MANIFEST_GET;
+use crate::hls::reader::MANIFEST_GET;
 
 /// The playlist's own address, which every relative URI in these fixtures is joined against.
 fn base() -> Url {

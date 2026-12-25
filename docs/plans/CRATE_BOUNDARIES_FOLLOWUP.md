@@ -1,12 +1,12 @@
 # Plan: tighter crate boundaries, the follow-up
 
-Status: Phases 1 to 4 done, Phase 5 next. Each phase is ticked here in its own change.
+Status: Phases 1 to 5 done, Phase 6 next. Each phase is ticked here in its own change.
 
 - [x] Phase 1: the player, read from above and driven only below
 - [x] Phase 2: the network client, kept inside `tunebirch-app`
 - [x] Phase 3: the outside crates in the graph test
 - [x] Phase 4: the edges one call or three types hold
-- [ ] Phase 5: `tunebirch-stream`
+- [x] Phase 5: `tunebirch-stream`
 - [ ] Phase 6: Tests
 
 ## What changes for the user
@@ -72,7 +72,7 @@ What keeps working:
   the parser reads as a word, and `unsafe_code` already guards what they are for.
 - **Live radio leaves `tunebirch-audio`, and the ring stays.** `prebuffer`, `sample_ring` and
   `stream_decode` name no network, and the engine and two suites use the first. `PreparedStream`
-  holds nothing but a `PrebufferSource`, its shared cell and a codec name, so it moves beside them.
+  needs nothing but a `PrebufferSource` and a codec name, so it moves beside them.
 - **`tunebirch-stream` depends on Symphonia too.** `stream_source` names its codec ids to say what a
   station serves. It decodes through `StreamDecoder`, which stays in `tunebirch-audio`.
 - **Files keep their names when they move**, `stream_source.rs` included, so the comments and rules
@@ -295,9 +295,11 @@ Duplication collapsed on the way:
 
 ## Phase 5: `tunebirch-stream`
 
-1. **What moves first**, inside `tunebirch-audio`: `PreparedStream` and `prepared_stream_for_test`
-   go to `prebuffer.rs`, with a constructor for the crate that opens one. `MAX_READ_AHEAD` becomes
-   public, a stream suite working its boundaries.
+1. **What moves first**, inside `tunebirch-audio`: `PreparedStream` goes to `prebuffer.rs`, with a
+   constructor for the crate that opens one. It reads the shared cell off the source, so the two
+   can't be of different stations. `prepared_stream_for_test` goes, the engine's suite building its
+   own through that constructor. `MAX_READ_AHEAD` becomes public, a stream suite working its
+   boundaries.
 2. **The crate**: `stream_source.rs`, `stall_watch.rs` and `hls/` with their tests, 1,609 lines
    without them. `hls` and `stall_watch` stay private. Its tests build a `Shape` through a helper of
    their own, as each audio tier does.
@@ -314,22 +316,31 @@ Duplication collapsed on the way:
    - ADR 18, which refuses a `tunebirch-radio` crate by name. Its amendment says why the updater and
      lyrics crates aren't that slice, and this one stands on the same ground: no UI, no table and no
      playback source of its own;
-   - the globs of `radio.md` and `symphonia.md`;
-   - `tunebirch-audio`'s `//!`, manifest description and comments, and `source/mod.rs`'s `//!`;
+   - the globs of `radio.md` and `symphonia.md`, both taking the whole crate;
+   - `tunebirch-audio`'s `//!` and manifest comments, and `source/mod.rs`'s `//!`;
    - `tunebirch-playback`'s and `tunebirch-engine`'s `//!` and manifest comments, which give the
      network to the audio crate;
-   - `tunebirch-net`'s manifest comment, which has the audio crates built on it, and
-     `tunebirch-app`'s on its `tunebirch-audio` line, whose reason moves to the new crate;
+   - `tunebirch-net`'s manifest comment, which has the audio crates built on it, its `//!`, which
+     claims everything that opens a socket, and `tunebirch-app`'s comment on its `tunebirch-audio`
+     line, whose reason moves to the new crate;
    - `prebuffer.rs`'s comment naming `stream_source::DOWNLOAD_BUFFER_BYTES`;
    - `README.md`'s Architecture: the decoders name no socket either.
 
-**Hand checks:**
+**Hand checks, passed:**
 - `cargo tree -p tunebirch-store -e normal` lists no `reqwest`, and neither does
   `tunebirch-media`'s, `tunebirch-playback`'s or `tunebirch-engine`'s.
-- An Icecast station and an HLS one each play, and the Icecast one shows its song titles.
-- A station playing through a dropped connection reconnects by itself.
-- A typed-in station is checked before it is saved, and a web page's address is refused.
-- With Radio off, a restored station doesn't start.
+- `reqwest.workspace = true` added back to `tunebirch-audio`: the graph test fails and names both.
+- An Icecast station and an HLS one each play, and the Icecast one shows its song titles. Both kinds
+  from stations on this machine and from saved ones over HTTPS.
+- A station playing through a dropped connection reconnects by itself: closed, closed and refused
+  once, gone quiet, and a segment playlist that ended.
+- A typed-in station is checked before it is saved. A web page's address is refused, and so is one
+  nobody answers on.
+- With Radio off, a restored station doesn't start and is asked for nothing. Switched off while one
+  plays, it stops and its connection closes.
+- None of these logs a stream's URL. A refused or unreachable station did, on `main` as well, and it
+  is fixed here: `reqwest`'s error leaves the URL out in `stream_source`'s client and in
+  `tunebirch-net`'s `send`.
 - Peak RSS of a release build, `/usr/bin/time -v`, the same as `main`'s.
 
 ## Phase 6: Tests

@@ -5,18 +5,18 @@ use std::sync::Arc;
 use std::time::Duration;
 
 use reqwest::Url;
+use tunebirch_audio::player::source::audio::SourceFormat;
+use tunebirch_audio::player::source::prebuffer::{PrebufferSource, StreamShared};
+use tunebirch_audio::player::source::stream_decode::{LiveSource, MAX_READ_AHEAD};
 use tunebirch_testkit::random_input::{Corpus, RustLiteral, SplitMix64, Sweep};
 
-use crate::player::source::audio::SourceFormat;
-use crate::player::source::prebuffer::{PrebufferSource, StreamShared};
-use crate::player::source::stream_decode::{LiveSource, MAX_READ_AHEAD};
-use crate::player::source::stream_source::{
+use crate::stream_source::{
     ABANDON_POLL, PLAYLIST_GET, PREFETCH_FALLBACK_BYTES, PREFETCH_MAX_BYTES, PREFETCH_MIN_BYTES,
     PREFETCH_SECONDS, RECONNECT_ATTEMPTS, RECONNECT_MAX_DELAY, abandoned, codec_from_mime,
     codec_token, first_stream_url, is_playlist_content_type, is_playlist_url, prefetch_bytes,
     reconnect_delay, sleep_unless_abandoned, strip_titles,
 };
-use crate::player::source::tests::helpers::shape;
+use crate::tests::helpers::shape;
 
 /// `Some(verdict)` when `raw` parsed, `None` when it didn't — so a typo in a test URL fails the
 /// assertion instead of quietly satisfying a negative one.

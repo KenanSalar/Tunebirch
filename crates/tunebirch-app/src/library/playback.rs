@@ -4,7 +4,6 @@ use std::time::Duration;
 use tokio::sync::mpsc::UnboundedReceiver;
 
 use crate::state::PlaybackContext;
-use tunebirch_audio::player::source::stream_source;
 use tunebirch_core::entities::correction::Correction;
 use tunebirch_core::entities::crossfeed::CrossfeedSetting;
 use tunebirch_core::entities::device_map::DeviceMap;
@@ -24,6 +23,7 @@ use tunebirch_engine::player::engine::types::PlaybackSource;
 use tunebirch_playback::player::playback::output::convert::Resampler;
 use tunebirch_playback::player::playback::output::{self, OutputDevice};
 use tunebirch_store::database::queries;
+use tunebirch_stream::stream_source;
 
 /// Which slot of `queued` playback should start on, resolved through the id: the queue drops ids
 /// that no longer exist, so an index into `track_ids` shifts past the first gap. `None` when no row

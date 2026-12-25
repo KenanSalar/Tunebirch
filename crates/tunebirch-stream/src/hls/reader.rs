@@ -7,8 +7,8 @@ use std::time::Duration;
 use reqwest::Url;
 use tokio::sync::mpsc;
 
-use crate::player::source::prebuffer::StreamShared;
-use crate::player::source::stream_source::ABANDON_POLL;
+use crate::stream_source::ABANDON_POLL;
+use tunebirch_audio::player::source::prebuffer::StreamShared;
 use tunebirch_core::error::AppError;
 use tunebirch_core::error::describe;
 use tunebirch_net::services::net::{CappedGet, get_capped, get_capped_text};

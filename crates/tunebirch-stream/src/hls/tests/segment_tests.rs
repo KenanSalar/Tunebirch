@@ -7,7 +7,7 @@
 use tunebirch_testkit::random_input::{Corpus, Sweep};
 
 use super::*;
-use crate::player::source::hls::reader::SEGMENT_GET;
+use crate::hls::reader::SEGMENT_GET;
 
 const PMT_PID: u16 = 0x1000;
 const AUDIO_PID: u16 = 0x0101;

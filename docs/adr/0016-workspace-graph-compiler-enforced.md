@@ -58,3 +58,7 @@ so the code that replaces the running binary can't reach the library, its databa
 `tunebirch-lyrics` holds what reads and rewrites a lyric sheet, romanizes it and edits its times. Its
 text comes from tags and uploads anyone could have written, and it depends on `tunebirch-core` alone,
 so a parser handed such text can't reach the app state, the database or the network.
+`tunebirch-stream` holds what opens a live station, follows its playlists and keeps it fed, the files
+the Trade counts as importing the network among them. So the code that decodes a music file can't
+open a socket, and the database, which reaches the decoders through `tunebirch-media`, builds without
+an HTTP client.

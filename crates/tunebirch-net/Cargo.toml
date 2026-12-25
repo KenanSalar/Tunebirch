@@ -11,8 +11,8 @@ publish = false
 [lib]
 doctest = false
 
-# Not `tunebirch-artwork`, which would carry the image codecs into the audio crates built on this
-# one. A fetcher hands its download up to `tunebirch-app` to store instead.
+# Not `tunebirch-artwork`, which would carry the image codecs into every crate built on this one.
+# A fetcher hands its download up to `tunebirch-app` to store instead.
 [dependencies]
 tunebirch-core = { path = "../tunebirch-core" }
 

@@ -1,6 +1,6 @@
 //! Turning a station's URL into something the decks can play: follow a playlist URL to the audio
 //! behind it, open that as a reader Symphonia accepts, and keep it fed from a thread of its own
-//! into [`super::prebuffer`]'s ring.
+//! into [`PrebufferSource`]'s ring.
 //!
 //! **Reconnect lives in the feed thread** (`docs/adr/0014-no-network-on-the-audio-callback.md`): it
 //! re-opens into the same ring, so the deck never blinks, and gives up only once the attempt budget
@@ -25,18 +25,18 @@ use symphonia::core::codecs::audio::well_known::{
     CODEC_ID_OPUS, CODEC_ID_VORBIS,
 };
 
+use tunebirch_audio::player::source::audio::Shape;
+use tunebirch_audio::player::source::prebuffer::{PrebufferSource, PreparedStream, StreamShared};
+use tunebirch_audio::player::source::sample_ring::RingWriter;
+use tunebirch_audio::player::source::stream_decode::{LiveSource, StreamDecoder};
 use tunebirch_core::error::AppError;
 use tunebirch_core::error::describe;
 use tunebirch_core::utils::online_switch::Radio;
 use tunebirch_net::services::net::switched_client::SwitchedClient;
 use tunebirch_net::services::net::{CappedGet, get_capped_text, is_http_url};
 
-use super::audio::{Shape, SourceFormat};
 use super::hls;
-use super::prebuffer::{PrebufferSource, StreamShared};
-use super::sample_ring::RingWriter;
 use super::stall_watch::StallWatch;
-use super::stream_decode::{LiveSource, StreamDecoder};
 
 /// The *network* cushion, in compressed bytes because that is what the layer takes. A byte budget
 /// buys less audio at a higher bitrate, which is the right way round: that station's stall costs
@@ -102,7 +102,7 @@ impl StreamClient for IcyClient {
     }
 
     async fn get(&self, url: &Self::Url) -> Result<Self::Response, Self::Error> {
-        self.0.get(url.clone()).request_icy_metadata().send().await
+        send_for_titles(self.0.get(url.clone())).await
     }
 
     /// Asked only by stream-download's reconnect and a seek, and a live mount gets neither. The
@@ -113,13 +113,18 @@ impl StreamClient for IcyClient {
         start: u64,
         end: Option<u64>,
     ) -> Result<Self::Response, Self::Error> {
-        self.0
-            .get(url.clone())
-            .header(reqwest::header::RANGE, format_range_header_bytes(start, end))
-            .request_icy_metadata()
-            .send()
-            .await
+        let range = format_range_header_bytes(start, end);
+        send_for_titles(self.0.get(url.clone()).header(reqwest::header::RANGE, range)).await
     }
+}
+
+/// Refuses an error status here rather than leaving it to stream-download, whose error would name
+/// the URL.
+async fn send_for_titles(
+    request: reqwest::RequestBuilder,
+) -> Result<reqwest::Response, reqwest::Error> {
+    let answered = request.request_icy_metadata().send().await;
+    answered.and_then(reqwest::Response::error_for_status).map_err(reqwest::Error::without_url)
 }
 
 /// An opened stream, before it has a ring or a thread.
@@ -175,38 +180,6 @@ struct Resolved {
     reopen: Reopen,
 }
 
-/// Its feed thread is already running, so dropping one unplayed is how a superseded station
-/// cancels.
-pub struct PreparedStream {
-    source: PrebufferSource,
-    shared: Arc<StreamShared>,
-    codec: String,
-}
-
-impl PreparedStream {
-    /// The source the deck plays, and the cell everyone else watches.
-    pub fn into_parts(self) -> (PrebufferSource, Arc<StreamShared>) {
-        (self.source, self.shared)
-    }
-
-    /// [`StationFacts::codec`] for the mount that just opened, so the station's row can record
-    /// what it actually serves.
-    pub fn codec(&self) -> &str {
-        &self.codec
-    }
-}
-
-/// A prepared stream with no socket, for `tunebirch-engine`'s generation tests, a `cfg(test)` item
-/// being unable to cross crates. The `Weak` is the observation: every strong reference lives in the
-/// returned value, so an upgrade failing is the stage having been dropped.
-#[doc(hidden)]
-pub fn prepared_stream_for_test(shape: Shape) -> (PreparedStream, std::sync::Weak<StreamShared>) {
-    let shared = StreamShared::new();
-    let watching = Arc::downgrade(&shared);
-    let (source, _writer) = PrebufferSource::new(Arc::clone(&shared), shape, SourceFormat::F32);
-    (PreparedStream { source, shared, codec: String::new() }, watching)
-}
-
 /// Opens `url` and starts feeding it, following one level of playlist indirection, which a
 /// hand-typed URL or the odd directory row pointing at a `.pls` needs.
 ///
@@ -220,11 +193,10 @@ pub async fn open(client: &SwitchedClient<Radio>, url: &str) -> Result<PreparedS
 
     let (source, writer) =
         PrebufferSource::new(shared.clone(), opened.shape, opened.decoder.format());
-    let codec = opened.facts.codec;
     spawn_feed(FeedContext {
         decoder: opened.decoder,
         writer,
-        shared: shared.clone(),
+        shared,
         client: client.clone(),
         url,
         reopen,
@@ -232,7 +204,7 @@ pub async fn open(client: &SwitchedClient<Radio>, url: &str) -> Result<PreparedS
         runtime: tokio::runtime::Handle::current(),
     });
 
-    Ok(PreparedStream { source, shared, codec })
+    Ok(PreparedStream::new(source, opened.facts.codec))
 }
 
 /// [`open`] minus the ring and the thread, so a web page, an encrypted playlist or a codec with no

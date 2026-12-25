@@ -11,8 +11,8 @@ publish = false
 [lib]
 doctest = false
 
-# Neither cpal nor the network: the two tiers below it own a device and a socket respectively,
-# and this one owns the decisions. What it takes from them is a `Deck` to drive.
+# Neither cpal nor the network: `tunebirch-playback` owns the device, `tunebirch-stream` the socket,
+# and this one the decisions. What it takes from the tiers below is a `Deck` to drive.
 [dependencies]
 tunebirch-core = { path = "../tunebirch-core" }
 tunebirch-audio = { path = "../tunebirch-audio" }

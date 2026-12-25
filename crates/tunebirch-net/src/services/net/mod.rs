@@ -121,15 +121,15 @@ pub async fn get_capped_if_changed(
     Ok(IfChanged::Fresh { body, etag })
 }
 
+/// The error names what was fetched and leaves the URL out: a station's can carry a session token,
+/// and the caller logs it.
 async fn send(
     request: reqwest::RequestBuilder,
     spec: &CappedGet,
 ) -> Result<reqwest::Response, AppError> {
-    request
-        .timeout(spec.timeout)
-        .send()
-        .await
-        .map_err(|e| AppError::network(format!("{} could not be fetched", spec.what), e))
+    request.timeout(spec.timeout).send().await.map_err(|e| {
+        AppError::network(format!("{} could not be fetched", spec.what), e.without_url())
+    })
 }
 
 /// Refuses a non-success status or an oversized `Content-Length` before a byte is read. The header

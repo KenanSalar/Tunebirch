@@ -6789,6 +6789,7 @@ dependencies = [
  "tunebirch-platform",
  "tunebirch-playback",
  "tunebirch-store",
+ "tunebirch-stream",
  "tunebirch-testkit",
  "tunebirch-updater",
  "windows-sys 0.61.2",
@@ -6817,20 +6818,14 @@ name = "tunebirch-audio"
 version = "0.28.0"
 dependencies = [
  "ebur128",
- "icy-metadata",
  "lofty",
  "log",
  "opus-pure",
  "parking_lot",
- "reqwest",
- "stream-download",
  "symphonia",
  "tempfile",
  "thiserror 2.0.21",
- "tokio",
- "tokio-util",
  "tunebirch-core",
- "tunebirch-net",
  "tunebirch-testkit",
 ]
 
@@ -7016,6 +7011,23 @@ dependencies = [
  "tunebirch-artwork",
  "tunebirch-core",
  "tunebirch-media",
+ "tunebirch-testkit",
+]
+
+[[package]]
+name = "tunebirch-stream"
+version = "0.28.0"
+dependencies = [
+ "icy-metadata",
+ "log",
+ "reqwest",
+ "stream-download",
+ "symphonia",
+ "tokio",
+ "tokio-util",
+ "tunebirch-audio",
+ "tunebirch-core",
+ "tunebirch-net",
  "tunebirch-testkit",
 ]
 

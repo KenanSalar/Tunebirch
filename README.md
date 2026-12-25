@@ -448,7 +448,8 @@ cpal's device callback, or an exclusive claim's own writer thread, pulls the mix
 decoding, the DSP chain, and the mix stay off the runtime entirely.
 
 The crates are layered so the compiler enforces the direction rather than a convention: the UI names
-no database or socket, the database no UI toolkit, the decoders no mixer, the tag writer no database.
+no database or socket, the database no UI toolkit, the decoders no mixer or socket, the tag writer no
+database.
 Slint 1.19 on FemtoVG, Tokio, Symphonia and cpal (with ALSA and WASAPI directly for exclusive output),
 SQLite via rusqlite with WAL and FTS5, Lofty for tags, Rayon, BLAKE3, and minisign for the updater.
 

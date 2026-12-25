@@ -49,3 +49,8 @@ app crate. The workspace still has zero features, and the condition for the firs
 editor's draft, and which text to read and where one is written back stay in the library layer. The
 layer itself still stays whole. The count above has moved, forty-one of its eighty-three files naming
 the application state, but extracting it would still mean extracting that too.
+
+`tunebirch-stream` isn't the `tunebirch-radio` refused above either. It opens a station and keeps it
+fed, with no UI, no table and no playback source of its own: the deck plays a ring that
+`tunebirch-audio` defines. The station directory, the stations' rows and Radio's pages stay in the
+layers that held them.

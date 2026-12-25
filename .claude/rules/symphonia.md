@@ -1,6 +1,7 @@
 ---
 paths:
   - crates/tunebirch-audio/src/player/source/**/*.rs
+  - crates/tunebirch-stream/src/**/*.rs
   - crates/tunebirch/tests/**/*.rs
 ---
 

@@ -14,7 +14,8 @@ use stream_download::Settings;
 use tokio::time::Instant;
 use tokio_util::sync::CancellationToken;
 
-use super::prebuffer::StreamShared;
+use tunebirch_audio::player::source::prebuffer::StreamShared;
+
 use super::stream_source::ABANDON_POLL;
 
 /// Long enough to ride out a drop TCP survives, short enough that the reconnect starts while the

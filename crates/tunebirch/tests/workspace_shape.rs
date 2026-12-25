@@ -22,7 +22,7 @@ use tunebirch_testkit::{REPO_ROOT, rust_sources, stripped_sources};
 const MIN_MEMBERS: usize = 10;
 
 /// The members each crate may depend on outside its dev-dependencies.
-const GRAPH: [(&str, &[&str]); 18] = [
+const GRAPH: [(&str, &[&str]); 19] = [
     (
         "tunebirch",
         &[
@@ -50,11 +50,12 @@ const GRAPH: [(&str, &[&str]); 18] = [
             "tunebirch-platform",
             "tunebirch-playback",
             "tunebirch-store",
+            "tunebirch-stream",
             "tunebirch-updater",
         ],
     ),
     ("tunebirch-artwork", &["tunebirch-core"]),
-    ("tunebirch-audio", &["tunebirch-core", "tunebirch-net"]),
+    ("tunebirch-audio", &["tunebirch-core"]),
     ("tunebirch-core", &[]),
     ("tunebirch-engine", &["tunebirch-audio", "tunebirch-core", "tunebirch-playback"]),
     ("tunebirch-integrations", &["tunebirch-core", "tunebirch-net"]),
@@ -64,6 +65,7 @@ const GRAPH: [(&str, &[&str]); 18] = [
     ("tunebirch-platform", &["tunebirch-core"]),
     ("tunebirch-playback", &["tunebirch-audio", "tunebirch-core"]),
     ("tunebirch-store", &["tunebirch-core", "tunebirch-media"]),
+    ("tunebirch-stream", &["tunebirch-audio", "tunebirch-core", "tunebirch-net"]),
     ("tunebirch-testkit", &[]),
     ("tunebirch-thumbnails", &["tunebirch-artwork", "tunebirch-core"]),
     ("tunebirch-ui", &[]),
@@ -91,7 +93,7 @@ const GRAPH: [(&str, &[&str]); 18] = [
 const OUTSIDE_CRATES: [(&str, &[&str]); 13] = [
     ("alsa", &["tunebirch-playback"]),
     ("cpal", &["tunebirch-playback"]),
-    ("icy-metadata", &["tunebirch-audio"]),
+    ("icy-metadata", &["tunebirch-stream"]),
     ("libc", &["tunebirch-platform"]),
     ("lofty", &["tunebirch-app", "tunebirch-artwork", "tunebirch-media", "tunebirch-store"]),
     ("opus-pure", &["tunebirch-audio"]),
@@ -99,17 +101,17 @@ const OUTSIDE_CRATES: [(&str, &[&str]); 13] = [
         "reqwest",
         &[
             "tunebirch-app",
-            "tunebirch-audio",
             "tunebirch-integrations",
             "tunebirch-net",
+            "tunebirch-stream",
             "tunebirch-updater",
         ],
     ),
     ("rfd", &["tunebirch-views"]),
     ("rusqlite", &["tunebirch-core", "tunebirch-store"]),
     ("slint", &["tunebirch", "tunebirch-thumbnails", "tunebirch-ui", "tunebirch-views"]),
-    ("stream-download", &["tunebirch-audio"]),
-    ("symphonia", &["tunebirch-audio"]),
+    ("stream-download", &["tunebirch-stream"]),
+    ("symphonia", &["tunebirch-audio", "tunebirch-stream"]),
     ("wasapi", &["tunebirch-playback"]),
 ];
 

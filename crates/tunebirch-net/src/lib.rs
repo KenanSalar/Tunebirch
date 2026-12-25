@@ -1,5 +1,5 @@
-//! Everything that opens a socket: the shared HTTP primitives in `services::net`, the radio and
-//! lyrics directory clients, and the artwork and logo fetchers.
+//! The HTTP primitives every fetch shares, in `services::net`, the radio, lyrics and `AutoEq`
+//! clients built on them, and the artwork and logo fetchers.
 
 pub mod services {
     pub mod net;

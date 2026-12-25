@@ -11,26 +11,16 @@ publish = false
 [lib]
 doctest = false
 
-# No `cpal`. Everything under the DSP chain is `tunebirch-playback`'s, and `workspace_shape.rs`
-# fails if any but a dev table declares it.
+# Neither `cpal` nor `reqwest`. The device is `tunebirch-playback`'s and the socket
+# `tunebirch-stream`'s, and `workspace_shape.rs` fails if any but a dev table declares one here.
 [dependencies]
 tunebirch-core = { path = "../tunebirch-core" }
-# The HTTP primitives the live trio and HLS take: `is_http`, `is_http_url`, and `get_capped` and
-# `get_capped_text` over each fetch's `CappedGet`. A stream opens on Radio's `SwitchedClient`.
-tunebirch-net = { path = "../tunebirch-net" }
 
 symphonia.workspace = true
 # The Opus decoder `player::source::opus` registers, which Symphonia has none of.
 opus-pure.workspace = true
 ebur128.workspace = true
-reqwest.workspace = true
-stream-download.workspace = true
-icy-metadata.workspace = true
-tokio.workspace = true
-# The `CancellationToken` stream-download hands out, which `stall_watch` holds.
-tokio-util.workspace = true
 parking_lot.workspace = true
-# `SeekError`, the one error in this crate that is its own type rather than `AppError`.
 thiserror.workspace = true
 log.workspace = true
 
@@ -39,9 +29,6 @@ tunebirch-testkit = { path = "../tunebirch-testkit" }
 # The decode tests build tagged fixtures and write them into a throwaway directory.
 lofty.workspace = true
 tempfile.workspace = true
-# The stall watch's suite walks its timeout on a paused clock, which only `test-util` supplies;
-# `cargo test -p tunebirch-audio` unifies no feature from another member.
-tokio = { workspace = true, features = ["test-util"] }
 
 [lints]
 workspace = true
