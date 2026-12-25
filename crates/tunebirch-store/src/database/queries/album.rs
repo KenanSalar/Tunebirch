@@ -87,7 +87,7 @@ pub async fn get_albums_by_artist(
 }
 
 /// Overwrites the albums' `artwork_path` inside the tag edit's transaction, where
-/// `update_album_artwork_from_tracks` only fills empty ones.
+/// `update_album_artwork_from_tracks` keeps a cover any track still holds.
 pub(crate) fn set_album_artwork(
     tx: &Transaction<'_>,
     album_ids: &[i64],

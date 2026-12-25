@@ -131,7 +131,7 @@ async fn a_created_file_inside_a_library_folder_lands_as_a_row() -> Result<(), A
     let changed = db
         .transaction({
             let path = path.clone();
-            move |tx| handle_created(tx, &path, &make_test_metadata("New"), &mut Batch::default())
+            move |tx| handle_written(tx, &path, &make_test_metadata("New"), &mut Batch::default())
         })
         .await?;
 
@@ -140,8 +140,7 @@ async fn a_created_file_inside_a_library_folder_lands_as_a_row() -> Result<(), A
     Ok(())
 }
 
-/// The watcher and the boot rescan both see a file that is already in the library, so the
-/// exists-by-path guard is the common case rather than an edge one.
+/// A file moved or saved over a track's reaches the watcher as a create.
 #[tokio::test]
 async fn a_created_path_already_in_the_library_is_not_inserted_twice() -> Result<(), AppError> {
     let tmp = TempDir::new()?;
@@ -151,11 +150,11 @@ async fn a_created_path_already_in_the_library_is_not_inserted_twice() -> Result
     let changed = db
         .transaction({
             let path = path.clone();
-            move |tx| handle_created(tx, &path, &make_test_metadata("Again"), &mut Batch::default())
+            move |tx| handle_written(tx, &path, &make_test_metadata("Again"), &mut Batch::default())
         })
         .await?;
 
-    assert!(!changed, "a path already in the library is not a change");
+    assert!(changed, "the row takes what the file now holds");
     assert_eq!(track_count(&db).await?, 1);
     assert_eq!(track_id_at(&db, &path).await?, Some(id));
     Ok(())
@@ -169,7 +168,7 @@ async fn a_created_file_outside_every_library_folder_is_skipped() -> Result<(), 
     let outside = tmp.path().join("elsewhere.mp3");
     let changed = db
         .transaction(move |tx| {
-            handle_created(tx, &outside, &make_test_metadata("Stray"), &mut Batch::default())
+            handle_written(tx, &outside, &make_test_metadata("Stray"), &mut Batch::default())
         })
         .await?;
 
@@ -196,8 +195,8 @@ async fn a_created_file_matching_a_vanished_row_repoints_it_once() -> Result<(),
         .transaction({
             let moved = moved.clone();
             move |tx| {
-                let repointed = handle_created(tx, &moved, &meta, &mut batch)?;
-                let inserted = handle_created(tx, &twin, &meta, &mut batch)?;
+                let repointed = handle_written(tx, &moved, &meta, &mut batch)?;
+                let inserted = handle_written(tx, &twin, &meta, &mut batch)?;
                 Ok((repointed, inserted, batch))
             }
         })
@@ -234,8 +233,8 @@ async fn each_twin_in_a_batch_takes_the_row_with_its_name() -> Result<(), AppErr
     db.transaction({
         let (new_a, new_b) = (new_a.clone(), new_b.clone());
         move |tx| {
-            handle_created(tx, &new_b, &meta, &mut batch)?;
-            handle_created(tx, &new_a, &meta, &mut batch)
+            handle_written(tx, &new_b, &meta, &mut batch)?;
+            handle_written(tx, &new_a, &meta, &mut batch)
         }
     })
     .await?;
@@ -264,9 +263,9 @@ async fn a_move_out_of_the_watched_tree_leaves_the_candidate_alone() -> Result<(
         .transaction({
             let inside = inside.clone();
             move |tx| {
-                let refused = handle_created(tx, &outside, &meta, &mut batch)?;
+                let refused = handle_written(tx, &outside, &meta, &mut batch)?;
                 let still_a_candidate = batch.moved.tracks.contains_key(&meta.file_hash);
-                let repointed = handle_created(tx, &inside, &meta, &mut batch)?;
+                let repointed = handle_written(tx, &inside, &meta, &mut batch)?;
                 Ok((refused, still_a_candidate, repointed))
             }
         })
@@ -379,7 +378,7 @@ async fn a_modify_rewrites_the_hash_in_place() -> Result<(), AppError> {
     let changed = db
         .transaction({
             let retagged = retagged.clone();
-            move |tx| handle_modified(tx, &from, &retagged, &mut Batch::default())
+            move |tx| handle_written(tx, &from, &retagged, &mut Batch::default())
         })
         .await?;
 
@@ -389,22 +388,17 @@ async fn a_modify_rewrites_the_hash_in_place() -> Result<(), AppError> {
     Ok(())
 }
 
-/// The watcher can report a write to a file that was never scanned, so `handle_modified` owes
-/// the same answer `handle_created` would have given.
+/// The watcher can report a write to a file that was never scanned, so a modify owes the same
+/// answer a create would have given.
 #[tokio::test]
 async fn a_modify_of_a_path_the_library_does_not_know_inserts_it() -> Result<(), AppError> {
     let tmp = TempDir::new()?;
     let db = seed_folder(tmp.path()).await?;
-
     let path = tmp.path().join("unscanned.mp3");
-    let changed = db
-        .transaction({
-            let path = path.clone();
-            move |tx| handle_modified(tx, &path, &make_test_metadata("Late"), &mut Batch::default())
-        })
-        .await?;
+    let modified = WatchedChange::Modified { path: path.clone(), meta: make_test_metadata("Late") };
 
-    assert!(changed);
+    apply_watch_batch(&db, vec![modified]).await?;
+
     assert!(track_id_at(&db, &path).await?.is_some());
     Ok(())
 }

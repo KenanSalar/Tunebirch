@@ -52,8 +52,11 @@ pub(super) fn deduplicate_events(events: Vec<FileEvent>) -> Vec<FileEvent> {
                 }
             },
             FileEvent::Renamed { from, to } => {
-                state.remove(&from);
-                state.remove(&to);
+                // The debouncer folds a file's own chain of renames, so one that landed on `from`
+                // is another file's, as where two swap names, and stays.
+                if !matches!(state.get(&from), Some(DedupKind::Renamed { .. })) {
+                    state.remove(&from);
+                }
                 state.insert(to, DedupKind::Renamed { from });
             }
             FileEvent::DirectoryGone(path) => {

@@ -340,13 +340,15 @@ async fn an_album_takes_the_cover_of_its_lowest_id_track_that_has_one() -> Resul
     Ok(())
 }
 
-/// Null-only: a cover the user picked for the album outlives any scan.
+/// A cover picked for one track is the album's too, and outlives any scan while that track holds it.
 #[tokio::test]
-async fn an_album_cover_already_set_is_never_overwritten() -> Result<(), AppError> {
+async fn an_album_keeps_a_cover_one_of_its_tracks_still_holds() -> Result<(), AppError> {
     let db = DbPool::test_pool().await?;
     queries::folder::insert_folder(&db, "/music", true).await?;
-    let id = insert_test_track(&db, "/music/1.mp3", "One", "Artist", "Album", "Rock").await?;
-    set_test_artwork(&db, id, "/art/track.jpg").await?;
+    let one = insert_test_track(&db, "/music/1.mp3", "One", "Artist", "Album", "Rock").await?;
+    let two = insert_test_track(&db, "/music/2.mp3", "Two", "Artist", "Album", "Rock").await?;
+    set_test_artwork(&db, one, "/art/track.jpg").await?;
+    set_test_artwork(&db, two, "/art/chosen.jpg").await?;
     db.write(|conn| {
         sql::execute(
             conn,
@@ -655,7 +657,7 @@ async fn update_track_location_repoints_existing_row() -> Result<(), AppError> {
 async fn update_track_location_false_when_row_deleted_in_tx() -> Result<(), AppError> {
     // The watcher batch resolves its move candidates before the write
     // transaction opens, so a scan can commit a delete of the candidate row
-    // in between. The re-point must report "no row hit" so `handle_created`
+    // in between. The re-point must report "no row hit" so `create_track`
     // falls back to a fresh insert instead of silently dropping the track.
     let db = DbPool::test_pool().await?;
     let folder = queries::folder::insert_folder(&db, "/music", true).await?;

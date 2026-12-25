@@ -146,8 +146,8 @@ fn refresh_rows(
                 }
             }
             ArtworkEdit::Remove => {
-                // The album keeps its cover. A track that re-extracted an external cover already
-                // carries it, so only the nulls need a statement.
+                // The roll-up settles the album's cover. A track that re-extracted an external one
+                // already carries it, so only the nulls need a statement.
                 if meta.artwork_path.is_none() {
                     remove_null_ids.push(file.id);
                 }
@@ -179,7 +179,7 @@ fn refresh_rows(
     // re-homed by the re-extract, stranding its old parent and leaving the new one coverless until
     // the next scan or watcher batch that writes.
     if edit.moves_between_parents {
-        // Null-only: a track retagged into another album hands it its cover.
+        // The old album drops a cover only the moved track held, and a coverless new one takes it.
         update_album_artwork_from_tracks(tx)?;
         prune_orphans(tx)?;
     }
@@ -218,8 +218,8 @@ fn rows_on_record(
         .collect())
 }
 
-/// Overwrites every updated track's and album's cover with the one just cached, the roll-up only
-/// filling empty ones. Does nothing where the cache write failed: keeping the old cover beats
+/// Overwrites every updated track's and album's cover with the one just cached, the roll-up keeping
+/// one any track still holds. Does nothing where the cache write failed: keeping the old cover beats
 /// nulling one that can't be re-pointed.
 fn apply_replace_artwork(
     tx: &Transaction<'_>,
