@@ -4,7 +4,7 @@
 /// mixer sums unclamped, so raising it owes clip protection.
 pub const MAX_VOLUME: u32 = 100;
 pub const MIN_SPEED: f64 = 0.25;
-/// Speed is plain resampling, so it shifts pitch with it.
+/// Capped because speed is plain resampling, which shifts pitch with it.
 pub const MAX_SPEED: f64 = 2.0;
 
 /// The one conversion from a stored volume and mute flag to the amplitude the backend and MPRIS

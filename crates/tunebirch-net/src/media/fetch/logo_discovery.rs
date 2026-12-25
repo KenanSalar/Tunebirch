@@ -3,7 +3,7 @@
 //!
 //! **A URL, not a second download path**: it goes through `library::radio::fetch_logo` like any
 //! `favicon_url`, so every guard applies. Asked only about a station somebody named, never a whole
-//! page, which `library::radio` scopes. Nothing here logs a URL.
+//! page, which `library::radio` scopes. The errors leave the URL out, a caller logging them.
 
 use crate::media::fetch::station_logo::{LOGO_REQUEST_TIMEOUT, fetchable_url};
 use crate::services::net::read_capped;
@@ -47,7 +47,7 @@ async fn advertised_href(
         .timeout(LOGO_REQUEST_TIMEOUT)
         .send()
         .await
-        .map_err(|e| AppError::network("Station site could not be read", e))?;
+        .map_err(|e| AppError::network("Station site could not be read", e.without_url()))?;
 
     if !response.status().is_success() {
         return Ok(None);
