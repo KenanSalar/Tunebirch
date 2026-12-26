@@ -1,7 +1,7 @@
 # Plan: keyboard navigation and changeable shortcuts (#37)
 
 Status: approved, no phase started. Each phase waits for its own go and is ticked here in its own
-change. The files and lines below hold at `460d32bc`. They were read, and nothing was built or run.
+change. The files and lines below hold at `bed086c8`. They were read, and nothing was built or run.
 
 - [ ] Phase 1: one table behind every shortcut
 - [ ] Phase 2: the Keyboard page
@@ -18,9 +18,11 @@ Phases 1 to 3 are the changeable shortcuts, Phases 4 to 6 reach everything.
 
 Today 34 actions have fixed keys, listed only in the README. Everything else needs a mouse: Tab stops
 at text fields only, a menu can't be walked, a dialog with only buttons can't be confirmed, and
-Ctrl+N leaves the name field unfocused. With Caps Lock on, no letter shortcut works.
+Ctrl+N leaves the name field unfocused. No letter shortcut works with Caps Lock on, or on a Russian,
+Ukrainian or Greek layout, all three of which Tunebirch is translated for.
 
 After Phases 1 to 3:
+- Letter shortcuts work with Caps Lock on and on those layouts.
 - Settings has a Keyboard page listing every action. Click +, press the keys, done. An action takes
   any number of shortcuts or none: a single key, a key with modifiers, or two presses like `C` `C`.
 - Keys another action has are named, with an offer to move them. One action or all of them reset.
@@ -40,13 +42,14 @@ buttons, and the mouse, which shows no ring.
 ## Is the issue correct?
 
 Mostly. Its description of today holds up, and so does "each shortcut in Slint is one key with its
-modifiers" (`i-slint-core-1.19.1/input.rs:898`). Five things need correcting or adding:
+modifiers" (`i-slint-core-1.19.1/input.rs:898`). Six things need correcting or adding:
 
 | Issue says | What the source says |
 |---|---|
 | Slint gives the character "and nothing about the key itself", which "rules out" shortcuts that stay in place | True of Slint, not of Tunebirch. `winit_filter.rs:104` already runs ahead of Slint, and winit's `KeyEvent` carries `physical_key` (`winit/src/event.rs:586`). It stays out of scope, but it isn't blocked on slint#11247 |
 | Focusing a dialog's field as it opens "wants a way round" | `search-view.slint:30` has it: a 1 ms `Timer` instead of `init` |
 | (missing) | **Caps Lock turns every letter shortcut off.** `shortcut-scope.slint:205` compares `ev.text == "m"`, and the text arrives as `M`. Phase 1 fixes it |
+| (missing) | **A layout without Latin letters has no letter shortcuts.** Slint passes on the layout's own letter (`winitwindowadapter.rs:1553`), so on a Russian one nothing types `n`. Phase 1 falls back to the key's US letter, from the same `physical_key` |
 | (missing) | **A focused row that scrolls away leaves every shortcut dead**: a `ListView` destroys it, and nothing is left to pass keys up from (`window.rs:1427-1472`). So a list holds the keyboard itself, never a row |
 | (missing) | **Alt+← does nothing in a text field**, which takes it as a cursor move (`input.rs:1280`). Search focuses its field on opening, so Back would be stuck there |
 
@@ -65,19 +68,22 @@ Its model fits. Its expression language and its JSON editor don't.
 | Record keys, see conflicts, reset one or all | Yes |
 | `when` expressions the user writes | No. A few fixed conditions in code, so one key has one action and a conflict is easy to explain |
 | Keys by position (`[KeyC]`) | No. The issue rules it out; the stored format leaves room |
-| Editing JSON as the main way in | No. It is readable in `settings.json`, and a bad line is skipped |
+| Editing JSON as the main way in | No. It is readable in `settings.json`, and a bad entry is skipped |
 
 ## Decisions
 
-The first three are product choices, two of which the issue left open. Say so if you want another.
+The first three, the letters of another script and the held keys are product choices. Say so if you
+want another.
 
 - **The arrows belong to whatever shows the ring, and only the ones it uses.** A track list takes ↑
   and ↓, so ← and → still seek there. A button takes none. A mouse click hides the ring and gives them
   all back to the player, so mouse users see no change. No extra "from anywhere" keys: Ctrl and
-  Shift with the arrows are taken, and anyone can add their own.
-- **Space stays Play/Pause in track lists and grids**; Enter plays or opens, Ctrl+Space picks. The
-  issue's "Enter or Space does what a click would" holds for buttons, tabs, chips and the sidebar. A
-  player that can't be paused from its own list is worse than one missing key.
+  Shift with the arrows are taken, and anyone can add their own. The same goes for any key a list uses,
+  like Home: while the list shows the ring, it wins over an action given that key.
+- **Space stays Play/Pause in track lists and grids**; Enter plays or opens, and Pick, an action like
+  any other, is Ctrl+Space. On macOS it is ⌃Space, Slint's Ctrl being ⌘ there and ⌘Space Spotlight's.
+  The issue's "Enter or Space does what a click would" holds for buttons, tabs, chips and the sidebar.
+  A player that can't be paused from its own list is worse than one missing key.
 - **Tunebirch names the keys itself, translated.** Slint's are English only (`input.rs`, a TODO in
   `Keys`' `Display`). The font has no arrows and no ⌘ ⌥ ⇧ ⌃ (checked in all three faces), so those are
   drawn as icons.
@@ -88,6 +94,14 @@ The first three are product choices, two of which the issue left open. Say so if
 - **How a press is compared**: letters ignore Caps Lock and count Shift. A digit or symbol drops
   Shift, the character already carrying it, so `?` works on every layout and `1` on a French one. A
   held key never counts as a sequence's second press, or holding `C` would type `C` `C`.
+- **A letter of another script counts as the US letter on its key**, when recording and when matching:
+  one past Latin Extended-B, on `KeyA` to `KeyZ`. That is a fallback, not keys by position, so German
+  Y and Z and a French layout keep following what they type. With Option held on macOS the letter is
+  winit's `key_without_modifiers`, or ⌥M would be stored as `Alt+µ`.
+- **Of the actions, a held key repeats only seek, volume, Previous and Next**, where a held `L` flips
+  the heart over and over today. Moving through a list repeats too. Enter and Space press once: Enter
+  on "Delete playlist" opens a dialog on its main button, which the held key would then press, and that
+  dialog is only raised where no undo follows (`globals/dialog.slint:319`).
 - **Extra modifiers no longer match.** Alt+M mutes today by accident; only documented keys stay.
 - **A key that starts a sequence may also work alone, after a one second wait**, and the page says
   so. A second press that fits nothing runs the first key's action, then its own.
@@ -109,8 +123,9 @@ The first three are product choices, two of which the issue left open. Say so if
 | `…/shortcuts/{press,sequence}.rs` (new) | a press and one or two of them: comparing, reading and writing `Ctrl+Shift+N`, `C C` |
 | `…/shortcuts/keymap.rs` (new) | defaults with the user's changes over them; who owns a key; assign, move, reset |
 | `…/shortcuts/resolver.rs` (new) | the wait for a second press |
-| `tunebirch-app/src/{services,library}/settings/shortcuts.rs` (new) | the `BTreeMap<String, Vec<String>>` in `settings.json`, unknown names kept |
+| `tunebirch-app/src/{services,library}/settings/shortcuts.rs` (new) | the map from an action's name to its keys in `settings.json`, unknown names and unreadable entries kept |
 | `V/shortcuts/{mod,dispatch,page}.rs` (new) | Slint's event to a press, the enum mapping, the page's rows and edits |
+| `V/shortcuts/letter.rs` (new) | the letter a winit key counts as: another script's, and macOS's under Option. `winit_filter.rs` notes it for the press that follows |
 | `UI/globals/shortcuts.slint` (new) | the action enum, a key cap, the callbacks Rust answers |
 | `UI/globals/shortcut-actions.slint` (new) | `run(action)`: what each does and when it stands down |
 | `UI/globals/shortcut-text.slint` (new) | every action's, group's and key's words |
@@ -118,35 +133,47 @@ The first three are product choices, two of which the issue left open. Say so if
 | `UI/components/key-caps.slint` (new) | drawing a shortcut: page, list, tooltip |
 | `UI/views/settings/keyboard-section.slint`, `components/settings/{shortcut-row,key-recorder}.slint` (new) | the Keyboard page |
 | `UI/components/dialog/shortcuts-body.slint` (new) | the `?` list |
-| `UI/components/control-focus.slint` (renames `screen-reader-focus.slint`) | one control's keyboard: Tab stop, Enter and Space, ring |
+| `UI/components/control-focus.slint` (renames `screen-reader-focus.slint`) | one control's keyboard: Enter and Space, and `tab-stop`, off where a group or a list holds the keyboard and the control takes only a screen reader's request |
+| `UI/components/focus-ring.slint` (new) | drawing the ring, inside its host's edge since scrollers clip, in the accent or the hero's own ink |
 | `UI/components/group-focus.slint` (new) | a group's: one Tab stop, the current item, the arrow arithmetic by columns |
+| `UI/components/popup-focus.slint` (renames `focus-loss-watcher.slint`) | a popup's: holding the keyboard while it is open, and closing it when the window loses focus |
 | `UI/globals/keyboard-focus.slint` (new) | whether the ring shows, and whether a control has the keyboard |
 | `UI/components/focus-mirrors.slint` (new) | the watchers `app-window.slint` holds today: what a page, tab, detail, dialog or miniplayer change does to focus and the composite scroll |
-| `UI/globals/dialog-confirm.slint` (new) | whether a dialog can be confirmed, and confirming it |
+| `UI/globals/dialog-confirm.slint` (new) | whether a dialog can be confirmed, confirming it, and which kinds stay open after |
+
+The ring is apart from `ControlFocus` because `ControlFocus` has to be its host's first child, which
+everything after it paints over, and a `z` would move it in the tree that Tab follows
+(`i-slint-compiler-1.19.1/passes/z_order.rs`, `reorder_static_z`). So the ring is mounted last.
 
 Collapsed first, in the phase that needs it:
 - The 150-line `if` chain in `shortcut-scope.slint` becomes one table (Phase 1).
-- A dialog's confirm is written three times in `dialog.slint` (two fields and the button), its
-  condition inline at `:335-369`. It becomes `DialogConfirm` (Phase 5).
+- A dialog's confirm is written five times: two fields and the button in `dialog.slint`, its condition
+  inline at `:335-369`, then `scrobble-listenbrainz-body.slint:14` and `RadioForm.submit-if-ready`
+  (`dialog-forms.slint:283`), which also lets a directory's station through without a URL. They become
+  `DialogConfirm`, that rule included (Phase 5).
 - Lists, grids, tabs, chips and the sidebar share `GroupFocus` instead of each doing arrow maths.
 
 Line cap (700): `app-window.slint` is at 688. Phases 1 and 2 add only the new globals' imports, their
 exports joining the existing list. Phase 4 needs more room, so it starts by moving the watchers that
 regrab focus into `components/focus-mirrors.slint`, mounted on the root as `SectionGates` is.
 `settings.slint` (669) isn't touched, the shortcuts having a global of their own.
-`globals/dialog.slint` (518) gains one kind. No other file this plan grows is over 500.
+`globals/dialog.slint` (518) gains two kinds. No other file this plan grows is over 500.
 
 ## Prior art
 
-Ideas only: all but gpui are GPL or AGPL.
+Ideas only: the four apps here are GPL or AGPL.
 - **sonora** `crates/input/src/shortcuts.rs`: only changes stored, and a user's key beats a new default
   (`:105-117`), which it had to add after release. Not taken: deleting unknown names on save.
 - **Winc** `crates/winc-keymap/src/custom.rs`: a key that starts another's sequence counts as a clash
-  (`:232`), and the move is shown before it happens. Not taken: its five second wait.
-- **rox** `crates/rox/src/keymap.rs`: chips with an × and a +. Not taken: a new default can beat a
-  user's key.
-- **gpui** `window.rs:4515-4541`: wait one second, then run the single key.
+  (`:232`), and the move is shown before it happens. The US letter stands in for another script's
+  (`src/lib.rs:176`), though only under a modifier. Not taken: its five second wait
+  (`winc-app/src/app/input/keyboard.rs:35`).
+- **rox** `crates/rox/src/settings/window/keymap_page.rs:170,207`: chips with an × and a +. Not taken:
+  a new default beats a user's key when its action sits later in the table (`src/keymap.rs`).
+- **gpui** 0.2.2, `rox/vendor/gpui/src/window.rs:4515-4541`: wait one second, then run the single key.
 - **nori** `crates/desktop/src/keys.rs:118-126`: without modifiers, Shift is part of the character.
+  `src/app.rs:2211` takes back a keyboard nothing holds. Not taken: it asks Slint's internals, where a
+  private key asks through public API.
 - **Slint's `StandardListView`** (`widgets/common/listview.slint`): one focus holder on the list, an
   index, and `accessible-delegate-focus` so a screen reader follows it. The model for `GroupFocus`.
 
@@ -156,45 +183,60 @@ Ideas only: all but gpui are GPL or AGPL.
    Forward differ on macOS.
 2. `ShortcutScope` keeps Esc and hands every other press to `Shortcuts.press`. Rust resolves it and
    calls `ShortcutActions.run`, whose answer says whether the key was used. The dialog, welcome card,
-   queue, forced rail and miniplayer conditions move there unchanged.
-3. `capture-key-pressed` on the scope takes a sequence's second press, and Alt shortcuts, ahead of a
-   focused field. Esc or a mouse press ends a wait.
-4. Back and Forward reach `nav_history::replay` through a new `Nav` callback that shares
-   `nav_button`'s `overlay_open` check. Search closes Now Playing and refocuses its field when already
-   open.
-5. Tests this breaks, fixed here: `onboarding.rs`, `card_selection.rs`, `transport_holds.rs` and
-   `queue_panel_tests.rs` match text in `shortcut-scope.slint`.
-6. Docs: the README table gains the new keys; `ui-patterns.md`'s `ShortcutScope` contract.
+   queue, forced rail and miniplayer conditions move there unchanged. The four new actions stand down
+   in the miniplayer, whose page is hidden.
+3. The winit filter notes each press's letter (`letter.rs`) for `Shortcuts.press` to take, once, so a
+   press that never went through the filter finds none.
+4. `capture-key-pressed` on the scope takes a sequence's second press, and Alt shortcuts, ahead of a
+   focused field. Esc, a mouse press or the window losing focus ends a wait.
+5. Back and Forward reach `nav_history::replay` through a new `Nav` callback that shares
+   `nav_button`'s `overlay_open` check. That check gains the welcome card, so the mouse's side buttons
+   and the wheel stand down under it too. Search closes Now Playing and refocuses its field when
+   already open.
+6. Tests this breaks, fixed here: `onboarding.rs` and `queue_panel_tests.rs` match conditions that
+   move. `nav_transition.rs` holds the moved code too: opening a page or closing Now Playing needs its
+   `Nav.pending-enter-from` line just above.
+7. Docs: the README table gains the new keys; `ui-patterns.md`'s `ShortcutScope` contract.
 
-Check by hand: every README row, each letter with Caps Lock on, `0` to `9`, Alt+← out of Search with
-its field focused, letters typed into Search, Ctrl+Z over a dialog, the queue's keys, the miniplayer.
+Check by hand: every README row, each letter with Caps Lock on and on a Russian layout, `0` to `9`,
+`L` held, Alt+← out of Search with its field focused, letters typed into Search, Ctrl+Z over a dialog,
+the queue's keys, the miniplayer.
 
 ## Phase 2: the Keyboard page
 
 1. Persistence through `Shadowed::apply_latest`, as crossfeed does, so a slower older write can't land
-   last. A key that can't be read is logged and skipped, and stays in the file.
-2. A 14th Settings category after Accessibility: `settings-page.slint`, `settings-view.slint`,
-   `settings-router.slint`, a page file, `settings_page.rs` and the two lists in its tests. Its
-   `keyboard` icon joins `scripts/icons.txt` with the arrow and macOS key icons.
+   last. A key that can't be read is logged and skipped, and stays in the file. For that an entry reads
+   as its keys or else as raw JSON: typed strictly, one `"next": 5` resets the whole map
+   (`atomic_file.rs:46`), and the next save erases it.
+2. A 14th Settings category between Accessibility and About: `settings-page.slint`,
+   `settings-view.slint`, `settings-router.slint`, a page file, `settings_page.rs` and the two lists in
+   its tests. Its `keyboard` icon joins `scripts/icons.txt` with the arrow and macOS key icons, then
+   `subset-icon-fonts.py` and `check-icons.py`.
 3. A row per action: its shortcuts as caps with ×, a + to record, a reset shown only once changed.
    Settings search matches actions by asking Rust per group, Slint having no loop to do it with.
 4. The recorder: Esc cancels, a modifier alone is ignored, Tab and Enter are refused with a reason. The
-   first press shows at once and is kept if no second follows within the wait.
+   first press shows at once and is kept if no second follows within the wait. `ShortcutScope` stands
+   down while it records, its capture running first (`window.rs:1427-1472`), or recording Alt+← would go
+   Back.
 5. Under the row: "N is Next track's" with Move and Cancel, or that a key now waits because it starts a
-   sequence. Reset takes an action's default keys back from whoever has them. Reset all asks first.
+   sequence. Reset takes an action's default keys back from whoever has them. Reset all asks first, in
+   a dialog kind of its own.
 6. Docs: README's settings text, `ui-patterns.md`'s catalogue.
 
 Check by hand: a single key, a modified one, `C` `C`, three on one action, none, keys in use moved and
-cancelled, `N` alone with `N` `N` elsewhere, both resets, a restart, a broken line edited into
-`settings.json`, a German layout (Y and Z) and a French one (digits), the page in German.
+cancelled, Alt+← recorded, `N` alone with `N` `N` elsewhere, both resets, a restart, a bad key and a
+number in place of the list edited into `settings.json`, a German layout (Y and Z), a French one
+(digits) and a Russian one, the page in German.
 
 ## Phase 3: showing the keys
 
 1. `DialogKind.shortcuts`, opened by `?`: read-only, scrolling, grouped as the page is, plus a group of
    fixed keys. Off in the miniplayer, as `Q` is.
 2. `Tooltip` draws the first shortcut after its text, given an action by its button. The spoken name
-   stays the tooltip's words. Mounts: play, previous, next, shuffle, repeat, favorite, queue, New
-   Playlist, maximize, and the rail's Settings and Expand. Mute has no button, so only the lists show it.
+   stays the tooltip's words. Mounts: play, previous, next, shuffle, repeat, favorite and queue, the
+   miniplayer's copies of them, New Playlist, maximize, and the rail's Search, Settings and Expand. New
+   Playlist's and the rail's are drawn elsewhere from a text they publish, so the action travels with
+   it. Mute has no button, so only the lists show it.
 3. `undo-section.slint:28` spells "Ctrl+Z" in its text; it shows the current keys instead.
 
 Check by hand: change Next, then its tooltip, `?` and the page all show the new key; hold-to-rewind
@@ -202,68 +244,93 @@ tooltips; a long translation.
 
 ## Phase 4: Tab, the ring, and every single control
 
-1. **First, prove three things in the running app** that this rests on and I only read:
-   - `FocusScope.focus()` on a disabled scope walks on to the next Tab stop (`window.rs`, `move_focus`).
-   - A key sent through `Window::dispatch_event` from inside the winit filter is safe.
-   - So is one sent from inside a key handler (Phase 5 needs it).
-2. **A lost keyboard recovers by itself.** Before each press the filter sends a private key that
-   `ShortcutScope` and `PopupSurface` accept. If nobody does, the holder is gone, and an anchor at the
-   start of the page takes over before the real key lands. The key sits in U+F700 to U+F7FF, which a
-   text field ignores.
+1. What this rests on, read in Slint 1.19.1's source:
+   - `FocusScope.focus()` on a disabled scope walks on to the next Tab stop (`window.rs:1713`,
+     `move_focus`).
+   - A key sent from inside the winit filter is safe, the backend taking the filter out before it runs
+     (`winitwindowadapter.rs:1470`).
+   - So is one sent from inside a key handler (Phase 5 needs it). A handler already running is skipped
+     by that key (`callbacks.rs:34`), a Rust one included, so nothing may count on it hearing it.
+   - Slint scrolls whatever takes the keyboard into view, by its own box (`window.rs:1647`).
+
+   **One thing to prove in the running app first**: a `FocusScope` with no height of its own takes its
+   host's. `ControlFocus` needs that, keeping zero width so no press lands on it, or Tab leaves a
+   control at the bottom of a page showing only its top edge.
+2. **A lost keyboard recovers by itself.** Before each press the filter sends a private key, U+F7FF,
+   which Slint gives no meaning, through `Window::dispatch_event_with_result`. `ShortcutScope` and
+   `PopupFocus` accept it. A rejection means the holder is gone, and an anchor at the start of the page
+   takes over before the real key lands. Then `ShortcutScope` stops being a Tab stop itself, one nobody
+   sees; before recovery that would lose the keyboard on a page with no other.
 3. `ControlFocus` at the 50 `ScreenReaderFocus` mounts, plus those without one: switches, chips, choice
-   lists, colour dots, dropdown and facet options. A disabled control is skipped.
+   lists, colour dots, dropdown and facet options. A disabled control is skipped. `tab-stop` is off for
+   what a group or a list holds the keyboard for (rows, cards, tabs, the sidebar's entries) and for
+   everything under 8. A row a screen reader focuses hands the keyboard to its list, at its own place.
 4. The ring shows when the last input was a key. A mouse press hides it and lets go of a control, never
-   of a text field.
-5. `GroupFocus` for the sidebar, tab bars, Settings' categories, chips, choices and sort pills. A move
-   doesn't pick; Enter or Space does.
+   of a text field. A control's tooltip shows with its ring, or a button with only an icon says nothing.
+   Enter and Space ignore a held key's repeats.
+5. `GroupFocus` for the sidebar, tab bars, Settings' categories, chips, choices, sort pills and a track
+   list's column headers. A move doesn't pick; Enter or Space does.
 6. Sliders: arrows step, Home and End go to the ends, through `SpokenSlider`'s `move-to`.
 7. `FocusMirrors` takes the 11 watchers that call `grab-focus()` out of `app-window.slint`, before the
    anchor goes in. The eight for page, tab, detail and miniplayer changes then stand down while a
    control has the keyboard, so Enter in the sidebar stays there.
 8. Not Tab stops: the title bar's buttons, resize handles, scrollbars, and buttons that only show on
    hover. The row's or card's menu has those actions.
-9. `PopupSurface` holds the keyboard while open, so Esc still closes a menu.
-10. Fixed here: `screen_reader.rs` matches the old component name, and `hero_backdrop_tests.rs` looks
-    for the page watcher in `app-window.slint`. Docs: `ui-patterns.md` and `slint-pitfalls.md`.
+9. `PopupFocus` holds the keyboard while its popup is open, so Esc still closes a menu. It is mounted
+   once per popup, where the player bar's menu has a `PopupSurface` for each flyout as well.
+10. Fixed here: `screen_reader.rs` and `popup_dismiss.rs` match the old component names, and
+    `hero_backdrop_tests.rs` looks for the page watcher in `app-window.slint`. Docs: `ui-patterns.md`
+    and `slint-pitfalls.md`.
 
-Check by hand: Tab and Shift+Tab across every page, no ring after a click, seek and volume arrows after
-a click, sliders, a disabled Settings row skipped, a removed recent search followed by `N`, Orca on a
-button, a switch and a slider, both title bar kinds, light and dark themes.
+Check by hand: Tab and Shift+Tab across every page, a control below the fold scrolled fully into view,
+no ring after a click, seek and volume arrows after a click, sliders, a disabled Settings row skipped,
+the recent searches cleared from the keyboard then `N`, a tooltip on Tab, the ring over a hero and on an
+accent button, Orca on a button, a switch and a slider, both title bar kinds, light and dark themes.
 
 ## Phase 5: menus and dialogs
 
-1. `PopupSurface` puts the keyboard on the first entry, or a dropdown's current one. ↑ and ↓ move by
-   sending Tab and Shift+Tab, which Slint keeps inside a popup. → opens a flyout, ← leaves it. Speed and
-   Sleep are declared ahead of their menu, so their order is fixed.
+1. `PopupFocus` puts the keyboard on the first entry, or a dropdown's current one. ↑ and ↓ move by
+   sending Tab and Shift+Tab, which Slint keeps inside a popup. → opens a flyout, ← leaves it, except on
+   a menu's rating, which steps with both. Speed and Sleep are declared ahead of their menu, so their
+   order is fixed.
 2. Closing a popup hands the keyboard back; Slint does that already (`close_popup_impl`).
 3. `ModalCard` keeps Tab inside with a marker at each end, for dialogs and the welcome card alike. It
    uses no `changed` handler, which its header forbids. On opening, the first field gets the keyboard,
    or the main button where there is none.
 4. Closing hands it back: the control that lost it to the dialog waits and takes it again.
 5. Enter confirms through `DialogConfirm`. A field with its own Enter keeps it: the lyrics search, the
-   equalizer's numbers, multi-line text.
+   equalizer's numbers, the lyrics timing editor's, multi-line text. `SingleLineInput` drops a held
+   Enter's repeats before Slint's `accepted` sees them.
 6. The last two `grab-focus()` calls for dialogs and the welcome card go; the queue's stays.
 
 Check by hand: every menu and dropdown, every dialog kind opened, tabbed round, confirmed and
-cancelled, Ctrl+N then typing, Delete Playlist by Enter, the two-step duplicate and import dialogs, a
-dialog opened from a menu and closed.
+cancelled, Ctrl+N then typing, Delete Playlist by Enter and with Enter held from the menu on, the
+two-step duplicate and import dialogs, a dialog opened from a menu and closed.
 
 ## Phase 6: lists and grids
 
 1. `GroupFocus` on `TrackList`, the queue, Up Next, folders, pick lists, duplicates, kept-out files, the
-   seven grids and card strips. The current item is an index on the list, so a sort or a fetch can't
-   lose it.
-2. Keeping it on screen: `ListView.ensure-row-visible`. Browse and Artist Detail nest their list in a
-   second scroller, which has to move too. This is the phase's riskiest part.
-3. Shift with ↑ and ↓ picks a run, Ctrl+Space toggles one, Ctrl+A takes all, through the callbacks a
+   seven grids, card strips, lyrics lines, the timing editor's rows, mosaic covers, recent searches and
+   a station's history. The current item is an index on the list, so a sort or a fetch can't lose it.
+   A screen reader follows it through `accessible-item-index`, which the duplicates' rows gain: without
+   one Slint counts among the rows on screen (`accessibility.rs:126-154`) and names the wrong row.
+2. Keeping it on screen: `ListView.ensure-row-visible`. Browse, Artist Detail and Search nest their list
+   in a second scroller, which has to move too, and in Search is the only one that can. `GroupFocus`
+   puts its own box on the current item, or tabbing into a long list scrolls the page to the list's
+   edge. This is the phase's riskiest part.
+3. ↑ and ↓, Home, End, Page Up and Page Down move, and ← and → in a grid. Shift with them picks a run,
+   Pick toggles one and joins the table as its 39th action, Ctrl+A takes all, through the callbacks a
    click uses. Enter does nothing on a row still loading.
 4. Menu or Shift+F10 opens the current row's own menu at the row, as `CardCell.open-menu` allows.
 5. A list with the keyboard counts as clicked for the queue's Ctrl+A and Delete.
 6. Memory and scrolling: peak RSS before and after on the large library, as rows gain a property.
+7. Docs: the README table gains Pick; `ui-patterns.md` on a list holding the keyboard for its rows, and
+   its line that a list mixing headers with rows gives no places, which the duplicates' then do.
 
-Check by hand: a few thousand rows walked with ↓ held, Page Up and Down, Shift runs up and down across
-the screen's edge, sort while on a row, Enter, the menu, Space pausing, Esc clearing picks, each grid at
-two widths, Browse's and an artist's nested lists, and Orca saying the row.
+Check by hand: a few thousand rows walked with ↓ held, Home, End, Page Up and Down, Shift runs up and
+down across the screen's edge, sort while on a row, Enter, the menu, Space pausing, Esc clearing picks,
+each grid at two widths, the nested lists in Browse, an artist and Search, Tab into a list scrolled
+halfway, and Orca saying the row, in a long duplicates list too.
 
 ## Phase 7: Tests
 
@@ -272,6 +339,7 @@ two widths, Browse's and an artist's nested lists, and Orca saying the row.
 - From the issue: background shortcuts, keys by position, holding a key as a modifier.
 - Reordering, resizing and hold-to-scan from the keyboard: drags and holds, not clicks.
 - Actions without a key today, like opening My Library. The table takes each as one entry.
+- Typing a name to jump to it in a list: bare letters are shortcuts.
 - A grid remembering its card after you come back from a detail page.
 - Esc in the two-step dialogs closes them while the button says Back. It does so today.
 
@@ -281,5 +349,5 @@ two widths, Browse's and an artist's nested lists, and Orca saying the row.
 - `cargo test --locked --workspace`, any test the phase broke fixed in it
 - `scripts/update-translations.py` and all 15 catalogs finished, for new text
 - The comment audit in `code-style.md`
-- UI checks in the app through `cargo mcp`. Its key presses skip the winit filter, so Phase 4's
-  recovery needs a real keyboard
+- UI checks in the app through `cargo mcp`. Its key presses skip the winit filter, so Phase 1's letters
+  and Phase 4's recovery need a real keyboard
