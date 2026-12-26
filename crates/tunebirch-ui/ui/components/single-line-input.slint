@@ -1,4 +1,5 @@
 import { Theme } from "../theme.slint";
+import { Shortcuts } from "../globals/shortcuts.slint";
 import { TextEditMenu } from "text-edit-menu.slint";
 import { ContextClick } from "context-menu.slint";
 
@@ -40,6 +41,9 @@ export component SingleLineInput inherits Rectangle {
     }
 
     public function clear-input-focus() {
+        if (ti.has-focus) {
+            Shortcuts.regrab-tick += 1;
+        }
         ti.clear-focus();
     }
 

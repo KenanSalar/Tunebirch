@@ -1,0 +1,158 @@
+import { Dialog } from "dialog.slint";
+import { Nav, NavEnterFrom } from "nav.slint";
+import { Notifications } from "notifications.slint";
+import { Onboarding } from "onboarding.slint";
+import { Player } from "player.slint";
+import { Queue } from "queue.slint";
+import { Search } from "search.slint";
+import { MiniPlayer, WindowChrome } from "shell.slint";
+import { ShortcutAction } from "shortcuts.slint";
+
+// What each shortcut does, and where it stands down. Rust picks the action and calls `run`.
+export global ShortcutActions {
+    property <int> seek-step-ms: 5000;
+    property <int> seek-leap-ms: 30000;
+
+    // Answers whether the key was used: one that stands down stays free for a focused field.
+    public function run(action: ShortcutAction) -> bool {
+        // Above the modal gate, as the notice's own button works over a dialog, the stack painting
+        // above it. A focused field takes Ctrl+Z before it gets here, so it keeps its own.
+        if (action == ShortcutAction.undo) {
+            if (Notifications.undo-row < 0) { return false; }
+            Notifications.undo(Notifications.undo-row);
+            return true;
+        }
+
+        // A confirm-only dialog has no input to consume Space, and the welcome card none at all.
+        if (Dialog.open || Onboarding.open) { return false; }
+
+        return root.run-playback(action) || root.run-queue(action) || root.run-window(action);
+    }
+
+    function run-playback(action: ShortcutAction) -> bool {
+        if (action == ShortcutAction.play-pause) { Player.play-pause(); return true; }
+        if (action == ShortcutAction.previous) { Player.previous(); return true; }
+        if (action == ShortcutAction.next) { Player.next(); return true; }
+
+        if (action == ShortcutAction.seek-back) {
+            Player.bump-seek(-root.seek-step-ms);
+            return true;
+        }
+        if (action == ShortcutAction.seek-forward) {
+            Player.bump-seek(root.seek-step-ms);
+            return true;
+        }
+        if (action == ShortcutAction.seek-back-far) {
+            Player.bump-seek(-root.seek-leap-ms);
+            return true;
+        }
+        if (action == ShortcutAction.seek-forward-far) {
+            Player.bump-seek(root.seek-leap-ms);
+            return true;
+        }
+
+        if (action == ShortcutAction.seek-to-0) { root.seek-to-percent(0); return true; }
+        if (action == ShortcutAction.seek-to-10) { root.seek-to-percent(10); return true; }
+        if (action == ShortcutAction.seek-to-20) { root.seek-to-percent(20); return true; }
+        if (action == ShortcutAction.seek-to-30) { root.seek-to-percent(30); return true; }
+        if (action == ShortcutAction.seek-to-40) { root.seek-to-percent(40); return true; }
+        if (action == ShortcutAction.seek-to-50) { root.seek-to-percent(50); return true; }
+        if (action == ShortcutAction.seek-to-60) { root.seek-to-percent(60); return true; }
+        if (action == ShortcutAction.seek-to-70) { root.seek-to-percent(70); return true; }
+        if (action == ShortcutAction.seek-to-80) { root.seek-to-percent(80); return true; }
+        if (action == ShortcutAction.seek-to-90) { root.seek-to-percent(90); return true; }
+
+        if (action == ShortcutAction.volume-up) {
+            Player.bump-volume(Player.volume-coarse-step);
+            return true;
+        }
+        if (action == ShortcutAction.volume-down) {
+            Player.bump-volume(-Player.volume-coarse-step);
+            return true;
+        }
+        if (action == ShortcutAction.volume-up-fine) {
+            Player.bump-volume(Player.volume-fine-step);
+            return true;
+        }
+        if (action == ShortcutAction.volume-down-fine) {
+            Player.bump-volume(-Player.volume-fine-step);
+            return true;
+        }
+
+        if (action == ShortcutAction.mute) { Player.toggle-mute(); return true; }
+        if (action == ShortcutAction.favorite) { Player.toggle-favorite(); return true; }
+        if (action == ShortcutAction.shuffle) { Player.toggle-shuffle(); return true; }
+        if (action == ShortcutAction.repeat) { Player.cycle-repeat(); return true; }
+        return false;
+    }
+
+    function run-queue(action: ShortcutAction) -> bool {
+        // The miniplayer has no panel to open. A narrow window opens the overlay.
+        if (action == ShortcutAction.queue && !MiniPlayer.active) {
+            Queue.toggle();
+            return true;
+        }
+        if (action == ShortcutAction.queue-select-all && Queue.keys-live) {
+            Queue.select-all();
+            return true;
+        }
+        if (action == ShortcutAction.queue-remove && Queue.keys-live && Queue.selected-count > 0) {
+            Queue.remove-selected();
+            return true;
+        }
+        return false;
+    }
+
+    function run-window(action: ShortcutAction) -> bool {
+        if (action == ShortcutAction.now-playing) {
+            Nav.pending-enter-from = NavEnterFrom.above;
+            Nav.now-playing-open = !Nav.now-playing-open;
+            return true;
+        }
+        if (action == ShortcutAction.settings) {
+            root.open-page(9);
+            return true;
+        }
+        if (action == ShortcutAction.new-playlist) {
+            Dialog.open-create-playlist([]);
+            return true;
+        }
+        // Not under a forced rail, where the sidebar's own toggle stands down too.
+        if (action == ShortcutAction.sidebar && !Nav.sidebar-yields) {
+            Nav.sidebar-collapsed = !Nav.sidebar-collapsed;
+            return true;
+        }
+        if (action == ShortcutAction.maximize) {
+            WindowChrome.toggle-maximize();
+            return true;
+        }
+
+        // The rest act on the page, which the miniplayer hides.
+        if (MiniPlayer.active) { return false; }
+
+        if (action == ShortcutAction.back) { return Nav.go-back(); }
+        if (action == ShortcutAction.forward) { return Nav.go-forward(); }
+        if (action == ShortcutAction.search) {
+            root.open-page(0);
+            Search.focus-asked = true;
+            return true;
+        }
+        return false;
+    }
+
+    // `pct` stays an integer; the rounding bias is negligible at ms scale.
+    function seek-to-percent(pct: int) {
+        if (Player.duration-ms > 0) {
+            Player.seek-to(round(Player.duration-ms * pct / 100));
+        }
+    }
+
+    // As the sidebar does. Unwritten, the page would inherit the last drill's edge, and under Now
+    // Playing the move would show nothing.
+    function open-page(index: int) {
+        Nav.pending-enter-from = NavEnterFrom.above;
+        Nav.now-playing-open = false;
+        Nav.selected-index = index;
+        Nav.persist-selected-index(index);
+    }
+}

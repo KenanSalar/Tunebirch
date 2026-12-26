@@ -26,6 +26,7 @@ use std::sync::Arc;
 use rand::RngExt;
 use slint::{ComponentHandle, Model, ModelRc};
 
+use crate::ui::nav_history::{self, Direction};
 use crate::ui::shell::bridge::hold_seek;
 use tunebirch_app::library;
 use tunebirch_app::services::settings::ViewSort;
@@ -200,6 +201,7 @@ pub fn wire_all(ui: &AppWindow, state: &AppState) {
     // reach each one's rows.
 
     wire_persist_selected_index(ui, state);
+    wire_history_steps(ui, state);
     wire_reveal_in_folder(ui, state);
 }
 
@@ -317,7 +319,7 @@ fn wire_persist_selected_index(ui: &AppWindow, state: &AppState) {
     let persist = Arc::new(IndexPersist::new(nav.get_selected_index()));
     nav.on_persist_selected_index(move |idx| {
         if let Some(ui) = ui_weak.upgrade() {
-            crate::ui::nav_history::record_current(&ui);
+            nav_history::record_current(&ui);
         }
         persist.publish(idx);
         // Not `spawn_blocking_logged!`, which takes a literal: a failure names the section.
@@ -331,6 +333,17 @@ fn wire_persist_selected_index(ui: &AppWindow, state: &AppState) {
             });
         });
     });
+}
+
+fn wire_history_steps(ui: &AppWindow, state: &AppState) {
+    let stepper = |direction| {
+        let state = state.clone();
+        let weak = ui.as_weak();
+        move || weak.upgrade().is_some_and(|ui| nav_history::step(&state, &ui, direction))
+    };
+    let nav = ui.global::<Nav>();
+    nav.on_go_back(stepper(Direction::Back));
+    nav.on_go_forward(stepper(Direction::Forward));
 }
 
 /// "Open Containing Folder", in every track-row context menu.

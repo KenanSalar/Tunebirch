@@ -225,7 +225,7 @@ fn a_selection_press_is_the_last_arm_of_the_escape_chain() {
     let selection = at("Selection.any-live()");
     assert!(selection.is_some(), "the Escape chain no longer reaches a live selection at all");
 
-    for earlier in ["Dialog.open", "Onboarding.open", "queue-keys", "Nav.now-playing-open"] {
+    for earlier in ["Dialog.open", "Onboarding.open", "Queue.keys-live", "Nav.now-playing-open"] {
         let arm = at(earlier);
         assert!(arm.is_some(), "the Escape chain no longer carries an arm for {earlier}");
         assert!(arm < selection, "the selection arm has moved ahead of {earlier}");

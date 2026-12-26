@@ -5,8 +5,8 @@ use tunebirch_testkit::{at_own_depth, block_after, code_tokens};
 
 const QUEUE_PANEL: &str =
     include_str!("../../../../../tunebirch-ui/ui/views/queue-panel/queue-panel.slint");
-const SHORTCUT_SCOPE: &str =
-    include_str!("../../../../../tunebirch-ui/ui/layout/shortcut-scope.slint");
+const SHORTCUT_ACTIONS: &str =
+    include_str!("../../../../../tunebirch-ui/ui/globals/shortcut-actions.slint");
 
 /// **The panel's hover sentinel takes the wheel its children leave.** Slint clears `has-hover` on
 /// a wheel event nothing under the pointer accepts and restores it only on the next move, so
@@ -27,24 +27,30 @@ fn the_hover_sentinel_accepts_the_wheel_its_children_leave() {
 
 /// **Delete and Backspace remove the queue's picks below the dialog guard, and only on the
 /// queue's keys.** Both are destructive and neither reaches the root from a field, so above the
-/// guard a confirm dialog's Backspace would empty the queue behind it, and off `queue-keys` a
+/// guard a confirm dialog's Backspace would empty the queue behind it, and off `keys-live` a
 /// Delete meant for the page beside the docked panel would take the panel's picks.
 #[test]
 fn delete_and_backspace_act_below_the_dialog_guard_and_only_on_the_queues_keys() {
-    let keys = code_tokens(SHORTCUT_SCOPE);
+    let actions = code_tokens(SHORTCUT_ACTIONS);
+    let run = block_after(&actions, "public function run(");
+    let queue = block_after(&actions, "function run-queue(");
 
     let order = (
-        keys.find("if (Dialog.open || Onboarding.open) {"),
-        keys.find("if ((ev.text == Key.Delete || ev.text == Key.Backspace) && root.queue-keys"),
+        run.find("if (Dialog.open || Onboarding.open) { return false; }"),
+        run.find("root.run-queue(action)"),
     );
 
     assert!(
-        matches!(order, (Some(guard), Some(arm)) if guard < arm),
-        "the removal arm reads `queue-keys` and sits below the guard: {order:?}"
+        matches!(order, (Some(guard), Some(rest)) if guard < rest),
+        "the queue's actions sit below the guard: {order:?}"
+    );
+    assert!(
+        queue.contains("if (action == ShortcutAction.queue-remove && Queue.keys-live"),
+        "the removal reads `keys-live`:\n{queue}"
     );
     assert_eq!(
-        (keys.matches("Key.Delete").count(), keys.matches("Key.Backspace").count()),
-        (1, 1),
-        "a second arm on either key answers outside the one gated above"
+        actions.matches("Queue.remove-selected()").count(),
+        1,
+        "a second removal answers outside the one gated above"
     );
 }

@@ -1,6 +1,6 @@
 //! Browser-style back/forward history across section, tab and detail changes, walked by
-//! Mouse-4 / Mouse-5. In memory only: `boot::ui_setup::views::install_views` seeds the
-//! landing entry each launch.
+//! Mouse-4 / Mouse-5 and the Back and Forward shortcuts. In memory only:
+//! `boot::ui_setup::views::install_views` seeds the landing entry each launch.
 //!
 //! Recording happens at each user-action call site, and a replay drives those same
 //! callbacks, so `suppress` keeps one from re-pushing the entry it just walked to. It is a
@@ -22,7 +22,7 @@ use crate::ui::radio::NAV_RADIO;
 use crate::ui::view_tag;
 use tunebirch_app::state::AppState;
 use tunebirch_core::error::{AppResult, describe};
-use tunebirch_ui::{AppWindow, Dialog, MyLibrary, Nav, NavEnterFrom, Queue, Radio};
+use tunebirch_ui::{AppWindow, Dialog, MyLibrary, Nav, NavEnterFrom, Onboarding, Queue, Radio};
 
 const HISTORY_CAP: usize = 24;
 
@@ -169,12 +169,31 @@ pub fn record_current(ui: &AppWindow) {
     }
 }
 
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+pub enum Direction {
+    Back,
+    Forward,
+}
+
+/// Walks one step where the page is what the user has in front of them, and answers whether it
+/// is. At either end of the history that is still a yes, with nothing to walk to.
+pub fn step(state: &AppState, ui: &AppWindow, direction: Direction) -> bool {
+    if overlay_open(ui) {
+        return false;
+    }
+    replay(state, ui, direction);
+    true
+}
+
 /// Walks one step and drives the UI into the entry it lands on, with recording suppressed
 /// (module docs).
-pub fn replay(state: &AppState, ui: &AppWindow, going_back: bool) {
+fn replay(state: &AppState, ui: &AppWindow, walked: Direction) {
     let target = {
         let mut hist = nav().history();
-        if going_back { hist.back() } else { hist.forward() }
+        match walked {
+            Direction::Back => hist.back(),
+            Direction::Forward => hist.forward(),
+        }
     };
     let Some(target) = target else {
         return;
@@ -183,12 +202,14 @@ pub fn replay(state: &AppState, ui: &AppWindow, going_back: bool) {
     let current_section = ui.global::<Nav>().get_selected_index();
     let current_tab = tab_of_section(ui, current_section);
     let current_detail = current_detail_id_for(ui, current_section, current_tab);
-    let direction = if going_back { NavEnterFrom::Left } else { NavEnterFrom::Right };
+    let direction = match walked {
+        Direction::Back => NavEnterFrom::Left,
+        Direction::Forward => NavEnterFrom::Right,
+    };
 
     // A replay records nothing, so this is its only trace.
     log::debug!(
-        "nav: history {} → section {} tab {} detail {:?}",
-        if going_back { "back" } else { "forward" },
+        "nav: history {walked:?} → section {} tab {} detail {:?}",
         target.section,
         target.tab,
         target.detail_id
@@ -430,12 +451,13 @@ fn land_pending(pending: Option<PendingNav>, weak: &Weak<AppWindow>) {
     }
 }
 
-/// Whether Now Playing, a modal dialog or the floating queue is up, each owning its own
-/// input, so Mouse-4/5 stand down. The docked queue panel sits beside the page and doesn't
-/// count.
+/// Whether Now Playing, a modal dialog, the welcome card or the floating queue is up, each
+/// owning its own input, so a walk stands down. The docked queue panel sits beside the page
+/// and doesn't count.
 pub fn overlay_open(ui: &AppWindow) -> bool {
     ui.global::<Nav>().get_now_playing_open()
         || ui.global::<Dialog>().get_open()
+        || ui.global::<Onboarding>().get_open()
         || ui.global::<Queue>().get_floating()
 }
 

@@ -2,6 +2,7 @@
 paths:
   - crates/tunebirch-ui/ui/**/*.slint
   - crates/tunebirch-views/src/ui/**/*.rs
+  - crates/tunebirch-core/src/shortcuts/**/*.rs
 ---
 
 # UI patterns: what already exists
@@ -154,9 +155,13 @@ Paths are under `crates/tunebirch-ui/ui/components/` unless stated.
   keeping a confirmation only where undo doesn't cover it.
 - **A leave shrinks the grid tier to proxies** (`hand_back_covers`), and a prewarm is guarded ahead
   of its decode, on `section_active()` or `SectionState::grid_on_screen`.
-- **`ShortcutScope` is the only `FocusScope` that handles keys**; put new keys there. **A `changed`
-  mirror on each view-mounting branch selector regrabs focus**, Slint not handing it back when the
-  focused item is destroyed; one unmounting a composite view also owes `CompositeScroll.reset()`.
+- **`ShortcutScope` is the only `FocusScope` that handles keys**, and it answers Escape alone. A new
+  shortcut is a `ShortcutAction` in `tunebirch-core`'s `shortcuts/action.rs` with its default keys, the
+  same name in `globals/shortcuts.slint`, and an arm in `ShortcutActions` saying what it does and
+  where it stands down; an action with no arm runs nothing and nothing fails.
+- **A `changed` mirror on each view-mounting branch selector regrabs focus**, Slint not handing it
+  back when the focused item is destroyed; one unmounting a composite view also owes
+  `CompositeScroll.reset()`.
 - **A new detail view** is a `view_id::*` const, `set_last_detail_id` on open and close, and a seed
   fn.
 

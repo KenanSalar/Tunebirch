@@ -1,9 +1,9 @@
 # Plan: keyboard navigation and changeable shortcuts (#37)
 
-Status: approved, no phase started. Each phase waits for its own go and is ticked here in its own
-change. The files and lines below hold at `bed086c8`. They were read, and nothing was built or run.
+Status: Phase 1 is built and checked by hand on Linux. Each phase waits for its own go and is ticked
+here in its own change. The files and lines below hold at `bed086c8`, before Phase 1.
 
-- [ ] Phase 1: one table behind every shortcut
+- [x] Phase 1: one table behind every shortcut
 - [ ] Phase 2: the Keyboard page
 - [ ] Phase 3: showing the keys
 - [ ] Phase 4: Tab, the ring, and every single control
@@ -180,29 +180,35 @@ Ideas only: the four apps here are GPL or AGPL.
 ## Phase 1: one table behind every shortcut
 
 1. The core module with 38 actions: today's 34, plus Back, Forward, Search and Shortcut list. Back and
-   Forward differ on macOS.
+   Forward differ on macOS. Shortcut list has its key and opens nothing until Phase 3.
 2. `ShortcutScope` keeps Esc and hands every other press to `Shortcuts.press`. Rust resolves it and
    calls `ShortcutActions.run`, whose answer says whether the key was used. The dialog, welcome card,
    queue, forced rail and miniplayer conditions move there unchanged. The four new actions stand down
    in the miniplayer, whose page is hidden.
-3. The winit filter notes each press's letter (`letter.rs`) for `Shortcuts.press` to take, once, so a
-   press that never went through the filter finds none.
+3. The winit filter notes the key behind each press (`letter.rs`). The note counts only for the
+   character it typed, since the scope sees a press twice and one from the MCP server leaves no note.
 4. `capture-key-pressed` on the scope takes a sequence's second press, and Alt shortcuts, ahead of a
-   focused field. Esc, a mouse press or the window losing focus ends a wait.
-5. Back and Forward reach `nav_history::replay` through a new `Nav` callback that shares
-   `nav_button`'s `overlay_open` check. That check gains the welcome card, so the mouse's side buttons
-   and the wheel stand down under it too. Search closes Now Playing and refocuses its field when
-   already open.
-6. Tests this breaks, fixed here: `onboarding.rs` and `queue_panel_tests.rs` match conditions that
-   move. `nav_transition.rs` holds the moved code too: opening a page or closing Now Playing needs its
-   `Nav.pending-enter-from` line just above.
-7. Docs: the README table gains the new keys; `ui-patterns.md`'s `ShortcutScope` contract.
+   focused field. Esc, a mouse press or the window losing focus ends a wait. No default is a sequence,
+   so the wait gets its hand check in Phase 2.
+5. Back and Forward reach `nav_history::step` through two new `Nav` callbacks, and it holds the
+   `overlay_open` check for them and `nav_button`. That check gains the welcome card, so the mouse's
+   side buttons and the wheel stand down under it too. Search closes Now Playing and refocuses its
+   field when already open. Settings closes it too, or Ctrl+, changes a page nobody sees.
+6. Tests this breaks, fixed here: `onboarding.rs`, `card_selection.rs` and `queue_panel_tests.rs` match
+   conditions that move. `nav_transition.rs` holds the moved code too: opening a page or closing Now
+   Playing needs its `Nav.pending-enter-from` line just above.
+7. A filter box left by a click on the page hands the keyboard to `ShortcutScope`
+   (`Shortcuts.regrab-tick`). It went to nothing, which left every shortcut dead, Ctrl+F included.
+8. Docs: the README table gains the new keys; `ui-patterns.md`'s `ShortcutScope` contract.
 
 Check by hand: every README row, each letter with Caps Lock on and on a Russian layout, `0` to `9`,
 `L` held, Alt+← out of Search with its field focused, letters typed into Search, Ctrl+Z over a dialog,
 the queue's keys, the miniplayer.
 
 ## Phase 2: the Keyboard page
+
+The core module gains what this phase is the first to call: an action's group and stored name, reading
+and writing `Ctrl+Shift+N` and `C C`, and the keymap's assign, move and reset.
 
 1. Persistence through `Shadowed::apply_latest`, as crossfeed does, so a slower older write can't land
    last. A key that can't be read is logged and skipped, and stays in the file. For that an entry reads
@@ -231,7 +237,7 @@ number in place of the list edited into `settings.json`, a German layout (Y and 
 ## Phase 3: showing the keys
 
 1. `DialogKind.shortcuts`, opened by `?`: read-only, scrolling, grouped as the page is, plus a group of
-   fixed keys. Off in the miniplayer, as `Q` is.
+   fixed keys. Off in the miniplayer, as `Q` is. The README table gains `?`.
 2. `Tooltip` draws the first shortcut after its text, given an action by its button. The spoken name
    stays the tooltip's words. Mounts: play, previous, next, shuffle, repeat, favorite and queue, the
    miniplayer's copies of them, New Playlist, maximize, and the rail's Search, Settings and Expand. New
@@ -342,6 +348,10 @@ halfway, and Orca saying the row, in a long duplicates list too.
 - Typing a name to jump to it in a list: bare letters are shortcuts.
 - A grid remembering its card after you come back from a detail page.
 - Esc in the two-step dialogs closes them while the button says Back. It does so today.
+- A text field's own Ctrl+A, C, V, X and Z on a layout without Latin letters: Slint matches the letter
+  typed (`InternalKeyEvent::shortcut`), so the field ignores them.
+- `Q` on a Greek layout: that key types `;`, no letter, so nothing says it stands for one. Phase 2 lets
+  the queue take another key.
 
 ## Gates, every phase
 

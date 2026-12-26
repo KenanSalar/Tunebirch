@@ -26,6 +26,9 @@ export global Queue {
     // Written by the winit filter ahead of any element, and handed back by a row's menu as it
     // closes, its popup having hidden that press from `pointer-in`.
     in-out property <bool> keys-owned;
+    // Whether Escape, Select all and Remove are the queue's: the docked panel's only while it was
+    // the last thing pressed, the overlay's for as long as it is up.
+    out property <bool> keys-live: self.shown && (self.keys-owned || self.floating);
 
     // Against the panel's own tier, so hiding the panel frees only its buffers, backed by the row
     // tier so a cover both draw is one allocation.

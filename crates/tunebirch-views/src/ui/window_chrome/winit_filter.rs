@@ -1,7 +1,7 @@
 //! The winit `WindowEvent` filter, for what Slint sees too late or not at all: a left press the OS
-//! has to take over as a move or resize, a press a child took first, Mouse-4/5, the vendored fork's
-//! file drags, a wheel a nested `ListView` would swallow, and the tick a Win32 drag parks. Each arm
-//! argues itself at its handler.
+//! has to take over as a move or resize, a press a child took first, Mouse-4/5, the key behind a
+//! character, the vendored fork's file drags, a wheel a nested `ListView` would swallow, and the
+//! tick a Win32 drag parks. Each arm argues itself at its handler.
 
 use std::cell::Cell;
 use std::path::PathBuf;
@@ -11,7 +11,7 @@ use std::time::{Duration, Instant};
 use slint::winit_030::winit::dpi::PhysicalPosition;
 use slint::winit_030::winit::error::ExternalError;
 use slint::winit_030::winit::event::{
-    ElementState, MouseButton, MouseScrollDelta, TouchPhase, WindowEvent,
+    ElementState, KeyEvent, MouseButton, MouseScrollDelta, TouchPhase, WindowEvent,
 };
 use slint::winit_030::winit::window::{ResizeDirection, Window as WinitWindow};
 use slint::winit_030::{EventResult, WinitWindowAccessor};
@@ -21,9 +21,12 @@ use tokio::runtime::Handle;
 use tunebirch_app::state::AppState;
 use tunebirch_core::error::describe;
 use tunebirch_ui::{
-    AppWindow, CompositeScroll, Drag, DragRegion, FileDrag, FileDropTarget, Queue, Theme,
-    WindowChrome,
+    AppWindow, CompositeScroll, Drag, DragRegion, FileDrag, FileDropTarget, Queue, Shortcuts,
+    Theme, WindowChrome,
 };
+
+use crate::ui::nav_history::{self, Direction};
+use crate::ui::shortcuts::letter;
 
 use super::drag_region::{DoublePress, PressAction};
 use super::file_drop::{self, DropTargets};
@@ -112,6 +115,7 @@ pub(super) fn install(app: &AppWindow, state: &AppState, targets: PressTargets) 
         if let WindowEvent::MouseInput { state: ElementState::Pressed, .. } = event {
             claim_queue_keys(&weak);
             disarm_drag(&weak, Pointer::Mouse);
+            stop_key_wait(&weak);
         }
         // Slint takes a first touch as a left press, so it disarms too, and stands the drags down
         // until a mouse presses again. The queue's claim stays a mouse press's: it reads the
@@ -120,6 +124,7 @@ pub(super) fn install(app: &AppWindow, state: &AppState, targets: PressTargets) 
             && touch.phase == TouchPhase::Started
         {
             disarm_drag(&weak, Pointer::Touch);
+            stop_key_wait(&weak);
             pointer::leave();
         }
         match event {
@@ -142,11 +147,12 @@ pub(super) fn install(app: &AppWindow, state: &AppState, targets: PressTargets) 
                 let at = pointer::resting().unwrap_or_default();
                 drag_press(w, &weak, &mut double_press, drag_region.get(), at)
             }
-            WindowEvent::MouseInput {
-                state: ElementState::Pressed,
-                button: button @ (MouseButton::Back | MouseButton::Forward),
-                ..
-            } => nav_button(&weak, &state, *button),
+            WindowEvent::MouseInput { state: ElementState::Pressed, button, .. }
+                if let Some(direction) = walked_by(*button) =>
+            {
+                nav_button(&weak, &state, direction)
+            }
+            WindowEvent::KeyboardInput { event, .. } => on_key(event),
             WindowEvent::Resized(_) => on_resized(w, &weak),
             // Never on Wayland, so there a press straight after a move drag can still double it.
             WindowEvent::Moved(_) => {
@@ -231,6 +237,13 @@ fn disarm_drag(weak: &slint::Weak<AppWindow>, pointer: Pointer) {
     drag.invoke_disarm();
 }
 
+/// Drops the first key of a two-press shortcut once the user has turned to something else.
+fn stop_key_wait(weak: &slint::Weak<AppWindow>) {
+    if let Some(ui) = weak.upgrade() {
+        ui.global::<Shortcuts>().invoke_stop_waiting();
+    }
+}
+
 /// A left press over a drag region: a window move, or the titlebar's double press.
 fn drag_press(
     w: &slint::Window,
@@ -252,16 +265,28 @@ fn drag_press(
 
 /// Mouse-4/5 into the nav history, left to Slint while an overlay is up: Esc and F already close
 /// Now Playing, and the dialog backdrop takes the dismissing click.
-fn nav_button(weak: &slint::Weak<AppWindow>, state: &AppState, button: MouseButton) -> EventResult {
-    let Some(ui) = weak.upgrade() else {
-        return EventResult::Propagate;
-    };
-    if crate::ui::nav_history::overlay_open(&ui) {
-        return EventResult::Propagate;
+fn nav_button(
+    weak: &slint::Weak<AppWindow>,
+    state: &AppState,
+    direction: Direction,
+) -> EventResult {
+    let walked = weak.upgrade().is_some_and(|ui| nav_history::step(state, &ui, direction));
+    if walked { EventResult::PreventDefault } else { EventResult::Propagate }
+}
+
+fn walked_by(button: MouseButton) -> Option<Direction> {
+    match button {
+        MouseButton::Back => Some(Direction::Back),
+        MouseButton::Forward => Some(Direction::Forward),
+        _ => None,
     }
-    let going_back = matches!(button, MouseButton::Back);
-    crate::ui::nav_history::replay(state, &ui, going_back);
-    EventResult::PreventDefault
+}
+
+fn on_key(event: &KeyEvent) -> EventResult {
+    if event.state == ElementState::Pressed {
+        letter::note(event);
+    }
+    EventResult::Propagate
 }
 
 fn on_resized(w: &slint::Window, weak: &slint::Weak<AppWindow>) -> EventResult {
@@ -306,6 +331,9 @@ fn on_focus(weak: &slint::Weak<AppWindow>, runtime: &Handle, focused: bool) -> E
     // first, and on X11 the probe is a round trip on the UI thread.
     if !focused && crate::ui::shell::tray_bridge::is_window_visible() {
         schedule_minimize_probe(weak.clone());
+    }
+    if !focused {
+        stop_key_wait(weak);
     }
     let runtime = runtime.clone();
     let _ = weak.upgrade_in_event_loop(move |ui| {
@@ -385,7 +413,7 @@ fn on_mouse_wheel(
     let cs = ui.global::<CompositeScroll>();
     // `hovered` stays true under an overlay opened without a pointer move, Slint clearing
     // `has-hover` only on the next exit.
-    let overlay_open = crate::ui::nav_history::overlay_open(&ui);
+    let overlay_open = nav_history::overlay_open(&ui);
     match route_wheel(cs.get_hovered(), overlay_open, dx, dy) {
         WheelRoute::Composite => {
             // Summed, not overwritten: the `changed wheel-tick` handler runs at most once per loop

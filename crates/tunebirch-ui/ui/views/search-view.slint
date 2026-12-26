@@ -26,12 +26,15 @@ export component SearchView inherits Rectangle {
         }
     }
 
+    property <bool> just-mounted: true;
+
     // A Timer rather than `init`, which keeps `focus()` out of binding evaluation.
     autofocus := Timer {
         interval: 1ms;
-        running: true;
+        running: root.just-mounted || Search.focus-asked;
         triggered() => {
-            self.running = false;
+            root.just-mounted = false;
+            Search.focus-asked = false;
             search-bar.focus-input();
         }
     }

@@ -4,7 +4,7 @@
 //! on the *second* open, a reordering of which surface Escape reaches first, a switch offered
 //! where a package manager owns the answer, and a crash notice that stops being raised.
 
-use tunebirch_testkit::{UI_DIR, strip_line_comments};
+use tunebirch_testkit::{UI_DIR, block_after, strip_line_comments};
 
 /// The card's own components. A floor rather than a list, so a new panel is covered on arrival,
 /// and low enough to survive panels being folded together, which is an ordinary edit rather than
@@ -14,6 +14,7 @@ const MIN_ONBOARDING_SOURCES: usize = 3;
 const BOOT_UI: &str = include_str!("../src/boot/ui_setup/install.rs");
 const APP_WINDOW: &str = include_str!("../../tunebirch-ui/ui/app-window.slint");
 const SHORTCUT_SCOPE: &str = include_str!("../../tunebirch-ui/ui/layout/shortcut-scope.slint");
+const SHORTCUT_ACTIONS: &str = include_str!("../../tunebirch-ui/ui/globals/shortcut-actions.slint");
 const UPDATE_SECTION: &str =
     include_str!("../../tunebirch-ui/ui/views/settings/update-section.slint");
 const FEATURES_PANEL: &str =
@@ -139,10 +140,16 @@ fn neither_update_row_offers_the_auto_check_switch_on_a_system_install() {
 /// those keys.
 #[test]
 fn the_card_gates_the_non_escape_shortcuts() {
-    let keys = strip_line_comments(SHORTCUT_SCOPE);
+    let actions = strip_line_comments(SHORTCUT_ACTIONS);
+    let run = block_after(&actions, "public function run(");
+    let order = (
+        run.find("if (Dialog.open || Onboarding.open) { return false; }"),
+        run.find("root.run-playback(action)"),
+    );
     assert!(
-        keys.contains("if (Dialog.open || Onboarding.open) {"),
-        "the non-Escape early-out must name the card as well as the dialog"
+        matches!(order, (Some(guard), Some(rest)) if guard < rest),
+        "the early-out must name the card as well as the dialog, ahead of everything but the undo: \
+         {order:?}"
     );
 }
 

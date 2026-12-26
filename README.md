@@ -382,10 +382,11 @@ Windows keeps no PSS, so **Commit** is the figure to compare: the private memory
 | Now Playing view | `F` |
 | Maximize | `F11` |
 | Toggle sidebar | `Ctrl+B` |
+| Search | `Ctrl+F` |
 | Settings | `Ctrl+,` |
 | New playlist | `Ctrl+N` |
 | Close dialog / close Now Playing or the queue overlay / clear selection | `Esc` |
-| Navigate back / forward through history | `Mouse-4` / `Mouse-5` |
+| Navigate back / forward through history | `Alt+←` / `Alt+→` (`⌘[` / `⌘]` on macOS), or `Mouse-4` / `Mouse-5` |
 
 </details>
 

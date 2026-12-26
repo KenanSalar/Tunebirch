@@ -24,6 +24,10 @@ export global Nav {
     callback go-to-album(int /*album_id*/);
     callback go-to-artist(int /*artist_id*/);
     callback go-to-genre(int /*genre_id*/);
+    // A step through the history, answering `false` under whatever covers the page
+    // (`ui::nav_history::step`).
+    callback go-back() -> bool;
+    callback go-forward() -> bool;
     // Written **immediately before** the flip that mounts the view (`ui/nav_transition.rs`).
     in-out property <NavEnterFrom> pending-enter-from: NavEnterFrom.above;
     // Handed back by the mount once settled (`view-transition.slint`). Declared raised because
