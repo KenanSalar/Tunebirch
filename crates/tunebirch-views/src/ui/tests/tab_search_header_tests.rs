@@ -116,8 +116,8 @@ fn the_sub_view_slide_is_disarmed_until_the_first_switch() {
 /// The compact-mode tooltip is anchored by the *host*, after its scroll body, because
 /// Slint paints in declaration order and anything this row owns is covered by the content
 /// below it. So the row publishes the rect instead — derived from the hovered index rather
-/// than snapshotted, which is what keeps a tab that moves under a parked pointer (Ctrl+B,
-/// F11) anchored to its tooltip.
+/// than snapshotted, which is what keeps a tab that moves under a parked pointer (the sidebar's
+/// shortcut, or Maximize's) anchored to its tooltip.
 ///
 /// The other half — that the row draws no pill of its own — is
 /// `crates/tunebirch/tests/tooltip_mounts.rs`'s `no_shared_band_draws_its_own_tooltip`, which walks

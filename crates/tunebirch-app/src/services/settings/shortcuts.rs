@@ -11,7 +11,7 @@ use tunebirch_core::shortcuts::keymap::Changes;
 use tunebirch_core::shortcuts::sequence::Sequence;
 
 /// Kept as raw JSON, so what this build can't read, a newer build's or a slip of the hand, costs
-/// neither the entries beside it nor its own place in the file.
+/// the entries beside it nothing and stays in the file until a save rewrites its own entry.
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
 #[serde(transparent)]
 pub struct StoredShortcuts(BTreeMap<String, Value>);

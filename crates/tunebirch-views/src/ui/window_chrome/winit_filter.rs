@@ -113,8 +113,6 @@ pub(super) fn install(app: &AppWindow, state: &AppState, targets: PressTargets) 
             _ => {}
         }
         if let WindowEvent::MouseInput { state: ElementState::Pressed, .. } = event {
-            // Goes no further, as a press outside an open popup doesn't: the row it recorded for can
-            // change height with it, moving another button under the pointer.
             if stop_key_wait(&weak) {
                 return EventResult::PreventDefault;
             }
@@ -127,8 +125,10 @@ pub(super) fn install(app: &AppWindow, state: &AppState, targets: PressTargets) 
         if let WindowEvent::Touch(touch) = event
             && touch.phase == TouchPhase::Started
         {
+            if stop_key_wait(&weak) {
+                return EventResult::PreventDefault;
+            }
             disarm_drag(&weak, Pointer::Touch);
-            stop_key_wait(&weak);
             pointer::leave();
         }
         match event {
@@ -214,10 +214,10 @@ pub(super) fn install(app: &AppWindow, state: &AppState, targets: PressTargets) 
     });
 }
 
-/// Gives the queue Escape, Ctrl+A and Delete when a press lands on its panel, and takes them back
-/// when one lands anywhere else. Read here because no element sees a press a child took first, and
-/// the panel is all children. Only a shown panel claims: `pointer-in` moves with the pointer, not
-/// the panel, so one that eased away under a still pointer would take the next press.
+/// Gives the queue Escape, Select all and Remove when a press lands on its panel, and takes them
+/// back when one lands anywhere else. Read here because no element sees a press a child took first,
+/// and the panel is all children. Only a shown panel claims: `pointer-in` moves with the pointer,
+/// not the panel, so one that eased away under a still pointer would take the next press.
 fn claim_queue_keys(weak: &slint::Weak<AppWindow>) {
     let Some(ui) = weak.upgrade() else { return };
     let queue = ui.global::<Queue>();
@@ -242,7 +242,9 @@ fn disarm_drag(weak: &slint::Weak<AppWindow>, pointer: Pointer) {
 }
 
 /// Drops the first key of a two-press shortcut once the user has turned to something else, and ends
-/// the recording of one, answering whether there was a recording.
+/// the recording of one, answering whether there was a recording. A press that ends one goes no
+/// further, as one outside an open popup doesn't: the row recorded for can change height with it,
+/// moving another button under the pointer.
 fn stop_key_wait(weak: &slint::Weak<AppWindow>) -> bool {
     weak.upgrade().is_some_and(|ui| ui.global::<Shortcuts>().invoke_stop_waiting())
 }
@@ -266,8 +268,8 @@ fn drag_press(
     EventResult::PreventDefault
 }
 
-/// Mouse-4/5 into the nav history, left to Slint while an overlay is up: Esc and F already close
-/// Now Playing, and the dialog backdrop takes the dismissing click.
+/// Mouse-4/5 into the nav history, left to Slint while an overlay is up: Now Playing closes from
+/// the keyboard already, and the dialog backdrop takes the dismissing click.
 fn nav_button(
     weak: &slint::Weak<AppWindow>,
     state: &AppState,

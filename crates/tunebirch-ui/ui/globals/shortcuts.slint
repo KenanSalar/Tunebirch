@@ -40,7 +40,7 @@ export enum ShortcutAction {
     shortcut-list,
 }
 
-// `tunebirch_core::shortcuts::action::ShortcutGroup`, which says what is in each.
+// `tunebirch_core::shortcuts::action::ShortcutGroup`. `ShortcutAction::group` says what is in each.
 export enum ShortcutGroup {
     playback,
     seeking,
@@ -50,7 +50,7 @@ export enum ShortcutGroup {
 }
 
 export enum KeyName {
-    // Named by what it types, or as F11 is, the same in every language: `KeyPress.character`.
+    // What the key types, or an F key's name, neither translated: `KeyPress.character` holds it.
     character,
     space,
     enter,
@@ -91,7 +91,7 @@ export struct ShortcutEntry {
     action: ShortcutAction,
     shortcuts: [ShortcutKeys],
     changed: bool,
-    // One of its keys runs `delayed-action` alone and opens a pair, so a second press is waited for.
+    // One of its keys runs `delayed-action` alone and opens a pair, so it waits for a second press.
     has-delayed: bool,
     delayed-key: KeyPress,
     delayed-action: ShortcutAction,
@@ -124,7 +124,7 @@ export global Shortcuts {
     // What the focused item left.
     callback press(KeyEvent) -> bool;
     // Forgets the first key of two, and ends a recording, answering whether there was one. The
-    // winit filter fires it: a mouse press or a lost window focus reaches no key handler.
+    // winit filter fires it: a mouse press, a touch or a lost window focus reaches no key handler.
     callback stop-waiting() -> bool;
     // Bumped by a field giving up the keyboard, for `ShortcutScope` to take it: left with nothing,
     // Slint delivers no key at all.

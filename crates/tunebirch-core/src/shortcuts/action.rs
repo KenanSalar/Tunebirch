@@ -13,7 +13,6 @@ pub enum ShortcutGroup {
     Navigation,
 }
 
-/// In the order a group lists them.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
 pub enum ShortcutAction {
     PlayPause,
@@ -57,6 +56,7 @@ pub enum ShortcutAction {
 }
 
 impl ShortcutAction {
+    /// In the order a group lists them.
     pub const ALL: [Self; 38] = [
         Self::PlayPause,
         Self::Previous,

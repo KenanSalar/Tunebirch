@@ -158,8 +158,8 @@ Paths are under `crates/tunebirch-ui/ui/components/` unless stated.
   keeping a confirmation only where undo doesn't cover it.
 - **A leave shrinks the grid tier to proxies** (`hand_back_covers`), and a prewarm is guarded ahead
   of its decode, on `section_active()` or `SectionState::grid_on_screen`.
-- **`ShortcutScope` is the only `FocusScope` that handles keys**, and it answers Escape alone, the
-  Keyboard page's recording included, which takes every press in Rust. A new shortcut is a
+- **`ShortcutScope` is the only `FocusScope` that handles keys**, and it answers Escape alone. While
+  the Keyboard page records, Rust takes every press first, Escape included. A new shortcut is a
   `ShortcutAction` in `tunebirch-core`'s `shortcuts/action.rs`, in its `ALL`, the same name in
   `globals/shortcuts.slint`, its words in `ShortcutText.action-name`, and an arm in `ShortcutActions`
   saying what it does and where it stands down. One left out of `ALL` has no keys and no row, one

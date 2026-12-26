@@ -2871,7 +2871,7 @@ msgstr "Annuler"
 
 #: ui/globals/shortcut-text.slint
 msgid "Forward"
-msgstr "Suivant"
+msgstr "Avancer"
 
 #: ui/globals/shortcut-text.slint
 msgid "Collapse or expand the sidebar"

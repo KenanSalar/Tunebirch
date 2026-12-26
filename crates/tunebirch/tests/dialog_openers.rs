@@ -6,7 +6,7 @@ use tunebirch_testkit::{MIN_SLINT_SOURCES, UI_DIR, stripped_sources};
 /// **A dialog raised from two places is opened, never populated twice.**
 ///
 /// Create, Rename and Delete each have more than one entry point — Create has three (the
-/// Playlists tab's New pill, Ctrl+N, and a track row's "New Playlist…"), Rename and
+/// Playlists tab's New pill, its shortcut, and a track row's "New Playlist…"), Rename and
 /// Delete two each — and every one of them used to spell out the same eight-to-eleven
 /// `Dialog.*` assignments. They are `Dialog.open-{create,rename,delete}-playlist()` now.
 /// Edit-Track-Information joined them when the Now-Playing lyrics menu became its second

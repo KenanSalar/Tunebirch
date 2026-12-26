@@ -1,12 +1,12 @@
 //! The one undo slot. A removal writes at once and offers what puts it back; the slot shows that
-//! as a notice with an Undo button, which Ctrl+Z also reaches while it is up.
+//! as a notice with an Undo button, which the Undo shortcut also reaches while it is up.
 //!
 //! One slot rather than a stack: a run of the same removal merges into the notice already up,
 //! and anything else replaces it, the earlier removal standing. The hold goes with its notice,
 //! however that leaves.
 //!
 //! A removal Settings leaves uncovered raises nothing here and leaves the card up alone, which
-//! still names exactly what Ctrl+Z undoes.
+//! still names exactly what the shortcut undoes.
 
 mod removal;
 
@@ -128,7 +128,7 @@ impl UndoWindow {
     }
 
     /// The button-less notice. It still replaces the held one, so the card up is always the latest
-    /// removal and Ctrl+Z never reaches past it to an older one.
+    /// removal and the shortcut never reaches past it to an older one.
     fn raise_over_cap(&self, title: impl Fn(&AppWindow) -> SharedString + 'static) {
         let Some(ui) = self.ui.upgrade() else { return };
         self.replace_held();
@@ -146,9 +146,9 @@ impl UndoWindow {
         }
     }
 
-    /// The card's button and Ctrl+Z both arrive here. Only the slot's own row acts, so a press
-    /// racing a replace does nothing. The restore runs on this thread, where a failure can raise
-    /// its notice.
+    /// The card's button and the shortcut both arrive here. Only the slot's own row acts, so a
+    /// press racing a replace does nothing. The restore runs on this thread, where a failure can
+    /// raise its notice.
     fn undo(&self, row: i32) {
         if !self.holds(row) {
             return;
@@ -190,7 +190,7 @@ impl UndoWindow {
         self.slot.borrow().as_ref().is_some_and(|slot| slot.row == row)
     }
 
-    /// The one place the slot empties, so Ctrl+Z never names a row that is gone.
+    /// The one place the slot empties, so the shortcut never names a row that is gone.
     fn release(&self) -> Option<Slot> {
         let slot = self.slot.borrow_mut().take()?;
         if let Some(ui) = self.ui.upgrade() {

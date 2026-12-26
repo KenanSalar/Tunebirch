@@ -233,8 +233,8 @@ included.
 4. The recorder: Esc cancels, a modifier alone is ignored, Tab and Enter are refused with a reason. The
    first press shows at once and is kept if no second follows within the wait. `Shortcuts.capture`
    hands Rust every press while it records, its capture running first (`window.rs:1427-1472`), or
-   recording Alt+← would go Back. A mouse press or a lost window focus ends it, keeping a key already
-   shown, and the press goes no further, the row changing height under the pointer.
+   recording Alt+← would go Back. A press, mouse or touch, or a lost window focus ends it, keeping a
+   key already shown, and the press goes no further, the row changing height under the pointer.
 5. Under the row: "N already runs Next" with Move Here and Cancel, or that a key now waits because it
    starts a sequence. A move changes both rows and saves both, so taking the key off again doesn't
    hand it back. Reset takes an action's default keys back from whoever has them. Reset all asks first, in

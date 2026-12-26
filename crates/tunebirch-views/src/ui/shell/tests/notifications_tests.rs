@@ -254,7 +254,7 @@ fn listening(ui: &NotificationsUi) -> Rc<RefCell<Vec<i32>>> {
     heard
 }
 
-/// A path that misses the listener leaves Ctrl+Z undoing a removal whose notice is gone.
+/// A path that misses the listener leaves the shortcut undoing a removal whose notice is gone.
 #[test]
 fn every_way_a_row_goes_tells_the_listener_once() {
     let rows: [(&str, Retirement); 3] = [

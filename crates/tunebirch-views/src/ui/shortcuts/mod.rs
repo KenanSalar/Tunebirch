@@ -25,7 +25,7 @@ pub fn install(app: &AppWindow, state: &AppState) {
     let capturing = Rc::clone(&dispatcher);
     let recording = Rc::clone(&page);
     shortcuts.on_capture(move |event| {
-        // Every press, or Alt+Left would go back and Esc close what is under the page.
+        // Every press, or a shortcut in use would run and Esc would close what is under the page.
         if recording.is_recording() {
             capturing.take_press();
             recording.hear(&event);

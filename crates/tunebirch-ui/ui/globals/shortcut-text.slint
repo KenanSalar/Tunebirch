@@ -178,7 +178,7 @@ export global ShortcutText {
         return root.modifier-names(press) + root.key-name(press);
     }
 
-    // For a sentence and a screen reader. `KeyCaps` draws it.
+    // In words, for a sentence or a screen reader. On screen a shortcut is a `KeyCaps`.
     public pure function shortcut-name(keys: ShortcutKeys) -> string {
         if (!keys.is-pair) { return root.press-name(keys.first); }
         return root.pair-name(root.press-name(keys.first), root.press-name(keys.second));

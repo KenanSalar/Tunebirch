@@ -34,9 +34,9 @@ pub(super) fn wire(
     wire_shown(ui, state, rows, queue_covers, shown);
 }
 
-/// The bar's button, its overflow entry and Q. Under Now Playing the panel is open but stepped
-/// aside, so a press closes Now Playing to bring it back beside the library rather than closing
-/// the queue nobody can see. A window with no room to dock it opens the overlay instead.
+/// The bar's button, its overflow entry and the shortcut. Under Now Playing the panel is open but
+/// stepped aside, so a press closes Now Playing to bring it back beside the library rather than
+/// closing the queue nobody can see. A window with no room to dock it opens the overlay instead.
 fn wire_toggle(ui: &AppWindow) {
     let weak = ui.as_weak();
     ui.global::<Queue>().on_toggle(move || {
