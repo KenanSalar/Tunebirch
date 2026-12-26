@@ -191,24 +191,32 @@ Ideas only: the four apps here are GPL or AGPL.
    focused field. Esc, a mouse press or the window losing focus ends a wait. No default is a sequence,
    so the wait gets its hand check in Phase 2.
 5. Back and Forward reach `nav_history::step` through two new `Nav` callbacks, and it holds the
-   `overlay_open` check for them and `nav_button`. That check gains the welcome card, so the mouse's
-   side buttons and the wheel stand down under it too. Search closes Now Playing and refocuses its
-   field when already open. Settings closes it too, or Ctrl+, changes a page nobody sees.
+   `overlay_open` check for them and `nav_button`. That check gains the welcome card and the
+   miniplayer, so the mouse's side buttons and the wheel stand down under them too. Search closes Now
+   Playing and the floating queue, and refocuses its field when already open. Settings closes both too,
+   or Ctrl+, changes a page nobody sees. The queue closes through `Queue.close-overlay`, as it now does
+   for the player bar's links and `settings_page::open_on`.
 6. Tests this breaks, fixed here: `onboarding.rs`, `card_selection.rs` and `queue_panel_tests.rs` match
    conditions that move. `nav_transition.rs` holds the moved code too: opening a page or closing Now
    Playing needs its `Nav.pending-enter-from` line just above.
 7. A filter box left by a click on the page hands the keyboard to `ShortcutScope`
    (`Shortcuts.regrab-tick`). It went to nothing, which left every shortcut dead, Ctrl+F included.
-8. Docs: the README table gains the new keys; `ui-patterns.md`'s `ShortcutScope` contract.
+8. Undo and Select all stand down in a focused field, which lets both through on a layout without Latin
+   letters. `ShortcutScope` hands `ShortcutActions` the flag, a global reading it always `false`.
+9. Docs: the README table gains the new keys; `ui-patterns.md`'s `ShortcutScope` contract.
 
 Check by hand: every README row, each letter with Caps Lock on and on a Russian layout, `0` to `9`,
-`L` held, Alt+← out of Search with its field focused, letters typed into Search, Ctrl+Z over a dialog,
-the queue's keys, the miniplayer.
+`L` held, Alt+← out of Search with its field focused, letters typed into Search, Ctrl+Z over a dialog
+and in a field on a Russian layout, Ctrl+F and Ctrl+, over the floating queue, the queue's keys, the
+miniplayer and Mouse-4 in it.
 
 ## Phase 2: the Keyboard page
 
 The core module gains what this phase is the first to call: an action's group and stored name, reading
 and writing `Ctrl+Shift+N` and `C C`, and the keymap's assign, move and reset.
+
+Undo and the queue's Select all stand down in a focused field whatever key they are given, an Alt one
+included.
 
 1. Persistence through `Shadowed::apply_latest`, as crossfeed does, so a slower older write can't land
    last. A key that can't be read is logged and skipped, and stays in the file. For that an entry reads

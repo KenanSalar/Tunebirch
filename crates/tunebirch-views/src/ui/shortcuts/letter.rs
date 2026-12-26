@@ -7,7 +7,7 @@ use slint::winit_030::winit::event::KeyEvent;
 use slint::winit_030::winit::keyboard::{Key, KeyCode, PhysicalKey};
 use slint::winit_030::winit::platform::modifier_supplement::KeyEventExtModifierSupplement;
 
-/// The last character of the Latin blocks. A letter past it is another script's.
+/// The end of Latin Extended-B. Past it are the other scripts, and Latin letters few layouts have.
 const LAST_LATIN: char = '\u{24F}';
 
 /// On macOS, Option types a character of its own, `µ` on the M key.
@@ -31,7 +31,7 @@ pub(in crate::ui) fn note(event: &KeyEvent) {
 
 fn noted_key(event: &KeyEvent) -> Option<NotedKey> {
     let plain = character(&event.key_without_modifiers())?;
-    // Windows types nothing under Ctrl+Alt, and Slint falls back to the plain character there.
+    // Where Ctrl+Alt types nothing on Windows, Slint falls back to the plain character.
     let typed = character(&event.logical_key).unwrap_or(plain);
     Some(NotedKey { typed, plain, position: event.physical_key })
 }
@@ -53,8 +53,8 @@ pub(super) fn counts_as(typed: char, alt_held: bool) -> char {
     us_letter(letter, noted.position).unwrap_or(letter)
 }
 
-/// The US letter at `position` for a `letter` of another script, `None` for a Latin one, which every
-/// Latin layout keeps where its user expects it.
+/// The US letter at `position` for a `letter` past [`LAST_LATIN`], `None` up to it, where a layout
+/// keeps each letter where its user expects it.
 fn us_letter(letter: char, position: PhysicalKey) -> Option<char> {
     if letter <= LAST_LATIN || !letter.is_alphabetic() {
         return None;

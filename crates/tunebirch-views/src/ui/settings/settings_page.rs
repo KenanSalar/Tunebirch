@@ -14,7 +14,7 @@ use tunebirch_app::library;
 use tunebirch_app::state::AppState;
 use tunebirch_core::error::describe;
 use tunebirch_core::utils::needle::{Needle, fold_needle};
-use tunebirch_ui::{AppWindow, Nav, NavEnterFrom, SettingsPage};
+use tunebirch_ui::{AppWindow, Nav, NavEnterFrom, Queue, SettingsPage};
 
 /// This page's `Nav.selected-index`, spelled once in Rust. The map itself is `globals/nav.slint`'s.
 const NAV_SETTINGS: i32 = 9;
@@ -108,7 +108,7 @@ fn category_index(page: &SettingsPage<'_>, category: SettingsCategory) -> i32 {
     }
 }
 
-/// Opens Settings on `category` from anywhere, Now Playing included.
+/// Opens Settings on `category` from anywhere, Now Playing and the floating queue included.
 ///
 /// Category first, then nav, so the page mounts on the body it is meant to show,
 /// `my_library::go_to_tab` for the same reason. Both writes go through the callbacks that already
@@ -122,6 +122,7 @@ pub fn open_on(ui: &AppWindow, category: SettingsCategory) {
     page.set_category_idx(idx);
     page.invoke_category_changed(idx);
 
+    ui.global::<Queue>().invoke_close_overlay();
     nav_transition::mark(ui, NavEnterFrom::Above);
     let nav = ui.global::<Nav>();
     nav.set_now_playing_open(false);

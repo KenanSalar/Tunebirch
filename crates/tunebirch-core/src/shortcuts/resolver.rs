@@ -15,7 +15,7 @@ pub const SEQUENCE_WAIT: Duration = Duration::from_secs(1);
 pub enum Resolved {
     Unbound,
     Run(ShortcutAction),
-    /// It opens a pair, and is held until [`Resolver::follow`] or [`Resolver::expire`].
+    /// It opens a pair, and is held until the wait ends.
     Waiting,
 }
 

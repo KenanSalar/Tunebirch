@@ -89,10 +89,7 @@ pub fn wire_cross_tab_nav(
 /// one nobody sees. The docked panel stays, beside the page rather than over it.
 fn land(ui: &AppWindow, tab: i32) {
     ui.global::<Nav>().set_now_playing_open(false);
-    let queue = ui.global::<Queue>();
-    if queue.get_floating() {
-        queue.invoke_close();
-    }
+    ui.global::<Queue>().invoke_close_overlay();
     go_to_tab(ui, tab);
 }
 

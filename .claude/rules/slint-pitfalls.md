@@ -131,6 +131,11 @@ there, never in the `.slint`.
 - **`changed` takes no path on a global**: mirror it,
   `property <int> watched-nav-idx: Nav.selected-index; changed watched-nav-idx => {}`.
 
+- **`TextInputInterface.text-input-focused` read in a global is a constant `false`**, and nothing
+  warns: `lower_text_input_interface` runs before `collect_globals` lists the globals it would walk
+  (`passes.rs`), so the read stays an unset property. Read it in a component and hand it on
+  (`ShortcutScope`). Tell: no `text_input_focused ()` in the generated file.
+
 - **A property both toggled and dragged may not ease the drag**, every micro-update taking the full
   curve. Gate it (`enabled: !Nav.sidebar-dragging`); a disabled animation lands at once.
 

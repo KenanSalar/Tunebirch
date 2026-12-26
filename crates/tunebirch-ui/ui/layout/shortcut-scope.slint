@@ -5,6 +5,7 @@ import { Player } from "../globals/player.slint";
 import { Queue } from "../globals/queue.slint";
 import { Selection } from "../globals/selection.slint";
 import { Shortcuts } from "../globals/shortcuts.slint";
+import { ShortcutActions } from "../globals/shortcut-actions.slint";
 
 // The app's keyboard, round the whole main layout. **The only `FocusScope` that handles keys**: a
 // scope takes focus on a press, never on mount, so a nested one leaves keys dead on a sheet
@@ -66,6 +67,8 @@ export component ShortcutScope inherits FocusScope {
     }
 
     capture-key-pressed(ev) => {
+        // Here because a global reading it compiles to a constant `false`.
+        ShortcutActions.field-focused = TextInputInterface.text-input-focused;
         return Shortcuts.capture(ev) ? accept : reject;
     }
 

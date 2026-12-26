@@ -70,6 +70,13 @@ export global Queue {
         self.keys-owned = false;
         self.clear-selection();
     }
+    // For a move to another page, which the overlay would cover. By `overlay-open`, not `floating`:
+    // stepped aside under Now Playing it isn't floating, and comes back as that closes.
+    public function close-overlay() {
+        if (self.overlay-open) {
+            self.close();
+        }
+    }
     // Plain replaces, ctrl toggles, shift extends; the anchor lives in Rust.
     callback toggle-select(int /*idx*/, bool /*ctrl*/, bool /*shift*/);
     callback clear-selection();

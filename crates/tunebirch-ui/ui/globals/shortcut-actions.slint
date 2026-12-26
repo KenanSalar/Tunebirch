@@ -13,12 +13,16 @@ export global ShortcutActions {
     property <int> seek-step-ms: 5000;
     property <int> seek-leap-ms: 30000;
 
+    // Undo and Select all are a focused field's own, though it lets both through on a layout without
+    // Latin letters, Slint matching the letter typed. `ShortcutScope` writes it ahead of each press.
+    in-out property <bool> field-focused;
+
     // Answers whether the key was used: one that stands down stays free for a focused field.
     public function run(action: ShortcutAction) -> bool {
         // Above the modal gate, as the notice's own button works over a dialog, the stack painting
-        // above it. A focused field takes Ctrl+Z before it gets here, so it keeps its own.
+        // above it.
         if (action == ShortcutAction.undo) {
-            if (Notifications.undo-row < 0) { return false; }
+            if (root.field-focused || Notifications.undo-row < 0) { return false; }
             Notifications.undo(Notifications.undo-row);
             return true;
         }
@@ -92,7 +96,7 @@ export global ShortcutActions {
             Queue.toggle();
             return true;
         }
-        if (action == ShortcutAction.queue-select-all && Queue.keys-live) {
+        if (action == ShortcutAction.queue-select-all && Queue.keys-live && !root.field-focused) {
             Queue.select-all();
             return true;
         }
@@ -127,12 +131,10 @@ export global ShortcutActions {
             return true;
         }
 
-        // The rest act on the page, which the miniplayer hides.
-        if (MiniPlayer.active) { return false; }
-
         if (action == ShortcutAction.back) { return Nav.go-back(); }
         if (action == ShortcutAction.forward) { return Nav.go-forward(); }
-        if (action == ShortcutAction.search) {
+        // The miniplayer hides the page, and the field with it.
+        if (action == ShortcutAction.search && !MiniPlayer.active) {
             root.open-page(0);
             Search.focus-asked = true;
             return true;
@@ -140,16 +142,16 @@ export global ShortcutActions {
         return false;
     }
 
-    // `pct` stays an integer; the rounding bias is negligible at ms scale.
     function seek-to-percent(pct: int) {
         if (Player.duration-ms > 0) {
             Player.seek-to(round(Player.duration-ms * pct / 100));
         }
     }
 
-    // As the sidebar does. Unwritten, the page would inherit the last drill's edge, and under Now
-    // Playing the move would show nothing.
+    // Uncovers the page first, or the move shows nothing.
     function open-page(index: int) {
+        Queue.close-overlay();
+        // Unwritten, the page would inherit the last drill's edge.
         Nav.pending-enter-from = NavEnterFrom.above;
         Nav.now-playing-open = false;
         Nav.selected-index = index;

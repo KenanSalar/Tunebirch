@@ -22,7 +22,9 @@ use crate::ui::radio::NAV_RADIO;
 use crate::ui::view_tag;
 use tunebirch_app::state::AppState;
 use tunebirch_core::error::{AppResult, describe};
-use tunebirch_ui::{AppWindow, Dialog, MyLibrary, Nav, NavEnterFrom, Onboarding, Queue, Radio};
+use tunebirch_ui::{
+    AppWindow, Dialog, MiniPlayer, MyLibrary, Nav, NavEnterFrom, Onboarding, Queue, Radio,
+};
 
 const HISTORY_CAP: usize = 24;
 
@@ -451,14 +453,15 @@ fn land_pending(pending: Option<PendingNav>, weak: &Weak<AppWindow>) {
     }
 }
 
-/// Whether Now Playing, a modal dialog, the welcome card or the floating queue is up, each
-/// owning its own input, so a walk stands down. The docked queue panel sits beside the page
-/// and doesn't count.
+/// Whether Now Playing, a modal dialog, the welcome card, the floating queue or the miniplayer
+/// is up, each owning its own input, so a walk stands down. The docked queue panel sits beside
+/// the page and doesn't count.
 pub fn overlay_open(ui: &AppWindow) -> bool {
     ui.global::<Nav>().get_now_playing_open()
         || ui.global::<Dialog>().get_open()
         || ui.global::<Onboarding>().get_open()
         || ui.global::<Queue>().get_floating()
+        || ui.global::<MiniPlayer>().get_active()
 }
 
 /// The view handles the replay's `open_*` dispatch reads, filled by each `wire_*` once its

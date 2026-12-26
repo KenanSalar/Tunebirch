@@ -14,7 +14,7 @@ use tunebirch_core::shortcuts::press::{Key, Modifiers, Press};
 use tunebirch_core::shortcuts::resolver::{Followed, Resolved, Resolver, SEQUENCE_WAIT};
 use tunebirch_ui::{AppWindow, ShortcutAction as SlintAction, ShortcutActions};
 
-/// Where Slint spells the keys that type nothing.
+/// Where Slint spells the arrow, function and navigation keys.
 const PRIVATE_KEYS: std::ops::RangeInclusive<char> = '\u{F700}'..='\u{F7FF}';
 
 const NAMED_KEYS: [(SlintKey, Key); 16] = [
@@ -150,7 +150,7 @@ impl Dispatcher {
     }
 }
 
-/// Alt types nothing in a text field, so its shortcuts run there, except on macOS, where Option
+/// Nobody types with Alt, so its shortcuts run over a text field too, except on macOS, where Option
 /// types.
 fn runs_over_a_field(press: Press) -> bool {
     !cfg!(target_os = "macos") && press.modifiers().contains(Modifiers::ALT)

@@ -42,7 +42,7 @@ export enum ShortcutAction {
 
 // `ShortcutScope`'s way into Rust, which resolves a press and answers whether it was used.
 export global Shortcuts {
-    // Ahead of the focused item, so it takes only what may run over a text field.
+    // Ahead of the focused item: what runs over a text field, and the press after a waiting one.
     callback capture(KeyEvent) -> bool;
     // What the focused item left.
     callback press(KeyEvent) -> bool;
