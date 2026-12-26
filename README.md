@@ -75,7 +75,7 @@ The shots below are a handful of the themes, all on the default aurora backdrop;
 <table>
   <tr>
     <td width="50%"><img src="assets/screenshots/radio-browse.png" alt="Radio browse view"><br><sub><b>Internet Radio</b>: a worldwide directory, narrowed by country, language, genre, codec, or bitrate. Off until you switch it on, under Settings ▸ Radio.</sub></td>
-    <td width="50%"><img src="assets/screenshots/settings.png" alt="Settings on the Appearance category"><br><sub><b>Settings</b>: thirteen categories beside the cards, searched all at once, here on the theme, variant, accent, and color style.</sub></td>
+    <td width="50%"><img src="assets/screenshots/settings.png" alt="Settings on the Appearance category"><br><sub><b>Settings</b>: fourteen categories beside the cards, searched all at once, here on the theme, variant, accent, and color style.</sub></td>
   </tr>
 </table>
 
@@ -359,8 +359,10 @@ Windows keeps no PSS, so **Commit** is the figure to compare: the private memory
 
 `Space`, the arrow keys and single letters cover playback, the queue and navigation, and the OS media keys (play/pause, next, previous, stop) are handled too. Stop takes the track back to its start, as holding the Play/Pause button does.
 
+Settings ▸ Keyboard lists every action and changes its keys. An action takes any number of shortcuts or none, each a single key, a key with modifiers, or two keys pressed in a row. Keys another action has are named before they move, and one action or all of them go back to the defaults below.
+
 <details>
-<summary>All shortcuts</summary>
+<summary>All default shortcuts</summary>
 
 | Action | Shortcut |
 |--------|----------|

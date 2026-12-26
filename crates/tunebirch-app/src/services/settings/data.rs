@@ -13,6 +13,7 @@ use super::playback::{
     QueueFlags, ReplayGainFlags, VisualizerFlags,
 };
 use super::services::{LyricsFlags, RadioFlags};
+use super::shortcuts::StoredShortcuts;
 use super::undo::UndoFlags;
 use tunebirch_core::entities::crossfeed::CrossfeedSetting;
 use tunebirch_core::entities::device_map::DeviceMap;
@@ -177,6 +178,7 @@ pub struct SettingsData {
     pub onboarding: OnboardingFlags,
     #[serde(flatten)]
     pub undo: UndoFlags,
+    pub shortcuts: StoredShortcuts,
 }
 
 impl SettingsData {
@@ -232,6 +234,7 @@ impl Default for SettingsData {
             support: SupportFlags::default(),
             onboarding: OnboardingFlags::default(),
             undo: UndoFlags::default(),
+            shortcuts: StoredShortcuts::default(),
         }
     }
 }

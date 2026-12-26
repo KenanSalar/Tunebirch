@@ -1,0 +1,72 @@
+import { Theme } from "../theme.slint";
+import { KeyPress, ShortcutKeys } from "../globals/shortcuts.slint";
+import { ShortcutText } from "../globals/shortcut-text.slint";
+import { MaterialIcon } from "material-icon.slint";
+
+component PressCaps inherits HorizontalLayout {
+    in property <KeyPress> press;
+    in property <brush> ink;
+
+    property <string> icon: ShortcutText.key-icon(root.press.name);
+    property <length> icon-size: 14px;
+    property <string> words:
+        (ShortcutText.draws-modifiers ? "" : ShortcutText.modifier-names(root.press))
+        + (root.icon == "" ? ShortcutText.key-name(root.press) : "");
+
+    spacing: 1px;
+    cross-axis-alignment: center;
+
+    // In the order macOS writes them.
+    if ShortcutText.draws-modifiers && root.press.meta: MaterialIcon {
+        name: "keyboard_control_key";
+        icon-size: root.icon-size;
+        icon-color: root.ink;
+    }
+    if ShortcutText.draws-modifiers && root.press.alt: MaterialIcon {
+        name: "keyboard_option_key";
+        icon-size: root.icon-size;
+        icon-color: root.ink;
+    }
+    if ShortcutText.draws-modifiers && root.press.shift: MaterialIcon {
+        name: "shift";
+        icon-size: root.icon-size;
+        icon-color: root.ink;
+    }
+    if ShortcutText.draws-modifiers && root.press.control: MaterialIcon {
+        name: "keyboard_command_key";
+        icon-size: root.icon-size;
+        icon-color: root.ink;
+    }
+    if root.words != "": Text {
+        text: root.words;
+        color: root.ink;
+        font-size: Theme.font-size-sm;
+        vertical-alignment: center;
+        accessible-role: none;
+    }
+    if root.icon != "": MaterialIcon {
+        name: root.icon;
+        icon-size: root.icon-size;
+        icon-color: root.ink;
+    }
+}
+
+// Draws one shortcut, and says it to a screen reader.
+export component KeyCaps inherits HorizontalLayout {
+    in property <ShortcutKeys> keys;
+    in property <brush> ink: Theme.text;
+
+    spacing: Theme.pad-sm;
+
+    accessible-role: text;
+    accessible-label: ShortcutText.shortcut-name(root.keys);
+
+    PressCaps {
+        press: root.keys.first;
+        ink: root.ink;
+    }
+    if root.keys.is-pair: PressCaps {
+        press: root.keys.second;
+        ink: root.ink;
+    }
+}

@@ -1,0 +1,207 @@
+import { Player } from "player.slint";
+import { ShortcutActions } from "shortcut-actions.slint";
+import { KeyName, KeyPress, ShortcutAction, ShortcutEdit, ShortcutEditStage, ShortcutGroup, ShortcutKeys } from "shortcuts.slint";
+
+// The words for every action, group and key. Rust asks for an action's to search by it.
+export global ShortcutText {
+    // The font has no ⌘ ⌥ ⇧ ⌃ and no arrows, so those are drawn as icons.
+    out property <bool> draws-modifiers: Platform.os == OperatingSystemType.macos;
+
+    // Translators: the Ctrl key, as a keyboard labels it
+    property <string> ctrl-key: @tr("Ctrl");
+    // Translators: the Alt key, as a keyboard labels it
+    property <string> alt-key: @tr("Alt");
+    // Translators: the Shift key, as a keyboard labels it
+    property <string> shift-key: @tr("Shift");
+    // Translators: the Super (or Meta) key of a Linux keyboard
+    property <string> super-key: @tr("Super");
+    // Translators: the Windows key, short
+    property <string> windows-key: @tr("Win");
+    // Translators: the ⌘ key of a Mac keyboard
+    property <string> command-key: @tr("Command");
+    // Translators: the ⌥ key of a Mac keyboard
+    property <string> option-key: @tr("Option");
+    // Translators: the ⌃ key of a Mac keyboard
+    property <string> control-key: @tr("Control");
+    property <string> logo-key:
+        Platform.os == OperatingSystemType.windows ? root.windows-key : root.super-key;
+
+    public pure function group-title(group: ShortcutGroup) -> string {
+        return group == ShortcutGroup.playback ? @tr("Playback")
+            : group == ShortcutGroup.seeking ? @tr("Seeking")
+            : group == ShortcutGroup.volume ? @tr("Volume")
+            : group == ShortcutGroup.queue ? @tr("Queue")
+            : @tr("Navigation");
+    }
+
+    public pure function action-name(action: ShortcutAction) -> string {
+        if (action == ShortcutAction.play-pause) { return @tr("Play or pause"); }
+        if (action == ShortcutAction.previous) { return @tr("Previous"); }
+        if (action == ShortcutAction.next) { return @tr("Next"); }
+        if (action == ShortcutAction.favorite) { return @tr("Favorite"); }
+        if (action == ShortcutAction.shuffle) { return @tr("Shuffle"); }
+        if (action == ShortcutAction.repeat) { return @tr("Repeat"); }
+
+        if (action == ShortcutAction.seek-back) {
+            return root.seek-back-name(ShortcutActions.seek-step-ms);
+        }
+        if (action == ShortcutAction.seek-forward) {
+            return root.seek-forward-name(ShortcutActions.seek-step-ms);
+        }
+        if (action == ShortcutAction.seek-back-far) {
+            return root.seek-back-name(ShortcutActions.seek-leap-ms);
+        }
+        if (action == ShortcutAction.seek-forward-far) {
+            return root.seek-forward-name(ShortcutActions.seek-leap-ms);
+        }
+        if (action == ShortcutAction.seek-to-0) { return root.seek-to-name(0); }
+        if (action == ShortcutAction.seek-to-10) { return root.seek-to-name(10); }
+        if (action == ShortcutAction.seek-to-20) { return root.seek-to-name(20); }
+        if (action == ShortcutAction.seek-to-30) { return root.seek-to-name(30); }
+        if (action == ShortcutAction.seek-to-40) { return root.seek-to-name(40); }
+        if (action == ShortcutAction.seek-to-50) { return root.seek-to-name(50); }
+        if (action == ShortcutAction.seek-to-60) { return root.seek-to-name(60); }
+        if (action == ShortcutAction.seek-to-70) { return root.seek-to-name(70); }
+        if (action == ShortcutAction.seek-to-80) { return root.seek-to-name(80); }
+        if (action == ShortcutAction.seek-to-90) { return root.seek-to-name(90); }
+
+        if (action == ShortcutAction.volume-up) {
+            return root.volume-up-name(Player.volume-coarse-step);
+        }
+        if (action == ShortcutAction.volume-down) {
+            return root.volume-down-name(Player.volume-coarse-step);
+        }
+        if (action == ShortcutAction.volume-up-fine) {
+            return root.volume-up-name(Player.volume-fine-step);
+        }
+        if (action == ShortcutAction.volume-down-fine) {
+            return root.volume-down-name(Player.volume-fine-step);
+        }
+        if (action == ShortcutAction.mute) { return @tr("Mute"); }
+
+        if (action == ShortcutAction.queue) { return @tr("Queue"); }
+        if (action == ShortcutAction.queue-select-all) { return @tr("Select all in the queue"); }
+        if (action == ShortcutAction.queue-remove) { return @tr("Remove from Queue"); }
+
+        if (action == ShortcutAction.undo) { return @tr("Undo"); }
+        if (action == ShortcutAction.now-playing) { return @tr("Now Playing"); }
+        if (action == ShortcutAction.back) { return @tr("Back"); }
+        if (action == ShortcutAction.forward) { return @tr("Forward"); }
+        if (action == ShortcutAction.search) { return @tr("Search"); }
+        if (action == ShortcutAction.settings) { return @tr("Settings"); }
+        if (action == ShortcutAction.new-playlist) { return @tr("New Playlist"); }
+        if (action == ShortcutAction.sidebar) { return @tr("Collapse or expand the sidebar"); }
+        if (action == ShortcutAction.maximize) { return @tr("Maximize"); }
+        if (action == ShortcutAction.shortcut-list) { return @tr("Keyboard Shortcuts"); }
+        return "";
+    }
+
+    pure function seek-back-name(ms: int) -> string {
+        // Translators: {} is a number of seconds
+        return @tr("Seek back {} s", ms / 1000);
+    }
+
+    pure function seek-forward-name(ms: int) -> string {
+        // Translators: {} is a number of seconds
+        return @tr("Seek forward {} s", ms / 1000);
+    }
+
+    pure function seek-to-name(percent: int) -> string {
+        // Translators: {} is how far into the track, in percent
+        return @tr("Seek to {}%", percent);
+    }
+
+    pure function volume-up-name(percent: int) -> string {
+        return @tr("Volume up {}%", percent);
+    }
+
+    pure function volume-down-name(percent: int) -> string {
+        return @tr("Volume down {}%", percent);
+    }
+
+    // Empty for a key drawn as its name.
+    public pure function key-icon(name: KeyName) -> string {
+        if (name == KeyName.up) { return "arrow_upward"; }
+        if (name == KeyName.down) { return "arrow_downward"; }
+        if (name == KeyName.left) { return "arrow_back"; }
+        if (name == KeyName.right) { return "arrow_forward"; }
+        return "";
+    }
+
+    public pure function key-name(press: KeyPress) -> string {
+        return press.name == KeyName.character ? press.character
+            // Translators: the space bar
+            : press.name == KeyName.space ? @tr("Space")
+            // Translators: the Enter key, as a keyboard labels it
+            : press.name == KeyName.enter ? @tr("Enter")
+            // Translators: the Tab key, as a keyboard labels it
+            : press.name == KeyName.tab ? @tr("Tab")
+            // Translators: the Escape key, as a keyboard labels it
+            : press.name == KeyName.escape ? @tr("Esc")
+            // Translators: the Backspace key, as a keyboard labels it
+            : press.name == KeyName.backspace ? @tr("Backspace")
+            // Translators: the Delete key, as a keyboard labels it
+            : press.name == KeyName.delete ? @tr("Del")
+            // Translators: the Insert key, as a keyboard labels it
+            : press.name == KeyName.insert ? @tr("Ins")
+            // Translators: the Home key, as a keyboard labels it
+            : press.name == KeyName.home ? @tr("Home")
+            // Translators: the End key, as a keyboard labels it
+            : press.name == KeyName.end ? @tr("End")
+            // Translators: the Page Up key, as a keyboard labels it
+            : press.name == KeyName.page-up ? @tr("Page Up")
+            // Translators: the Page Down key, as a keyboard labels it
+            : press.name == KeyName.page-down ? @tr("Page Down")
+            : press.name == KeyName.up ? @tr("Up Arrow")
+            : press.name == KeyName.down ? @tr("Down Arrow")
+            : press.name == KeyName.left ? @tr("Left Arrow")
+            : press.name == KeyName.right ? @tr("Right Arrow")
+            // Translators: the key that opens a right-click menu
+            : @tr("Menu key");
+    }
+
+    // Each modifier with its `+`, in the order the platform writes them.
+    public pure function modifier-names(press: KeyPress) -> string {
+        if (root.draws-modifiers) {
+            return (press.meta ? root.control-key + "+" : "")
+                + (press.alt ? root.option-key + "+" : "")
+                + (press.shift ? root.shift-key + "+" : "")
+                + (press.control ? root.command-key + "+" : "");
+        }
+        return (press.meta ? root.logo-key + "+" : "")
+            + (press.control ? root.ctrl-key + "+" : "")
+            + (press.alt ? root.alt-key + "+" : "")
+            + (press.shift ? root.shift-key + "+" : "");
+    }
+
+    pure function press-name(press: KeyPress) -> string {
+        return root.modifier-names(press) + root.key-name(press);
+    }
+
+    // For a sentence and a screen reader. `KeyCaps` draws it.
+    public pure function shortcut-name(keys: ShortcutKeys) -> string {
+        if (!keys.is-pair) { return root.press-name(keys.first); }
+        return root.pair-name(root.press-name(keys.first), root.press-name(keys.second));
+    }
+
+    pure function pair-name(first: string, second: string) -> string {
+        // Translators: two keys pressed one after the other, as in "C then C"
+        return @tr("{0} then {1}", first, second);
+    }
+
+    public pure function delayed-note(press: KeyPress, action: ShortcutAction) -> string {
+        // Translators: {0} is a key, {1} the action it runs when pressed alone
+        return @tr("{0} also starts a longer shortcut, so on its own it runs \"{1}\" after a second.", root.press-name(press), root.action-name(action));
+    }
+
+    // What the edit in progress has to say, empty where its keys say it.
+    public pure function edit-note(edit: ShortcutEdit) -> string {
+        return edit.stage == ShortcutEditStage.refused
+            // Translators: {} is a key, as Enter or Tab
+            ? @tr("{} is kept for the window's own controls, so it can't be a shortcut.", root.shortcut-name(edit.keys))
+            : edit.stage == ShortcutEditStage.taken
+            // Translators: {0} is a shortcut, {1} the action that has it
+            ? @tr("{0} already runs \"{1}\".", root.shortcut-name(edit.keys), root.action-name(edit.owner))
+            : "";
+    }
+}

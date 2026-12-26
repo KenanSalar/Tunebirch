@@ -1,10 +1,10 @@
 # Plan: keyboard navigation and changeable shortcuts (#37)
 
-Status: Phase 1 is built and checked by hand on Linux. Each phase waits for its own go and is ticked
-here in its own change. The files and lines below hold at `bed086c8`, before Phase 1.
+Status: Phases 1 and 2 are built and checked by hand on Linux. Each phase waits for its own go and is
+ticked here in its own change. The files and lines below hold at `bed086c8`, before Phase 1.
 
 - [x] Phase 1: one table behind every shortcut
-- [ ] Phase 2: the Keyboard page
+- [x] Phase 2: the Keyboard page
 - [ ] Phase 3: showing the keys
 - [ ] Phase 4: Tab, the ring, and every single control
 - [ ] Phase 5: menus and dialogs
@@ -123,8 +123,10 @@ want another.
 | `…/shortcuts/{press,sequence}.rs` (new) | a press and one or two of them: comparing, reading and writing `Ctrl+Shift+N`, `C C` |
 | `…/shortcuts/keymap.rs` (new) | defaults with the user's changes over them; who owns a key; assign, move, reset |
 | `…/shortcuts/resolver.rs` (new) | the wait for a second press |
+| `…/shortcuts/recorder.rs` (new) | what a press means while a shortcut is recorded |
 | `tunebirch-app/src/{services,library}/settings/shortcuts.rs` (new) | the map from an action's name to its keys in `settings.json`, unknown names and unreadable entries kept |
-| `V/shortcuts/{mod,dispatch,page}.rs` (new) | Slint's event to a press, the enum mapping, the page's rows and edits |
+| `V/shortcuts/convert.rs` (new) | Slint's events, enums and structs to the core's types, and back |
+| `V/shortcuts/{mod,dispatch,page}.rs` (new) | who gets a press, running what it comes to, the page's rows, recording and edits |
 | `V/shortcuts/letter.rs` (new) | the letter a winit key counts as: another script's, and macOS's under Option. `winit_filter.rs` notes it for the press that follows |
 | `UI/globals/shortcuts.slint` (new) | the action enum, a key cap, the callbacks Rust answers |
 | `UI/globals/shortcut-actions.slint` (new) | `run(action)`: what each does and when it stands down |
@@ -229,11 +231,13 @@ included.
 3. A row per action: its shortcuts as caps with ×, a + to record, a reset shown only once changed.
    Settings search matches actions by asking Rust per group, Slint having no loop to do it with.
 4. The recorder: Esc cancels, a modifier alone is ignored, Tab and Enter are refused with a reason. The
-   first press shows at once and is kept if no second follows within the wait. `ShortcutScope` stands
-   down while it records, its capture running first (`window.rs:1427-1472`), or recording Alt+← would go
-   Back.
-5. Under the row: "N is Next track's" with Move and Cancel, or that a key now waits because it starts a
-   sequence. Reset takes an action's default keys back from whoever has them. Reset all asks first, in
+   first press shows at once and is kept if no second follows within the wait. `Shortcuts.capture`
+   hands Rust every press while it records, its capture running first (`window.rs:1427-1472`), or
+   recording Alt+← would go Back. A mouse press or a lost window focus ends it, keeping a key already
+   shown, and the press goes no further, the row changing height under the pointer.
+5. Under the row: "N already runs Next" with Move Here and Cancel, or that a key now waits because it
+   starts a sequence. A move changes both rows and saves both, so taking the key off again doesn't
+   hand it back. Reset takes an action's default keys back from whoever has them. Reset all asks first, in
    a dialog kind of its own.
 6. Docs: README's settings text, `ui-patterns.md`'s catalogue.
 

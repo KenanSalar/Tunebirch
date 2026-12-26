@@ -1,0 +1,30 @@
+import { Theme } from "../../theme.slint";
+import { ShortcutEdit, ShortcutEditStage } from "../../globals/shortcuts.slint";
+import { KeyCaps } from "../key-caps.slint";
+
+// The chip that stands in for a shortcut while its keys are awaited. It takes no focus, the presses
+// reaching Rust through `ShortcutScope`.
+export component KeyRecorder inherits Rectangle {
+    in property <ShortcutEdit> edit;
+
+    height: 28px;
+    border-radius: self.height / 2;
+    border-width: 1px;
+    border-color: Theme.accent;
+    background: Theme.accent.with-alpha(0.16);
+
+    HorizontalLayout {
+        padding-left: Theme.pad-md;
+        padding-right: Theme.pad-md;
+
+        if root.edit.stage == ShortcutEditStage.heard: KeyCaps {
+            keys: root.edit.keys;
+        }
+        if root.edit.stage != ShortcutEditStage.heard: Text {
+            text: @tr("Press the keys…");
+            color: Theme.text;
+            font-size: Theme.font-size-sm;
+            vertical-alignment: center;
+        }
+    }
+}

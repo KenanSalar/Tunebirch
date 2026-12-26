@@ -79,7 +79,8 @@ export component DialogOverlay inherits Rectangle {
         DialogGlobal.kind == DialogKind.bit-perfect-exclusive ? "graphic_eq" :
         DialogGlobal.kind == DialogKind.restart-titlebar
             || DialogGlobal.kind == DialogKind.restart-tray
-            || DialogGlobal.kind == DialogKind.restart-backdrop ? "restart_alt" :
+            || DialogGlobal.kind == DialogKind.restart-backdrop
+            || DialogGlobal.kind == DialogKind.reset-shortcuts ? "restart_alt" :
         "";
     // Only a kind whose body scrolls may be capped: nothing here clips, so a squeezed body paints
     // its remainder, buttons included, onto the backdrop. A kind joining this list owes a scroller.

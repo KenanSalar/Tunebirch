@@ -3,57 +3,46 @@
 use std::cell::{Cell, RefCell};
 use std::rc::Rc;
 
-use slint::language::{KeyEvent, KeyboardModifiers};
-use slint::platform::Key as SlintKey;
+use slint::language::KeyEvent;
 use slint::{ComponentHandle, Timer, TimerMode, Weak};
 
-use super::letter;
+use super::convert::{press_of, slint_action};
+use tunebirch_app::state::AppState;
 use tunebirch_core::shortcuts::action::ShortcutAction;
-use tunebirch_core::shortcuts::keymap::Keymap;
 use tunebirch_core::shortcuts::press::{Key, Modifiers, Press};
 use tunebirch_core::shortcuts::resolver::{Followed, Resolved, Resolver, SEQUENCE_WAIT};
-use tunebirch_ui::{AppWindow, ShortcutAction as SlintAction, ShortcutActions};
-
-/// Where Slint spells the arrow, function and navigation keys.
-const PRIVATE_KEYS: std::ops::RangeInclusive<char> = '\u{F700}'..='\u{F7FF}';
-
-const NAMED_KEYS: [(SlintKey, Key); 16] = [
-    (SlintKey::Space, Key::Space),
-    (SlintKey::Return, Key::Enter),
-    (SlintKey::Tab, Key::Tab),
-    (SlintKey::Escape, Key::Escape),
-    (SlintKey::Backspace, Key::Backspace),
-    (SlintKey::Delete, Key::Delete),
-    (SlintKey::Insert, Key::Insert),
-    (SlintKey::Home, Key::Home),
-    (SlintKey::End, Key::End),
-    (SlintKey::PageUp, Key::PageUp),
-    (SlintKey::PageDown, Key::PageDown),
-    (SlintKey::UpArrow, Key::Up),
-    (SlintKey::DownArrow, Key::Down),
-    (SlintKey::LeftArrow, Key::Left),
-    (SlintKey::RightArrow, Key::Right),
-    (SlintKey::Menu, Key::Menu),
-];
+use tunebirch_ui::{AppWindow, ShortcutActions};
 
 pub(super) struct Dispatcher {
     app: Weak<AppWindow>,
-    keymap: Keymap,
-    /// Borrowed for the lookup alone, never while an action runs.
+    /// For its keymap, locked for the lookup alone, never while an action runs.
+    state: AppState,
+    /// Borrowed as briefly.
     resolver: RefCell<Resolver>,
     wait: Timer,
-    /// Whether the last press that wasn't a repeat was used.
-    press_used: Cell<bool>,
+    last_press: Cell<LastPress>,
+}
+
+/// What the last press that wasn't a repeat came to, which its repeats go by.
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum LastPress {
+    /// Left to the focused item.
+    Unused,
+    /// It ran an action by itself, which its repeats may run again.
+    Ran,
+    /// It waits for a second press, was one, or was recorded. Its repeats are no presses of their
+    /// own, or holding the key just given to an action would start running it.
+    Taken,
 }
 
 impl Dispatcher {
-    pub(super) fn new(app: Weak<AppWindow>) -> Self {
+    pub(super) fn new(app: Weak<AppWindow>, state: AppState) -> Self {
         Self {
             app,
-            keymap: Keymap::default(),
+            state,
             resolver: RefCell::default(),
             wait: Timer::default(),
-            press_used: Cell::new(false),
+            last_press: Cell::new(LastPress::Unused),
         }
     }
 
@@ -61,19 +50,28 @@ impl Dispatcher {
     /// over a text field.
     pub(super) fn capture(self: &Rc<Self>, event: &KeyEvent) -> bool {
         let Some(press) = press_of(event) else { return false };
-        let waiting = self.resolver.borrow().is_waiting();
-        // While it waits, a repeat is the waiting key still held, which is no second press.
-        if waiting && event.repeat {
+        if event.repeat && self.last_press.get() == LastPress::Taken {
             return true;
         }
+        if !event.repeat {
+            self.last_press.set(LastPress::Unused);
+        }
+        let waiting = self.resolver.borrow().is_waiting();
         if waiting && press.key() == Key::Escape {
             self.stop_waiting();
+            self.take_press();
             return true;
         }
         if waiting && self.completes_a_pair(press) {
+            self.take_press();
             return true;
         }
         runs_over_a_field(press) && self.resolve(press, event.repeat)
+    }
+
+    /// Leaves the repeats of the press at hand nothing to run.
+    pub(super) fn take_press(&self) {
+        self.last_press.set(LastPress::Taken);
     }
 
     /// Answers a press the focused item left, less those [`Self::capture`] has answered already.
@@ -91,7 +89,7 @@ impl Dispatcher {
     /// whether it was the pair.
     fn completes_a_pair(&self, press: Press) -> bool {
         self.wait.stop();
-        let followed = self.resolver.borrow_mut().follow(&self.keymap, press);
+        let followed = self.resolver.borrow_mut().follow(&self.state.shortcuts.picked(), press);
         match followed {
             Followed::Completed(action) => {
                 self.run(action);
@@ -110,25 +108,35 @@ impl Dispatcher {
         if repeat {
             return self.resolve_held(press);
         }
-        let resolved = self.resolver.borrow_mut().press(&self.keymap, press);
-        let used = match resolved {
-            Resolved::Unbound => false,
-            Resolved::Run(action) => self.run(action),
+        let resolved = self.resolver.borrow_mut().press(&self.state.shortcuts.picked(), press);
+        let came_to = match resolved {
+            Resolved::Unbound => LastPress::Unused,
+            Resolved::Run(action) => {
+                if self.run(action) {
+                    LastPress::Ran
+                } else {
+                    LastPress::Unused
+                }
+            }
             Resolved::Waiting => {
                 self.start_waiting();
-                true
+                LastPress::Taken
             }
         };
-        self.press_used.set(used);
-        used
+        self.last_press.set(came_to);
+        came_to != LastPress::Unused
     }
 
     /// A held key whose action doesn't repeat is used wherever its press was, or the field that press
     /// ran over would take the rest.
     fn resolve_held(&self, press: Press) -> bool {
-        match self.keymap.action_for(press.into()) {
+        if self.last_press.get() != LastPress::Ran {
+            return false;
+        }
+        let action = self.state.shortcuts.picked().action_for(press.into());
+        match action {
             Some(action) if action.repeats() => self.run(action),
-            _ => self.press_used.get(),
+            _ => true,
         }
     }
 
@@ -136,9 +144,10 @@ impl Dispatcher {
         let dispatcher = Rc::downgrade(self);
         self.wait.start(TimerMode::SingleShot, SEQUENCE_WAIT, move || {
             let Some(dispatcher) = dispatcher.upgrade() else { return };
-            let alone = dispatcher.resolver.borrow_mut().expire(&dispatcher.keymap);
-            if let Some(action) = alone {
-                dispatcher.run(action);
+            let alone =
+                dispatcher.resolver.borrow_mut().expire(&dispatcher.state.shortcuts.picked());
+            if alone.is_some_and(|action| dispatcher.run(action)) {
+                dispatcher.last_press.set(LastPress::Ran);
             }
         });
     }
@@ -154,82 +163,4 @@ impl Dispatcher {
 /// types.
 fn runs_over_a_field(press: Press) -> bool {
     !cfg!(target_os = "macos") && press.modifiers().contains(Modifiers::ALT)
-}
-
-/// `None` for a modifier on its own and for a key no shortcut can name.
-fn press_of(event: &KeyEvent) -> Option<Press> {
-    let mut characters = event.text.chars();
-    let typed = characters.next().filter(|_| characters.next().is_none())?;
-    let key = named_key(typed).or_else(|| typed_key(typed, event.modifiers.alt))?;
-    Some(Press::new(key, held(event.modifiers)))
-}
-
-fn named_key(typed: char) -> Option<Key> {
-    let first_function_key = char::from(SlintKey::F1);
-    if (first_function_key..=char::from(SlintKey::F24)).contains(&typed) {
-        let number = u32::from(typed) - u32::from(first_function_key) + 1;
-        return u8::try_from(number).ok().map(Key::Function);
-    }
-    NAMED_KEYS.iter().find(|(slint_key, _)| char::from(*slint_key) == typed).map(|(_, key)| *key)
-}
-
-fn typed_key(typed: char, alt_held: bool) -> Option<Key> {
-    // Slint spells the modifiers as control characters.
-    let types_nothing = typed.is_control() || PRIVATE_KEYS.contains(&typed);
-    (!types_nothing).then(|| Key::Char(letter::counts_as(typed, alt_held)))
-}
-
-fn held(modifiers: KeyboardModifiers) -> Modifiers {
-    [
-        (modifiers.control, Modifiers::CONTROL),
-        (modifiers.alt, Modifiers::ALT),
-        (modifiers.shift, Modifiers::SHIFT),
-        (modifiers.meta, Modifiers::META),
-    ]
-    .into_iter()
-    .filter(|(is_held, _)| *is_held)
-    .fold(Modifiers::NONE, |all, (_, modifier)| all.with(modifier))
-}
-
-fn slint_action(action: ShortcutAction) -> SlintAction {
-    match action {
-        ShortcutAction::PlayPause => SlintAction::PlayPause,
-        ShortcutAction::Previous => SlintAction::Previous,
-        ShortcutAction::Next => SlintAction::Next,
-        ShortcutAction::SeekBack => SlintAction::SeekBack,
-        ShortcutAction::SeekForward => SlintAction::SeekForward,
-        ShortcutAction::SeekBackFar => SlintAction::SeekBackFar,
-        ShortcutAction::SeekForwardFar => SlintAction::SeekForwardFar,
-        ShortcutAction::SeekTo0 => SlintAction::SeekTo0,
-        ShortcutAction::SeekTo10 => SlintAction::SeekTo10,
-        ShortcutAction::SeekTo20 => SlintAction::SeekTo20,
-        ShortcutAction::SeekTo30 => SlintAction::SeekTo30,
-        ShortcutAction::SeekTo40 => SlintAction::SeekTo40,
-        ShortcutAction::SeekTo50 => SlintAction::SeekTo50,
-        ShortcutAction::SeekTo60 => SlintAction::SeekTo60,
-        ShortcutAction::SeekTo70 => SlintAction::SeekTo70,
-        ShortcutAction::SeekTo80 => SlintAction::SeekTo80,
-        ShortcutAction::SeekTo90 => SlintAction::SeekTo90,
-        ShortcutAction::VolumeUp => SlintAction::VolumeUp,
-        ShortcutAction::VolumeDown => SlintAction::VolumeDown,
-        ShortcutAction::VolumeUpFine => SlintAction::VolumeUpFine,
-        ShortcutAction::VolumeDownFine => SlintAction::VolumeDownFine,
-        ShortcutAction::Mute => SlintAction::Mute,
-        ShortcutAction::Favorite => SlintAction::Favorite,
-        ShortcutAction::Shuffle => SlintAction::Shuffle,
-        ShortcutAction::Repeat => SlintAction::Repeat,
-        ShortcutAction::Queue => SlintAction::Queue,
-        ShortcutAction::QueueSelectAll => SlintAction::QueueSelectAll,
-        ShortcutAction::QueueRemove => SlintAction::QueueRemove,
-        ShortcutAction::Undo => SlintAction::Undo,
-        ShortcutAction::NowPlaying => SlintAction::NowPlaying,
-        ShortcutAction::Back => SlintAction::Back,
-        ShortcutAction::Forward => SlintAction::Forward,
-        ShortcutAction::Search => SlintAction::Search,
-        ShortcutAction::Settings => SlintAction::Settings,
-        ShortcutAction::NewPlaylist => SlintAction::NewPlaylist,
-        ShortcutAction::Sidebar => SlintAction::Sidebar,
-        ShortcutAction::Maximize => SlintAction::Maximize,
-        ShortcutAction::ShortcutList => SlintAction::ShortcutList,
-    }
 }

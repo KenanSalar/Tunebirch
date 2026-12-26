@@ -11,6 +11,7 @@ import { LibrarySettings } from "library-settings.slint";
 import { Playlists } from "playlists.slint";
 import { Queue } from "queue.slint";
 import { WindowChrome } from "shell.slint";
+import { Shortcuts } from "shortcuts.slint";
 import { Settings } from "../settings.slint";
 import { Theme } from "../theme.slint";
 
@@ -47,6 +48,7 @@ export enum DialogKind {
     parametric-import,
     lyrics-finder,
     drop-lyrics-timing,
+    reset-shortcuts,
 }
 
 // Why a removal asks first where an undo would otherwise follow, each with its own message.
@@ -139,6 +141,8 @@ export global Dialog {
             Queue.clear-queue();
         } else if (root.kind == DialogKind.drop-lyrics-timing) {
             LyricsTiming.close();
+        } else if (root.kind == DialogKind.reset-shortcuts) {
+            Shortcuts.reset-all();
         } else if (root.kind == DialogKind.bit-perfect-exclusive) {
             // One Rust handler, which moves the chip too, rather than the chip's pick beside the
             // button's: the reset reads off the claim whether the device carries the volume, and

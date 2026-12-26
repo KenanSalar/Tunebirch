@@ -113,9 +113,13 @@ pub(super) fn install(app: &AppWindow, state: &AppState, targets: PressTargets) 
             _ => {}
         }
         if let WindowEvent::MouseInput { state: ElementState::Pressed, .. } = event {
+            // Goes no further, as a press outside an open popup doesn't: the row it recorded for can
+            // change height with it, moving another button under the pointer.
+            if stop_key_wait(&weak) {
+                return EventResult::PreventDefault;
+            }
             claim_queue_keys(&weak);
             disarm_drag(&weak, Pointer::Mouse);
-            stop_key_wait(&weak);
         }
         // Slint takes a first touch as a left press, so it disarms too, and stands the drags down
         // until a mouse presses again. The queue's claim stays a mouse press's: it reads the
@@ -237,11 +241,10 @@ fn disarm_drag(weak: &slint::Weak<AppWindow>, pointer: Pointer) {
     drag.invoke_disarm();
 }
 
-/// Drops the first key of a two-press shortcut once the user has turned to something else.
-fn stop_key_wait(weak: &slint::Weak<AppWindow>) {
-    if let Some(ui) = weak.upgrade() {
-        ui.global::<Shortcuts>().invoke_stop_waiting();
-    }
+/// Drops the first key of a two-press shortcut once the user has turned to something else, and ends
+/// the recording of one, answering whether there was a recording.
+fn stop_key_wait(weak: &slint::Weak<AppWindow>) -> bool {
+    weak.upgrade().is_some_and(|ui| ui.global::<Shortcuts>().invoke_stop_waiting())
 }
 
 /// A left press over a drag region: a window move, or the titlebar's double press.

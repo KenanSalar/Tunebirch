@@ -11,7 +11,8 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
-#: ui/app-window.slint ui/components/search-bar.slint ui/layout/sidebar.slint
+#: ui/app-window.slint ui/components/search-bar.slint
+#: ui/globals/shortcut-text.slint ui/layout/sidebar.slint
 #: ui/views/settings/settings-nav.slint
 msgid "Search"
 msgstr "Rechercher"
@@ -37,7 +38,7 @@ msgstr "Ma bibliothèque"
 msgid "Recently Played"
 msgstr "Écoutés récemment"
 
-#: ui/app-window.slint ui/layout/sidebar.slint
+#: ui/app-window.slint ui/globals/shortcut-text.slint ui/layout/sidebar.slint
 #: ui/views/settings/settings-nav.slint
 msgid "Settings"
 msgstr "Paramètres"
@@ -50,7 +51,7 @@ msgstr "Radio"
 
 #. Translators: on the copy that is the current track, playing or paused.
 #: ui/app-window.slint ui/components/dialog/duplicate-row.slint
-#: ui/layout/now-playing-bar.slint
+#: ui/globals/shortcut-text.slint ui/layout/now-playing-bar.slint
 msgid "Now Playing"
 msgstr "Lecture en cours"
 
@@ -60,7 +61,7 @@ msgid "Minimize"
 msgstr "Réduire"
 
 #: ui/components/caption-buttons.slint
-#: ui/components/macos-titlebar-cluster.slint
+#: ui/components/macos-titlebar-cluster.slint ui/globals/shortcut-text.slint
 msgid "Maximize"
 msgstr "Agrandir"
 
@@ -209,7 +210,8 @@ msgid "Add a description…"
 msgstr "Ajouter une description…"
 
 #: ui/components/dialog/dialog.slint
-#: ui/components/onboarding/onboarding-overlay.slint ui/views/browse-view.slint
+#: ui/components/onboarding/onboarding-overlay.slint
+#: ui/globals/shortcut-text.slint ui/views/browse-view.slint
 #: ui/views/my-library-view.slint ui/views/now-playing-view.slint
 #: ui/views/radio-view.slint
 msgid "Back"
@@ -239,7 +241,8 @@ msgstr "Continuer"
 #: ui/components/dialog/dialog.slint
 #: ui/components/dialog/remove-row-button.slint
 #: ui/components/dialog/tag-editor-body.slint
-#: ui/components/settings/folder-row.slint ui/globals/dialog.slint
+#: ui/components/settings/folder-row.slint
+#: ui/components/settings/shortcut-row.slint ui/globals/dialog.slint
 #: ui/views/radio/station-card.slint ui/views/search/recent-searches.slint
 #: ui/views/settings/library-section.slint
 msgid "Remove"
@@ -1306,7 +1309,7 @@ msgstr "Lecture"
 
 #: ui/components/grid/card-context-menu.slint
 #: ui/components/mini-player/mini-controls.slint
-#: ui/components/now-playing/overflow-menu.slint
+#: ui/components/now-playing/overflow-menu.slint ui/globals/shortcut-text.slint
 #: ui/layout/now-playing-bar.slint ui/views/favorites-view.slint
 #: ui/views/my-library/tab-pills.slint ui/views/recently-played-view.slint
 #: ui/views/settings/overflow-menu-section.slint
@@ -1485,12 +1488,12 @@ msgid "Show lyrics"
 msgstr "Afficher les paroles"
 
 #: ui/components/mini-player/mini-controls.slint ui/globals/player.slint
-#: ui/layout/now-playing-bar.slint
+#: ui/globals/shortcut-text.slint ui/layout/now-playing-bar.slint
 msgid "Previous"
 msgstr "Précédent"
 
 #: ui/components/mini-player/mini-controls.slint ui/globals/player.slint
-#: ui/layout/now-playing-bar.slint
+#: ui/globals/shortcut-text.slint ui/layout/now-playing-bar.slint
 msgid "Next"
 msgstr "Suivant"
 
@@ -1521,7 +1524,7 @@ msgid "Album Backdrop"
 msgstr "Arrière-plan de l'album"
 
 #: ui/components/mini-player/mini-controls.slint
-#: ui/components/now-playing/overflow-menu.slint
+#: ui/components/now-playing/overflow-menu.slint ui/globals/shortcut-text.slint
 #: ui/layout/now-playing-bar.slint
 #: ui/views/settings/overflow-menu-section.slint
 msgid "Favorite"
@@ -1715,13 +1718,13 @@ msgstr "Fin de piste"
 msgid "On"
 msgstr "Activé"
 
-#: ui/components/now-playing/overflow-menu.slint
+#: ui/components/now-playing/overflow-menu.slint ui/globals/shortcut-text.slint
 #: ui/views/settings/overflow-menu-section.slint
 msgid "Repeat"
 msgstr "Répéter"
 
 #: ui/components/now-playing/overflow-menu.slint
-#: ui/components/now-playing/queue-button.slint
+#: ui/components/now-playing/queue-button.slint ui/globals/shortcut-text.slint
 #: ui/views/queue-panel/queue-panel.slint
 #: ui/views/settings/overflow-menu-section.slint
 #: ui/views/settings/undo-section.slint
@@ -1766,11 +1769,13 @@ msgid "Set to now"
 msgstr "Caler sur maintenant"
 
 #: ui/components/now-playing/timing-editor/timing-editor.slint
-#: ui/components/settings/scan-progress.slint ui/globals/dialog-forms.slint
+#: ui/components/settings/scan-progress.slint
+#: ui/components/settings/shortcut-row.slint ui/globals/dialog-forms.slint
 #: ui/globals/dialog.slint ui/views/queue-panel/queue-panel.slint
 #: ui/views/radio/tab-pills.slint ui/views/settings/appearance-section.slint
 #: ui/views/settings/duplicates-section.slint
 #: ui/views/settings/headphones-section.slint
+#: ui/views/settings/keyboard-section.slint
 #: ui/views/settings/library-section.slint
 #: ui/views/settings/output-section.slint
 #: ui/views/settings/scrobbling-section.slint
@@ -1830,7 +1835,7 @@ msgstr "Visualiseur"
 
 #: ui/components/now-playing/volume-slider.slint
 #: ui/components/now-playing/volume-trigger.slint
-#: ui/views/settings/output-section.slint
+#: ui/globals/shortcut-text.slint ui/views/settings/output-section.slint
 msgid "Volume"
 msgstr "Volume"
 
@@ -2146,6 +2151,8 @@ msgstr "Personnalisé"
 
 #: ui/components/settings/equalizer-controls.slint
 #: ui/components/settings/parametric-bands.slint
+#: ui/components/settings/shortcut-row.slint
+#: ui/views/settings/keyboard-section.slint
 msgid "Reset"
 msgstr "Réinitialiser"
 
@@ -2175,6 +2182,11 @@ msgstr "Non connecté"
 #: ui/components/settings/heard-device-row.slint
 msgid "{} (not connected)"
 msgstr "{} (non connecté)"
+
+#: ui/components/settings/key-recorder.slint
+#: ui/views/settings/pages/keyboard-page.slint
+msgid "Press the keys…"
+msgstr "Appuyez sur les touches…"
 
 #: ui/components/settings/parametric-bands.slint
 msgid "High shelf"
@@ -2299,6 +2311,14 @@ msgstr "{} / {} fichiers · {}"
 #: ui/components/settings/scan-progress.slint
 msgid "{} / {} files"
 msgstr "{} / {} fichiers"
+
+#: ui/components/settings/shortcut-row.slint
+msgid "Add a Shortcut"
+msgstr "Ajouter un raccourci"
+
+#: ui/components/settings/shortcut-row.slint
+msgid "Move Here"
+msgstr "Déplacer ici"
 
 #: ui/components/settings/startup-controls.slint
 msgid "Start at Login"
@@ -2460,7 +2480,7 @@ msgid "Remove {} from Queue"
 msgstr "Retirer {} de la file d'attente"
 
 #: ui/components/track-list/track-context-menu.slint
-#: ui/views/queue-panel/queue-row.slint
+#: ui/globals/shortcut-text.slint ui/views/queue-panel/queue-row.slint
 msgid "Remove from Queue"
 msgstr "Retirer de la file d'attente"
 
@@ -2528,7 +2548,8 @@ msgstr "Impossible d'enregistrer la station."
 msgid "That doesn't look like a web address. It should start with https://"
 msgstr "Cela ne ressemble pas à une adresse web. Elle doit commencer par https://"
 
-#: ui/globals/dialog.slint ui/views/my-library/tab-pills.slint
+#: ui/globals/dialog.slint ui/globals/shortcut-text.slint
+#: ui/views/my-library/tab-pills.slint
 msgid "New Playlist"
 msgstr "Nouvelle liste"
 
@@ -2776,6 +2797,209 @@ msgstr "Précédent (maintenir pour le retour rapide)"
 msgid "Next (hold to fast-forward)"
 msgstr "Suivant (maintenir pour l'avance rapide)"
 
+#. Translators: the Ctrl key, as a keyboard labels it
+#: ui/globals/shortcut-text.slint
+msgid "Ctrl"
+msgstr "Ctrl"
+
+#. Translators: the Alt key, as a keyboard labels it
+#: ui/globals/shortcut-text.slint
+msgid "Alt"
+msgstr "Alt"
+
+#. Translators: the Shift key, as a keyboard labels it
+#: ui/globals/shortcut-text.slint
+msgid "Shift"
+msgstr "Maj"
+
+#. Translators: the Super (or Meta) key of a Linux keyboard
+#: ui/globals/shortcut-text.slint
+msgid "Super"
+msgstr "Super"
+
+#. Translators: the Windows key, short
+#: ui/globals/shortcut-text.slint
+msgid "Win"
+msgstr "Win"
+
+#. Translators: the ⌘ key of a Mac keyboard
+#: ui/globals/shortcut-text.slint
+msgid "Command"
+msgstr "Commande"
+
+#. Translators: the ⌥ key of a Mac keyboard
+#: ui/globals/shortcut-text.slint
+msgid "Option"
+msgstr "Option"
+
+#. Translators: the ⌃ key of a Mac keyboard
+#: ui/globals/shortcut-text.slint
+msgid "Control"
+msgstr "Contrôle"
+
+#: ui/globals/shortcut-text.slint ui/views/settings-view.slint
+#: ui/views/settings/pages/playback-page.slint
+#: ui/views/settings/playback-section.slint
+msgid "Playback"
+msgstr "Lecture"
+
+#: ui/globals/shortcut-text.slint
+msgid "Seeking"
+msgstr "Avance et retour"
+
+#. Translators: the area with the sidebar, for screen readers
+#: ui/globals/shortcut-text.slint ui/layout/sidebar.slint
+msgid "Navigation"
+msgstr "Navigation"
+
+#: ui/globals/shortcut-text.slint
+msgid "Play or pause"
+msgstr "Lecture ou pause"
+
+#: ui/globals/shortcut-text.slint
+msgid "Mute"
+msgstr "Couper le son"
+
+#: ui/globals/shortcut-text.slint
+msgid "Select all in the queue"
+msgstr "Tout sélectionner dans la file d'attente"
+
+#: ui/globals/shortcut-text.slint ui/globals/undo-text.slint
+#: ui/views/settings/undo-section.slint
+msgid "Undo"
+msgstr "Annuler"
+
+#: ui/globals/shortcut-text.slint
+msgid "Forward"
+msgstr "Suivant"
+
+#: ui/globals/shortcut-text.slint
+msgid "Collapse or expand the sidebar"
+msgstr "Replier ou déplier la barre latérale"
+
+#: ui/globals/shortcut-text.slint ui/views/settings/keyboard-section.slint
+msgid "Keyboard Shortcuts"
+msgstr "Raccourcis clavier"
+
+#. Translators: {} is a number of seconds
+#: ui/globals/shortcut-text.slint
+msgid "Seek back {} s"
+msgstr "Reculer de {} s"
+
+#. Translators: {} is a number of seconds
+#: ui/globals/shortcut-text.slint
+msgid "Seek forward {} s"
+msgstr "Avancer de {} s"
+
+#. Translators: {} is how far into the track, in percent
+#: ui/globals/shortcut-text.slint
+msgid "Seek to {}%"
+msgstr "Aller à {} %"
+
+#: ui/globals/shortcut-text.slint
+msgid "Volume up {}%"
+msgstr "Augmenter le volume de {} %"
+
+#: ui/globals/shortcut-text.slint
+msgid "Volume down {}%"
+msgstr "Baisser le volume de {} %"
+
+#. Translators: the space bar
+#: ui/globals/shortcut-text.slint
+msgid "Space"
+msgstr "Espace"
+
+#. Translators: the Enter key, as a keyboard labels it
+#: ui/globals/shortcut-text.slint
+msgid "Enter"
+msgstr "Entrée"
+
+#. Translators: the Tab key, as a keyboard labels it
+#: ui/globals/shortcut-text.slint
+msgid "Tab"
+msgstr "Tab"
+
+#. Translators: the Escape key, as a keyboard labels it
+#: ui/globals/shortcut-text.slint
+msgid "Esc"
+msgstr "Échap"
+
+#. Translators: the Backspace key, as a keyboard labels it
+#: ui/globals/shortcut-text.slint
+msgid "Backspace"
+msgstr "Retour arrière"
+
+#. Translators: the Delete key, as a keyboard labels it
+#: ui/globals/shortcut-text.slint
+msgid "Del"
+msgstr "Suppr"
+
+#. Translators: the Insert key, as a keyboard labels it
+#: ui/globals/shortcut-text.slint
+msgid "Ins"
+msgstr "Inser"
+
+#. Translators: the Home key, as a keyboard labels it
+#: ui/globals/shortcut-text.slint
+msgid "Home"
+msgstr "Début"
+
+#. Translators: the End key, as a keyboard labels it
+#: ui/globals/shortcut-text.slint
+msgid "End"
+msgstr "Fin"
+
+#. Translators: the Page Up key, as a keyboard labels it
+#: ui/globals/shortcut-text.slint
+msgid "Page Up"
+msgstr "Page préc."
+
+#. Translators: the Page Down key, as a keyboard labels it
+#: ui/globals/shortcut-text.slint
+msgid "Page Down"
+msgstr "Page suiv."
+
+#: ui/globals/shortcut-text.slint
+msgid "Up Arrow"
+msgstr "Flèche haut"
+
+#: ui/globals/shortcut-text.slint
+msgid "Down Arrow"
+msgstr "Flèche bas"
+
+#: ui/globals/shortcut-text.slint
+msgid "Left Arrow"
+msgstr "Flèche gauche"
+
+#: ui/globals/shortcut-text.slint
+msgid "Right Arrow"
+msgstr "Flèche droite"
+
+#. Translators: the key that opens a right-click menu
+#: ui/globals/shortcut-text.slint
+msgid "Menu key"
+msgstr "Touche Menu"
+
+#. Translators: two keys pressed one after the other, as in "C then C"
+#: ui/globals/shortcut-text.slint
+msgid "{0} then {1}"
+msgstr "{0} puis {1}"
+
+#. Translators: {0} is a key, {1} the action it runs when pressed alone
+#: ui/globals/shortcut-text.slint
+msgid "{0} also starts a longer shortcut, so on its own it runs \"{1}\" after a second."
+msgstr "{0} commence aussi un raccourci plus long : seule, cette touche lance « {1} » après une seconde."
+
+#. Translators: {} is a key, as Enter or Tab
+#: ui/globals/shortcut-text.slint
+msgid "{} is kept for the window's own controls, so it can't be a shortcut."
+msgstr "{} est réservée aux commandes de la fenêtre et ne peut pas être un raccourci."
+
+#. Translators: {0} is a shortcut, {1} the action that has it
+#: ui/globals/shortcut-text.slint
+msgid "{0} already runs \"{1}\"."
+msgstr "{0} lance déjà « {1} »."
+
 #: ui/globals/signal-path.slint
 msgid "Nothing is playing"
 msgstr "Aucune lecture en cours"
@@ -2837,10 +3061,6 @@ msgstr "{0}, {1}"
 #: ui/globals/track-speech.slint
 msgid "Playing"
 msgstr "En cours de lecture"
-
-#: ui/globals/undo-text.slint ui/views/settings/undo-section.slint
-msgid "Undo"
-msgstr "Annuler"
 
 #: ui/globals/undo-text.slint
 msgid "Equalizer reset"
@@ -2934,11 +3154,6 @@ msgstr "Trop d'éléments pour annuler"
 #: ui/globals/undo-text.slint
 msgid "Couldn't undo"
 msgstr "Impossible d'annuler"
-
-#. Translators: the area with the sidebar, for screen readers
-#: ui/layout/sidebar.slint
-msgid "Navigation"
-msgstr "Navigation"
 
 #: ui/layout/sidebar.slint
 msgid "Collapse"
@@ -3679,11 +3894,6 @@ msgstr "Bibliothèque"
 msgid "Output"
 msgstr "Sortie"
 
-#: ui/views/settings-view.slint ui/views/settings/pages/playback-page.slint
-#: ui/views/settings/playback-section.slint
-msgid "Playback"
-msgstr "Lecture"
-
 #: ui/views/settings-view.slint ui/views/settings/pages/window-page.slint
 #: ui/views/settings/window-chrome-section.slint
 msgid "Window"
@@ -3707,6 +3917,10 @@ msgstr "À propos"
 #: ui/views/settings/pages/accessibility-page.slint
 msgid "Accessibility"
 msgstr "Accessibilité"
+
+#: ui/views/settings-view.slint ui/views/settings/pages/keyboard-page.slint
+msgid "Keyboard"
+msgstr "Clavier"
 
 #: ui/views/settings-view.slint
 msgid "Search settings…"
@@ -3968,6 +4182,26 @@ msgstr "Trouvez votre casque"
 #: ui/views/settings/headphones-section.slint
 msgid "AutoEq's corrections, one measurement for each model."
 msgstr "Les corrections d'AutoEq, une mesure par modèle."
+
+#: ui/views/settings/keyboard-section.slint
+msgid "Change a shortcut"
+msgstr "Modifier un raccourci"
+
+#: ui/views/settings/keyboard-section.slint
+msgid "Click + beside an action, then press a key, a combination, or two keys in a row. Esc cancels."
+msgstr "Cliquez sur + à côté d'une action, puis appuyez sur une touche, une combinaison ou deux touches à la suite. Échap annule."
+
+#: ui/views/settings/keyboard-section.slint
+msgid "Reset All"
+msgstr "Tout réinitialiser"
+
+#: ui/views/settings/keyboard-section.slint
+msgid "Reset all shortcuts?"
+msgstr "Réinitialiser tous les raccourcis ?"
+
+#: ui/views/settings/keyboard-section.slint
+msgid "Every action goes back to the keys it came with, and the ones you added are removed."
+msgstr "Chaque action retrouve ses touches d'origine, et celles que vous avez ajoutées sont supprimées."
 
 #: ui/views/settings/library-section.slint
 msgid "Manage Folders"

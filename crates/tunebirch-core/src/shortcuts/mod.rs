@@ -5,5 +5,6 @@
 pub mod action;
 pub mod keymap;
 pub mod press;
+pub mod recorder;
 pub mod resolver;
 pub mod sequence;

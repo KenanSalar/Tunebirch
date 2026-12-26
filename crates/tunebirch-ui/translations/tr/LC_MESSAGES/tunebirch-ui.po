@@ -11,7 +11,8 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
-#: ui/app-window.slint ui/components/search-bar.slint ui/layout/sidebar.slint
+#: ui/app-window.slint ui/components/search-bar.slint
+#: ui/globals/shortcut-text.slint ui/layout/sidebar.slint
 #: ui/views/settings/settings-nav.slint
 msgid "Search"
 msgstr "Ara"
@@ -37,7 +38,7 @@ msgstr "Kitaplığım"
 msgid "Recently Played"
 msgstr "Son Çalınanlar"
 
-#: ui/app-window.slint ui/layout/sidebar.slint
+#: ui/app-window.slint ui/globals/shortcut-text.slint ui/layout/sidebar.slint
 #: ui/views/settings/settings-nav.slint
 msgid "Settings"
 msgstr "Ayarlar"
@@ -50,7 +51,7 @@ msgstr "Radyo"
 
 #. Translators: on the copy that is the current track, playing or paused.
 #: ui/app-window.slint ui/components/dialog/duplicate-row.slint
-#: ui/layout/now-playing-bar.slint
+#: ui/globals/shortcut-text.slint ui/layout/now-playing-bar.slint
 msgid "Now Playing"
 msgstr "Şimdi Çalıyor"
 
@@ -60,7 +61,7 @@ msgid "Minimize"
 msgstr "Simge Durumuna Küçült"
 
 #: ui/components/caption-buttons.slint
-#: ui/components/macos-titlebar-cluster.slint
+#: ui/components/macos-titlebar-cluster.slint ui/globals/shortcut-text.slint
 msgid "Maximize"
 msgstr "Ekranı Kapla"
 
@@ -211,7 +212,8 @@ msgid "Add a description…"
 msgstr "Açıklama ekle…"
 
 #: ui/components/dialog/dialog.slint
-#: ui/components/onboarding/onboarding-overlay.slint ui/views/browse-view.slint
+#: ui/components/onboarding/onboarding-overlay.slint
+#: ui/globals/shortcut-text.slint ui/views/browse-view.slint
 #: ui/views/my-library-view.slint ui/views/now-playing-view.slint
 #: ui/views/radio-view.slint
 msgid "Back"
@@ -241,7 +243,8 @@ msgstr "Devam"
 #: ui/components/dialog/dialog.slint
 #: ui/components/dialog/remove-row-button.slint
 #: ui/components/dialog/tag-editor-body.slint
-#: ui/components/settings/folder-row.slint ui/globals/dialog.slint
+#: ui/components/settings/folder-row.slint
+#: ui/components/settings/shortcut-row.slint ui/globals/dialog.slint
 #: ui/views/radio/station-card.slint ui/views/search/recent-searches.slint
 #: ui/views/settings/library-section.slint
 msgid "Remove"
@@ -1312,7 +1315,7 @@ msgstr "Çal"
 
 #: ui/components/grid/card-context-menu.slint
 #: ui/components/mini-player/mini-controls.slint
-#: ui/components/now-playing/overflow-menu.slint
+#: ui/components/now-playing/overflow-menu.slint ui/globals/shortcut-text.slint
 #: ui/layout/now-playing-bar.slint ui/views/favorites-view.slint
 #: ui/views/my-library/tab-pills.slint ui/views/recently-played-view.slint
 #: ui/views/settings/overflow-menu-section.slint
@@ -1491,12 +1494,12 @@ msgid "Show lyrics"
 msgstr "Şarkı sözlerini göster"
 
 #: ui/components/mini-player/mini-controls.slint ui/globals/player.slint
-#: ui/layout/now-playing-bar.slint
+#: ui/globals/shortcut-text.slint ui/layout/now-playing-bar.slint
 msgid "Previous"
 msgstr "Önceki"
 
 #: ui/components/mini-player/mini-controls.slint ui/globals/player.slint
-#: ui/layout/now-playing-bar.slint
+#: ui/globals/shortcut-text.slint ui/layout/now-playing-bar.slint
 msgid "Next"
 msgstr "Sonraki"
 
@@ -1527,7 +1530,7 @@ msgid "Album Backdrop"
 msgstr "Albüm arka planı"
 
 #: ui/components/mini-player/mini-controls.slint
-#: ui/components/now-playing/overflow-menu.slint
+#: ui/components/now-playing/overflow-menu.slint ui/globals/shortcut-text.slint
 #: ui/layout/now-playing-bar.slint
 #: ui/views/settings/overflow-menu-section.slint
 msgid "Favorite"
@@ -1721,13 +1724,13 @@ msgstr "Parça sonu"
 msgid "On"
 msgstr "Açık"
 
-#: ui/components/now-playing/overflow-menu.slint
+#: ui/components/now-playing/overflow-menu.slint ui/globals/shortcut-text.slint
 #: ui/views/settings/overflow-menu-section.slint
 msgid "Repeat"
 msgstr "Tekrarla"
 
 #: ui/components/now-playing/overflow-menu.slint
-#: ui/components/now-playing/queue-button.slint
+#: ui/components/now-playing/queue-button.slint ui/globals/shortcut-text.slint
 #: ui/views/queue-panel/queue-panel.slint
 #: ui/views/settings/overflow-menu-section.slint
 #: ui/views/settings/undo-section.slint
@@ -1772,11 +1775,13 @@ msgid "Set to now"
 msgstr "Şimdiye ayarla"
 
 #: ui/components/now-playing/timing-editor/timing-editor.slint
-#: ui/components/settings/scan-progress.slint ui/globals/dialog-forms.slint
+#: ui/components/settings/scan-progress.slint
+#: ui/components/settings/shortcut-row.slint ui/globals/dialog-forms.slint
 #: ui/globals/dialog.slint ui/views/queue-panel/queue-panel.slint
 #: ui/views/radio/tab-pills.slint ui/views/settings/appearance-section.slint
 #: ui/views/settings/duplicates-section.slint
 #: ui/views/settings/headphones-section.slint
+#: ui/views/settings/keyboard-section.slint
 #: ui/views/settings/library-section.slint
 #: ui/views/settings/output-section.slint
 #: ui/views/settings/scrobbling-section.slint
@@ -1836,7 +1841,7 @@ msgstr "Görselleştirici"
 
 #: ui/components/now-playing/volume-slider.slint
 #: ui/components/now-playing/volume-trigger.slint
-#: ui/views/settings/output-section.slint
+#: ui/globals/shortcut-text.slint ui/views/settings/output-section.slint
 msgid "Volume"
 msgstr "Ses Düzeyi"
 
@@ -2153,6 +2158,8 @@ msgstr "Özel"
 
 #: ui/components/settings/equalizer-controls.slint
 #: ui/components/settings/parametric-bands.slint
+#: ui/components/settings/shortcut-row.slint
+#: ui/views/settings/keyboard-section.slint
 msgid "Reset"
 msgstr "Sıfırla"
 
@@ -2182,6 +2189,11 @@ msgstr "Bağlı değil"
 #: ui/components/settings/heard-device-row.slint
 msgid "{} (not connected)"
 msgstr "{} (bağlı değil)"
+
+#: ui/components/settings/key-recorder.slint
+#: ui/views/settings/pages/keyboard-page.slint
+msgid "Press the keys…"
+msgstr "Tuşlara bas…"
 
 #: ui/components/settings/parametric-bands.slint
 msgid "High shelf"
@@ -2307,6 +2319,14 @@ msgstr "{} / {} dosya · {}"
 #: ui/components/settings/scan-progress.slint
 msgid "{} / {} files"
 msgstr "{} / {} dosya"
+
+#: ui/components/settings/shortcut-row.slint
+msgid "Add a Shortcut"
+msgstr "Kısayol Ekle"
+
+#: ui/components/settings/shortcut-row.slint
+msgid "Move Here"
+msgstr "Buraya Taşı"
 
 #: ui/components/settings/startup-controls.slint
 msgid "Start at Login"
@@ -2469,7 +2489,7 @@ msgid "Remove {} from Queue"
 msgstr "{} Sıradan Çıkar"
 
 #: ui/components/track-list/track-context-menu.slint
-#: ui/views/queue-panel/queue-row.slint
+#: ui/globals/shortcut-text.slint ui/views/queue-panel/queue-row.slint
 msgid "Remove from Queue"
 msgstr "Sıradan çıkar"
 
@@ -2538,7 +2558,8 @@ msgstr "İstasyon kaydedilemedi."
 msgid "That doesn't look like a web address. It should start with https://"
 msgstr "Bu bir web adresine benzemiyor. https:// ile başlamalı."
 
-#: ui/globals/dialog.slint ui/views/my-library/tab-pills.slint
+#: ui/globals/dialog.slint ui/globals/shortcut-text.slint
+#: ui/views/my-library/tab-pills.slint
 msgid "New Playlist"
 msgstr "Yeni Çalma Listesi"
 
@@ -2788,6 +2809,209 @@ msgstr "Önceki (geri sarmak için basılı tut)"
 msgid "Next (hold to fast-forward)"
 msgstr "Sonraki (ileri sarmak için basılı tut)"
 
+#. Translators: the Ctrl key, as a keyboard labels it
+#: ui/globals/shortcut-text.slint
+msgid "Ctrl"
+msgstr "Ctrl"
+
+#. Translators: the Alt key, as a keyboard labels it
+#: ui/globals/shortcut-text.slint
+msgid "Alt"
+msgstr "Alt"
+
+#. Translators: the Shift key, as a keyboard labels it
+#: ui/globals/shortcut-text.slint
+msgid "Shift"
+msgstr "Shift"
+
+#. Translators: the Super (or Meta) key of a Linux keyboard
+#: ui/globals/shortcut-text.slint
+msgid "Super"
+msgstr "Super"
+
+#. Translators: the Windows key, short
+#: ui/globals/shortcut-text.slint
+msgid "Win"
+msgstr "Win"
+
+#. Translators: the ⌘ key of a Mac keyboard
+#: ui/globals/shortcut-text.slint
+msgid "Command"
+msgstr "Komut"
+
+#. Translators: the ⌥ key of a Mac keyboard
+#: ui/globals/shortcut-text.slint
+msgid "Option"
+msgstr "Option"
+
+#. Translators: the ⌃ key of a Mac keyboard
+#: ui/globals/shortcut-text.slint
+msgid "Control"
+msgstr "Kontrol"
+
+#: ui/globals/shortcut-text.slint ui/views/settings-view.slint
+#: ui/views/settings/pages/playback-page.slint
+#: ui/views/settings/playback-section.slint
+msgid "Playback"
+msgstr "Oynatma"
+
+#: ui/globals/shortcut-text.slint
+msgid "Seeking"
+msgstr "İleri ve geri sarma"
+
+#. Translators: the area with the sidebar, for screen readers
+#: ui/globals/shortcut-text.slint ui/layout/sidebar.slint
+msgid "Navigation"
+msgstr "Gezinme"
+
+#: ui/globals/shortcut-text.slint
+msgid "Play or pause"
+msgstr "Çal veya duraklat"
+
+#: ui/globals/shortcut-text.slint
+msgid "Mute"
+msgstr "Sesi kapat"
+
+#: ui/globals/shortcut-text.slint
+msgid "Select all in the queue"
+msgstr "Sıradakilerin tümünü seç"
+
+#: ui/globals/shortcut-text.slint ui/globals/undo-text.slint
+#: ui/views/settings/undo-section.slint
+msgid "Undo"
+msgstr "Geri al"
+
+#: ui/globals/shortcut-text.slint
+msgid "Forward"
+msgstr "İleri"
+
+#: ui/globals/shortcut-text.slint
+msgid "Collapse or expand the sidebar"
+msgstr "Kenar çubuğunu daralt veya genişlet"
+
+#: ui/globals/shortcut-text.slint ui/views/settings/keyboard-section.slint
+msgid "Keyboard Shortcuts"
+msgstr "Klavye Kısayolları"
+
+#. Translators: {} is a number of seconds
+#: ui/globals/shortcut-text.slint
+msgid "Seek back {} s"
+msgstr "{} sn geri sar"
+
+#. Translators: {} is a number of seconds
+#: ui/globals/shortcut-text.slint
+msgid "Seek forward {} s"
+msgstr "{} sn ileri sar"
+
+#. Translators: {} is how far into the track, in percent
+#: ui/globals/shortcut-text.slint
+msgid "Seek to {}%"
+msgstr "%{} konumuna git"
+
+#: ui/globals/shortcut-text.slint
+msgid "Volume up {}%"
+msgstr "Sesi %{} artır"
+
+#: ui/globals/shortcut-text.slint
+msgid "Volume down {}%"
+msgstr "Sesi %{} azalt"
+
+#. Translators: the space bar
+#: ui/globals/shortcut-text.slint
+msgid "Space"
+msgstr "Boşluk"
+
+#. Translators: the Enter key, as a keyboard labels it
+#: ui/globals/shortcut-text.slint
+msgid "Enter"
+msgstr "Enter"
+
+#. Translators: the Tab key, as a keyboard labels it
+#: ui/globals/shortcut-text.slint
+msgid "Tab"
+msgstr "Tab"
+
+#. Translators: the Escape key, as a keyboard labels it
+#: ui/globals/shortcut-text.slint
+msgid "Esc"
+msgstr "Esc"
+
+#. Translators: the Backspace key, as a keyboard labels it
+#: ui/globals/shortcut-text.slint
+msgid "Backspace"
+msgstr "Backspace"
+
+#. Translators: the Delete key, as a keyboard labels it
+#: ui/globals/shortcut-text.slint
+msgid "Del"
+msgstr "Del"
+
+#. Translators: the Insert key, as a keyboard labels it
+#: ui/globals/shortcut-text.slint
+msgid "Ins"
+msgstr "Ins"
+
+#. Translators: the Home key, as a keyboard labels it
+#: ui/globals/shortcut-text.slint
+msgid "Home"
+msgstr "Home"
+
+#. Translators: the End key, as a keyboard labels it
+#: ui/globals/shortcut-text.slint
+msgid "End"
+msgstr "End"
+
+#. Translators: the Page Up key, as a keyboard labels it
+#: ui/globals/shortcut-text.slint
+msgid "Page Up"
+msgstr "Page Up"
+
+#. Translators: the Page Down key, as a keyboard labels it
+#: ui/globals/shortcut-text.slint
+msgid "Page Down"
+msgstr "Page Down"
+
+#: ui/globals/shortcut-text.slint
+msgid "Up Arrow"
+msgstr "Yukarı Ok"
+
+#: ui/globals/shortcut-text.slint
+msgid "Down Arrow"
+msgstr "Aşağı Ok"
+
+#: ui/globals/shortcut-text.slint
+msgid "Left Arrow"
+msgstr "Sol Ok"
+
+#: ui/globals/shortcut-text.slint
+msgid "Right Arrow"
+msgstr "Sağ Ok"
+
+#. Translators: the key that opens a right-click menu
+#: ui/globals/shortcut-text.slint
+msgid "Menu key"
+msgstr "Menü tuşu"
+
+#. Translators: two keys pressed one after the other, as in "C then C"
+#: ui/globals/shortcut-text.slint
+msgid "{0} then {1}"
+msgstr "{0}, ardından {1}"
+
+#. Translators: {0} is a key, {1} the action it runs when pressed alone
+#: ui/globals/shortcut-text.slint
+msgid "{0} also starts a longer shortcut, so on its own it runs \"{1}\" after a second."
+msgstr "{0} daha uzun bir kısayolu da başlatıyor, bu yüzden tek başına “{1}” işlemini bir saniye sonra yapar."
+
+#. Translators: {} is a key, as Enter or Tab
+#: ui/globals/shortcut-text.slint
+msgid "{} is kept for the window's own controls, so it can't be a shortcut."
+msgstr "{} pencerenin kendi denetimlerine ayrılmıştır, bu yüzden kısayol olamaz."
+
+#. Translators: {0} is a shortcut, {1} the action that has it
+#: ui/globals/shortcut-text.slint
+msgid "{0} already runs \"{1}\"."
+msgstr "{0} zaten “{1}” işlemini yapıyor."
+
 #: ui/globals/signal-path.slint
 msgid "Nothing is playing"
 msgstr "Hiçbir şey çalmıyor"
@@ -2849,10 +3073,6 @@ msgstr "{0}, {1}"
 #: ui/globals/track-speech.slint
 msgid "Playing"
 msgstr "Çalıyor"
-
-#: ui/globals/undo-text.slint ui/views/settings/undo-section.slint
-msgid "Undo"
-msgstr "Geri al"
 
 #: ui/globals/undo-text.slint
 msgid "Equalizer reset"
@@ -2946,11 +3166,6 @@ msgstr "Geri alınamayacak kadar çok"
 #: ui/globals/undo-text.slint
 msgid "Couldn't undo"
 msgstr "Geri alınamadı"
-
-#. Translators: the area with the sidebar, for screen readers
-#: ui/layout/sidebar.slint
-msgid "Navigation"
-msgstr "Gezinme"
 
 #: ui/layout/sidebar.slint
 msgid "Collapse"
@@ -3693,11 +3908,6 @@ msgstr "Kitaplık"
 msgid "Output"
 msgstr "Çıkış"
 
-#: ui/views/settings-view.slint ui/views/settings/pages/playback-page.slint
-#: ui/views/settings/playback-section.slint
-msgid "Playback"
-msgstr "Oynatma"
-
 #: ui/views/settings-view.slint ui/views/settings/pages/window-page.slint
 #: ui/views/settings/window-chrome-section.slint
 msgid "Window"
@@ -3721,6 +3931,10 @@ msgstr "Hakkında"
 #: ui/views/settings/pages/accessibility-page.slint
 msgid "Accessibility"
 msgstr "Erişilebilirlik"
+
+#: ui/views/settings-view.slint ui/views/settings/pages/keyboard-page.slint
+msgid "Keyboard"
+msgstr "Klavye"
 
 #: ui/views/settings-view.slint
 msgid "Search settings…"
@@ -3982,6 +4196,26 @@ msgstr "Kulaklığını Bul"
 #: ui/views/settings/headphones-section.slint
 msgid "AutoEq's corrections, one measurement for each model."
 msgstr "AutoEq'in düzeltmeleri, her model için bir ölçüm."
+
+#: ui/views/settings/keyboard-section.slint
+msgid "Change a shortcut"
+msgstr "Kısayolu değiştir"
+
+#: ui/views/settings/keyboard-section.slint
+msgid "Click + beside an action, then press a key, a combination, or two keys in a row. Esc cancels."
+msgstr "Bir işlemin yanındaki + düğmesine tıkla, sonra bir tuşa, bir bileşime veya art arda iki tuşa bas. Esc iptal eder."
+
+#: ui/views/settings/keyboard-section.slint
+msgid "Reset All"
+msgstr "Tümünü Sıfırla"
+
+#: ui/views/settings/keyboard-section.slint
+msgid "Reset all shortcuts?"
+msgstr "Tüm kısayollar sıfırlansın mı?"
+
+#: ui/views/settings/keyboard-section.slint
+msgid "Every action goes back to the keys it came with, and the ones you added are removed."
+msgstr "Her işlem ilk tuşlarına döner ve eklediğin tuşlar kaldırılır."
 
 #: ui/views/settings/library-section.slint
 msgid "Manage Folders"

@@ -3,7 +3,18 @@
 use super::press::{Key, Modifiers, Press};
 use super::sequence::Sequence;
 
+/// What the actions are listed under.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum ShortcutGroup {
+    Playback,
+    Seeking,
+    Volume,
+    Queue,
+    Navigation,
+}
+
+/// In the order a group lists them.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
 pub enum ShortcutAction {
     PlayPause,
     Previous,
@@ -86,6 +97,95 @@ impl ShortcutAction {
         Self::Maximize,
         Self::ShortcutList,
     ];
+
+    pub fn group(self) -> ShortcutGroup {
+        match self {
+            Self::PlayPause
+            | Self::Previous
+            | Self::Next
+            | Self::Favorite
+            | Self::Shuffle
+            | Self::Repeat => ShortcutGroup::Playback,
+            Self::SeekBack
+            | Self::SeekForward
+            | Self::SeekBackFar
+            | Self::SeekForwardFar
+            | Self::SeekTo0
+            | Self::SeekTo10
+            | Self::SeekTo20
+            | Self::SeekTo30
+            | Self::SeekTo40
+            | Self::SeekTo50
+            | Self::SeekTo60
+            | Self::SeekTo70
+            | Self::SeekTo80
+            | Self::SeekTo90 => ShortcutGroup::Seeking,
+            Self::VolumeUp
+            | Self::VolumeDown
+            | Self::VolumeUpFine
+            | Self::VolumeDownFine
+            | Self::Mute => ShortcutGroup::Volume,
+            Self::Queue | Self::QueueSelectAll | Self::QueueRemove => ShortcutGroup::Queue,
+            Self::Undo
+            | Self::NowPlaying
+            | Self::Back
+            | Self::Forward
+            | Self::Search
+            | Self::Settings
+            | Self::NewPlaylist
+            | Self::Sidebar
+            | Self::Maximize
+            | Self::ShortcutList => ShortcutGroup::Navigation,
+        }
+    }
+
+    /// What `settings.json` keeps the action's keys under.
+    pub fn key(self) -> &'static str {
+        match self {
+            Self::PlayPause => "play_pause",
+            Self::Previous => "previous",
+            Self::Next => "next",
+            Self::SeekBack => "seek_back",
+            Self::SeekForward => "seek_forward",
+            Self::SeekBackFar => "seek_back_far",
+            Self::SeekForwardFar => "seek_forward_far",
+            Self::SeekTo0 => "seek_to_0",
+            Self::SeekTo10 => "seek_to_10",
+            Self::SeekTo20 => "seek_to_20",
+            Self::SeekTo30 => "seek_to_30",
+            Self::SeekTo40 => "seek_to_40",
+            Self::SeekTo50 => "seek_to_50",
+            Self::SeekTo60 => "seek_to_60",
+            Self::SeekTo70 => "seek_to_70",
+            Self::SeekTo80 => "seek_to_80",
+            Self::SeekTo90 => "seek_to_90",
+            Self::VolumeUp => "volume_up",
+            Self::VolumeDown => "volume_down",
+            Self::VolumeUpFine => "volume_up_fine",
+            Self::VolumeDownFine => "volume_down_fine",
+            Self::Mute => "mute",
+            Self::Favorite => "favorite",
+            Self::Shuffle => "shuffle",
+            Self::Repeat => "repeat",
+            Self::Queue => "queue",
+            Self::QueueSelectAll => "queue_select_all",
+            Self::QueueRemove => "queue_remove",
+            Self::Undo => "undo",
+            Self::NowPlaying => "now_playing",
+            Self::Back => "back",
+            Self::Forward => "forward",
+            Self::Search => "search",
+            Self::Settings => "settings",
+            Self::NewPlaylist => "new_playlist",
+            Self::Sidebar => "sidebar",
+            Self::Maximize => "maximize",
+            Self::ShortcutList => "shortcut_list",
+        }
+    }
+
+    pub fn from_key(key: &str) -> Option<Self> {
+        Self::ALL.into_iter().find(|action| action.key() == key)
+    }
 
     /// Whether holding its key keeps it going. The rest are switches and one-way trips, which a held
     /// key would flip back and forth or run again on whatever the first run opened.

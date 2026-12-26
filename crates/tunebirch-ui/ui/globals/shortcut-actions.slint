@@ -10,8 +10,8 @@ import { ShortcutAction } from "shortcuts.slint";
 
 // What each shortcut does, and where it stands down. Rust picks the action and calls `run`.
 export global ShortcutActions {
-    property <int> seek-step-ms: 5000;
-    property <int> seek-leap-ms: 30000;
+    out property <int> seek-step-ms: 5000;
+    out property <int> seek-leap-ms: 30000;
 
     // Undo and Select all are a focused field's own, though it lets both through on a layout without
     // Latin letters, Slint matching the letter typed. `ShortcutScope` writes it ahead of each press.

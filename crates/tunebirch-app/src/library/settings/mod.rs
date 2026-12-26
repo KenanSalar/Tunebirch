@@ -21,6 +21,7 @@ pub mod radio;
 pub mod ratings;
 pub mod replaygain;
 pub mod scrobble;
+pub mod shortcuts;
 pub mod support;
 pub mod undo;
 pub mod updates;
@@ -69,6 +70,7 @@ pub use scrobble::{
     set_scrobble_lastfm_enabled, set_scrobble_lastfm_love_enabled,
     set_scrobble_listenbrainz_enabled, set_scrobble_listenbrainz_love_enabled,
 };
+pub use shortcuts::set_shortcuts;
 pub use support::{mark_support_prompt_seen, record_launch};
 pub use undo::{set_undo_enabled, set_undo_kind, set_undo_notice_ms, set_undo_single_items};
 pub use updates::{set_auto_check_enabled, set_skipped_release};

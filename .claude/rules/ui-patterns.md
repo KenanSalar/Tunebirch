@@ -65,7 +65,10 @@ Paths are under `crates/tunebirch-ui/ui/components/` unless stated.
   `settings/*-controls.slint` plus a `*Text` global shared by its card and its dialog.
   `ParametricBands` is the equalizer's band list, card and dialog alike, and
   `Dialog.open-parametric-import` the one import of a parametric file, its destination the
-  headphone correction or those bands.
+  headphone correction or those bands. `ShortcutRow` is an action on the Keyboard page, with
+  `KeyRecorder` while its keys are awaited.
+- **Shortcuts.** `KeyCaps` draws one wherever it is shown, and `ShortcutText` names every action and
+  key, a sentence and a screen reader taking `shortcut-name`.
 
 ## Contracts
 
@@ -155,11 +158,12 @@ Paths are under `crates/tunebirch-ui/ui/components/` unless stated.
   keeping a confirmation only where undo doesn't cover it.
 - **A leave shrinks the grid tier to proxies** (`hand_back_covers`), and a prewarm is guarded ahead
   of its decode, on `section_active()` or `SectionState::grid_on_screen`.
-- **`ShortcutScope` is the only `FocusScope` that handles keys**, and it answers Escape alone. A new
-  shortcut is a `ShortcutAction` in `tunebirch-core`'s `shortcuts/action.rs`, in its `ALL` and with its
-  default keys, the same name in `globals/shortcuts.slint`, and an arm in `ShortcutActions` saying
-  what it does and where it stands down. One left out of `ALL` has no keys, one with no arm runs
-  nothing, and neither fails.
+- **`ShortcutScope` is the only `FocusScope` that handles keys**, and it answers Escape alone, the
+  Keyboard page's recording included, which takes every press in Rust. A new shortcut is a
+  `ShortcutAction` in `tunebirch-core`'s `shortcuts/action.rs`, in its `ALL`, the same name in
+  `globals/shortcuts.slint`, its words in `ShortcutText.action-name`, and an arm in `ShortcutActions`
+  saying what it does and where it stands down. One left out of `ALL` has no keys and no row, one
+  with no words a blank row, one with no arm runs nothing, and none of them fails.
 - **A `changed` mirror on each view-mounting branch selector regrabs focus**, Slint not handing it
   back when the focused item is destroyed; one unmounting a composite view also owes
   `CompositeScroll.reset()`.

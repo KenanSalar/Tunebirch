@@ -6,7 +6,7 @@ const SETTINGS_PAGE: &str = include_str!("../settings_page.rs");
 
 /// The category count Slint declares today. Kept local so a change to
 /// `SettingsPage.category-count` doesn't silently rewrite what these assert.
-const CATEGORIES: i32 = 13;
+const CATEGORIES: i32 = 14;
 
 const GLOBAL: &str = include_str!("../../../../../tunebirch-ui/ui/globals/settings-page.slint");
 const ROUTER: &str =
@@ -39,7 +39,7 @@ const CARD_CHILDREN: [(&str, &str, &str); 3] = [
 ];
 
 /// One page per category, by name so a failure says which file.
-const PAGES: [(&str, &str); 13] = [
+const PAGES: [(&str, &str); 14] = [
     (
         "library-page",
         include_str!("../../../../../tunebirch-ui/ui/views/settings/pages/library-page.slint"),
@@ -89,6 +89,10 @@ const PAGES: [(&str, &str); 13] = [
         include_str!(
             "../../../../../tunebirch-ui/ui/views/settings/pages/accessibility-page.slint"
         ),
+    ),
+    (
+        "keyboard-page",
+        include_str!("../../../../../tunebirch-ui/ui/views/settings/pages/keyboard-page.slint"),
     ),
     (
         "about-page",

@@ -34,13 +34,14 @@ pub enum SettingsCategory {
     Integrations,
     Updates,
     Accessibility,
+    Keyboard,
     About,
 }
 
 impl SettingsCategory {
     /// Every variant, so a category added to the `.slint` without one here fails a test rather
     /// than falling through [`category_from_index`]'s default.
-    pub const ALL: [Self; 13] = [
+    pub const ALL: [Self; 14] = [
         Self::Library,
         Self::Playback,
         Self::Effects,
@@ -53,6 +54,7 @@ impl SettingsCategory {
         Self::Integrations,
         Self::Updates,
         Self::Accessibility,
+        Self::Keyboard,
         Self::About,
     ];
 
@@ -71,6 +73,7 @@ impl SettingsCategory {
             Self::Integrations => "integrations",
             Self::Updates => "updates",
             Self::Accessibility => "accessibility",
+            Self::Keyboard => "keyboard",
             Self::About => "about",
         }
     }
@@ -104,6 +107,7 @@ fn category_index(page: &SettingsPage<'_>, category: SettingsCategory) -> i32 {
         SettingsCategory::Integrations => page.get_category_integrations(),
         SettingsCategory::Updates => page.get_category_updates(),
         SettingsCategory::Accessibility => page.get_category_accessibility(),
+        SettingsCategory::Keyboard => page.get_category_keyboard(),
         SettingsCategory::About => page.get_category_about(),
     }
 }

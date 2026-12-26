@@ -1,0 +1,170 @@
+import { Theme } from "../../theme.slint";
+import { ShortcutEditStage, ShortcutEntry, ShortcutKeys, Shortcuts } from "../../globals/shortcuts.slint";
+import { ShortcutText } from "../../globals/shortcut-text.slint";
+import { SpokenText } from "../../globals/spoken-text.slint";
+import { RemoveRowButton } from "../dialog/remove-row-button.slint";
+import { IconButton } from "../icon-button.slint";
+import { KeyCaps } from "../key-caps.slint";
+import { KeyRecorder } from "key-recorder.slint";
+import { SectionButton } from "section-button.slint";
+
+component ShortcutChip inherits Rectangle {
+    in property <ShortcutKeys> keys;
+
+    callback remove-clicked();
+
+    height: 28px;
+    border-radius: self.height / 2;
+    background: Theme.card-control;
+
+    HorizontalLayout {
+        padding-left: Theme.pad-md;
+        padding-right: 2px;
+        spacing: 2px;
+        cross-axis-alignment: center;
+
+        KeyCaps {
+            keys: root.keys;
+        }
+        RemoveRowButton {
+            diameter: 24px;
+            icon-size: 14px;
+            idle-bg: transparent;
+            hover-bg: Theme.card-control-hover;
+            accessible-label: SpokenText.joined(@tr("Remove"), ShortcutText.shortcut-name(root.keys));
+            clicked => { root.remove-clicked(); }
+        }
+    }
+}
+
+// One action on the Keyboard page: its shortcuts, a button to add one and one to go back to its
+// defaults, with what an edit or a clash has to say underneath.
+export component ShortcutRow inherits VerticalLayout {
+    in property <ShortcutEntry> entry;
+    in property <bool> shown: true;
+
+    property <string> name: ShortcutText.action-name(root.entry.action);
+    property <ShortcutEditStage> stage: Shortcuts.edit.action == root.entry.action
+        ? Shortcuts.edit.stage
+        : ShortcutEditStage.none;
+    property <bool> taken: root.stage == ShortcutEditStage.taken;
+    property <bool> recording: root.stage != ShortcutEditStage.none && !root.taken;
+    property <string> edit-note: root.stage == ShortcutEditStage.none
+        ? ""
+        : ShortcutText.edit-note(Shortcuts.edit);
+    property <string> note: root.edit-note != "" || !root.entry.has-delayed
+        ? root.edit-note
+        : ShortcutText.delayed-note(root.entry.delayed-key, root.entry.delayed-action);
+
+    if root.shown: VerticalLayout {
+        padding-left: Theme.pad-lg;
+        padding-right: Theme.pad-lg;
+        padding-top: Theme.pad-sm;
+        padding-bottom: Theme.pad-sm;
+        spacing: Theme.pad-xs;
+
+        HorizontalLayout {
+            spacing: Theme.pad-md;
+
+            // Even halves whatever they hold, so the chips keep one edge down the card.
+            VerticalLayout {
+                alignment: center;
+                horizontal-stretch: 1;
+                min-width: 0px;
+                preferred-width: 0px;
+
+                Text {
+                    text: root.name;
+                    color: Theme.text;
+                    font-size: Theme.font-size-md;
+                    wrap: word-wrap;
+                }
+            }
+
+            VerticalLayout {
+                alignment: center;
+                horizontal-stretch: 1;
+                min-width: 0px;
+                preferred-width: 0px;
+
+                Rectangle {
+                    min-width: 0px;
+                    // `ChipGroup`'s, for its reason.
+                    height: flow.preferred-height;
+
+                    flow := FlexboxLayout {
+                        alignment: end;
+                        spacing: Theme.pad-xs;
+
+                        for keys[i] in root.entry.shortcuts: ShortcutChip {
+                            keys: keys;
+                            remove-clicked => { Shortcuts.remove(root.entry.action, i); }
+                        }
+                        if root.recording: KeyRecorder {
+                            edit: Shortcuts.edit;
+                        }
+                    }
+                }
+            }
+
+            VerticalLayout {
+                alignment: center;
+
+                HorizontalLayout {
+                    spacing: Theme.pad-xs;
+
+                    IconButton {
+                        icon: "add";
+                        diameter: 28px;
+                        icon-size: 18px;
+                        idle-bg: Theme.card-control;
+                        hover-bg: Theme.card-control-hover;
+                        active-bg: Theme.card-control;
+                        active: root.recording;
+                        tooltip-text: @tr("Add a Shortcut");
+                        tooltip-align-end: true;
+                        accessible-label: SpokenText.joined(self.tooltip-text, root.name);
+                        clicked => { Shortcuts.record(root.entry.action); }
+                    }
+                    IconButton {
+                        // Keeps its place, so the one beside it doesn't move.
+                        visible: root.entry.changed;
+                        icon: "restart_alt";
+                        diameter: 28px;
+                        icon-size: 18px;
+                        hover-bg: Theme.card-control;
+                        tooltip-text: @tr("Reset");
+                        tooltip-align-end: true;
+                        accessible-label: SpokenText.joined(self.tooltip-text, root.name);
+                        clicked => { Shortcuts.reset(root.entry.action); }
+                    }
+                }
+            }
+        }
+
+        if root.note != "": HorizontalLayout {
+            spacing: Theme.pad-sm;
+
+            VerticalLayout {
+                alignment: center;
+                horizontal-stretch: 1;
+
+                Text {
+                    text: root.note;
+                    color: Theme.text-muted;
+                    font-size: Theme.font-size-sm;
+                    wrap: word-wrap;
+                }
+            }
+            if root.taken: SectionButton {
+                label: @tr("Cancel");
+                primary: false;
+                clicked => { Shortcuts.cancel-edit(); }
+            }
+            if root.taken: SectionButton {
+                label: @tr("Move Here");
+                clicked => { Shortcuts.move-here(); }
+            }
+        }
+    }
+}

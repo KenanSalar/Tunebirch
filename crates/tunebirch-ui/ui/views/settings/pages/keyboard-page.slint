@@ -1,0 +1,40 @@
+import { ShortcutEditStage, ShortcutGroup, Shortcuts } from "../../../globals/shortcuts.slint";
+import { ShortcutText } from "../../../globals/shortcut-text.slint";
+import { KeyboardSection, ShortcutGroupSection } from "../keyboard-section.slint";
+
+// Every action and the keys that run it. The page shape is `library-page.slint`'s.
+export component KeyboardPage inherits Rectangle {
+    horizontal-stretch: 1;
+    vertical-stretch: 0;
+
+    out property <bool> has-matches: intro.has-matches || playback.has-matches
+        || seeking.has-matches || volume.has-matches || queue.has-matches
+        || navigation.has-matches;
+
+    // What the row being edited shows, said here once rather than by a live region in each row.
+    property <string> spoken-edit: Shortcuts.edit.stage == ShortcutEditStage.listening
+        ? @tr("Press the keys…")
+        : Shortcuts.edit.stage == ShortcutEditStage.heard
+        ? ShortcutText.shortcut-name(Shortcuts.edit.keys)
+        : ShortcutText.edit-note(Shortcuts.edit);
+
+    Rectangle {
+        x: 0px;
+        y: 0px;
+        width: 1px;
+        height: 1px;
+        visible: root.spoken-edit != "";
+        accessible-role: text;
+        accessible-label: root.spoken-edit;
+        accessible-live-region: polite;
+    }
+
+    VerticalLayout {
+        intro := KeyboardSection { category-name: @tr("Keyboard"); }
+        playback := ShortcutGroupSection { category-name: @tr("Keyboard"); group: ShortcutGroup.playback; }
+        seeking := ShortcutGroupSection { category-name: @tr("Keyboard"); group: ShortcutGroup.seeking; }
+        volume := ShortcutGroupSection { category-name: @tr("Keyboard"); group: ShortcutGroup.volume; }
+        queue := ShortcutGroupSection { category-name: @tr("Keyboard"); group: ShortcutGroup.queue; }
+        navigation := ShortcutGroupSection { category-name: @tr("Keyboard"); group: ShortcutGroup.navigation; }
+    }
+}

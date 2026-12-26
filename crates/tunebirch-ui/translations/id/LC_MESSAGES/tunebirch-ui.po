@@ -11,7 +11,8 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
 
-#: ui/app-window.slint ui/components/search-bar.slint ui/layout/sidebar.slint
+#: ui/app-window.slint ui/components/search-bar.slint
+#: ui/globals/shortcut-text.slint ui/layout/sidebar.slint
 #: ui/views/settings/settings-nav.slint
 msgid "Search"
 msgstr "Cari"
@@ -37,7 +38,7 @@ msgstr "Pustaka Saya"
 msgid "Recently Played"
 msgstr "Terakhir Diputar"
 
-#: ui/app-window.slint ui/layout/sidebar.slint
+#: ui/app-window.slint ui/globals/shortcut-text.slint ui/layout/sidebar.slint
 #: ui/views/settings/settings-nav.slint
 msgid "Settings"
 msgstr "Pengaturan"
@@ -50,7 +51,7 @@ msgstr "Radio"
 
 #. Translators: on the copy that is the current track, playing or paused.
 #: ui/app-window.slint ui/components/dialog/duplicate-row.slint
-#: ui/layout/now-playing-bar.slint
+#: ui/globals/shortcut-text.slint ui/layout/now-playing-bar.slint
 msgid "Now Playing"
 msgstr "Sedang Diputar"
 
@@ -60,7 +61,7 @@ msgid "Minimize"
 msgstr "Perkecil"
 
 #: ui/components/caption-buttons.slint
-#: ui/components/macos-titlebar-cluster.slint
+#: ui/components/macos-titlebar-cluster.slint ui/globals/shortcut-text.slint
 msgid "Maximize"
 msgstr "Perbesar"
 
@@ -207,7 +208,8 @@ msgid "Add a description…"
 msgstr "Tambahkan deskripsi…"
 
 #: ui/components/dialog/dialog.slint
-#: ui/components/onboarding/onboarding-overlay.slint ui/views/browse-view.slint
+#: ui/components/onboarding/onboarding-overlay.slint
+#: ui/globals/shortcut-text.slint ui/views/browse-view.slint
 #: ui/views/my-library-view.slint ui/views/now-playing-view.slint
 #: ui/views/radio-view.slint
 msgid "Back"
@@ -237,7 +239,8 @@ msgstr "Lanjutkan"
 #: ui/components/dialog/dialog.slint
 #: ui/components/dialog/remove-row-button.slint
 #: ui/components/dialog/tag-editor-body.slint
-#: ui/components/settings/folder-row.slint ui/globals/dialog.slint
+#: ui/components/settings/folder-row.slint
+#: ui/components/settings/shortcut-row.slint ui/globals/dialog.slint
 #: ui/views/radio/station-card.slint ui/views/search/recent-searches.slint
 #: ui/views/settings/library-section.slint
 msgid "Remove"
@@ -1290,7 +1293,7 @@ msgstr "Putar"
 
 #: ui/components/grid/card-context-menu.slint
 #: ui/components/mini-player/mini-controls.slint
-#: ui/components/now-playing/overflow-menu.slint
+#: ui/components/now-playing/overflow-menu.slint ui/globals/shortcut-text.slint
 #: ui/layout/now-playing-bar.slint ui/views/favorites-view.slint
 #: ui/views/my-library/tab-pills.slint ui/views/recently-played-view.slint
 #: ui/views/settings/overflow-menu-section.slint
@@ -1469,12 +1472,12 @@ msgid "Show lyrics"
 msgstr "Tampilkan lirik"
 
 #: ui/components/mini-player/mini-controls.slint ui/globals/player.slint
-#: ui/layout/now-playing-bar.slint
+#: ui/globals/shortcut-text.slint ui/layout/now-playing-bar.slint
 msgid "Previous"
 msgstr "Sebelumnya"
 
 #: ui/components/mini-player/mini-controls.slint ui/globals/player.slint
-#: ui/layout/now-playing-bar.slint
+#: ui/globals/shortcut-text.slint ui/layout/now-playing-bar.slint
 msgid "Next"
 msgstr "Berikutnya"
 
@@ -1505,7 +1508,7 @@ msgid "Album Backdrop"
 msgstr "Latar Album"
 
 #: ui/components/mini-player/mini-controls.slint
-#: ui/components/now-playing/overflow-menu.slint
+#: ui/components/now-playing/overflow-menu.slint ui/globals/shortcut-text.slint
 #: ui/layout/now-playing-bar.slint
 #: ui/views/settings/overflow-menu-section.slint
 msgid "Favorite"
@@ -1699,13 +1702,13 @@ msgstr "Akhir lagu"
 msgid "On"
 msgstr "Aktif"
 
-#: ui/components/now-playing/overflow-menu.slint
+#: ui/components/now-playing/overflow-menu.slint ui/globals/shortcut-text.slint
 #: ui/views/settings/overflow-menu-section.slint
 msgid "Repeat"
 msgstr "Ulangi"
 
 #: ui/components/now-playing/overflow-menu.slint
-#: ui/components/now-playing/queue-button.slint
+#: ui/components/now-playing/queue-button.slint ui/globals/shortcut-text.slint
 #: ui/views/queue-panel/queue-panel.slint
 #: ui/views/settings/overflow-menu-section.slint
 #: ui/views/settings/undo-section.slint
@@ -1749,11 +1752,13 @@ msgid "Set to now"
 msgstr "Atur ke sekarang"
 
 #: ui/components/now-playing/timing-editor/timing-editor.slint
-#: ui/components/settings/scan-progress.slint ui/globals/dialog-forms.slint
+#: ui/components/settings/scan-progress.slint
+#: ui/components/settings/shortcut-row.slint ui/globals/dialog-forms.slint
 #: ui/globals/dialog.slint ui/views/queue-panel/queue-panel.slint
 #: ui/views/radio/tab-pills.slint ui/views/settings/appearance-section.slint
 #: ui/views/settings/duplicates-section.slint
 #: ui/views/settings/headphones-section.slint
+#: ui/views/settings/keyboard-section.slint
 #: ui/views/settings/library-section.slint
 #: ui/views/settings/output-section.slint
 #: ui/views/settings/scrobbling-section.slint
@@ -1813,7 +1818,7 @@ msgstr "Visualizer"
 
 #: ui/components/now-playing/volume-slider.slint
 #: ui/components/now-playing/volume-trigger.slint
-#: ui/views/settings/output-section.slint
+#: ui/globals/shortcut-text.slint ui/views/settings/output-section.slint
 msgid "Volume"
 msgstr "Volume"
 
@@ -2128,6 +2133,8 @@ msgstr "Kustom"
 
 #: ui/components/settings/equalizer-controls.slint
 #: ui/components/settings/parametric-bands.slint
+#: ui/components/settings/shortcut-row.slint
+#: ui/views/settings/keyboard-section.slint
 msgid "Reset"
 msgstr "Atur ulang"
 
@@ -2157,6 +2164,11 @@ msgstr "Tidak terhubung"
 #: ui/components/settings/heard-device-row.slint
 msgid "{} (not connected)"
 msgstr "{} (tidak terhubung)"
+
+#: ui/components/settings/key-recorder.slint
+#: ui/views/settings/pages/keyboard-page.slint
+msgid "Press the keys…"
+msgstr "Tekan tombolnya…"
 
 #: ui/components/settings/parametric-bands.slint
 msgid "High shelf"
@@ -2277,6 +2289,14 @@ msgstr "{} / {} berkas · {}"
 #: ui/components/settings/scan-progress.slint
 msgid "{} / {} files"
 msgstr "{} / {} berkas"
+
+#: ui/components/settings/shortcut-row.slint
+msgid "Add a Shortcut"
+msgstr "Tambah Pintasan"
+
+#: ui/components/settings/shortcut-row.slint
+msgid "Move Here"
+msgstr "Pindahkan ke Sini"
 
 #: ui/components/settings/startup-controls.slint
 msgid "Start at Login"
@@ -2437,7 +2457,7 @@ msgid "Remove {} from Queue"
 msgstr "Hapus {} dari Antrean"
 
 #: ui/components/track-list/track-context-menu.slint
-#: ui/views/queue-panel/queue-row.slint
+#: ui/globals/shortcut-text.slint ui/views/queue-panel/queue-row.slint
 msgid "Remove from Queue"
 msgstr "Hapus dari Antrean"
 
@@ -2504,7 +2524,8 @@ msgstr "Tidak dapat menyimpan stasiun."
 msgid "That doesn't look like a web address. It should start with https://"
 msgstr "Itu tidak tampak seperti alamat web. Alamat harus diawali dengan https://"
 
-#: ui/globals/dialog.slint ui/views/my-library/tab-pills.slint
+#: ui/globals/dialog.slint ui/globals/shortcut-text.slint
+#: ui/views/my-library/tab-pills.slint
 msgid "New Playlist"
 msgstr "Playlist Baru"
 
@@ -2742,6 +2763,209 @@ msgstr "Sebelumnya (tahan untuk mundur)"
 msgid "Next (hold to fast-forward)"
 msgstr "Berikutnya (tahan untuk maju cepat)"
 
+#. Translators: the Ctrl key, as a keyboard labels it
+#: ui/globals/shortcut-text.slint
+msgid "Ctrl"
+msgstr "Ctrl"
+
+#. Translators: the Alt key, as a keyboard labels it
+#: ui/globals/shortcut-text.slint
+msgid "Alt"
+msgstr "Alt"
+
+#. Translators: the Shift key, as a keyboard labels it
+#: ui/globals/shortcut-text.slint
+msgid "Shift"
+msgstr "Shift"
+
+#. Translators: the Super (or Meta) key of a Linux keyboard
+#: ui/globals/shortcut-text.slint
+msgid "Super"
+msgstr "Super"
+
+#. Translators: the Windows key, short
+#: ui/globals/shortcut-text.slint
+msgid "Win"
+msgstr "Win"
+
+#. Translators: the ⌘ key of a Mac keyboard
+#: ui/globals/shortcut-text.slint
+msgid "Command"
+msgstr "Command"
+
+#. Translators: the ⌥ key of a Mac keyboard
+#: ui/globals/shortcut-text.slint
+msgid "Option"
+msgstr "Option"
+
+#. Translators: the ⌃ key of a Mac keyboard
+#: ui/globals/shortcut-text.slint
+msgid "Control"
+msgstr "Control"
+
+#: ui/globals/shortcut-text.slint ui/views/settings-view.slint
+#: ui/views/settings/pages/playback-page.slint
+#: ui/views/settings/playback-section.slint
+msgid "Playback"
+msgstr "Pemutaran"
+
+#: ui/globals/shortcut-text.slint
+msgid "Seeking"
+msgstr "Maju dan mundur"
+
+#. Translators: the area with the sidebar, for screen readers
+#: ui/globals/shortcut-text.slint ui/layout/sidebar.slint
+msgid "Navigation"
+msgstr "Navigasi"
+
+#: ui/globals/shortcut-text.slint
+msgid "Play or pause"
+msgstr "Putar atau jeda"
+
+#: ui/globals/shortcut-text.slint
+msgid "Mute"
+msgstr "Bisukan"
+
+#: ui/globals/shortcut-text.slint
+msgid "Select all in the queue"
+msgstr "Pilih semua di antrean"
+
+#: ui/globals/shortcut-text.slint ui/globals/undo-text.slint
+#: ui/views/settings/undo-section.slint
+msgid "Undo"
+msgstr "Urungkan"
+
+#: ui/globals/shortcut-text.slint
+msgid "Forward"
+msgstr "Maju"
+
+#: ui/globals/shortcut-text.slint
+msgid "Collapse or expand the sidebar"
+msgstr "Ciutkan atau perluas bilah sisi"
+
+#: ui/globals/shortcut-text.slint ui/views/settings/keyboard-section.slint
+msgid "Keyboard Shortcuts"
+msgstr "Pintasan Keyboard"
+
+#. Translators: {} is a number of seconds
+#: ui/globals/shortcut-text.slint
+msgid "Seek back {} s"
+msgstr "Mundur {} dtk"
+
+#. Translators: {} is a number of seconds
+#: ui/globals/shortcut-text.slint
+msgid "Seek forward {} s"
+msgstr "Maju {} dtk"
+
+#. Translators: {} is how far into the track, in percent
+#: ui/globals/shortcut-text.slint
+msgid "Seek to {}%"
+msgstr "Lompat ke {}%"
+
+#: ui/globals/shortcut-text.slint
+msgid "Volume up {}%"
+msgstr "Naikkan volume {}%"
+
+#: ui/globals/shortcut-text.slint
+msgid "Volume down {}%"
+msgstr "Turunkan volume {}%"
+
+#. Translators: the space bar
+#: ui/globals/shortcut-text.slint
+msgid "Space"
+msgstr "Spasi"
+
+#. Translators: the Enter key, as a keyboard labels it
+#: ui/globals/shortcut-text.slint
+msgid "Enter"
+msgstr "Enter"
+
+#. Translators: the Tab key, as a keyboard labels it
+#: ui/globals/shortcut-text.slint
+msgid "Tab"
+msgstr "Tab"
+
+#. Translators: the Escape key, as a keyboard labels it
+#: ui/globals/shortcut-text.slint
+msgid "Esc"
+msgstr "Esc"
+
+#. Translators: the Backspace key, as a keyboard labels it
+#: ui/globals/shortcut-text.slint
+msgid "Backspace"
+msgstr "Backspace"
+
+#. Translators: the Delete key, as a keyboard labels it
+#: ui/globals/shortcut-text.slint
+msgid "Del"
+msgstr "Del"
+
+#. Translators: the Insert key, as a keyboard labels it
+#: ui/globals/shortcut-text.slint
+msgid "Ins"
+msgstr "Ins"
+
+#. Translators: the Home key, as a keyboard labels it
+#: ui/globals/shortcut-text.slint
+msgid "Home"
+msgstr "Home"
+
+#. Translators: the End key, as a keyboard labels it
+#: ui/globals/shortcut-text.slint
+msgid "End"
+msgstr "End"
+
+#. Translators: the Page Up key, as a keyboard labels it
+#: ui/globals/shortcut-text.slint
+msgid "Page Up"
+msgstr "Page Up"
+
+#. Translators: the Page Down key, as a keyboard labels it
+#: ui/globals/shortcut-text.slint
+msgid "Page Down"
+msgstr "Page Down"
+
+#: ui/globals/shortcut-text.slint
+msgid "Up Arrow"
+msgstr "Panah Atas"
+
+#: ui/globals/shortcut-text.slint
+msgid "Down Arrow"
+msgstr "Panah Bawah"
+
+#: ui/globals/shortcut-text.slint
+msgid "Left Arrow"
+msgstr "Panah Kiri"
+
+#: ui/globals/shortcut-text.slint
+msgid "Right Arrow"
+msgstr "Panah Kanan"
+
+#. Translators: the key that opens a right-click menu
+#: ui/globals/shortcut-text.slint
+msgid "Menu key"
+msgstr "Tombol Menu"
+
+#. Translators: two keys pressed one after the other, as in "C then C"
+#: ui/globals/shortcut-text.slint
+msgid "{0} then {1}"
+msgstr "{0} lalu {1}"
+
+#. Translators: {0} is a key, {1} the action it runs when pressed alone
+#: ui/globals/shortcut-text.slint
+msgid "{0} also starts a longer shortcut, so on its own it runs \"{1}\" after a second."
+msgstr "{0} juga mengawali pintasan yang lebih panjang, jadi jika ditekan sendiri, \"{1}\" baru dijalankan setelah satu detik."
+
+#. Translators: {} is a key, as Enter or Tab
+#: ui/globals/shortcut-text.slint
+msgid "{} is kept for the window's own controls, so it can't be a shortcut."
+msgstr "{} dipakai untuk kontrol jendela, jadi tidak bisa menjadi pintasan."
+
+#. Translators: {0} is a shortcut, {1} the action that has it
+#: ui/globals/shortcut-text.slint
+msgid "{0} already runs \"{1}\"."
+msgstr "{0} sudah menjalankan \"{1}\"."
+
 #: ui/globals/signal-path.slint
 msgid "Nothing is playing"
 msgstr "Tidak ada yang diputar"
@@ -2803,10 +3027,6 @@ msgstr "{0}, {1}"
 #: ui/globals/track-speech.slint
 msgid "Playing"
 msgstr "Sedang diputar"
-
-#: ui/globals/undo-text.slint ui/views/settings/undo-section.slint
-msgid "Undo"
-msgstr "Urungkan"
 
 #: ui/globals/undo-text.slint
 msgid "Equalizer reset"
@@ -2894,11 +3114,6 @@ msgstr "Terlalu banyak untuk diurungkan"
 #: ui/globals/undo-text.slint
 msgid "Couldn't undo"
 msgstr "Tidak dapat mengurungkan"
-
-#. Translators: the area with the sidebar, for screen readers
-#: ui/layout/sidebar.slint
-msgid "Navigation"
-msgstr "Navigasi"
 
 #: ui/layout/sidebar.slint
 msgid "Collapse"
@@ -3619,11 +3834,6 @@ msgstr "Pustaka"
 msgid "Output"
 msgstr "Output"
 
-#: ui/views/settings-view.slint ui/views/settings/pages/playback-page.slint
-#: ui/views/settings/playback-section.slint
-msgid "Playback"
-msgstr "Pemutaran"
-
 #: ui/views/settings-view.slint ui/views/settings/pages/window-page.slint
 #: ui/views/settings/window-chrome-section.slint
 msgid "Window"
@@ -3647,6 +3857,10 @@ msgstr "Tentang"
 #: ui/views/settings/pages/accessibility-page.slint
 msgid "Accessibility"
 msgstr "Aksesibilitas"
+
+#: ui/views/settings-view.slint ui/views/settings/pages/keyboard-page.slint
+msgid "Keyboard"
+msgstr "Keyboard"
 
 #: ui/views/settings-view.slint
 msgid "Search settings…"
@@ -3907,6 +4121,26 @@ msgstr "Temukan headphone Anda"
 #: ui/views/settings/headphones-section.slint
 msgid "AutoEq's corrections, one measurement for each model."
 msgstr "Koreksi dari AutoEq, satu pengukuran untuk tiap model."
+
+#: ui/views/settings/keyboard-section.slint
+msgid "Change a shortcut"
+msgstr "Ubah pintasan"
+
+#: ui/views/settings/keyboard-section.slint
+msgid "Click + beside an action, then press a key, a combination, or two keys in a row. Esc cancels."
+msgstr "Klik + di samping tindakan, lalu tekan satu tombol, kombinasi, atau dua tombol berurutan. Esc membatalkan."
+
+#: ui/views/settings/keyboard-section.slint
+msgid "Reset All"
+msgstr "Atur Ulang Semua"
+
+#: ui/views/settings/keyboard-section.slint
+msgid "Reset all shortcuts?"
+msgstr "Atur ulang semua pintasan?"
+
+#: ui/views/settings/keyboard-section.slint
+msgid "Every action goes back to the keys it came with, and the ones you added are removed."
+msgstr "Setiap tindakan kembali ke tombol bawaannya, dan tombol yang Anda tambahkan dihapus."
 
 #: ui/views/settings/library-section.slint
 msgid "Manage Folders"
