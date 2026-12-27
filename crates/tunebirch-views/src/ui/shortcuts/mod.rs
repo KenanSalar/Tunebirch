@@ -6,6 +6,7 @@ mod convert;
 mod dispatch;
 pub(super) mod letter;
 mod page;
+mod rows;
 
 use std::rc::Rc;
 

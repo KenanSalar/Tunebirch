@@ -72,7 +72,7 @@ msgstr "Wiederherstellen"
 
 #: ui/components/caption-buttons.slint
 #: ui/components/dialog/notification-card.slint
-#: ui/components/macos-titlebar-cluster.slint
+#: ui/components/macos-titlebar-cluster.slint ui/globals/shortcut-actions.slint
 #: ui/views/queue-panel/queue-panel.slint
 #: ui/views/settings/duplicates-section.slint
 msgid "Close"
@@ -772,6 +772,31 @@ msgstr "{} ausgewählt"
 #: ui/components/track-list/track-context-menu.slint
 msgid "Select all"
 msgstr "Alle auswählen"
+
+#. Translators: heads the keys whose use can't be changed
+#: ui/components/dialog/shortcuts-body.slint
+msgid "Fixed Keys"
+msgstr "Feste Tasten"
+
+#. Translators: what the Esc key does
+#: ui/components/dialog/shortcuts-body.slint
+msgid "Close, or clear the selection"
+msgstr "Schließen oder Auswahl aufheben"
+
+#. Translators: what the Tab key does, moving to the next button or field
+#: ui/components/dialog/shortcuts-body.slint
+msgid "Next control"
+msgstr "Nächstes Bedienelement"
+
+#. Translators: what Shift+Tab does
+#: ui/components/dialog/shortcuts-body.slint
+msgid "Previous control"
+msgstr "Vorheriges Bedienelement"
+
+#. Translators: what the Enter key does
+#: ui/components/dialog/shortcuts-body.slint
+msgid "Press or confirm"
+msgstr "Auslösen oder bestätigen"
 
 #. Translators: what a smart playlist rule compares with
 #: ui/components/dialog/smart-playlist-editor-body.slint
@@ -2798,6 +2823,11 @@ msgstr "Vorheriger (halten zum Zurückspulen)"
 msgid "Next (hold to fast-forward)"
 msgstr "Nächster (halten zum Vorspulen)"
 
+#: ui/globals/shortcut-actions.slint ui/globals/shortcut-text.slint
+#: ui/views/settings/keyboard-section.slint
+msgid "Keyboard Shortcuts"
+msgstr "Tastenkürzel"
+
 #. Translators: the Ctrl key, as a keyboard labels it
 #: ui/globals/shortcut-text.slint
 msgid "Ctrl"
@@ -2877,10 +2907,6 @@ msgstr "Vorwärts"
 #: ui/globals/shortcut-text.slint
 msgid "Collapse or expand the sidebar"
 msgstr "Seitenleiste ein- oder ausklappen"
-
-#: ui/globals/shortcut-text.slint ui/views/settings/keyboard-section.slint
-msgid "Keyboard Shortcuts"
-msgstr "Tastenkürzel"
 
 #. Translators: {} is a number of seconds
 #: ui/globals/shortcut-text.slint
@@ -4741,8 +4767,13 @@ msgid "Offer undo after a removal"
 msgstr "Nach dem Entfernen Rückgängig anbieten"
 
 #: ui/views/settings/undo-section.slint
-msgid "Show a notice with an Undo button after something is removed. Ctrl+Z works too while it is up."
-msgstr "Nach dem Entfernen einen Hinweis mit der Schaltfläche „Rückgängig“ zeigen. Solange er sichtbar ist, funktioniert auch Strg+Z."
+msgid "Show a notice with an Undo button after something is removed."
+msgstr "Nach dem Entfernen einen Hinweis mit der Schaltfläche „Rückgängig“ zeigen."
+
+#. Translators: {} is a keyboard shortcut, as Ctrl+Z
+#: ui/views/settings/undo-section.slint
+msgid "Show a notice with an Undo button after something is removed. {} works too while it is up."
+msgstr "Nach dem Entfernen einen Hinweis mit der Schaltfläche „Rückgängig“ zeigen. Solange er sichtbar ist, funktioniert auch {}."
 
 #: ui/views/settings/undo-section.slint
 msgid "Also for a single item"

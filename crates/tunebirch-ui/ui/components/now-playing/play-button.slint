@@ -1,4 +1,5 @@
 import { Theme } from "../../theme.slint";
+import { ShortcutAction } from "../../globals/shortcuts.slint";
 import { MaterialIcon } from "../material-icon.slint";
 import { Tooltip } from "../tooltip.slint";
 import { HoldTouchArea } from "../hold-touch-area.slint";
@@ -163,6 +164,7 @@ export component PlayButton inherits Rectangle {
         text: root.hold-delay > 0ms
             ? (root.is-playing ? @tr("Pause (hold to stop)") : @tr("Play (hold to stop)"))
             : (root.is-playing ? @tr("Pause") : @tr("Play"));
+        action: ShortcutAction.play-pause;
         hovered: pp-touch.has-hover;
         host-width: parent.width;
         host-height: parent.height;

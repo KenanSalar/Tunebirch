@@ -1,39 +1,25 @@
 import { Theme } from "../../theme.slint";
-import { ShortcutEditStage, ShortcutEntry, ShortcutKeys, Shortcuts } from "../../globals/shortcuts.slint";
+import { ShortcutEditStage, ShortcutEntry, Shortcuts } from "../../globals/shortcuts.slint";
 import { ShortcutText } from "../../globals/shortcut-text.slint";
 import { SpokenText } from "../../globals/spoken-text.slint";
 import { RemoveRowButton } from "../dialog/remove-row-button.slint";
 import { IconButton } from "../icon-button.slint";
-import { KeyCaps } from "../key-caps.slint";
+import { KeyChip, KeyChipFlow, ShortcutName } from "../key-chip.slint";
 import { KeyRecorder } from "key-recorder.slint";
 import { SectionButton } from "section-button.slint";
 
-component ShortcutChip inherits Rectangle {
-    in property <ShortcutKeys> keys;
-
+component RemovableKeyChip inherits KeyChip {
     callback remove-clicked();
 
-    height: 28px;
-    border-radius: self.height / 2;
-    background: Theme.card-control;
+    trailing-padding: 2px;
 
-    HorizontalLayout {
-        padding-left: Theme.pad-md;
-        padding-right: 2px;
-        spacing: 2px;
-        cross-axis-alignment: center;
-
-        KeyCaps {
-            keys: root.keys;
-        }
-        RemoveRowButton {
-            diameter: 24px;
-            icon-size: 14px;
-            idle-bg: transparent;
-            hover-bg: Theme.card-control-hover;
-            accessible-label: SpokenText.joined(@tr("Remove"), ShortcutText.shortcut-name(root.keys));
-            clicked => { root.remove-clicked(); }
-        }
+    RemoveRowButton {
+        diameter: 24px;
+        icon-size: 14px;
+        idle-bg: transparent;
+        hover-bg: Theme.card-control-hover;
+        accessible-label: SpokenText.joined(@tr("Remove"), ShortcutText.shortcut-name(root.keys));
+        clicked => { root.remove-clicked(); }
     }
 }
 
@@ -65,44 +51,14 @@ export component ShortcutRow inherits VerticalLayout {
         HorizontalLayout {
             spacing: Theme.pad-md;
 
-            // Even halves whatever they hold, so the chips keep one edge down the card.
-            VerticalLayout {
-                alignment: center;
-                horizontal-stretch: 1;
-                min-width: 0px;
-                preferred-width: 0px;
-
-                Text {
-                    text: root.name;
-                    color: Theme.text;
-                    font-size: Theme.font-size-md;
-                    wrap: word-wrap;
+            ShortcutName { name: root.name; }
+            KeyChipFlow {
+                for keys[i] in root.entry.shortcuts: RemovableKeyChip {
+                    keys: keys;
+                    remove-clicked => { Shortcuts.remove(root.entry.action, i); }
                 }
-            }
-
-            VerticalLayout {
-                alignment: center;
-                horizontal-stretch: 1;
-                min-width: 0px;
-                preferred-width: 0px;
-
-                Rectangle {
-                    min-width: 0px;
-                    // `ChipGroup`'s, for its reason.
-                    height: flow.preferred-height;
-
-                    flow := FlexboxLayout {
-                        alignment: end;
-                        spacing: Theme.pad-xs;
-
-                        for keys[i] in root.entry.shortcuts: ShortcutChip {
-                            keys: keys;
-                            remove-clicked => { Shortcuts.remove(root.entry.action, i); }
-                        }
-                        if root.recording: KeyRecorder {
-                            edit: Shortcuts.edit;
-                        }
-                    }
+                if root.recording: KeyRecorder {
+                    edit: Shortcuts.edit;
                 }
             }
 

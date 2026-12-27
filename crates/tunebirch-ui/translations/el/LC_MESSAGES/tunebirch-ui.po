@@ -72,7 +72,7 @@ msgstr "Επαναφορά"
 
 #: ui/components/caption-buttons.slint
 #: ui/components/dialog/notification-card.slint
-#: ui/components/macos-titlebar-cluster.slint
+#: ui/components/macos-titlebar-cluster.slint ui/globals/shortcut-actions.slint
 #: ui/views/queue-panel/queue-panel.slint
 #: ui/views/settings/duplicates-section.slint
 msgid "Close"
@@ -773,6 +773,31 @@ msgstr "{} επιλεγμένα"
 #: ui/components/track-list/track-context-menu.slint
 msgid "Select all"
 msgstr "Επιλογή όλων"
+
+#. Translators: heads the keys whose use can't be changed
+#: ui/components/dialog/shortcuts-body.slint
+msgid "Fixed Keys"
+msgstr "Σταθερά πλήκτρα"
+
+#. Translators: what the Esc key does
+#: ui/components/dialog/shortcuts-body.slint
+msgid "Close, or clear the selection"
+msgstr "Κλείσιμο ή εκκαθάριση επιλογής"
+
+#. Translators: what the Tab key does, moving to the next button or field
+#: ui/components/dialog/shortcuts-body.slint
+msgid "Next control"
+msgstr "Επόμενο στοιχείο ελέγχου"
+
+#. Translators: what Shift+Tab does
+#: ui/components/dialog/shortcuts-body.slint
+msgid "Previous control"
+msgstr "Προηγούμενο στοιχείο ελέγχου"
+
+#. Translators: what the Enter key does
+#: ui/components/dialog/shortcuts-body.slint
+msgid "Press or confirm"
+msgstr "Πάτημα ή επιβεβαίωση"
 
 #. Translators: what a smart playlist rule compares with
 #: ui/components/dialog/smart-playlist-editor-body.slint
@@ -2799,6 +2824,11 @@ msgstr "Προηγούμενο (κράτα πατημένο για γρήγορ�
 msgid "Next (hold to fast-forward)"
 msgstr "Επόμενο (κράτα πατημένο για γρήγορη προώθηση)"
 
+#: ui/globals/shortcut-actions.slint ui/globals/shortcut-text.slint
+#: ui/views/settings/keyboard-section.slint
+msgid "Keyboard Shortcuts"
+msgstr "Συντομεύσεις πληκτρολογίου"
+
 #. Translators: the Ctrl key, as a keyboard labels it
 #: ui/globals/shortcut-text.slint
 msgid "Ctrl"
@@ -2878,10 +2908,6 @@ msgstr "Μπροστά"
 #: ui/globals/shortcut-text.slint
 msgid "Collapse or expand the sidebar"
 msgstr "Σύμπτυξη ή ανάπτυξη της πλευρικής γραμμής"
-
-#: ui/globals/shortcut-text.slint ui/views/settings/keyboard-section.slint
-msgid "Keyboard Shortcuts"
-msgstr "Συντομεύσεις πληκτρολογίου"
 
 #. Translators: {} is a number of seconds
 #: ui/globals/shortcut-text.slint
@@ -4744,8 +4770,13 @@ msgid "Offer undo after a removal"
 msgstr "Προσφορά αναίρεσης μετά από αφαίρεση"
 
 #: ui/views/settings/undo-section.slint
-msgid "Show a notice with an Undo button after something is removed. Ctrl+Z works too while it is up."
-msgstr "Εμφάνιση ειδοποίησης με κουμπί «Αναίρεση» όταν αφαιρείται κάτι. Όσο εμφανίζεται, λειτουργεί και το Ctrl+Z."
+msgid "Show a notice with an Undo button after something is removed."
+msgstr "Εμφάνιση ειδοποίησης με κουμπί «Αναίρεση» όταν αφαιρείται κάτι."
+
+#. Translators: {} is a keyboard shortcut, as Ctrl+Z
+#: ui/views/settings/undo-section.slint
+msgid "Show a notice with an Undo button after something is removed. {} works too while it is up."
+msgstr "Εμφάνιση ειδοποίησης με κουμπί «Αναίρεση» όταν αφαιρείται κάτι. Όσο εμφανίζεται, λειτουργεί και το {}."
 
 #: ui/views/settings/undo-section.slint
 msgid "Also for a single item"

@@ -72,7 +72,7 @@ msgstr "Előző méret"
 
 #: ui/components/caption-buttons.slint
 #: ui/components/dialog/notification-card.slint
-#: ui/components/macos-titlebar-cluster.slint
+#: ui/components/macos-titlebar-cluster.slint ui/globals/shortcut-actions.slint
 #: ui/views/queue-panel/queue-panel.slint
 #: ui/views/settings/duplicates-section.slint
 msgid "Close"
@@ -774,6 +774,31 @@ msgstr "{} kijelölve"
 #: ui/components/track-list/track-context-menu.slint
 msgid "Select all"
 msgstr "Összes kijelölése"
+
+#. Translators: heads the keys whose use can't be changed
+#: ui/components/dialog/shortcuts-body.slint
+msgid "Fixed Keys"
+msgstr "Rögzített billentyűk"
+
+#. Translators: what the Esc key does
+#: ui/components/dialog/shortcuts-body.slint
+msgid "Close, or clear the selection"
+msgstr "Bezárás vagy a kijelölés törlése"
+
+#. Translators: what the Tab key does, moving to the next button or field
+#: ui/components/dialog/shortcuts-body.slint
+msgid "Next control"
+msgstr "Következő vezérlőelem"
+
+#. Translators: what Shift+Tab does
+#: ui/components/dialog/shortcuts-body.slint
+msgid "Previous control"
+msgstr "Előző vezérlőelem"
+
+#. Translators: what the Enter key does
+#: ui/components/dialog/shortcuts-body.slint
+msgid "Press or confirm"
+msgstr "Megnyomás vagy megerősítés"
 
 #. Translators: what a smart playlist rule compares with
 #: ui/components/dialog/smart-playlist-editor-body.slint
@@ -2799,6 +2824,11 @@ msgstr "Előző (tartsd lenyomva a visszatekeréshez)"
 msgid "Next (hold to fast-forward)"
 msgstr "Következő (tartsd lenyomva az előretekeréshez)"
 
+#: ui/globals/shortcut-actions.slint ui/globals/shortcut-text.slint
+#: ui/views/settings/keyboard-section.slint
+msgid "Keyboard Shortcuts"
+msgstr "Gyorsbillentyűk"
+
 #. Translators: the Ctrl key, as a keyboard labels it
 #: ui/globals/shortcut-text.slint
 msgid "Ctrl"
@@ -2878,10 +2908,6 @@ msgstr "Előre"
 #: ui/globals/shortcut-text.slint
 msgid "Collapse or expand the sidebar"
 msgstr "Oldalsáv összecsukása vagy kibontása"
-
-#: ui/globals/shortcut-text.slint ui/views/settings/keyboard-section.slint
-msgid "Keyboard Shortcuts"
-msgstr "Gyorsbillentyűk"
 
 #. Translators: {} is a number of seconds
 #: ui/globals/shortcut-text.slint
@@ -4742,8 +4768,13 @@ msgid "Offer undo after a removal"
 msgstr "Visszavonás felajánlása eltávolítás után"
 
 #: ui/views/settings/undo-section.slint
-msgid "Show a notice with an Undo button after something is removed. Ctrl+Z works too while it is up."
-msgstr "Értesítés megjelenítése „Visszavonás” gombbal, ha eltávolítasz valamit. Amíg látható, a Ctrl+Z is működik."
+msgid "Show a notice with an Undo button after something is removed."
+msgstr "Értesítés megjelenítése „Visszavonás” gombbal, ha eltávolítasz valamit."
+
+#. Translators: {} is a keyboard shortcut, as Ctrl+Z
+#: ui/views/settings/undo-section.slint
+msgid "Show a notice with an Undo button after something is removed. {} works too while it is up."
+msgstr "Értesítés megjelenítése „Visszavonás” gombbal, ha eltávolítasz valamit. Amíg látható, ez is működik: {}."
 
 #: ui/views/settings/undo-section.slint
 msgid "Also for a single item"

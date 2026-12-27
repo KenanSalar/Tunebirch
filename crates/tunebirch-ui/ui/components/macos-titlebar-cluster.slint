@@ -1,5 +1,6 @@
 import { Theme } from "../theme.slint";
 import { WindowChrome } from "../globals/shell.slint";
+import { ShortcutAction } from "../globals/shortcuts.slint";
 import { MacOsTrafficLight } from "macos-traffic-light.slint";
 
 // The macOS decoration cluster. Close and minimize go to the same `WindowChrome` callbacks the
@@ -11,6 +12,7 @@ export component MacOsTitleBarCluster inherits Rectangle {
     in property <bool> captions-left: Theme.titlebar-button-side == 1;
     in property <length> cell-height: 32px;
     in property <string> maximize-tooltip: WindowChrome.is-maximized ? @tr("Restore") : @tr("Maximize");
+    in property <ShortcutAction> maximize-action: ShortcutAction.maximize;
     in property <float> fade: 1.0;
     callback maximize();
 
@@ -65,6 +67,7 @@ export component MacOsTitleBarCluster inherits Rectangle {
             // Material Symbols Rounded has no zoom glyph; `add` is the closest widely read "expand".
             glyph-icon: "add";
             tooltip-text: root.maximize-tooltip;
+            tooltip-action: root.maximize-action;
             cluster-hovered: root.cluster-hovered;
             fade: root.fade;
             clicked => { root.maximize(); }

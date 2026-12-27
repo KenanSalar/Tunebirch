@@ -3,6 +3,7 @@ import { Theme } from "../theme.slint";
 import { Settings } from "../settings.slint";
 import { Nav, NavEnterFrom } from "../globals/nav.slint";
 import { WindowChrome } from "../globals/shell.slint";
+import { ShortcutAction } from "../globals/shortcuts.slint";
 import { MaterialIcon } from "../components/material-icon.slint";
 import { ScreenReaderFocus } from "../components/screen-reader-focus.slint";
 import { NavRow } from "../components/nav-row.slint";
@@ -11,6 +12,7 @@ import { EdgeResizeHandle, GrowEdge } from "../components/edge-resize-handle.sli
 
 component SidebarItem inherits NavRow {
     in property <int> index;
+    in property <ShortcutAction> tooltip-action;
 
     selected: Nav.selected-index == root.index;
     spoken-selected: root.selected && !Nav.now-playing-open;
@@ -27,6 +29,7 @@ component SidebarItem inherits NavRow {
         if (self.hover-mirror) {
             Nav.sidebar-tip-idx = root.index;
             Nav.sidebar-tip-label = root.label;
+            Nav.sidebar-tip-action = root.tooltip-action;
             Nav.sidebar-tip-y = root.absolute-position.y;
             Nav.sidebar-tip-h = root.height;
         } else if (Nav.sidebar-tip-idx == root.index) {
@@ -93,6 +96,7 @@ export component Sidebar inherits Rectangle {
                     Nav.sidebar-tip-idx = Nav.sidebar-collapse-tip-idx;
                     // Translators: the action a click takes, expanding the sidebar
                     Nav.sidebar-tip-label = @tr("Expand");
+                    Nav.sidebar-tip-action = ShortcutAction.sidebar;
                     Nav.sidebar-tip-y = self.absolute-position.y;
                     Nav.sidebar-tip-h = self.height;
                 } else if (Nav.sidebar-tip-idx == Nav.sidebar-collapse-tip-idx) {
@@ -168,7 +172,7 @@ export component Sidebar inherits Rectangle {
 
                 Divider {}
 
-                SidebarItem { index: 0; place: 0; label: @tr("Search"); icon: "search"; }
+                SidebarItem { index: 0; place: 0; label: @tr("Search"); icon: "search"; tooltip-action: ShortcutAction.search; }
                 SidebarItem { index: 1; place: 1; label: @tr("Browse"); icon: "folder"; }
 
                 Divider {}
@@ -194,6 +198,7 @@ export component Sidebar inherits Rectangle {
             place: root.entry-count - 1;
             label: @tr("Settings");
             icon: "settings";
+            tooltip-action: ShortcutAction.settings;
         }
     }
 

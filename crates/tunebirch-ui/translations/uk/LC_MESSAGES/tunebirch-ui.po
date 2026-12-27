@@ -72,7 +72,7 @@ msgstr "Відновити"
 
 #: ui/components/caption-buttons.slint
 #: ui/components/dialog/notification-card.slint
-#: ui/components/macos-titlebar-cluster.slint
+#: ui/components/macos-titlebar-cluster.slint ui/globals/shortcut-actions.slint
 #: ui/views/queue-panel/queue-panel.slint
 #: ui/views/settings/duplicates-section.slint
 msgid "Close"
@@ -787,6 +787,31 @@ msgstr "Вибрано: {}"
 #: ui/components/track-list/track-context-menu.slint
 msgid "Select all"
 msgstr "Вибрати все"
+
+#. Translators: heads the keys whose use can't be changed
+#: ui/components/dialog/shortcuts-body.slint
+msgid "Fixed Keys"
+msgstr "Незмінні клавіші"
+
+#. Translators: what the Esc key does
+#: ui/components/dialog/shortcuts-body.slint
+msgid "Close, or clear the selection"
+msgstr "Закрити або зняти виділення"
+
+#. Translators: what the Tab key does, moving to the next button or field
+#: ui/components/dialog/shortcuts-body.slint
+msgid "Next control"
+msgstr "Наступний елемент керування"
+
+#. Translators: what Shift+Tab does
+#: ui/components/dialog/shortcuts-body.slint
+msgid "Previous control"
+msgstr "Попередній елемент керування"
+
+#. Translators: what the Enter key does
+#: ui/components/dialog/shortcuts-body.slint
+msgid "Press or confirm"
+msgstr "Натиснути або підтвердити"
 
 #. Translators: what a smart playlist rule compares with
 #: ui/components/dialog/smart-playlist-editor-body.slint
@@ -2831,6 +2856,11 @@ msgstr "Попередній (утримуйте, щоб перемотати н
 msgid "Next (hold to fast-forward)"
 msgstr "Наступний (утримуйте, щоб перемотати вперед)"
 
+#: ui/globals/shortcut-actions.slint ui/globals/shortcut-text.slint
+#: ui/views/settings/keyboard-section.slint
+msgid "Keyboard Shortcuts"
+msgstr "Комбінації клавіш"
+
 #. Translators: the Ctrl key, as a keyboard labels it
 #: ui/globals/shortcut-text.slint
 msgid "Ctrl"
@@ -2910,10 +2940,6 @@ msgstr "Вперед"
 #: ui/globals/shortcut-text.slint
 msgid "Collapse or expand the sidebar"
 msgstr "Згорнути або розгорнути бічну панель"
-
-#: ui/globals/shortcut-text.slint ui/views/settings/keyboard-section.slint
-msgid "Keyboard Shortcuts"
-msgstr "Комбінації клавіш"
 
 #. Translators: {} is a number of seconds
 #: ui/globals/shortcut-text.slint
@@ -4801,8 +4827,13 @@ msgid "Offer undo after a removal"
 msgstr "Пропонувати скасування після вилучення"
 
 #: ui/views/settings/undo-section.slint
-msgid "Show a notice with an Undo button after something is removed. Ctrl+Z works too while it is up."
-msgstr "Показувати сповіщення з кнопкою «Скасувати» після вилучення. Поки воно на екрані, працює й Ctrl+Z."
+msgid "Show a notice with an Undo button after something is removed."
+msgstr "Показувати сповіщення з кнопкою «Скасувати» після вилучення."
+
+#. Translators: {} is a keyboard shortcut, as Ctrl+Z
+#: ui/views/settings/undo-section.slint
+msgid "Show a notice with an Undo button after something is removed. {} works too while it is up."
+msgstr "Показувати сповіщення з кнопкою «Скасувати» після вилучення. Поки воно на екрані, працює й {}."
 
 #: ui/views/settings/undo-section.slint
 msgid "Also for a single item"

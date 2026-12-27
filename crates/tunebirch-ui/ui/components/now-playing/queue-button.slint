@@ -1,6 +1,7 @@
 import { CardActions } from "../../globals/card-actions.slint";
 import { Drag, DragOrigin } from "../../globals/drag.slint";
 import { Queue } from "../../globals/queue.slint";
+import { ShortcutAction } from "../../globals/shortcuts.slint";
 import { IconButton } from "../icon-button.slint";
 
 // The bar's queue button, which also takes a drag. A drop on it is Add to Queue on what was
@@ -51,6 +52,7 @@ export component QueueButton inherits Rectangle {
             active: Queue.shown;
             force-bg: drop.has-drag;
             tooltip-text: @tr("Queue");
+            tooltip-action: ShortcutAction.queue;
             accessible-checkable: true;
             accessible-checked: self.active;
             clicked => { Queue.toggle(); }

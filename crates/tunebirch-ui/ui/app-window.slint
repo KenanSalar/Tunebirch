@@ -606,6 +606,7 @@ export component AppWindow inherits Window {
 
                 Tooltip {
                     text: Nav.sidebar-tip-label;
+                    action: Nav.sidebar-tip-action;
                     hovered: (sidebar-tip.row-hovered || sidebar-tip.held)
                         && Nav.sidebar-rail;
                     host-width: sidebar-tip.width;

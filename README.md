@@ -357,7 +357,7 @@ Windows keeps no PSS, so **Commit** is the figure to compare: the private memory
 
 ## Keyboard Shortcuts
 
-`Space`, the arrow keys and single letters cover playback, the queue and navigation, and the OS media keys (play/pause, next, previous, stop) are handled too. Stop takes the track back to its start, as holding the Play/Pause button does.
+`Space`, the arrow keys and single letters cover playback, the queue and navigation, and the OS media keys (play/pause, next, previous, stop) are handled too. Stop takes the track back to its start, as holding the Play/Pause button does. `?` lists every shortcut as it is set now, and a button's tooltip shows its own.
 
 Settings ▸ Keyboard lists every action and changes its keys. An action takes any number of shortcuts or none, each a single key, a key with modifiers, or two keys pressed in a row. If another action already has the keys, the page says which and asks before moving them. One action or all of them can go back to the defaults below.
 
@@ -387,6 +387,7 @@ Settings ▸ Keyboard lists every action and changes its keys. An action takes a
 | Search | `Ctrl+F` |
 | Settings | `Ctrl+,` |
 | New playlist | `Ctrl+N` |
+| List of shortcuts | `?` |
 | Close dialog / close Now Playing or the queue overlay / clear selection | `Esc` |
 | Navigate back / forward through history | `Alt+←` / `Alt+→` (`⌘[` / `⌘]` on macOS), or `Mouse-4` / `Mouse-5` |
 

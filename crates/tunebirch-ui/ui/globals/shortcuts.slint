@@ -1,5 +1,7 @@
 // `tunebirch_core::shortcuts::action::ShortcutAction`, which holds each one's keys.
 export enum ShortcutAction {
+    // First, so a button that runs no action shows no keys.
+    none,
     play-pause,
     previous,
     next,
@@ -86,7 +88,7 @@ export struct ShortcutKeys {
     is-pair: bool,
 }
 
-// An action's row on the Keyboard page.
+// An action and the keys it has now.
 export struct ShortcutEntry {
     action: ShortcutAction,
     shortcuts: [ShortcutKeys],
@@ -115,8 +117,8 @@ export struct ShortcutEdit {
     owner: ShortcutAction,
 }
 
-// `ShortcutScope`'s way into Rust, which resolves a press and answers whether it was used, and the
-// Keyboard page's, which changes what the keys run.
+// `ShortcutScope`'s way into Rust, which resolves a press and answers whether it was used, the
+// Keyboard page's, which changes what the keys run, and where anything showing a key reads it.
 export global Shortcuts {
     // Ahead of the focused item: what runs over a text field, the press after a waiting one, and
     // every press while a shortcut is recorded.
@@ -134,6 +136,7 @@ export global Shortcuts {
     in property <bool> any-changed;
 
     pure callback entries(ShortcutGroup) -> [ShortcutEntry];
+    pure callback entry(ShortcutAction) -> ShortcutEntry;
     // Whether an action in the group is named like the query, Slint having no loop to ask with.
     pure callback group-matches(ShortcutGroup, string /*query*/) -> bool;
 

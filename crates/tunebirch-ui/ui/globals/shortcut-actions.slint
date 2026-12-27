@@ -1,4 +1,4 @@
-import { Dialog } from "dialog.slint";
+import { Dialog, DialogKind } from "dialog.slint";
 import { Nav, NavEnterFrom } from "nav.slint";
 import { Notifications } from "notifications.slint";
 import { Onboarding } from "onboarding.slint";
@@ -139,6 +139,11 @@ export global ShortcutActions {
             Search.focus-asked = true;
             return true;
         }
+        // Nor has it room for the list.
+        if (action == ShortcutAction.shortcut-list && !MiniPlayer.active) {
+            root.open-shortcut-list();
+            return true;
+        }
         return false;
     }
 
@@ -146,6 +151,16 @@ export global ShortcutActions {
         if (Player.duration-ms > 0) {
             Player.seek-to(round(Player.duration-ms * pct / 100));
         }
+    }
+
+    function open-shortcut-list() {
+        Dialog.kind = DialogKind.shortcuts;
+        Dialog.title = @tr("Keyboard Shortcuts");
+        Dialog.message = "";
+        Dialog.confirm-label = @tr("Close");
+        Dialog.cancel-label = "";
+        Dialog.destructive = false;
+        Dialog.open = true;
     }
 
     // Uncovers the page first, or the move shows nothing.

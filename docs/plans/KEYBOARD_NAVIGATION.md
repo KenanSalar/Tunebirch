@@ -1,11 +1,11 @@
 # Plan: keyboard navigation and changeable shortcuts (#37)
 
-Status: Phases 1 and 2 are built and checked by hand on Linux. Each phase waits for its own go and is
+Status: Phases 1 to 3 are built and checked by hand on Linux. Each phase waits for its own go and is
 ticked here in its own change. The files and lines below hold at `bed086c8`, before Phase 1.
 
 - [x] Phase 1: one table behind every shortcut
 - [x] Phase 2: the Keyboard page
-- [ ] Phase 3: showing the keys
+- [x] Phase 3: showing the keys
 - [ ] Phase 4: Tab, the ring, and every single control
 - [ ] Phase 5: menus and dialogs
 - [ ] Phase 6: lists and grids
@@ -126,13 +126,15 @@ want another.
 | `…/shortcuts/recorder.rs` (new) | what a press means while a shortcut is recorded |
 | `tunebirch-app/src/{services,library}/settings/shortcuts.rs` (new) | the map from an action's name to its keys in `settings.json`, unknown names and unreadable entries kept |
 | `V/shortcuts/convert.rs` (new) | Slint's events, enums and structs to the core's types, and back |
-| `V/shortcuts/{mod,dispatch,page}.rs` (new) | who gets a press, running what it comes to, the page's rows, recording and edits |
+| `V/shortcuts/{mod,dispatch,page}.rs` (new) | who gets a press, running what it comes to, the page's recording and edits |
+| `V/shortcuts/rows.rs` (new) | every action with its keys now, for the page, the list and the tooltips |
 | `V/shortcuts/letter.rs` (new) | the letter a winit key counts as: another script's, and macOS's under Option. `winit_filter.rs` notes it for the press that follows |
 | `UI/globals/shortcuts.slint` (new) | the action enum, a key cap, the callbacks Rust answers |
 | `UI/globals/shortcut-actions.slint` (new) | `run(action)`: what each does and when it stands down |
 | `UI/globals/shortcut-text.slint` (new) | every action's, group's and key's words |
 | `UI/layout/shortcut-scope.slint` | Esc, and passing the rest on. Its volume and seek timers stay |
 | `UI/components/key-caps.slint` (new) | drawing a shortcut: page, list, tooltip |
+| `UI/components/key-chip.slint` (new) | a shortcut in a pill, and an action's name beside its pills: page and list |
 | `UI/views/settings/keyboard-section.slint`, `components/settings/{shortcut-row,key-recorder}.slint` (new) | the Keyboard page |
 | `UI/components/dialog/shortcuts-body.slint` (new) | the `?` list |
 | `UI/components/control-focus.slint` (renames `screen-reader-focus.slint`) | one control's keyboard: Enter and Space, and `tab-stop`, off where a group or a list holds the keyboard and the control takes only a screen reader's request |
@@ -249,7 +251,8 @@ number in place of the list edited into `settings.json`, a German layout (Y and 
 ## Phase 3: showing the keys
 
 1. `DialogKind.shortcuts`, opened by `?`: read-only, scrolling, grouped as the page is, plus a group of
-   fixed keys. Off in the miniplayer, as `Q` is. The README table gains `?`.
+   fixed keys. Off in the miniplayer, as `Q` is. The README table gains `?`. Two columns, one in a
+   narrow window. Tab's and Enter's words come true with Phases 4 and 5.
 2. `Tooltip` draws the first shortcut after its text, given an action by its button. The spoken name
    stays the tooltip's words. Mounts: play, previous, next, shuffle, repeat, favorite and queue, the
    miniplayer's copies of them, New Playlist, maximize, and the rail's Search, Settings and Expand. New
@@ -320,10 +323,14 @@ accent button, Orca on a button, a switch and a slider, both title bar kinds, li
    equalizer's numbers, the lyrics timing editor's, multi-line text. `SingleLineInput` drops a held
    Enter's repeats before Slint's `accepted` sees them.
 6. The last two `grab-focus()` calls for dialogs and the welcome card go; the queue's stays.
+7. The `?` list scrolls with ↑, ↓, Page Up, Page Down, Home and End. It holds nothing to focus, so Tab
+   can't bring the rest of it into view, and until here only the wheel does. A screen reader misses the
+   same rows, Slint hiding from it what a scroller has out of view.
 
 Check by hand: every menu and dropdown, every dialog kind opened, tabbed round, confirmed and
 cancelled, Ctrl+N then typing, Delete Playlist by Enter and with Enter held from the menu on, the
-two-step duplicate and import dialogs, a dialog opened from a menu and closed.
+two-step duplicate and import dialogs, a dialog opened from a menu and closed, the `?` list scrolled in
+a short window.
 
 ## Phase 6: lists and grids
 

@@ -5,6 +5,7 @@ import { ArtistDetail, Artists } from "../../globals/artists.slint";
 import { GenreDetail, Genres } from "../../globals/genres.slint";
 import { PlaylistDetail, Playlists } from "../../globals/playlists.slint";
 import { Dialog } from "../../globals/dialog.slint";
+import { ShortcutAction } from "../../globals/shortcuts.slint";
 import { ActionPill, PillButton, PillDivider } from "../../components/action-pill.slint";
 import { MenuItem } from "../../components/context-menu.slint";
 import { PillOverflowMenu } from "../../components/pill-overflow-menu.slint";
@@ -255,6 +256,9 @@ export component MyLibraryTabPills inherits Rectangle {
         : sp.hovered ? sp.tip-text
         : om.hovered ? om.tooltip-text
         : "";
+    out property <ShortcutAction> tip-action: np.hovered
+        ? ShortcutAction.new-playlist
+        : ShortcutAction.none;
     out property <bool> tip-visible: np.hovered || sp.hovered || om.hovered;
     // `PillButton`'s rule, read rather than restated.
     out property <bool> tip-align-end: np.hovered ? np.icon-only

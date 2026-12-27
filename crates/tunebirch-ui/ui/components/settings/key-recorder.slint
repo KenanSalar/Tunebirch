@@ -1,5 +1,6 @@
 import { Theme } from "../../theme.slint";
 import { ShortcutEdit, ShortcutEditStage } from "../../globals/shortcuts.slint";
+import { ShortcutText } from "../../globals/shortcut-text.slint";
 import { KeyCaps } from "../key-caps.slint";
 
 // The chip that stands in for a shortcut while its keys are awaited. It takes no focus, the presses
@@ -19,6 +20,8 @@ export component KeyRecorder inherits Rectangle {
 
         if root.edit.stage == ShortcutEditStage.heard: KeyCaps {
             keys: root.edit.keys;
+            accessible-role: text;
+            accessible-label: ShortcutText.shortcut-name(root.edit.keys);
         }
         if root.edit.stage != ShortcutEditStage.heard: Text {
             text: @tr("Press the keys…");

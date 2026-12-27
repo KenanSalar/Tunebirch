@@ -72,7 +72,7 @@ msgstr "Geri Yükle"
 
 #: ui/components/caption-buttons.slint
 #: ui/components/dialog/notification-card.slint
-#: ui/components/macos-titlebar-cluster.slint
+#: ui/components/macos-titlebar-cluster.slint ui/globals/shortcut-actions.slint
 #: ui/views/queue-panel/queue-panel.slint
 #: ui/views/settings/duplicates-section.slint
 msgid "Close"
@@ -778,6 +778,31 @@ msgstr "{} seçili"
 #: ui/components/track-list/track-context-menu.slint
 msgid "Select all"
 msgstr "Tümünü seç"
+
+#. Translators: heads the keys whose use can't be changed
+#: ui/components/dialog/shortcuts-body.slint
+msgid "Fixed Keys"
+msgstr "Sabit Tuşlar"
+
+#. Translators: what the Esc key does
+#: ui/components/dialog/shortcuts-body.slint
+msgid "Close, or clear the selection"
+msgstr "Kapat veya seçimi temizle"
+
+#. Translators: what the Tab key does, moving to the next button or field
+#: ui/components/dialog/shortcuts-body.slint
+msgid "Next control"
+msgstr "Sonraki denetim"
+
+#. Translators: what Shift+Tab does
+#: ui/components/dialog/shortcuts-body.slint
+msgid "Previous control"
+msgstr "Önceki denetim"
+
+#. Translators: what the Enter key does
+#: ui/components/dialog/shortcuts-body.slint
+msgid "Press or confirm"
+msgstr "Bas veya onayla"
 
 #. Translators: what a smart playlist rule compares with
 #: ui/components/dialog/smart-playlist-editor-body.slint
@@ -2809,6 +2834,11 @@ msgstr "Önceki (geri sarmak için basılı tut)"
 msgid "Next (hold to fast-forward)"
 msgstr "Sonraki (ileri sarmak için basılı tut)"
 
+#: ui/globals/shortcut-actions.slint ui/globals/shortcut-text.slint
+#: ui/views/settings/keyboard-section.slint
+msgid "Keyboard Shortcuts"
+msgstr "Klavye Kısayolları"
+
 #. Translators: the Ctrl key, as a keyboard labels it
 #: ui/globals/shortcut-text.slint
 msgid "Ctrl"
@@ -2888,10 +2918,6 @@ msgstr "İleri"
 #: ui/globals/shortcut-text.slint
 msgid "Collapse or expand the sidebar"
 msgstr "Kenar çubuğunu daralt veya genişlet"
-
-#: ui/globals/shortcut-text.slint ui/views/settings/keyboard-section.slint
-msgid "Keyboard Shortcuts"
-msgstr "Klavye Kısayolları"
 
 #. Translators: {} is a number of seconds
 #: ui/globals/shortcut-text.slint
@@ -4754,8 +4780,13 @@ msgid "Offer undo after a removal"
 msgstr "Kaldırmadan sonra geri almayı öner"
 
 #: ui/views/settings/undo-section.slint
-msgid "Show a notice with an Undo button after something is removed. Ctrl+Z works too while it is up."
-msgstr "Bir şey kaldırıldığında “Geri al” düğmeli bir bildirim göster. Bildirim görünürken Ctrl+Z de çalışır."
+msgid "Show a notice with an Undo button after something is removed."
+msgstr "Bir şey kaldırıldığında “Geri al” düğmeli bir bildirim göster."
+
+#. Translators: {} is a keyboard shortcut, as Ctrl+Z
+#: ui/views/settings/undo-section.slint
+msgid "Show a notice with an Undo button after something is removed. {} works too while it is up."
+msgstr "Bir şey kaldırıldığında “Geri al” düğmeli bir bildirim göster. Bildirim görünürken {} kısayolu da çalışır."
 
 #: ui/views/settings/undo-section.slint
 msgid "Also for a single item"

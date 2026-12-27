@@ -1,3 +1,4 @@
+import { ShortcutAction } from "shortcuts.slint";
 import { Theme } from "../theme.slint";
 
 // Sidebar nav drops in from `above`, a drill from the `right`, the back button from the `left`.
@@ -54,6 +55,7 @@ export global Nav {
     // Outside `selected-index`'s range, the Collapse toggle owning no nav index.
     out property <int> sidebar-collapse-tip-idx: -2;
     in-out property <string> sidebar-tip-label;
+    in-out property <ShortcutAction> sidebar-tip-action;
     // Snapshotted on enter: only scrolling the rail moves a row, which re-fires this anyway.
     in-out property <length> sidebar-tip-y;
     in-out property <length> sidebar-tip-h;

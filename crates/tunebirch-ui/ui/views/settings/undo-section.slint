@@ -1,4 +1,6 @@
 import { SettingsPage } from "../../globals/settings-page.slint";
+import { ShortcutAction, ShortcutKeys, Shortcuts } from "../../globals/shortcuts.slint";
+import { ShortcutText } from "../../globals/shortcut-text.slint";
 import { UndoKind, UndoSettings } from "../../globals/undo-settings.slint";
 import { SectionCard } from "../../components/settings/section-card.slint";
 import { SectionDivider } from "../../components/settings/section-divider.slint";
@@ -25,7 +27,11 @@ export component UndoSection inherits Rectangle {
     }
 
     property <string> enabled-label: @tr("Offer undo after a removal");
-    property <string> enabled-desc: @tr("Show a notice with an Undo button after something is removed. Ctrl+Z works too while it is up.");
+    property <[ShortcutKeys]> undo-shortcuts: Shortcuts.entry(ShortcutAction.undo).shortcuts;
+    property <string> enabled-desc: root.undo-shortcuts.length == 0
+        ? @tr("Show a notice with an Undo button after something is removed.")
+        // Translators: {} is a keyboard shortcut, as Ctrl+Z
+        : @tr("Show a notice with an Undo button after something is removed. {} works too while it is up.", ShortcutText.shortcut-name(root.undo-shortcuts[0]));
     property <string> single-label: @tr("Also for a single item");
     property <string> single-desc: @tr("Offer undo when only one track, playlist, station or favorite goes. Clear all, Reset and Clear queue always offer it.");
     property <string> playlists-label: @tr("Playlists");

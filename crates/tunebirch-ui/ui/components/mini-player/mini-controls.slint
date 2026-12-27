@@ -1,5 +1,6 @@
 import { Player } from "../../globals/player.slint";
 import { MiniPlayer, WindowChrome } from "../../globals/shell.slint";
+import { ShortcutAction } from "../../globals/shortcuts.slint";
 import { TooltipSide } from "../tooltip.slint";
 import { MetaChip } from "../meta-chip.slint";
 import { SeekRow } from "../now-playing/seek-row.slint";
@@ -27,6 +28,7 @@ export component MiniTransport inherits HorizontalLayout {
         hold-delay: Player.scan-hold;
         repeat-interval: Player.scan-interval;
         tooltip-text: Player.previous-tooltip;
+        tooltip-action: ShortcutAction.previous;
         accessible-label: @tr("Previous");
         clicked => { Player.previous(); }
         held(step) => { Player.scan-step(-1, step); }
@@ -51,6 +53,7 @@ export component MiniTransport inherits HorizontalLayout {
         hold-delay: Player.scan-hold;
         repeat-interval: Player.scan-interval;
         tooltip-text: Player.next-tooltip;
+        tooltip-action: ShortcutAction.next;
         accessible-label: @tr("Next");
         clicked => { Player.next(); }
         held(step) => { Player.scan-step(1, step); }
@@ -122,6 +125,7 @@ export component MiniTrailingControls inherits HorizontalLayout {
         button-enabled: Player.vm.has_track;
         tooltip-text: Player.vm.track.is_favorite
             ? @tr("Unfavorite") : @tr("Favorite");
+        tooltip-action: ShortcutAction.favorite;
         accessible-label: @tr("In Favorites");
         accessible-checkable: true;
         accessible-checked: self.active;
@@ -158,6 +162,7 @@ export component MiniTimeline inherits HorizontalLayout {
         active: Player.queue.shuffle;
         tooltip-text: Player.queue.shuffle
             ? @tr("Shuffle: on") : @tr("Shuffle: off");
+        tooltip-action: ShortcutAction.shuffle;
         tooltip-side: TooltipSide.right;
         accessible-label: @tr("Shuffle");
         accessible-checkable: true;
@@ -188,6 +193,7 @@ export component MiniTimeline inherits HorizontalLayout {
         icon: Player.queue.repeat_mode == "one" ? "repeat_one" : "repeat";
         active: Player.queue.repeat_mode != "off";
         tooltip-text: Player.repeat-label;
+        tooltip-action: ShortcutAction.repeat;
         tooltip-side: TooltipSide.left;
         accessible-checkable: true;
         accessible-checked: self.active;

@@ -72,7 +72,7 @@ msgstr "Herstellen"
 
 #: ui/components/caption-buttons.slint
 #: ui/components/dialog/notification-card.slint
-#: ui/components/macos-titlebar-cluster.slint
+#: ui/components/macos-titlebar-cluster.slint ui/globals/shortcut-actions.slint
 #: ui/views/queue-panel/queue-panel.slint
 #: ui/views/settings/duplicates-section.slint
 msgid "Close"
@@ -772,6 +772,31 @@ msgstr "{} geselecteerd"
 #: ui/components/track-list/track-context-menu.slint
 msgid "Select all"
 msgstr "Alles selecteren"
+
+#. Translators: heads the keys whose use can't be changed
+#: ui/components/dialog/shortcuts-body.slint
+msgid "Fixed Keys"
+msgstr "Vaste toetsen"
+
+#. Translators: what the Esc key does
+#: ui/components/dialog/shortcuts-body.slint
+msgid "Close, or clear the selection"
+msgstr "Sluiten of selectie opheffen"
+
+#. Translators: what the Tab key does, moving to the next button or field
+#: ui/components/dialog/shortcuts-body.slint
+msgid "Next control"
+msgstr "Volgend bedieningselement"
+
+#. Translators: what Shift+Tab does
+#: ui/components/dialog/shortcuts-body.slint
+msgid "Previous control"
+msgstr "Vorig bedieningselement"
+
+#. Translators: what the Enter key does
+#: ui/components/dialog/shortcuts-body.slint
+msgid "Press or confirm"
+msgstr "Indrukken of bevestigen"
 
 #. Translators: what a smart playlist rule compares with
 #: ui/components/dialog/smart-playlist-editor-body.slint
@@ -2797,6 +2822,11 @@ msgstr "Vorige (ingedrukt houden om terug te spoelen)"
 msgid "Next (hold to fast-forward)"
 msgstr "Volgende (ingedrukt houden om vooruit te spoelen)"
 
+#: ui/globals/shortcut-actions.slint ui/globals/shortcut-text.slint
+#: ui/views/settings/keyboard-section.slint
+msgid "Keyboard Shortcuts"
+msgstr "Sneltoetsen"
+
 #. Translators: the Ctrl key, as a keyboard labels it
 #: ui/globals/shortcut-text.slint
 msgid "Ctrl"
@@ -2876,10 +2906,6 @@ msgstr "Vooruit"
 #: ui/globals/shortcut-text.slint
 msgid "Collapse or expand the sidebar"
 msgstr "Zijbalk in- of uitklappen"
-
-#: ui/globals/shortcut-text.slint ui/views/settings/keyboard-section.slint
-msgid "Keyboard Shortcuts"
-msgstr "Sneltoetsen"
 
 #. Translators: {} is a number of seconds
 #: ui/globals/shortcut-text.slint
@@ -4740,8 +4766,13 @@ msgid "Offer undo after a removal"
 msgstr "Ongedaan maken aanbieden na verwijderen"
 
 #: ui/views/settings/undo-section.slint
-msgid "Show a notice with an Undo button after something is removed. Ctrl+Z works too while it is up."
-msgstr "Toon een melding met een knop ‘Ongedaan maken’ nadat er iets is verwijderd. Zolang die zichtbaar is, werkt Ctrl+Z ook."
+msgid "Show a notice with an Undo button after something is removed."
+msgstr "Toon een melding met een knop ‘Ongedaan maken’ nadat er iets is verwijderd."
+
+#. Translators: {} is a keyboard shortcut, as Ctrl+Z
+#: ui/views/settings/undo-section.slint
+msgid "Show a notice with an Undo button after something is removed. {} works too while it is up."
+msgstr "Toon een melding met een knop ‘Ongedaan maken’ nadat er iets is verwijderd. Zolang die zichtbaar is, werkt {} ook."
 
 #: ui/views/settings/undo-section.slint
 msgid "Also for a single item"

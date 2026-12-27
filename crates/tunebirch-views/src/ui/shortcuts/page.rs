@@ -1,14 +1,15 @@
-//! Settings' Keyboard page: a row per action, the shortcut being recorded, and each edit with its
-//! save. An edit changes `AppState`'s keymap first, so the next press already runs by it.
+//! Settings' Keyboard page: the shortcut being recorded, and each edit with its save. An edit changes
+//! `AppState`'s keymap first, so the next press already runs by it.
 
 use std::cell::{Cell, RefCell};
 use std::rc::Rc;
 use std::sync::Arc;
 
 use slint::language::KeyEvent;
-use slint::{ComponentHandle, Model, ModelRc, Timer, TimerMode, VecModel, Weak};
+use slint::{ComponentHandle, Timer, TimerMode, Weak};
 
-use super::convert::{core_action, core_group, press_of, slint_action, slint_keys, slint_press};
+use super::convert::{core_action, core_group, press_of, slint_action, slint_keys};
+use super::rows::ShortcutRows;
 use tunebirch_app::library;
 use tunebirch_app::state::AppState;
 use tunebirch_core::shortcuts::action::{ShortcutAction, ShortcutGroup};
@@ -17,9 +18,7 @@ use tunebirch_core::shortcuts::recorder::{Heard, Recorder};
 use tunebirch_core::shortcuts::resolver::SEQUENCE_WAIT;
 use tunebirch_core::shortcuts::sequence::Sequence;
 use tunebirch_core::utils::needle::fold_needle;
-use tunebirch_ui::{
-    AppWindow, ShortcutEdit, ShortcutEditStage, ShortcutEntry, ShortcutText, Shortcuts,
-};
+use tunebirch_ui::{AppWindow, ShortcutEdit, ShortcutEditStage, ShortcutText, Shortcuts};
 
 struct Recording {
     action: ShortcutAction,
@@ -36,8 +35,7 @@ struct Clash {
 pub(super) struct KeyboardPage {
     app: Weak<AppWindow>,
     state: AppState,
-    /// Handed out whole, a page mounted again reading the same rows.
-    groups: Vec<(ShortcutGroup, Rc<VecModel<ShortcutEntry>>)>,
+    rows: ShortcutRows,
     recording: RefCell<Option<Recording>>,
     clash: Cell<Option<Clash>>,
     /// How long a first press waits for a second.
@@ -46,19 +44,11 @@ pub(super) struct KeyboardPage {
 
 impl KeyboardPage {
     pub(super) fn new(app: Weak<AppWindow>, state: AppState) -> Self {
-        let keymap = state.shortcuts.picked().clone();
-        let mut groups: Vec<(ShortcutGroup, Rc<VecModel<ShortcutEntry>>)> = Vec::new();
-        for action in ShortcutAction::ALL {
-            let entry = entry(&keymap, action);
-            match groups.iter().find(|(group, _)| *group == action.group()) {
-                Some((_, entries)) => entries.push(entry),
-                None => groups.push((action.group(), Rc::new(VecModel::from(vec![entry])))),
-            }
-        }
+        let rows = ShortcutRows::new(&state.shortcuts.picked());
         Self {
             app,
             state,
-            groups,
+            rows,
             recording: RefCell::default(),
             clash: Cell::default(),
             wait: Timer::default(),
@@ -69,7 +59,11 @@ impl KeyboardPage {
         shortcuts.set_any_changed(any_changed(&self.state.shortcuts.picked()));
 
         let page = Rc::clone(self);
-        shortcuts.on_entries(move |group| page.entries(core_group(group)));
+        shortcuts.on_entries(move |group| page.rows.in_group(core_group(group)));
+        let page = Rc::clone(self);
+        shortcuts.on_entry(move |action| {
+            core_action(action).and_then(|action| page.rows.of(action)).unwrap_or_default()
+        });
         let page = Rc::clone(self);
         shortcuts.on_group_matches(move |group, query| page.matches(core_group(group), &query));
 
@@ -101,13 +95,6 @@ impl KeyboardPage {
         });
         let page = Rc::clone(self);
         shortcuts.on_cancel_edit(move || page.close_edit());
-    }
-
-    fn entries(&self, group: ShortcutGroup) -> ModelRc<ShortcutEntry> {
-        self.groups
-            .iter()
-            .find(|(known, _)| *known == group)
-            .map_or_default(|(_, entries)| ModelRc::from(Rc::clone(entries)))
     }
 
     fn matches(&self, group: ShortcutGroup, query: &str) -> bool {
@@ -229,13 +216,7 @@ impl KeyboardPage {
 
     fn repaint(&self) {
         let keymap = self.state.shortcuts.picked().clone();
-        for (_, entries) in &self.groups {
-            for (row, shown) in entries.iter().enumerate() {
-                if let Some(action) = core_action(shown.action) {
-                    entries.set_row_data(row, entry(&keymap, action));
-                }
-            }
-        }
+        self.rows.update(&keymap);
         if let Some(ui) = self.app.upgrade() {
             ui.global::<Shortcuts>().set_any_changed(any_changed(&keymap));
         }
@@ -262,19 +243,6 @@ impl KeyboardPage {
         if let Some(ui) = self.app.upgrade() {
             ui.global::<Shortcuts>().set_edit(edit);
         }
-    }
-}
-
-fn entry(keymap: &Keymap, action: ShortcutAction) -> ShortcutEntry {
-    let shortcuts: Vec<_> = keymap.shortcuts_of(action).into_iter().map(slint_keys).collect();
-    let delayed = keymap.delayed_key(action);
-    ShortcutEntry {
-        action: slint_action(action),
-        shortcuts: ModelRc::new(VecModel::from(shortcuts)),
-        changed: keymap.is_changed(action),
-        has_delayed: delayed.is_some(),
-        delayed_key: delayed.map_or_default(|delayed| slint_press(delayed.press)),
-        delayed_action: delayed.map_or_default(|delayed| slint_action(delayed.action)),
     }
 }
 

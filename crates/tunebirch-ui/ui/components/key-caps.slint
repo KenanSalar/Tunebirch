@@ -6,9 +6,10 @@ import { MaterialIcon } from "material-icon.slint";
 component PressCaps inherits HorizontalLayout {
     in property <KeyPress> press;
     in property <brush> ink;
+    in property <length> font-size;
 
     property <string> icon: ShortcutText.key-icon(root.press.name);
-    property <length> icon-size: 14px;
+    property <length> icon-size: root.font-size + 2px;
     property <string> words:
         (ShortcutText.draws-modifiers ? "" : ShortcutText.modifier-names(root.press))
         + (root.icon == "" ? ShortcutText.key-name(root.press) : "");
@@ -40,7 +41,7 @@ component PressCaps inherits HorizontalLayout {
     if root.words != "": Text {
         text: root.words;
         color: root.ink;
-        font-size: Theme.font-size-sm;
+        font-size: root.font-size;
         vertical-alignment: center;
         accessible-role: none;
     }
@@ -51,22 +52,23 @@ component PressCaps inherits HorizontalLayout {
     }
 }
 
-// Draws one shortcut, and says it to a screen reader.
+// Draws one shortcut. A mount that should be read gives it the role and `ShortcutText.shortcut-name`,
+// since a tooltip's is silent and a role set here couldn't be taken back.
 export component KeyCaps inherits HorizontalLayout {
     in property <ShortcutKeys> keys;
     in property <brush> ink: Theme.text;
+    in property <length> font-size: Theme.font-size-sm;
 
     spacing: Theme.pad-sm;
-
-    accessible-role: text;
-    accessible-label: ShortcutText.shortcut-name(root.keys);
 
     PressCaps {
         press: root.keys.first;
         ink: root.ink;
+        font-size: root.font-size;
     }
     if root.keys.is-pair: PressCaps {
         press: root.keys.second;
         ink: root.ink;
+        font-size: root.font-size;
     }
 }

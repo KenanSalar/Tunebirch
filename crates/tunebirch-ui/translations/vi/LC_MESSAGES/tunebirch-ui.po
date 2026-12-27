@@ -72,7 +72,7 @@ msgstr "Khôi phục xuống"
 
 #: ui/components/caption-buttons.slint
 #: ui/components/dialog/notification-card.slint
-#: ui/components/macos-titlebar-cluster.slint
+#: ui/components/macos-titlebar-cluster.slint ui/globals/shortcut-actions.slint
 #: ui/views/queue-panel/queue-panel.slint
 #: ui/views/settings/duplicates-section.slint
 msgid "Close"
@@ -757,6 +757,31 @@ msgstr "Đã chọn {}"
 #: ui/components/track-list/track-context-menu.slint
 msgid "Select all"
 msgstr "Chọn tất cả"
+
+#. Translators: heads the keys whose use can't be changed
+#: ui/components/dialog/shortcuts-body.slint
+msgid "Fixed Keys"
+msgstr "Phím cố định"
+
+#. Translators: what the Esc key does
+#: ui/components/dialog/shortcuts-body.slint
+msgid "Close, or clear the selection"
+msgstr "Đóng hoặc bỏ chọn"
+
+#. Translators: what the Tab key does, moving to the next button or field
+#: ui/components/dialog/shortcuts-body.slint
+msgid "Next control"
+msgstr "Nút điều khiển tiếp theo"
+
+#. Translators: what Shift+Tab does
+#: ui/components/dialog/shortcuts-body.slint
+msgid "Previous control"
+msgstr "Nút điều khiển trước"
+
+#. Translators: what the Enter key does
+#: ui/components/dialog/shortcuts-body.slint
+msgid "Press or confirm"
+msgstr "Nhấn hoặc xác nhận"
 
 #. Translators: what a smart playlist rule compares with
 #: ui/components/dialog/smart-playlist-editor-body.slint
@@ -2763,6 +2788,11 @@ msgstr "Bài trước (giữ để tua lại)"
 msgid "Next (hold to fast-forward)"
 msgstr "Bài tiếp theo (giữ để tua nhanh)"
 
+#: ui/globals/shortcut-actions.slint ui/globals/shortcut-text.slint
+#: ui/views/settings/keyboard-section.slint
+msgid "Keyboard Shortcuts"
+msgstr "Phím tắt"
+
 #. Translators: the Ctrl key, as a keyboard labels it
 #: ui/globals/shortcut-text.slint
 msgid "Ctrl"
@@ -2842,10 +2872,6 @@ msgstr "Tiến"
 #: ui/globals/shortcut-text.slint
 msgid "Collapse or expand the sidebar"
 msgstr "Thu gọn hoặc mở rộng thanh bên"
-
-#: ui/globals/shortcut-text.slint ui/views/settings/keyboard-section.slint
-msgid "Keyboard Shortcuts"
-msgstr "Phím tắt"
 
 #. Translators: {} is a number of seconds
 #: ui/globals/shortcut-text.slint
@@ -4679,8 +4705,13 @@ msgid "Offer undo after a removal"
 msgstr "Đề nghị hoàn tác sau khi xóa"
 
 #: ui/views/settings/undo-section.slint
-msgid "Show a notice with an Undo button after something is removed. Ctrl+Z works too while it is up."
-msgstr "Hiện thông báo có nút Hoàn tác sau khi xóa một thứ gì đó. Ctrl+Z cũng hoạt động khi thông báo còn hiện."
+msgid "Show a notice with an Undo button after something is removed."
+msgstr "Hiện thông báo có nút Hoàn tác sau khi xóa một thứ gì đó."
+
+#. Translators: {} is a keyboard shortcut, as Ctrl+Z
+#: ui/views/settings/undo-section.slint
+msgid "Show a notice with an Undo button after something is removed. {} works too while it is up."
+msgstr "Hiện thông báo có nút Hoàn tác sau khi xóa một thứ gì đó. {} cũng hoạt động khi thông báo còn hiện."
 
 #: ui/views/settings/undo-section.slint
 msgid "Also for a single item"

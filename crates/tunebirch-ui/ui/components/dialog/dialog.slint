@@ -26,6 +26,7 @@ import { KeptOutBody } from "kept-out-body.slint";
 import { HeadphonePickerBody } from "headphone-picker-body.slint";
 import { ParametricImportBody } from "parametric-import-body.slint";
 import { LyricsFinderBody } from "lyrics-finder-body.slint";
+import { ShortcutsBody } from "shortcuts-body.slint";
 import { LabeledInput } from "../labeled-input.slint";
 import { DialogHeader } from "dialog-header.slint";
 import { ModalCard } from "modal-card.slint";
@@ -66,6 +67,7 @@ export component DialogOverlay inherits Rectangle {
         : DialogGlobal.kind == DialogKind.headphone-picker ? 560px
         : DialogGlobal.kind == DialogKind.parametric-import ? 560px
         : DialogGlobal.kind == DialogKind.lyrics-finder ? 560px
+        : DialogGlobal.kind == DialogKind.shortcuts ? 760px
         : 540px;
     // Confirmation kinds only, mapped by kind so a caller sets nothing extra.
     property <string> kind-icon:
@@ -92,6 +94,7 @@ export component DialogOverlay inherits Rectangle {
         || DialogGlobal.kind == DialogKind.headphone-picker
         || DialogGlobal.kind == DialogKind.parametric-import
         || DialogGlobal.kind == DialogKind.lyrics-finder
+        || DialogGlobal.kind == DialogKind.shortcuts
         || DialogGlobal.kind == DialogKind.equalizer;
     property <length> eased-height: layout.preferred-height;
     // A transition rather than `animate`, which would chase a window resize: its curve ends a
@@ -264,6 +267,8 @@ export component DialogOverlay inherits Rectangle {
             if DialogGlobal.kind == DialogKind.parametric-import: ParametricImportBody { }
 
             if DialogGlobal.kind == DialogKind.lyrics-finder: LyricsFinderBody { }
+
+            if DialogGlobal.kind == DialogKind.shortcuts: ShortcutsBody { card-width: frame.card-width; }
 
             HorizontalLayout {
                 spacing: Theme.pad-sm;

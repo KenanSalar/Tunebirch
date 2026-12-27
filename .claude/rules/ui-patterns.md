@@ -67,8 +67,9 @@ Paths are under `crates/tunebirch-ui/ui/components/` unless stated.
   `Dialog.open-parametric-import` the one import of a parametric file, its destination the
   headphone correction or those bands. `ShortcutRow` is an action on the Keyboard page, with
   `KeyRecorder` while its keys are awaited.
-- **Shortcuts.** `KeyCaps` draws one wherever it is shown, and `ShortcutText` names every action and
-  key, a sentence and a screen reader taking `shortcut-name`.
+- **Shortcuts.** `KeyCaps` draws one wherever it is shown, `KeyChip` in a pill on a card inside a
+  `KeyChipFlow` after its `ShortcutName`, and `ShortcutText` names every action and key, a sentence
+  and a screen reader taking `shortcut-name`. `Shortcuts.entry` answers an action's keys.
 
 ## Contracts
 
@@ -88,6 +89,9 @@ Paths are under `crates/tunebirch-ui/ui/components/` unless stated.
   words a state (Repeat excepted, below) or a hold, takes an `accessible-label`. A `Text` or an
   `Image` inside a named control is `accessible-role: none`, as `MaterialIcon` and `Tooltip` already
   are.
+- **A button that runs a `ShortcutAction` hands it to its tooltip**, as `tooltip-action`, or as an
+  `action` beside the label it publishes for a `TooltipFrame`. A button that only looks like one
+  hands none: the miniplayer's Full Player sits where Maximize does.
 - **A control a screen reader can focus holds that focus itself**: the element carrying a role
   Slint offers focus on takes a `ScreenReaderFocus` as its first child
   (`screen-reader-focus.slint`, `screen_reader.rs`).
