@@ -173,12 +173,15 @@ impl Press {
     }
 
     /// Whether the window answers it itself, so no shortcut can have it: Esc whatever is held with
-    /// it, Tab both ways and a plain Enter.
+    /// it, Tab both ways and a plain Enter. On Windows Alt+Space too, which opens the window menu
+    /// whether or not a shortcut ran.
     pub fn is_fixed(self) -> bool {
+        let besides_shift = self.modifiers.without(Modifiers::SHIFT);
         match self.key {
             Key::Escape => true,
-            Key::Tab => self.modifiers.without(Modifiers::SHIFT) == Modifiers::NONE,
+            Key::Tab => besides_shift == Modifiers::NONE,
             Key::Enter => self.modifiers == Modifiers::NONE,
+            Key::Space => cfg!(target_os = "windows") && besides_shift == Modifiers::ALT,
             _ => false,
         }
     }

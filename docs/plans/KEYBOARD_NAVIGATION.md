@@ -1,8 +1,8 @@
 # Plan: keyboard navigation and changeable shortcuts (#37)
 
-Status: Phases 1 to 6 are built and checked in the running app on Linux, Phase 6's memory included. Each
-phase waits for its own go and is ticked here in its own change. The files and lines below hold at
-`bed086c8`, before Phase 1.
+Status: Phases 1 to 6 are built and checked in the running app on Linux and Windows, Phase 6's memory
+on Linux only. Each phase waits for its own go and is ticked here in its own change. The files and
+lines below hold at `bed086c8`, before Phase 1.
 
 - [x] Phase 1: one table behind every shortcut
 - [x] Phase 2: the Keyboard page

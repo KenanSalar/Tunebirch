@@ -81,7 +81,10 @@ export component PopupFocus inherits FocusScope {
             self.focus();
             return accept;
         }
-        KeyboardFocus.ring-shown = true;
+        // Windows repeats a held Ctrl or Shift, which would undo the click it is held for.
+        if (!event.repeat) {
+            KeyboardFocus.ring-shown = true;
+        }
         // Ahead of a text field, which takes it for its cursor. ↑ stays the field's, so one held
         // through the list stops there.
         if (TextInputInterface.text-input-focused && KeyboardFocus.is-plain(event)

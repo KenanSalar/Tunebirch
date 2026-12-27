@@ -33,7 +33,7 @@ use tunebirch_testkit::{MIN_SLINT_SOURCES, UI_DIR, stripped_sources};
 /// naming the tab the cards were on. The convert's is too, where Settings turned undo off for
 /// playlists.
 ///
-/// **A deferred raise is a trigger too.** Export and New Smart Playlist have one caller
+/// A deferred raise is a trigger too. Export and New Smart Playlist have one caller
 /// each and are folded anyway: both leave `open` false while Rust fetches or hops a tick, and
 /// a claim is a thing only a function can take — `Dialog.claim-request()` bumps the generation
 /// `ui::callbacks::DialogClaim` re-checks, and an inline populate block bumps nothing, so a
@@ -46,7 +46,7 @@ use tunebirch_testkit::{MIN_SLINT_SOURCES, UI_DIR, stripped_sources};
 /// than one because Edit Rules / Save and New Smart Playlist / Create differ in every string
 /// they carry.
 ///
-/// **An inline `Dialog.kind` write stays out of this** while it has one caller *and* raises
+/// An inline `Dialog.kind` write stays out of this while it has one caller *and* raises
 /// `open` in the same handler, where a populate block is already stated once and nothing can
 /// overtake it.
 ///
