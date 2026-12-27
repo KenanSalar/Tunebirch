@@ -32,8 +32,9 @@ export component TrackList inherits Rectangle {
     // From this element's edges, which on every page but Search's column are the content panel's.
     in property <length> inset-left: Theme.track-list-inset;
     in property <length> inset-right: Theme.scrollbar-slot;
-    // `ListView`'s, for a page with something over its scroller's top.
+    // `ListView`'s two, for a page whose own scroller moves the list.
     in property <length> head-room: 0px;
+    in property <length> page-height: inner-list.visible-height;
 
     // Resolved once for the header and every row, so none can disagree about where a column is.
     property <TrackColumnLayout> layout: TrackColumnSizing.resolve(root.columns,
@@ -138,6 +139,7 @@ export component TrackList inherits Rectangle {
                 pickable: true;
                 has-picks: root.view-selected-ids.length > 0;
                 head-room: root.head-room;
+                page-height: root.page-height;
                 // Not a row still loading, whose title nobody can see yet.
                 entered(idx) => {
                     let row = root.rows[idx];

@@ -11,6 +11,7 @@ import { TrackList } from "../../components/track-list/track-list.slint";
 // and the show-all toggle under it. No inputs — everything is on `Search`.
 export component SongsSection inherits VerticalLayout {
     in property <length> head-room;
+    in property <length> page-height;
 
     horizontal-stretch: 1;
     spacing: Theme.pad-sm;
@@ -50,6 +51,7 @@ export component SongsSection inherits VerticalLayout {
         inset-left: 0px;
         inset-right: 0px;
         head-room: root.head-room;
+        page-height: root.page-height;
 
         rows: Search.tracks;
         columns <=> Search.track-columns;

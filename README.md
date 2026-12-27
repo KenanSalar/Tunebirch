@@ -361,7 +361,7 @@ Windows keeps no PSS, so **Commit** is the figure to compare: the private memory
 
 `Tab` moves from control to control and a ring shows where it is. While it shows, `Enter` or `Space` presses that control, and the arrow keys move inside the sidebar, a row of tabs or chips, a menu, or a slider. In a menu `→` opens a submenu and `←` leaves it. A dialog keeps `Tab` inside it and `Enter` confirms it. A click hides the ring and gives those keys back to the player.
 
-A list or a grid is one stop for `Tab`. The arrow keys, `Home`, `End`, `Page Up` and `Page Down` move inside it, and with `Shift` held they select what they pass. `Enter` plays or opens, `Menu` or `Shift+F10` opens the right-click menu, and `Space` still plays and pauses.
+A list or a grid is one stop for `Tab`. The arrow keys, `Home`, `End`, `Page Up` and `Page Down` move inside it, and with `Shift` held they select what they pass, where rows or cards can be selected. `Enter` plays or opens, `Menu` or `Shift+F10` opens the right-click menu, and `Space` still plays and pauses.
 
 Settings ▸ Keyboard lists every action and changes its keys. An action takes any number of shortcuts or none, each a single key, a key with modifiers, or two keys pressed in a row. If another action already has the keys, the page says which and asks before moving them. One action or all of them can go back to the defaults below.
 

@@ -62,7 +62,6 @@ export component EntityCard inherits Rectangle {
     in property <int> column-index;
     // The cards in a full row, not in this one.
     in property <int> columns;
-    // Its place in the whole grid.
     out property <int> place: root.row-index * root.columns + root.column-index;
 
     // The keyboard's three, as `TrackListRowItem` takes them, the menu raised as a right-click's is.
@@ -149,7 +148,7 @@ export component EntityCard inherits Rectangle {
     }
 
     changed menu-asked => {
-        if (self.menu-asked) {
+        if (self.menu-asked && root.enabled) {
             root.context-requested(root.width / 2, root.tile-size / 2);
         }
     }

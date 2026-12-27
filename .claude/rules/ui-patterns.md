@@ -111,10 +111,12 @@ Paths are under `crates/tunebirch-ui/ui/components/` unless stated.
   `item-count` and answers `entered`, and `picked`, `pick-all`, `clear-picks` and `removed` where its
   rows can be picked or taken out. A row takes `focused`, for its ring, `menu-asked`, for its menu, and
   `focus-asked`, off its own `FocusStop`. `GroupFocus` instead only where nothing destroys a member: a
-  short set, all of it built, in a model that is spliced rather than replaced.
+  short set, all of it built, in a model that is spliced rather than replaced, the host calling
+  `follow-place` where a splice moves a member.
 - **A list always takes Enter**, or in a dialog it would confirm, so where a click on a row does
-  nothing `entered` opens the row's menu. Space stays the player's, `takes-space` aside. `rows[i]` is
-  read in the handler that acts and never in a binding, reading one moving a paged list's fetch window.
+  nothing `entered` opens the row's menu. Space stays the player's, `takes-space` aside. The current
+  item's `rows[i]` is read in the handler that acts, never in a binding: it can be off screen, and
+  reading it moves a paged list's fetch window there.
 - **A button whose press removes it moves the keyboard first where a neighbour can take it**:
   `IconButton.removes-itself` to the next stop, or the host by the neighbour's `take-keyboard()`. One
   that takes its surroundings along (Clear all, Back) leaves it to `keyboard_focus.rs`.
@@ -187,12 +189,12 @@ Paths are under `crates/tunebirch-ui/ui/components/` unless stated.
   of its decode, on `section_active()` or `SectionState::grid_on_screen`.
 - **`ShortcutScope` hears every key a control leaves**, and answers Escape alone. A control takes only
   the keys that work it, unmodified, so the rest stay shortcuts, and a list Shift with a move besides.
-  An action for a list reaches the one with the keyboard through `KeyboardFocus.ask-list`. While the Keyboard page records, Rust
-  takes every press first, Escape included. A new shortcut is a `ShortcutAction` in `tunebirch-core`'s
-  `shortcuts/action.rs`, in its `ALL`, the same name in `globals/shortcuts.slint`, its words in
-  `ShortcutText.action-name`, and an arm in `ShortcutActions` saying what it does and where it stands
-  down. One left out of `ALL` has no keys and no row, one with no words a blank row, one with no arm
-  runs nothing, and none of them fails.
+  An action for a list reaches the one with the keyboard through `KeyboardFocus.ask-list`. While the
+  Keyboard page records, Rust takes every press first, Escape included. A new shortcut is a
+  `ShortcutAction` in `tunebirch-core`'s `shortcuts/action.rs`, in its `ALL`, the same name in
+  `globals/shortcuts.slint`, its words in `ShortcutText.action-name`, and an arm in `ShortcutActions`
+  saying what it does and where it stands down. One left out of `ALL` has no keys and no row, one with
+  no words a blank row, one with no arm runs nothing, and none of them fails.
 - **A `changed` mirror in `FocusMirrors` on each view-mounting branch selector takes the keyboard
   back**, unless a control or an open modal has it; one unmounting a composite view also owes
   `CompositeScroll.reset()`.

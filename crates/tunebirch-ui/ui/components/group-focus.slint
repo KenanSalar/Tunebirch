@@ -32,12 +32,19 @@ export component GroupFocus inherits ControlFocus {
         }
     }
 
+    // For a host to call when `place` changes, or Tab would come in where the member was.
+    public function follow-place() {
+        if (root.has-focus) {
+            root.last = { at: root.place, selected: root.selected, holds: true };
+        }
+    }
+
     // From this member, which has the keyboard, to another.
     public function move-to(target: int) {
         if (target == root.place) {
             return;
         }
-        // First, only the current member taking the Tab.
+        // Ahead of the step, the Tab being the current member's alone.
         root.last = { at: target, selected: root.selected, holds: false };
         if (target > root.place) {
             KeyboardFocus.step-forward();

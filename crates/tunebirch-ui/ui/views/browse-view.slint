@@ -149,6 +149,7 @@ export component BrowseView inherits Rectangle {
                                 accessible-label: @tr("Folders");
 
                                 item-count: Browse.folders.length;
+                                page-height: below-sv.visible-height;
                                 // The list may stay up for what that folder holds.
                                 entered(i) => {
                                     Browse.open-folder(Browse.folders[i].path);

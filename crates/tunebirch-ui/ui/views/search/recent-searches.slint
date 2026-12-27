@@ -22,6 +22,12 @@ component RecentChip inherits Rectangle {
     in-out property <GroupPlace> close-last <=> close-focus.last;
     property <int> places: 2 * root.chip-count;
 
+    // A chip gone from ahead of this one moves it along the strip.
+    changed index => {
+        term-focus.follow-place();
+        close-focus.follow-place();
+    }
+
     // The 20 px close cell, the 4 px either side of it and the 10 px lead inset.
     property <length> chrome-w: 38px;
     property <length> natural-w: term-text.preferred-width + root.chrome-w;

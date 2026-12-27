@@ -19,7 +19,7 @@ use tunebirch_testkit::{
     stripped_sources,
 };
 
-/// The element both block walks recognise, [`LIST_VIEW`]'s own among them. `Flickable` is
+/// The element the two opt-out walks recognise, [`LIST_VIEW`]'s own among them. `Flickable` is
 /// deliberately absent, and the reason differs per walk: it owns no scrollbar pair to turn off, and
 /// its own `mouse-drag-pan-enabled` defaults on where every style's `ScrollView` pins it off. The
 /// tree declares none — held by [`the_tree_declares_no_bare_flickable`], since one that
@@ -116,9 +116,8 @@ fn every_scroller_opts_out_of_the_stock_scrollbar() {
 /// A click on a card or a row and a drag-pan are one gesture, and which of them a scroller gets is
 /// the *style's* answer unless it states one: every style's `ScrollView` publishes
 /// `mouse-drag-pan-enabled` off today, so a scroller binding nothing rides a default no file here
-/// owns. Where the pan is on, 8 px of travel inside 500 ms hands the flickable the grab and every
-/// item under it is sent a cancel, so a press that drifts that far never lands as a click, on a list
-/// long enough to flick and nowhere else.
+/// owns. Where the pan is on, an early drift hands a press to the flickable and every item under it
+/// is sent a cancel, so it never lands as a click, on a list long enough to flick and nowhere else.
 #[test]
 fn every_list_and_card_strip_opts_out_of_drag_to_pan() {
     let sources = sources();
@@ -138,6 +137,10 @@ fn every_list_and_card_strip_opts_out_of_drag_to_pan() {
     }
 
     assert!(found.contains(&LIST_VIEW), "the walk never reached `{LIST_VIEW}`: {found:?}");
+    assert!(
+        found.iter().any(|path| path.contains(GRID_DIR)),
+        "the walk never reached a scroller under `{GRID_DIR}`: {found:?}"
+    );
     assert!(
         offenders.is_empty(),
         "a click acts on a card or a row, so drag-to-pan costs a click it intercepts and buys a \
@@ -180,7 +183,7 @@ fn every_list_is_our_own_and_leaves_its_scroller_alone() {
     );
 }
 
-/// Both block walks key on [`SCROLLER`], so what makes them complete is that nothing
+/// The two opt-out walks key on [`SCROLLER`], so what makes them complete is that nothing
 /// declares a bare `Flickable`, which carries the `true` drag-pan default the opt-outs exist
 /// to pin against and is invisible to every needle here.
 #[test]

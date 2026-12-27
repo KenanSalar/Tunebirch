@@ -19,6 +19,8 @@ export component ListView inherits ScrollView {
     in property <bool> takes-space;
     // What floats over the top of a scroller round the list.
     in property <length> head-room: 0px;
+    // What shows of it at once, which a list as tall as its rows takes from the scroller round it.
+    in property <length> page-height: root.visible-height;
     out property <int> menu-at: focus.menu-at;
 
     callback entered(int /*index*/);
@@ -72,7 +74,7 @@ export component ListView inherits ScrollView {
         tab-stop: root.tab-stop && self.count > 0;
         count: root.item-count;
         columns: max(1, root.columns);
-        page-rows: max(1, Math.floor(root.visible-height / max(1px, root.row-h)) - 1);
+        page-rows: max(1, Math.floor(root.page-height / max(1px, root.row-h)) - 1);
         first-shown: Math.ceil(-root.content-y / max(1px, root.row-h) - root.row-slack)
             * self.columns;
         last-shown: Math.floor((root.visible-height - root.content-y) / max(1px, root.row-h)

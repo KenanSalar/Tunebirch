@@ -38,7 +38,7 @@ export component ListFocus inherits FocusStop {
 
     property <int> place;
     property <int> selected-before: -1;
-    // The next Shift move goes on from the anchor the last pick set.
+    // The next Shift move goes on from the anchor the last pick set, while a pick is left.
     property <bool> in-run;
 
     tab-stop: root.count > 0;
@@ -61,6 +61,11 @@ export component ListFocus inherits FocusStop {
     }
 
     key-pressed(event) => {
+        // Emptied with the keyboard in it. Enter stays taken, or in a dialog it would confirm.
+        if (root.count == 0) {
+            return KeyboardFocus.is-for-list(event.text)
+                || (KeyboardFocus.is-plain(event) && event.text == Key.Return) ? accept : reject;
+        }
         return root.take-request(event.text) || root.take-key(event) ? accept : reject;
     }
 
@@ -100,6 +105,7 @@ export component ListFocus inherits FocusStop {
             root.pick-all();
             root.in-run = false;
         } else if (key == KeyboardFocus.remove-key) {
+            root.moved(root.current);
             root.removed(root.current);
         }
         return KeyboardFocus.is-for-list(key);
@@ -149,10 +155,12 @@ export component ListFocus inherits FocusStop {
         root.moved(target);
     }
 
-    // The first move of a run picks the item it leaves, which is the run's other end.
+    // The first move of a run picks the item it leaves, which is the run's other end. Cleared first,
+    // or one that can't be picked would leave an older pick as that end.
     function extend-to(target: int) {
-        if (!root.in-run) {
+        if (!root.in-run || !root.has-picks) {
             root.in-run = true;
+            root.clear-picks();
             root.picked(root.current, false, false);
         }
         root.go-to(target);

@@ -207,9 +207,10 @@ there, never in the `.slint`.
   `ListView`) pins it `false`, and with no style set `typeloader.rs` picks fluent. `interactive`
   alone decides a touch. Where the pan is on, `handle_mouse_grab` (`input.rs`) intercepts a press
   that moves `DISTANCE_THRESHOLD` (8 px) within `DURATION_THRESHOLD` (500 ms), sending what is
-  below a `Cancel`: a `DragSource`'s 8 px, so the two compete intermittently. A click-to-act or
-  draggable list pins `false` (`playlists_tests.rs`, `scrollbars.rs`). **`!reorder-enabled` is the
-  trap**, enabling the pan on every sort that retires the drag. Verify in the generated file.
+  below a `Cancel`: a `DragSource`'s 8 px, so the two compete intermittently. `list-view.slint` pins
+  `false` for every list, and no mount binds it back (`playlists_tests.rs`, `scrollbars.rs`).
+  **`!reorder-enabled` is the trap**, enabling the pan on every sort that retires the drag. Verify in
+  the generated file.
 
 - **A `<=>` on a `Flickable`'s `content-y` disables Slint's out-of-bounds correction**, which runs
   only when `!y.has_binding()` (`items/flickable.rs`). An imperative write leaves no binding, but
@@ -300,10 +301,9 @@ there, never in the `.slint`.
   by Tab outruns the rows and leaves the list. Scroll it from the row's `focus-gained`, at once and
   with a row to spare (`facet-chip.slint`).
 
-- **The compiler virtualizes a `for` by the name of the type round it**: `ListView`, of whatever
-  import, and in it that `for` alone (`check_list_view_children`, `object_tree.rs`). A component of
-  ours by that name can hold more, whose `y` is then against the viewport and not the content
-  (`create_content_element`, `passes/flickable.rs`; `list-view.slint`). Tell:
+- **What a `ListView` of our own holds beside its `for` takes its `y` against the viewport**, not the
+  content (`create_content_element`, `passes/flickable.rs`). `list-view.slint` argues the name, which
+  is what virtualizes it (`check_list_view_children`, `object_tree.rs`). Tell:
   `ensure_updated_listview`.
 
 - **Writing `content-y` leaves a scroll Slint is easing running**, which then adds what it had left

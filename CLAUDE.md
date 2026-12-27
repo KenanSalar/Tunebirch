@@ -134,7 +134,7 @@ Three rules share the UI globs: `slint.md` general, `slint-pitfalls.md` what bui
 
 - **No `slint::slint!`** (`clippy.toml`): `.slint` files compile through `tunebirch-ui`'s `build.rs`.
 - **Scrollbars only through `OverlayScrollbar`**, both stock scrollbar policies `always-off` on
-  every scroller (`scrollbars.rs`).
+  every `ScrollView`, and lists only through `list-view.slint`'s `ListView` (`scrollbars.rs`).
 - **An `animate` that can read a palette brush carries `enabled: !Theme.recoloring`**, a Material
   You change writing a blend every frame (`palette_fade.rs`).
 - **`opacity` only on a childless element**: one with children is a texture below 1, 0 included,
