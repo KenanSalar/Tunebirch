@@ -282,11 +282,11 @@ there, never in the `.slint`.
   stay stale until the next key puts the keyboard back (`keyboard_focus.rs`).
 
 - **`focus()` on a disabled `FocusScope` is no no-op**: `move_focus` (`i-slint-core/window.rs`) walks
-  on to the next item that takes a Tab, and leaves the keyboard nowhere if none does. It needs no key
-  sent, so a held modifier can't turn it round (`KeyboardAim`).
+  on to the next item that takes a Tab, and leaves the keyboard nowhere if none does
+  (`KeyboardAim`).
 
 - **A `TextInput` takes every Tab while it is `enabled`**, having no `focus-on-tab-navigation`, and
-  reports a focus change to no callback (`items/text.rs`): `changed has-focus`, which runs later.
+  has no focus callback (`items/text.rs`), only `changed has-focus`, which runs later.
 
 - **A `ListView` builds no row past its bottom edge** (`update_visible_instances`,
   `model/repeater.rs`), and Slint eases its scroll to what gains the focus, so a held arrow stepping

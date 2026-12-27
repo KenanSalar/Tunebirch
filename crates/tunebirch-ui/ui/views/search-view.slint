@@ -1,5 +1,6 @@
 import { ScrollView } from "std-widgets.slint";
 import { Theme } from "../theme.slint";
+import { KeyboardFocus } from "../globals/keyboard-focus.slint";
 import { Search } from "../globals/search.slint";
 import { SearchBar } from "../components/search-bar.slint";
 import { HorizontalCardStrip } from "../components/grid/horizontal-card-strip.slint";
@@ -35,7 +36,10 @@ export component SearchView inherits Rectangle {
         triggered() => {
             root.just-mounted = false;
             Search.focus-asked = false;
-            search-bar.focus-input();
+            // Leaving the miniplayer mounts this page again, under a dialog still open.
+            if (!KeyboardFocus.modal-open) {
+                search-bar.focus-input();
+            }
         }
     }
 

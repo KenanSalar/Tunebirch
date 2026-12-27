@@ -100,10 +100,12 @@ export component SingleLineInput inherits Rectangle {
             // Where the cursor last pushed the text; the clamp keeps either end from leaving a gap
             // once the text shrinks.
             property <length> scroll-x;
+            property <string> last-key;
 
             enabled: KeyboardFocus.field-takes-tab(root.lost-to);
             changed has-focus => {
                 if (self.has-focus) {
+                    self.last-key = "";
                     root.lost-to = 0;
                     root.opening-at-gain = KeyboardFocus.modals-opened;
                 } else if (KeyboardFocus.modals-opened > root.opening-at-gain) {
@@ -139,6 +141,10 @@ export component SingleLineInput inherits Rectangle {
                 if (event.text == Key.Return && event.repeat) {
                     return accept;
                 }
+                if (KeyboardFocus.is-held-over(event, self.last-key)) {
+                    return accept;
+                }
+                self.last-key = event.text;
                 if (root.takes-escape && event.text == Key.Escape) {
                     root.escaped();
                     return accept;

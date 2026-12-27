@@ -49,6 +49,8 @@ export component MultilineInput inherits FieldFrame {
         content-height: max(self.visible-height, ti.preferred-height);
 
         ti := TextInput {
+            property <string> last-key;
+
             // Only dialogs mount it, and no modal opens over one to take the keyboard from it.
             enabled: KeyboardFocus.field-takes-tab(0);
             accessible-label: root.spoken-label;
@@ -68,6 +70,13 @@ export component MultilineInput inherits FieldFrame {
                 } else if (cpos.y + sv.content-y > sv.visible-height - 12px - Theme.font-size-md * 1.5) {
                     sv.content-y = min(0px, max(sv.visible-height - self.height, sv.visible-height - cpos.y - 12px - Theme.font-size-md * 1.5));
                 }
+            }
+            key-pressed(event) => {
+                if (KeyboardFocus.is-held-over(event, self.last-key)) {
+                    return accept;
+                }
+                self.last-key = event.text;
+                return reject;
             }
         }
     }

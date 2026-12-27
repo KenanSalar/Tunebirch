@@ -344,7 +344,7 @@ slider, both title bar kinds, light and dark themes.
 7. Enter confirms through `DialogConfirm`, from any single-line field and from a dialog no control took
    it in. A field with its own Enter keeps it: the lyrics search, the equalizer's numbers, the lyrics
    timing editor's, multi-line text. `SingleLineInput` drops a held Enter's repeats before Slint's
-   `accepted` sees them.
+   `accepted` sees them, and no field types an Enter or a Space held on from the button that opened it.
 8. The last two `grab-focus()` calls for dialogs and the welcome card go; the queue's stays. A lost
    keyboard is put back by the same walk, so Shift no longer needs a case of its own.
 9. The `?` list scrolls with ↑, ↓, Page Up, Page Down, Home and End, and so do the lyrics in Find Lyrics.

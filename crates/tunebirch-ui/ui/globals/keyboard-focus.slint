@@ -77,6 +77,12 @@ export global KeyboardFocus {
         return root.is-plain(event) && (event.text == Key.Return || event.text == Key.Space);
     }
 
+    // A repeat of the press that brought the keyboard to a field, for the field to drop rather than
+    // type. `last-key` is the key the field heard last.
+    public pure function is-held-over(event: KeyEvent, last-key: string) -> bool {
+        return event.repeat && root.is-press(event) && event.text != last-key;
+    }
+
     // `lost-to` is the opening the asker lost the keyboard to.
     public pure function takes-tab(is-stop: bool, lost-to: int) -> bool {
         if (root.aim == KeyboardAim.waiting) {

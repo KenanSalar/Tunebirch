@@ -71,16 +71,17 @@ export component DialogOverlay inherits Rectangle {
         }
     }
 
-    // The search box comes with the list, a fetch after the dialog.
-    property <bool> headphones-listed: DialogGlobal.kind == DialogKind.headphone-picker
-        && HeadphonePicker.phase == PickerPhase.listing;
-    changed headphones-listed => {
-        if (self.headphones-listed && DialogGlobal.open) {
+    // A box that can come after its dialog: with AutoEq's list, or once the lyrics lookup is on.
+    property <bool> search-box-shown:
+        (DialogGlobal.kind == DialogKind.headphone-picker
+            && HeadphonePicker.phase == PickerPhase.listing)
+        || (DialogGlobal.kind == DialogKind.lyrics-finder && !DialogConfirm.lyrics-lookup-off);
+    changed search-box-shown => {
+        if (DialogGlobal.open) {
             frame.begin-again();
         }
     }
 
-    // The first text field, else the main button.
     function place-keyboard() {
         // Holds nothing but the list, which the keyboard scrolls.
         if (DialogGlobal.kind == DialogKind.shortcuts) {

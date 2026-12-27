@@ -165,9 +165,9 @@ Paths are under `crates/tunebirch-ui/ui/components/` unless stated.
   moves.
 - **A dialog with two steps is one kind whose step its own global holds**, the Dialog unable to
   open a second over itself. The footer in `components/dialog/dialog.slint` reads the step for its
-  labels and gate, `accepted` advances it, the kind stays open after accept, and the step is reset
-  before the next open (`ScrobbleUi.lastfm-step` by its opener, `DuplicatesUi.confirming` by
-  `closed-teardown`).
+  labels, `DialogConfirm` gates each step and keeps the kind open, `accepted` starts the next one, and
+  the step is reset before the next open (`ScrobbleUi.lastfm-step` by its opener,
+  `DuplicatesUi.confirming` by `closed-teardown`).
 - **A popup host with flyouts closes through one `dismiss()` function**, every path it can reach
   calling it: a function rather than a callback, since a Rust handler would replace its body.
 - **Notifications** route through `ui::shell::notifications::run_action` by kind, and Undo through
@@ -188,8 +188,8 @@ Paths are under `crates/tunebirch-ui/ui/components/` unless stated.
 - **A dialog is confirmed through `DialogConfirm`**, its button and Enter alike, so a new kind that
   isn't always ready, or that stays open across its request, says so there. A single-line field
   confirms by itself: one with an Enter of its own answers `accepted` at its mount.
-- **A dialog opens on its first text field, else on its main button**, which
-  `DialogOverlay.place-keyboard` decides, and no body focuses anything itself.
+- **`DialogOverlay.place-keyboard` decides where a dialog opens**, and no body focuses anything
+  itself. A search box that can come after its dialog joins `search-box-shown` there.
 - **A flyout is mounted after its menu, its entries `in-flyout`**, and its host closes it on
   `flyout-exited`: the keyboard steps forward into it from the row that opens it.
 - **A new detail view** is a `view_id::*` const, `set_last_detail_id` on open and close, and a seed

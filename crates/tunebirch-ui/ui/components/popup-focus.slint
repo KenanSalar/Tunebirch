@@ -11,6 +11,8 @@ export component PopupFocus inherits FocusScope {
     callback close();
     // ← took the keyboard out of a flyout, back to the row that opened it. The host closes it.
     callback flyout-exited();
+    // Ahead of a move to the last entry, for a `ListView` that hasn't built it yet.
+    callback end-asked();
 
     focus-on-click: false;
     focus-on-tab-navigation: KeyboardFocus.aim == KeyboardAim.holder;
@@ -41,12 +43,17 @@ export component PopupFocus inherits FocusScope {
             KeyboardFocus.step-forward();
             KeyboardFocus.by-arrow = false;
         } else if (key == Key.UpArrow) {
+            // With no entry marked, a step back goes round to the end.
+            if (root.has-focus) {
+                root.end-asked();
+            }
             KeyboardFocus.by-arrow = true;
             KeyboardFocus.step-back();
             KeyboardFocus.by-arrow = false;
         } else if (key == Key.Home) {
             entrance.focus();
         } else if (key == Key.End) {
+            root.end-asked();
             root.focus();
             KeyboardFocus.step-back();
         } else if (key == Key.LeftArrow && KeyboardFocus.menu-part == MenuPart.flyout) {

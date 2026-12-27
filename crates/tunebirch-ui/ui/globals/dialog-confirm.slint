@@ -32,8 +32,7 @@ export global DialogConfirm {
         }
     }
 
-    // The dispatcher gates each commit on the same condition; the button shows the requirement
-    // instead of no-opping.
+    // `Dialog.accepted` checks none of this, so a kind left out here confirms half filled in.
     pure function form-ready() -> bool {
         if (Dialog.kind == DialogKind.create-playlist || Dialog.kind == DialogKind.rename-playlist) {
             return Dialog.input-text != "";
@@ -82,7 +81,7 @@ export global DialogConfirm {
         return true;
     }
 
-    // A kind making a request stays open across it and Rust closes it.
+    // For a request or a second step. Rust closes each once it is through.
     pure function stays-open() -> bool {
         return Dialog.kind == DialogKind.scrobble-lastfm-login
             || Dialog.kind == DialogKind.scrobble-listenbrainz-login

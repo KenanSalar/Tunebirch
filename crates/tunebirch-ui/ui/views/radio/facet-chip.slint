@@ -19,7 +19,6 @@ component FacetOption inherits Rectangle {
 
     callback clicked();
     callback focused();
-    callback end-asked();
 
     border-radius: Theme.radius-sm;
     background: touch.has-hover ? Theme.surface1 : transparent;
@@ -36,13 +35,6 @@ component FacetOption inherits Rectangle {
     focus := ControlFocus {
         pressed => { root.clicked(); }
         focus-gained(reason) => { root.focused(); }
-        // `PopupFocus` goes to the last row there is, which the list has to have built.
-        other-key(event) => {
-            if (event.text == Key.End) {
-                root.end-asked();
-            }
-            return reject;
-        }
     }
 
     HorizontalLayout {
@@ -177,6 +169,7 @@ export component FacetChip inherits Rectangle {
 
         PopupFocus {
             close => { popup.close(); }
+            end-asked => { list.show-option(root.options.length - 1); }
 
             PopupSurface {
                 width: 100%;
@@ -245,7 +238,6 @@ export component FacetChip inherits Rectangle {
                             for option[i] in root.options: FacetOption {
                                 height: root.option-h;
                                 focused => { list.show-option(i); }
-                                end-asked => { list.show-option(root.options.length - 1); }
                                 label: option.name;
                                 count: option.station_count;
                                 active: option.name == root.value;
