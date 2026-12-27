@@ -276,6 +276,20 @@ there, never in the `.slint`.
   `""` and nothing warns. Act, then close (`TrackContextMenu`'s `dismiss()`). Tell: `fn_dismiss ()`
   ahead of a `parent . upgrade ()` read in the entry's `clicked` handler.
 
+## Keyboard
+
+- **A destroyed item that had the focus reports no loss, and no key reaches anything after it**:
+  `process_key_input` (`i-slint-core/window.rs`) starts at the focused item. `keyboard_focus.rs` puts
+  the keyboard back at the next key, so a flag a `focus-lost` clears can be stale until then.
+
+- **A constant `z` moves its element past its siblings in the tree, and Tab with it**
+  (`reorder_static_z`, `passes/z_order.rs`), where one read from a property only repaints in that
+  order. So an element declared first and drawn last takes its `z` from a property.
+
+- **A handler written at a mount replaces the one its component gave the same callback**, so a
+  component that answers a focus change takes `focus-changed-event` and leaves `focus-gained` and
+  `focus-lost` to its hosts (`FocusStop`).
+
 ## Lifecycle: `changed`, `init`, `Timer`
 
 - **`changed` doesn't fire when the first layout settles straight on the final value.** Pair the
@@ -490,7 +504,7 @@ there, never in the `.slint`.
 - **A screen reader can focus a role, not an element.** The winit backend offers focus on every
   button, checkbox, combobox, list item, slider, spin box, tab and text input
   (`build_node_without_children`, `accesskit.rs`), and Narrator sends such a request at each move
-  while it syncs its cursor with the focus. `screen-reader-focus.slint` says what happens to one
+  while it syncs its cursor with the focus. `control-focus.slint` says what happens to one
   nothing takes. On a control already focused it still runs `focus-lost` then `focus-gained`, so
   state a `focus-gained` resets is gone before the action behind it lands (`spoken-slider.slint`).
 

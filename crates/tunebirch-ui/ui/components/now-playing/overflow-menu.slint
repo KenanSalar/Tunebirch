@@ -9,10 +9,11 @@ import { SignalPathUi } from "../../globals/signal-path.slint";
 import { WindowChrome } from "../../globals/shell.slint";
 import { IconButton } from "../icon-button.slint";
 import { RatingMenuRow } from "../rating-menu-row.slint";
-import { MenuSurface } from "./menu-surface.slint";
 import { PopupColumn } from "../popup-column.slint";
 import { PopupDismissCatcher } from "../popup-dismiss-catcher.slint";
 import { PopupFit } from "../popup-fit.slint";
+import { PopupFocus } from "../popup-focus.slint";
+import { PopupSurface } from "../popup-surface.slint";
 import { OverflowRow } from "./overflow-row.slint";
 import { SpeedFlyout } from "./speed-flyout.slint";
 import { SleepTimerFlyout } from "./sleep-timer-flyout.slint";
@@ -114,187 +115,190 @@ export component OverflowMenu inherits Rectangle {
         y: -self.height - Theme.popup-gap;
         close-policy: close-on-click-outside;
 
-        PopupDismissCatcher {
-            width: parent.width;
-            height: parent.height;
-            close-requested => {
-                root.dismiss();
-            }
-        }
-
-        // Bottom-anchored with the menu column, and right-aligned in the left column so the gap
-        // holds whichever flyout is wider.
-        if root.speed-flyout-open: SpeedFlyout {
-            x: root.left-col-w - self.width;
-            y: parent.height - self.height;
-            width: root.flyout-w + self.gutter;
-            height: min(root.flyout-h, parent.height);
-            current-percent: root.speed-percent;
-            pick(percent) => {
-                Player.commit-playback-speed(percent);
-                root.dismiss();
-            }
-            step(percent) => { Player.set-playback-speed(percent); }
-            commit(percent) => { Player.commit-playback-speed(percent); }
-        }
-
-        if root.sleep-flyout-open: SleepTimerFlyout {
-            x: root.left-col-w - self.width;
-            y: parent.height - self.height;
-            width: root.sleep-flyout-w + self.gutter;
-            height: min(root.sleep-flyout-h, parent.height);
-            active-total-seconds: Player.sleep-timer-total-seconds;
-            track-end-active: Player.vm.sleep_at_track_end;
-            track-end-unavailable: Player.vm.has_station;
-            pick(m) => {
-                Player.set-sleep-timer(m);
-                root.dismiss();
-            }
-            start-custom(secs) => {
-                Player.set-sleep-timer-seconds(secs);
-                root.dismiss();
-            }
-        }
-
-        MenuSurface {
-            x: parent.width - pop.menu-w;
-            y: parent.height - self.height;
-            width: pop.menu-w;
-            height: min(root.menu-h, parent.height);
-            close-requested => {
+        PopupFocus {
+            close => {
                 root.dismiss();
             }
 
-            col := PopupColumn {
-                width: 100%;
-                height: 100%;
+            PopupDismissCatcher {
+                width: parent.width;
+                height: parent.height;
+                close-requested => {
+                    root.dismiss();
+                }
+            }
 
-                OverflowRow {
-                    icon: "speed";
-                    label: @tr("Speed");
-                    trailing-text: SpeedPresets.label(root.speed-percent);
-                    trailing-icon: "chevron_left";
-                    active: root.speed-flyout-open;
-                    // `build_set_speed_actions` pins a station at 1.0, any other ratio starving or
-                    // overrunning a live source's buffer; this makes the refusal visible.
-                    button-enabled: !Player.vm.has_station;
-                    accessible-checkable: true;
-                    accessible-checked: root.speed-flyout-open;
-                    clicked => {
-                        root.speed-flyout-open = !root.speed-flyout-open;
-                        root.sleep-flyout-open = false;
+            // Bottom-anchored with the menu column, and right-aligned in the left column so the gap
+            // holds whichever flyout is wider.
+            if root.speed-flyout-open: SpeedFlyout {
+                x: root.left-col-w - self.width;
+                y: parent.height - self.height;
+                width: root.flyout-w + self.gutter;
+                height: min(root.flyout-h, parent.height);
+                current-percent: root.speed-percent;
+                pick(percent) => {
+                    Player.commit-playback-speed(percent);
+                    root.dismiss();
+                }
+                step(percent) => { Player.set-playback-speed(percent); }
+                commit(percent) => { Player.commit-playback-speed(percent); }
+            }
+
+            if root.sleep-flyout-open: SleepTimerFlyout {
+                x: root.left-col-w - self.width;
+                y: parent.height - self.height;
+                width: root.sleep-flyout-w + self.gutter;
+                height: min(root.sleep-flyout-h, parent.height);
+                active-total-seconds: Player.sleep-timer-total-seconds;
+                track-end-active: Player.vm.sleep_at_track_end;
+                track-end-unavailable: Player.vm.has_station;
+                pick(m) => {
+                    Player.set-sleep-timer(m);
+                    root.dismiss();
+                }
+                start-custom(secs) => {
+                    Player.set-sleep-timer-seconds(secs);
+                    root.dismiss();
+                }
+            }
+
+            PopupSurface {
+                x: parent.width - pop.menu-w;
+                y: parent.height - self.height;
+                width: pop.menu-w;
+                height: min(root.menu-h, parent.height);
+
+                col := PopupColumn {
+                    width: 100%;
+                    height: 100%;
+
+                    OverflowRow {
+                        icon: "speed";
+                        label: @tr("Speed");
+                        trailing-text: SpeedPresets.label(root.speed-percent);
+                        trailing-icon: "chevron_left";
+                        active: root.speed-flyout-open;
+                        // `build_set_speed_actions` pins a station at 1.0, any other ratio starving
+                        // or overrunning a live source's buffer; this makes the refusal visible.
+                        button-enabled: !Player.vm.has_station;
+                        accessible-checkable: true;
+                        accessible-checked: root.speed-flyout-open;
+                        clicked => {
+                            root.speed-flyout-open = !root.speed-flyout-open;
+                            root.sleep-flyout-open = false;
+                        }
                     }
-                }
 
-                OverflowRow {
-                    icon: "bedtime";
-                    label: @tr("Sleep timer");
-                    trailing-text: Player.vm.sleep_at_track_end
-                        ? @tr("Track end")
-                        : (Player.sleep-timer-total-seconds > 0 ? Player.sleep-timer-remaining : "");
-                    trailing-icon: "chevron_left";
-                    active: root.sleep-flyout-open
-                        || Player.sleep-timer-total-seconds > 0
-                        || Player.vm.sleep_at_track_end;
-                    accessible-description:
-                        Player.vm.sleep_at_track_end || Player.sleep-timer-total-seconds == 0
-                            ? self.trailing-text : root.sleep-left-at-open;
-                    accessible-checkable: true;
-                    accessible-checked: root.sleep-flyout-open;
-                    clicked => {
-                        root.sleep-flyout-open = !root.sleep-flyout-open;
-                        root.speed-flyout-open = false;
+                    OverflowRow {
+                        icon: "bedtime";
+                        label: @tr("Sleep timer");
+                        trailing-text: Player.vm.sleep_at_track_end
+                            ? @tr("Track end")
+                            : (Player.sleep-timer-total-seconds > 0 ? Player.sleep-timer-remaining : "");
+                        trailing-icon: "chevron_left";
+                        active: root.sleep-flyout-open
+                            || Player.sleep-timer-total-seconds > 0
+                            || Player.vm.sleep_at_track_end;
+                        accessible-description:
+                            Player.vm.sleep_at_track_end || Player.sleep-timer-total-seconds == 0
+                                ? self.trailing-text : root.sleep-left-at-open;
+                        accessible-checkable: true;
+                        accessible-checked: root.sleep-flyout-open;
+                        clicked => {
+                            root.sleep-flyout-open = !root.sleep-flyout-open;
+                            root.speed-flyout-open = false;
+                        }
                     }
-                }
 
-                OverflowRow {
-                    icon: "graphic_eq";
-                    label: EqualizerText.title;
-                    trailing-text: Equalizer.enabled ? @tr("On") : @tr("Off");
-                    active: Equalizer.enabled;
-                    clicked => {
-                        root.open-effect-dialog(DialogKind.equalizer, EqualizerText.title,
-                                                EqualizerText.enable-desc);
+                    OverflowRow {
+                        icon: "graphic_eq";
+                        label: EqualizerText.title;
+                        trailing-text: Equalizer.enabled ? @tr("On") : @tr("Off");
+                        active: Equalizer.enabled;
+                        clicked => {
+                            root.open-effect-dialog(DialogKind.equalizer, EqualizerText.title,
+                                                    EqualizerText.enable-desc);
+                        }
                     }
-                }
 
-                OverflowRow {
-                    icon: "tune";
-                    label: ReplayGainText.title;
-                    trailing-text: ReplayGain.enabled ? @tr("On") : @tr("Off");
-                    active: ReplayGain.enabled;
-                    clicked => {
-                        root.open-effect-dialog(DialogKind.replaygain, ReplayGainText.title,
-                                                ReplayGainText.enable-desc);
+                    OverflowRow {
+                        icon: "tune";
+                        label: ReplayGainText.title;
+                        trailing-text: ReplayGain.enabled ? @tr("On") : @tr("Off");
+                        active: ReplayGain.enabled;
+                        clicked => {
+                            root.open-effect-dialog(DialogKind.replaygain, ReplayGainText.title,
+                                                    ReplayGainText.enable-desc);
+                        }
                     }
-                }
 
-                // A star applies and leaves the menu up, so a pick can be corrected in place.
-                // Not an `OverflowRow`, so it takes that row's height and icon treatment itself.
-                RatingMenuRow {
-                    row-height: FlyoutMetrics.menu-row-h;
-                    icon-size: 20px;
-                    star-size: 18px;
-                    idle-icon-color: Theme.text;
-                    rating: Player.vm.track.rating;
-                    enabled: Player.vm.has_track;
-                    rated(n) => {
-                        Player.set-current-rating(n);
+                    // A star applies and leaves the menu up, so a pick can be corrected in place.
+                    // Not an `OverflowRow`, so it takes that row's height and icon treatment itself.
+                    RatingMenuRow {
+                        row-height: FlyoutMetrics.menu-row-h;
+                        icon-size: 20px;
+                        star-size: 18px;
+                        idle-icon-color: Theme.text;
+                        rating: Player.vm.track.rating;
+                        enabled: Player.vm.has_track;
+                        rated(n) => {
+                            Player.set-current-rating(n);
+                        }
                     }
-                }
 
-                if Settings.overflow-favorite: OverflowRow {
-                    icon: Player.vm.track.is_favorite ? "favorite" : "favorite_border";
-                    label: Player.vm.track.is_favorite ? @tr("Unfavorite") : @tr("Favorite");
-                    active: Player.vm.track.is_favorite;
-                    filled: Player.vm.track.is_favorite;
-                    button-enabled: Player.vm.has_track;
-                    accessible-label: @tr("In Favorites");
-                    accessible-checkable: true;
-                    accessible-checked: self.active;
-                    clicked => { Player.toggle-favorite(); root.dismiss(); }
-                }
-                if Settings.overflow-repeat: OverflowRow {
-                    icon: Player.queue.repeat_mode == "one" ? "repeat_one" : "repeat";
-                    label: @tr("Repeat");
-                    active: Player.queue.repeat_mode != "off";
-                    accessible-label: Player.repeat-label;
-                    accessible-checkable: true;
-                    accessible-checked: self.active;
-                    clicked => { Player.cycle-repeat(); root.dismiss(); }
-                }
-                if Settings.overflow-shuffle: OverflowRow {
-                    icon: "shuffle";
-                    label: @tr("Shuffle");
-                    active: Player.queue.shuffle;
-                    accessible-checkable: true;
-                    accessible-checked: self.active;
-                    clicked => { Player.toggle-shuffle(); root.dismiss(); }
-                }
-                if WindowChrome.always-on-top-supported && Settings.overflow-pin: OverflowRow {
-                    icon: "push_pin";
-                    label: WindowChrome.always-on-top-active ? @tr("Unpin from Top") : @tr("Pin on Top");
-                    active: WindowChrome.always-on-top-active;
-                    filled: WindowChrome.always-on-top-active;
-                    accessible-label: @tr("Pin on Top");
-                    accessible-checkable: true;
-                    accessible-checked: self.active;
-                    clicked => { WindowChrome.toggle-always-on-top(); root.dismiss(); }
-                }
-                if Settings.overflow-queue: OverflowRow {
-                    icon: "queue_music";
-                    label: @tr("Queue");
-                    active: Queue.shown;
-                    accessible-checkable: true;
-                    accessible-checked: self.active;
-                    clicked => { Queue.toggle(); root.dismiss(); }
-                }
-                // The chip's words without its dot, which a menu row has no slot for.
-                if SignalPathUi.chip-shown && Settings.overflow-quality: OverflowRow {
-                    icon: "graphic_eq";
-                    label: SignalPathUi.verdict-label;
-                    trailing-text: SignalPathUi.device-rate;
-                    clicked => { SettingsPage.open-category(SettingsPage.category-output); root.dismiss(); }
+                    if Settings.overflow-favorite: OverflowRow {
+                        icon: Player.vm.track.is_favorite ? "favorite" : "favorite_border";
+                        label: Player.vm.track.is_favorite ? @tr("Unfavorite") : @tr("Favorite");
+                        active: Player.vm.track.is_favorite;
+                        filled: Player.vm.track.is_favorite;
+                        button-enabled: Player.vm.has_track;
+                        accessible-label: @tr("In Favorites");
+                        accessible-checkable: true;
+                        accessible-checked: self.active;
+                        clicked => { Player.toggle-favorite(); root.dismiss(); }
+                    }
+                    if Settings.overflow-repeat: OverflowRow {
+                        icon: Player.queue.repeat_mode == "one" ? "repeat_one" : "repeat";
+                        label: @tr("Repeat");
+                        active: Player.queue.repeat_mode != "off";
+                        accessible-label: Player.repeat-label;
+                        accessible-checkable: true;
+                        accessible-checked: self.active;
+                        clicked => { Player.cycle-repeat(); root.dismiss(); }
+                    }
+                    if Settings.overflow-shuffle: OverflowRow {
+                        icon: "shuffle";
+                        label: @tr("Shuffle");
+                        active: Player.queue.shuffle;
+                        accessible-checkable: true;
+                        accessible-checked: self.active;
+                        clicked => { Player.toggle-shuffle(); root.dismiss(); }
+                    }
+                    if WindowChrome.always-on-top-supported && Settings.overflow-pin: OverflowRow {
+                        icon: "push_pin";
+                        label: WindowChrome.always-on-top-active ? @tr("Unpin from Top") : @tr("Pin on Top");
+                        active: WindowChrome.always-on-top-active;
+                        filled: WindowChrome.always-on-top-active;
+                        accessible-label: @tr("Pin on Top");
+                        accessible-checkable: true;
+                        accessible-checked: self.active;
+                        clicked => { WindowChrome.toggle-always-on-top(); root.dismiss(); }
+                    }
+                    if Settings.overflow-queue: OverflowRow {
+                        icon: "queue_music";
+                        label: @tr("Queue");
+                        active: Queue.shown;
+                        accessible-checkable: true;
+                        accessible-checked: self.active;
+                        clicked => { Queue.toggle(); root.dismiss(); }
+                    }
+                    // The chip's words without its dot, which a menu row has no slot for.
+                    if SignalPathUi.chip-shown && Settings.overflow-quality: OverflowRow {
+                        icon: "graphic_eq";
+                        label: SignalPathUi.verdict-label;
+                        trailing-text: SignalPathUi.device-rate;
+                        clicked => { SettingsPage.open-category(SettingsPage.category-output); root.dismiss(); }
+                    }
                 }
             }
         }

@@ -1,11 +1,18 @@
 import { Theme } from "../../theme.slint";
+import { GroupPlace } from "../../globals/keyboard-focus.slint";
 import { SettingsPage } from "../../globals/settings-page.slint";
+import { FocusRing } from "../focus-ring.slint";
+import { GroupFocus } from "../group-focus.slint";
 import { MaterialIcon } from "../material-icon.slint";
 
 // One row in a `ChoiceList`. Unexported, as `ChipGroup`'s `Chip` is.
 component ChoiceRow inherits Rectangle {
     in property <string> label;
     in property <bool> selected;
+    in property <int> place <=> focus.place;
+    in property <int> group-count <=> focus.count;
+    in property <int> group-selected <=> focus.selected;
+    in-out property <GroupPlace> group-last <=> focus.last;
 
     callback clicked();
 
@@ -21,6 +28,10 @@ component ChoiceRow inherits Rectangle {
     accessible-checkable: true;
     accessible-checked: root.selected;
     accessible-action-default => { root.clicked(); }
+
+    focus := GroupFocus {
+        pressed => { root.clicked(); }
+    }
 
     HorizontalLayout {
         padding-left: Theme.pad-sm;
@@ -53,6 +64,11 @@ component ChoiceRow inherits Rectangle {
         mouse-cursor: pointer;
         clicked => { root.clicked(); }
     }
+
+    FocusRing {
+        shown: focus.ring-shown;
+        radius: root.border-radius;
+    }
 }
 
 // A one-of-many list on a card, for a set too long or too ragged to read in order as a
@@ -63,6 +79,8 @@ export component ChoiceList inherits VerticalLayout {
 
     callback selected(int);
 
+    property <GroupPlace> last-choice;
+
     // `pad-sm` here and inside each row puts the labels on the card title's `pad-lg` inset.
     padding: Theme.pad-sm;
     spacing: Theme.pad-xs;
@@ -72,6 +90,10 @@ export component ChoiceList inherits VerticalLayout {
 
     for option[idx] in root.options: ChoiceRow {
         accessible-item-index: idx;
+        place: idx;
+        group-count: root.options.length;
+        group-selected: root.selected-index;
+        group-last <=> root.last-choice;
         label: option;
         selected: idx == root.selected-index;
         clicked => {

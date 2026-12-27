@@ -65,6 +65,7 @@ fn install_shell(
     install_locale(app, state, settings);
     install_app_chrome(app, state);
     ui::shortcuts::install(app, state);
+    ui::keyboard_focus::install(app);
     // Ahead of `install_views`, which builds the artwork tiers this decides the shape of.
     if apply_backdrop_style(app, settings) {
         install_backdrop_dither(app);

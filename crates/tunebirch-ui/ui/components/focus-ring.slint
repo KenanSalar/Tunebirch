@@ -1,0 +1,28 @@
+import { Theme } from "../theme.slint";
+
+// Shows which control has the keyboard. It strokes inside its host's edge, a scroller clipping
+// whatever reaches past one. **Mount it last**, in the element that draws the control's shape.
+export component FocusRing inherits Rectangle {
+    in property <bool> shown;
+    // The host's, whatever the inset.
+    in property <length> radius;
+    // The host's own ink where the accent wouldn't show: on a hero, or on an accent fill.
+    in property <brush> ink: Theme.accent;
+    // Off the edge of a filled control, the fill then framing a ring that at the very edge only makes
+    // the control look smaller. Negative where the content runs up to the edge.
+    in property <length> inset: 0px;
+
+    // Pinned, so it stays out of its host's layout info.
+    x: 0px;
+    y: 0px;
+
+    if root.shown: Rectangle {
+        x: root.inset;
+        y: root.inset;
+        width: parent.width - 2 * root.inset;
+        height: parent.height - 2 * root.inset;
+        border-width: 2px;
+        border-color: root.ink;
+        border-radius: max(0px, root.radius - root.inset);
+    }
+}

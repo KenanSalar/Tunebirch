@@ -1,6 +1,7 @@
 import { Theme } from "../../theme.slint";
+import { ControlFocus } from "../control-focus.slint";
+import { FocusRing } from "../focus-ring.slint";
 import { MaterialIcon } from "../material-icon.slint";
-import { ScreenReaderFocus } from "../screen-reader-focus.slint";
 import { FlyoutMetrics } from "flyout-presets.slint";
 
 // It reports press *and* release rather than a click, so the row can repeat on hold, and stays
@@ -26,14 +27,19 @@ component StepperButton inherits Rectangle {
 
     accessible-role: button;
     accessible-enabled: !root.at-bound;
-    accessible-action-default => {
+    accessible-action-default => { root.click(); }
+
+    function click() {
         if (!root.at-bound) {
             root.pressed-changed(true);
             root.pressed-changed(false);
         }
     }
 
-    ScreenReaderFocus {}
+    focus := ControlFocus {
+        control-enabled: !root.at-bound;
+        pressed => { root.click(); }
+    }
 
     MaterialIcon {
         name: root.icon;
@@ -53,6 +59,11 @@ component StepperButton inherits Rectangle {
                 root.pressed-changed(false);
             }
         }
+    }
+
+    FocusRing {
+        shown: focus.ring-shown;
+        radius: root.border-radius;
     }
 }
 

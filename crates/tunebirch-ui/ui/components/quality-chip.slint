@@ -3,7 +3,8 @@ import { SettingsPage } from "../globals/settings-page.slint";
 import { SignalPathUi } from "../globals/signal-path.slint";
 import { GradeDot } from "grade-dot.slint";
 import { Tooltip } from "tooltip.slint";
-import { ScreenReaderFocus } from "screen-reader-focus.slint";
+import { ControlFocus } from "control-focus.slint";
+import { FocusRing } from "focus-ring.slint";
 
 // The signal path's verdict in the player bar, opening the Output card that explains it, and
 // outlined so the dot is the only colour it carries: an accent fill would read as a toggle left on
@@ -26,7 +27,9 @@ export component QualityChip inherits Rectangle {
     accessible-description: SignalPathUi.verdict-text;
     accessible-action-default => { touch.clicked(); }
 
-    ScreenReaderFocus {}
+    focus := ControlFocus {
+        pressed => { touch.clicked(); }
+    }
 
     HorizontalLayout {
         padding-left: Theme.pad-sm;
@@ -47,7 +50,7 @@ export component QualityChip inherits Rectangle {
 
     Tooltip {
         text: SignalPathUi.verdict-text;
-        hovered: touch.has-hover;
+        hovered: touch.has-hover || focus.ring-shown;
         host-width: root.width;
         host-height: root.height;
     }
@@ -55,5 +58,10 @@ export component QualityChip inherits Rectangle {
     touch := TouchArea {
         mouse-cursor: pointer;
         clicked => { SettingsPage.open-category(SettingsPage.category-output); }
+    }
+
+    FocusRing {
+        shown: focus.ring-shown;
+        radius: root.border-radius;
     }
 }

@@ -1,4 +1,5 @@
 import { Dialog } from "../globals/dialog.slint";
+import { KeyboardFocus } from "../globals/keyboard-focus.slint";
 import { Nav, NavEnterFrom } from "../globals/nav.slint";
 import { Onboarding } from "../globals/onboarding.slint";
 import { Player } from "../globals/player.slint";
@@ -7,16 +8,22 @@ import { Selection } from "../globals/selection.slint";
 import { Shortcuts } from "../globals/shortcuts.slint";
 import { ShortcutActions } from "../globals/shortcut-actions.slint";
 
-// The app's keyboard, round the whole main layout. **The only `FocusScope` that handles keys**: a
-// scope takes focus on a press, never on mount, so a nested one leaves keys dead on a sheet
-// opened from the keyboard. Escape is answered here, under a dialog too, where it routes to
-// `Dialog.cancelled()`; every other key goes to `Shortcuts`.
+// The app's keyboard, round the whole main layout. It holds the keyboard while no control or field
+// does, and hears what those leave: a control takes only the keys that work it (`ControlFocus`).
+// Escape is answered here, under a dialog too, where it routes to `Dialog.cancelled()`; every other
+// key goes to `Shortcuts`.
 export component ShortcutScope inherits FocusScope {
+    // No stop of its own, one nobody sees. `KeyboardFocus.recovering` argues the exception.
+    focus-on-tab-navigation: KeyboardFocus.recovering;
+
     // Slint doesn't hand focus back to an ancestor scope when the focused item dies, so the host
     // calls this on every content-view switch.
     public function grab-focus() {
         self.focus();
     }
+
+    // The control that had it can be gone, and one that is reports no loss.
+    focus-gained(reason) => { KeyboardFocus.on-control = false; }
 
     // First grab, at first show.
     init => { root.grab-focus(); }
@@ -67,8 +74,24 @@ export component ShortcutScope inherits FocusScope {
     }
 
     capture-key-pressed(ev) => {
+        // Ahead of the shortcuts, neither key being the user's.
+        if (ev.text == KeyboardFocus.check-key) {
+            return accept;
+        }
         // Here because a global reading it compiles to a constant `false`.
         ShortcutActions.field-focused = TextInputInterface.text-input-focused;
+        // A control destroyed under the keyboard says nothing, so a field that has it since does.
+        if (ShortcutActions.field-focused) {
+            KeyboardFocus.on-control = false;
+        }
+        if (ev.text == KeyboardFocus.let-go-key) {
+            if (!ShortcutActions.field-focused) {
+                root.grab-focus();
+            }
+            return accept;
+        }
+        KeyboardFocus.ring-shown = true;
+        KeyboardFocus.from-rest = self.has-focus;
         return Shortcuts.capture(ev) ? accept : reject;
     }
 

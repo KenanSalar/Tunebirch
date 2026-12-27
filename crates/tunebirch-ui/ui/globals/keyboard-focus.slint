@@ -1,0 +1,69 @@
+// Where a set of controls sharing one Tab stop was left (`GroupFocus`).
+export struct GroupPlace {
+    at: int,
+    // What was selected then. Once the selection moves, the place is no longer worth going back to.
+    selected: int,
+    // Whether the member at `at` has the keyboard.
+    holds: bool,
+}
+
+// What has the keyboard, and whether that shows.
+export global KeyboardFocus {
+    // Off after a mouse press or a touch, until the next key.
+    in-out property <bool> ring-shown: true;
+    // A control has the keyboard, rather than a text field, a popup or `ShortcutScope`. It stays on
+    // when that control is destroyed, which reports no loss.
+    in-out property <bool> on-control;
+    // The key at hand found the keyboard with `ShortcutScope`, no control or field having it. The
+    // sidebar takes no Tab then, so the first one goes to the page.
+    in-out property <bool> from-rest;
+    // On while Rust sends the Tab that puts a lost keyboard back, for `PopupFocus` or
+    // `ShortcutScope` to take it.
+    in-out property <bool> recovering;
+
+    // Two keys no keyboard has, in the range Slint keeps for named keys. Whoever holds the keyboard
+    // for a window or a popup accepts both: the first asks whether anything hears a key at all, the
+    // second takes the keyboard off a control.
+    out property <string> check-key: "\u{f7ff}";
+    out property <string> let-go-key: "\u{f7fe}";
+
+    // Send Slint a Tab or a Shift+Tab, which moves the keyboard before they return.
+    callback step-forward();
+    callback step-back();
+
+    public pure function is-plain(event: KeyEvent) -> bool {
+        return !event.modifiers.control && !event.modifiers.alt && !event.modifiers.shift
+            && !event.modifiers.meta;
+    }
+
+    // Where `key` leads from `place` among `count` items laid out in `columns`: `place` itself at an
+    // edge, and -1 for a key the layout has no use for, which stays the player's.
+    public pure function landing(key: string, place: int, count: int, columns: int) -> int {
+        if (count < 2) {
+            return -1;
+        }
+        if (key == Key.Home) {
+            return 0;
+        }
+        if (key == Key.End) {
+            return count - 1;
+        }
+        if (columns > 1) {
+            if (key == Key.LeftArrow) {
+                return max(0, place - 1);
+            }
+            if (key == Key.RightArrow) {
+                return min(count - 1, place + 1);
+            }
+        }
+        if (columns < count) {
+            if (key == Key.UpArrow) {
+                return place >= columns ? place - columns : place;
+            }
+            if (key == Key.DownArrow) {
+                return place + columns < count ? place + columns : place;
+            }
+        }
+        return -1;
+    }
+}

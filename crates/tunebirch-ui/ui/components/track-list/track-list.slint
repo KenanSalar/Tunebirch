@@ -116,6 +116,7 @@ export component TrackList inherits Rectangle {
             sort-field: root.sort-field;
             sort-dir: root.sort-dir;
             sortable: root.sortable;
+            tab-stop: root.rows.length > 0;
             sort-clicked(f) => { root.request-sort(f); }
         }
 

@@ -1,9 +1,10 @@
 import { Theme } from "../theme.slint";
 import { PillButton } from "action-pill.slint";
 import { MaterialIcon } from "material-icon.slint";
+import { ControlFocus } from "control-focus.slint";
+import { FocusRing } from "focus-ring.slint";
+import { PopupFocus } from "popup-focus.slint";
 import { PopupSurface } from "popup-surface.slint";
-import { FocusLossWatcher } from "focus-loss-watcher.slint";
-import { ScreenReaderFocus } from "screen-reader-focus.slint";
 import { SortDirection } from "../globals/sort-direction.slint";
 
 // `direction` carries whether the row is the sorted field as well as the arrow, as
@@ -26,7 +27,9 @@ component SortMenuRow inherits Rectangle {
     accessible-description: SortDirection.spoken(root.direction);
     accessible-action-default => { root.clicked(); }
 
-    ScreenReaderFocus {}
+    focus := ControlFocus {
+        pressed => { root.clicked(); }
+    }
 
     HorizontalLayout {
         padding-left: Theme.pad-sm;
@@ -55,6 +58,11 @@ component SortMenuRow inherits Rectangle {
     touch := TouchArea {
         mouse-cursor: pointer;
         clicked => { root.clicked(); }
+    }
+
+    FocusRing {
+        shown: focus.ring-shown;
+        radius: root.border-radius;
     }
 }
 
@@ -94,23 +102,23 @@ export component SortMenuPopup inherits Rectangle {
         y: root.height + Theme.popup-gap;
         close-policy: close-on-click-outside;
 
-        FocusLossWatcher {
+        PopupFocus {
             close => { pop.close(); }
-        }
 
-        HorizontalLayout {
-            padding-right: Theme.pad-lg;
-            alignment: start;
+            HorizontalLayout {
+                padding-right: Theme.pad-lg;
+                alignment: start;
 
-            PopupSurface {
-                VerticalLayout {
-                    padding: Theme.pad-xs;
-                    spacing: 0;
+                PopupSurface {
+                    VerticalLayout {
+                        padding: Theme.pad-xs;
+                        spacing: 0;
 
-                    for label[i] in root.labels: SortMenuRow {
-                        label: label;
-                        direction: root.sort-field == root.fields[i] ? root.sort-dir : "";
-                        clicked => { root.request-sort(root.fields[i]); }
+                        for label[i] in root.labels: SortMenuRow {
+                            label: label;
+                            direction: root.sort-field == root.fields[i] ? root.sort-dir : "";
+                            clicked => { root.request-sort(root.fields[i]); }
+                        }
                     }
                 }
             }

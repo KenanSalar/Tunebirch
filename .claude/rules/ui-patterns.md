@@ -16,10 +16,10 @@ right, and is wrong* is `slint-pitfalls.md`.
 Paths are under `crates/tunebirch-ui/ui/components/` unless stated.
 
 - **Overlays.** `Tooltip` (an in-tree pill) and `TooltipFrame` (its top-layer mount, for a host
-  Slint paints before its occluder). `PopupSurface` wraps every `PopupWindow` body, `MenuSurface` a
-  Now Playing menu's; `PopupFit` and `PopupColumn` place and scroll one whose rows can outgrow the
-  window. `FocusLossWatcher` goes inside every popup, `PopupDismissCatcher` over a popup's empty
-  regions, never a bare `TouchArea`. `dialog/modal-card.slint` is the backdrop and card under
+  Slint paints before its occluder). `PopupFocus` wraps everything in a `PopupWindow`, and
+  `PopupSurface` the body or each of its columns; `PopupFit` and `PopupColumn` place and scroll one
+  whose rows can outgrow the window. `PopupDismissCatcher` goes over a popup's empty regions, never
+  a bare `TouchArea`. `dialog/modal-card.slint` is the backdrop and card under
   every modal, the Dialog and the welcome card alike, and `dialog/dialog-header.slint` its title.
 - **Menus.** `context-menu.slint` holds every right-click menu's parts (`ContextMenuPopup`,
   `MenuItem`, `FavoriteMenuItem`, `MenuFlyout`, `CopyField`, `ContextClick`,
@@ -67,6 +67,10 @@ Paths are under `crates/tunebirch-ui/ui/components/` unless stated.
   `Dialog.open-parametric-import` the one import of a parametric file, its destination the
   headphone correction or those bands. `ShortcutRow` is an action on the Keyboard page, with
   `KeyRecorder` while its keys are awaited.
+- **Keyboard.** `ControlFocus` for a control Enter and Space press, `GroupFocus` for one of a set
+  that is a single Tab stop, `FocusStop` where the keyboard only rests (a row, a slider with keys of
+  its own), and `FocusRing` for all three. `KeyboardFocus` holds what has the keyboard and the arrow
+  arithmetic.
 - **Shortcuts.** `KeyCaps` draws one wherever it is shown, `KeyChip` in a pill on a card inside a
   `KeyChipFlow` after its `ShortcutName`, and `ShortcutText` names every action and key, a sentence
   and a screen reader taking `shortcut-name`. `Shortcuts.entry` answers an action's keys.
@@ -92,9 +96,16 @@ Paths are under `crates/tunebirch-ui/ui/components/` unless stated.
 - **A button that runs a `ShortcutAction` hands it to its tooltip**, as `tooltip-action`, or as an
   `action` beside the label it publishes for a `TooltipFrame`. A button that only looks like one
   hands none: the miniplayer's Full Player sits where Maximize does.
-- **A control a screen reader can focus holds that focus itself**: the element carrying a role
-  Slint offers focus on takes a `ScreenReaderFocus` as its first child
-  (`screen-reader-focus.slint`, `screen_reader.rs`).
+- **A control holds the keyboard itself**: its first child is a `ControlFocus`, a `GroupFocus` or a
+  `FocusStop` (`control-focus.slint`, `screen_reader.rs`), its `pressed` running what the click does,
+  and its last, in the element that draws its shape, a `FocusRing`. The ring's `ink` is the host's own
+  wherever the accent is the fill or the ground is a hero, and on a fill it takes an `inset` too, or
+  it only makes the control look smaller. A tooltip shows on the ring as on the hover.
+- **What can't be seen or belongs to a row is no Tab stop**: `tab-stop: false` on a row, on its
+  buttons, on one only a hover fades in, and on the title bar's. A control in a `SettingRow` that can
+  be `disabled` tests that for its stop too.
+- **A button whose press removes it moves the keyboard first**: `IconButton.removes-itself` to the
+  next stop, or the host to a neighbour by its `take-keyboard()`.
 - **A text field is named through `spoken-label`**, on `SingleLineInput`, `MultilineInput` and what
   wraps them, `LabeledInput` passing its caption. So is a `TrackList`, an `EntityCardGrid` and a
   `StationGrid`, by its tab's title or its detail's name.
@@ -162,14 +173,14 @@ Paths are under `crates/tunebirch-ui/ui/components/` unless stated.
   keeping a confirmation only where undo doesn't cover it.
 - **A leave shrinks the grid tier to proxies** (`hand_back_covers`), and a prewarm is guarded ahead
   of its decode, on `section_active()` or `SectionState::grid_on_screen`.
-- **`ShortcutScope` is the only `FocusScope` that handles keys**, and it answers Escape alone. While
-  the Keyboard page records, Rust takes every press first, Escape included. A new shortcut is a
+- **`ShortcutScope` hears every key a control leaves**, and answers Escape alone. A control takes only
+  the keys that work it, unmodified, so the rest stay shortcuts. While the Keyboard page records, Rust takes every press first, Escape included. A new shortcut is a
   `ShortcutAction` in `tunebirch-core`'s `shortcuts/action.rs`, in its `ALL`, the same name in
   `globals/shortcuts.slint`, its words in `ShortcutText.action-name`, and an arm in `ShortcutActions`
   saying what it does and where it stands down. One left out of `ALL` has no keys and no row, one
   with no words a blank row, one with no arm runs nothing, and none of them fails.
-- **A `changed` mirror on each view-mounting branch selector regrabs focus**, Slint not handing it
-  back when the focused item is destroyed; one unmounting a composite view also owes
+- **A `changed` mirror in `FocusMirrors` on each view-mounting branch selector takes the keyboard
+  back**, unless a control has it; one unmounting a composite view also owes
   `CompositeScroll.reset()`.
 - **A new detail view** is a `view_id::*` const, `set_last_detail_id` on open and close, and a seed
   fn.

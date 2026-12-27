@@ -1,12 +1,12 @@
 # Plan: keyboard navigation and changeable shortcuts (#37)
 
-Status: Phases 1 to 3 are built and checked by hand on Linux. Each phase waits for its own go and is
-ticked here in its own change. The files and lines below hold at `bed086c8`, before Phase 1.
+Status: Phases 1 to 4 are built and checked in the running app on Linux. Each phase waits for its own
+go and is ticked here in its own change. The files and lines below hold at `bed086c8`, before Phase 1.
 
 - [x] Phase 1: one table behind every shortcut
 - [x] Phase 2: the Keyboard page
 - [x] Phase 3: showing the keys
-- [ ] Phase 4: Tab, the ring, and every single control
+- [x] Phase 4: Tab, the ring, and every single control
 - [ ] Phase 5: menus and dialogs
 - [ ] Phase 6: lists and grids
 - [ ] Phase 7: Tests
@@ -137,11 +137,12 @@ want another.
 | `UI/components/key-chip.slint` (new) | a shortcut in a pill, and an action's name beside its pills: page and list |
 | `UI/views/settings/keyboard-section.slint`, `components/settings/{shortcut-row,key-recorder}.slint` (new) | the Keyboard page |
 | `UI/components/dialog/shortcuts-body.slint` (new) | the `?` list |
-| `UI/components/control-focus.slint` (renames `screen-reader-focus.slint`) | one control's keyboard: Enter and Space, and `tab-stop`, off where a group or a list holds the keyboard and the control takes only a screen reader's request |
-| `UI/components/focus-ring.slint` (new) | drawing the ring, inside its host's edge since scrollers clip, in the accent or the hero's own ink |
-| `UI/components/group-focus.slint` (new) | a group's: one Tab stop, the current item, the arrow arithmetic by columns |
+| `UI/components/control-focus.slint` (renames `screen-reader-focus.slint`) | `FocusStop`, where the keyboard can sit, with `tab-stop`, off where the control takes only a screen reader's request; `ControlFocus`, that plus Enter and Space |
+| `UI/components/focus-ring.slint` (new) | drawing the ring, inside its host's edge since scrollers clip, in the accent or the host's own ink |
+| `UI/components/group-focus.slint` (new) | one member of a set that is a single Tab stop: which member that is, and moving to another |
 | `UI/components/popup-focus.slint` (renames `focus-loss-watcher.slint`) | a popup's: holding the keyboard while it is open, and closing it when the window loses focus |
-| `UI/globals/keyboard-focus.slint` (new) | whether the ring shows, and whether a control has the keyboard |
+| `UI/globals/keyboard-focus.slint` (new) | whether the ring shows, whether a control has the keyboard, the two private keys, the arrow arithmetic by columns |
+| `V/keyboard_focus.rs` (new) | sending Tab, putting a lost keyboard back, and letting go of a control on a pointer press |
 | `UI/components/focus-mirrors.slint` (new) | the watchers `app-window.slint` holds today: what a page, tab, detail, dialog or miniplayer change does to focus and the composite scroll |
 | `UI/globals/dialog-confirm.slint` (new) | whether a dialog can be confirmed, confirming it, and which kinds stay open after |
 
@@ -155,11 +156,11 @@ Collapsed first, in the phase that needs it:
   inline at `:335-369`, then `scrobble-listenbrainz-body.slint:14` and `RadioForm.submit-if-ready`
   (`dialog-forms.slint:283`), which also lets a directory's station through without a URL. They become
   `DialogConfirm`, that rule included (Phase 5).
-- Lists, grids, tabs, chips and the sidebar share `GroupFocus` instead of each doing arrow maths.
+- Lists, grids, tabs, chips and the sidebar share `KeyboardFocus.landing` instead of each doing arrow
+  maths.
 
-Line cap (700): `app-window.slint` is at 688. Phases 1 and 2 add only the new globals' imports, their
-exports joining the existing list. Phase 4 needs more room, so it starts by moving the watchers that
-regrab focus into `components/focus-mirrors.slint`, mounted on the root as `SectionGates` is.
+Line cap (700): `app-window.slint` is at 616, Phase 4 having moved the watchers that regrab focus into
+`components/focus-mirrors.slint`, mounted on the root as `SectionGates` is.
 `settings.slint` (669) isn't touched, the shortcuts having a global of their own.
 `globals/dialog.slint` (518) gains two kinds. No other file this plan grows is over 500.
 
@@ -179,7 +180,8 @@ Ideas only: the four apps here are GPL or AGPL.
   `src/app.rs:2211` takes back a keyboard nothing holds. Not taken: it asks Slint's internals, where a
   private key asks through public API.
 - **Slint's `StandardListView`** (`widgets/common/listview.slint`): one focus holder on the list, an
-  index, and `accessible-delegate-focus` so a screen reader follows it. The model for `GroupFocus`.
+  index, and `accessible-delegate-focus` so a screen reader follows it. The model for `ListFocus`
+  (Phase 6).
 
 ## Phase 1: one table behind every shortcut
 
@@ -266,47 +268,50 @@ tooltips; a long translation.
 ## Phase 4: Tab, the ring, and every single control
 
 1. What this rests on, read in Slint 1.19.1's source:
-   - `FocusScope.focus()` on a disabled scope walks on to the next Tab stop (`window.rs:1713`,
-     `move_focus`).
    - A key sent from inside the winit filter is safe, the backend taking the filter out before it runs
      (`winitwindowadapter.rs:1470`).
-   - So is one sent from inside a key handler (Phase 5 needs it). A handler already running is skipped
-     by that key (`callbacks.rs:34`), a Rust one included, so nothing may count on it hearing it.
-   - Slint scrolls whatever takes the keyboard into view, by its own box (`window.rs:1647`).
-
-   **One thing to prove in the running app first**: a `FocusScope` with no height of its own takes its
-   host's. `ControlFocus` needs that, keeping zero width so no press lands on it, or Tab leaves a
-   control at the bottom of a page showing only its top edge.
+   - So is one sent from inside a key handler. A handler already running is skipped by that key
+     (`callbacks.rs:34`), a Rust one included, so nothing may count on it hearing it.
+   - Slint scrolls whatever takes the keyboard into view, by its own box (`window.rs:1647`). A
+     `FocusScope` with no height of its own takes its host's, as in Slint's own `Button`.
+   - A Tab with nothing focused starts at the open popup, or at the window (`focus_next_item`).
 2. **A lost keyboard recovers by itself.** Before each press the filter sends a private key, U+F7FF,
-   which Slint gives no meaning, through `Window::dispatch_event_with_result`. `ShortcutScope` and
-   `PopupFocus` accept it. A rejection means the holder is gone, and an anchor at the start of the page
-   takes over before the real key lands. Then `ShortcutScope` stops being a Tab stop itself, one nobody
-   sees; before recovery that would lose the keyboard on a page with no other.
-3. `ControlFocus` at the 50 `ScreenReaderFocus` mounts, plus those without one: switches, chips, choice
-   lists, colour dots, dropdown and facet options. A disabled control is skipped. `tab-stop` is off for
-   what a group or a list holds the keyboard for (rows, cards, tabs, the sidebar's entries) and for
-   everything under 8. A row a screen reader focuses hands the keyboard to its list, at its own place.
-4. The ring shows when the last input was a key. A mouse press hides it and lets go of a control, never
-   of a text field. A control's tooltip shows with its ring, or a button with only an icon says nothing.
-   Enter and Space ignore a held key's repeats.
-5. `GroupFocus` for the sidebar, tab bars, Settings' categories, chips, choices, sort pills and a track
-   list's column headers. A move doesn't pick; Enter or Space does.
-6. Sliders: arrows step, Home and End go to the ends, through `SpokenSlider`'s `move-to`.
-7. `FocusMirrors` takes the 11 watchers that call `grab-focus()` out of `app-window.slint`, before the
-   anchor goes in. The eight for page, tab, detail and miniplayer changes then stand down while a
-   control has the keyboard, so Enter in the sidebar stays there.
-8. Not Tab stops: the title bar's buttons, resize handles, scrollbars, and buttons that only show on
-   hover. The row's or card's menu has those actions.
-9. `PopupFocus` holds the keyboard while its popup is open, so Esc still closes a menu. It is mounted
-   once per popup, where the player bar's menu has a `PopupSurface` for each flyout as well.
-10. Fixed here: `screen_reader.rs` and `popup_dismiss.rs` match the old component names, and
-    `hero_backdrop_tests.rs` looks for the page watcher in `app-window.slint`. Docs: `ui-patterns.md`
-    and `slint-pitfalls.md`.
+   which Slint gives no meaning. `ShortcutScope` and `PopupFocus` accept it. A rejection means the
+   holder is gone, and a Tab only those two take puts one of them back before the real key lands. With
+   a modifier held Slint moves nothing for a Tab, so the window's `take-keyboard()` does it.
+   `ShortcutScope` is no Tab stop itself. A Tab pressed while it holds the keyboard skips the sidebar
+   and starts at the page.
+3. `ControlFocus` on every single control, the dropdown and facet options and the switches included. A
+   disabled control is skipped. Rows and cards keep a `FocusStop` that takes only a screen reader's
+   request, until Phase 6.
+4. The ring shows unless the last input was the pointer's. A press hides it and lets go of a control,
+   never of a text field, through a second private key, U+F7FE. On a filled control the ring sits a
+   little inside the fill. A control's tooltip shows with its ring, or a button with only an icon says
+   nothing. Enter and Space ignore a held key's repeats.
+5. `GroupFocus` for the sidebar, tab bars, Settings' categories, chips, choices, colour dots, sort pills,
+   Radio's suggestions and a track list's column headers. A move doesn't pick; Enter or Space does. Each
+   member holds the keyboard itself and only the current one is a Tab stop: an arrow names the next one
+   and sends a Tab or Shift+Tab, so Slint scrolls to the member and a screen reader is on the control.
+   Breadcrumbs are stops of their own, an arrow having no way past the ones the bar cuts off.
+6. Sliders: the arrows along the slider step it, Home and End go to the ends. A held key previews and
+   saves once let go.
+7. `FocusMirrors` takes the 11 watchers that call `grab-focus()` out of `app-window.slint`. The seven for
+   page, tab and detail changes stand down while a control has the keyboard, so Enter in the sidebar
+   stays there. The miniplayer's doesn't, the swap destroying every control in the window.
+8. Not Tab stops: the title bar's buttons, resize handles, scrollbars, buttons in a row, and those that
+   only show on hover. The row's or card's menu has those actions.
+9. `PopupFocus` wraps what is in a popup and holds the keyboard while it is open, leaving Esc to Slint,
+   which closes the menu. `MenuSurface` is gone, its watcher being this one's.
+10. Tab order fixed where a constant `z` had moved an element: Search's bar and the miniplayer's Shuffle.
+    A button whose press removes it hands the keyboard to a neighbour first.
+11. Fixed here: `screen_reader.rs`, `popup_dismiss.rs` and `hero_backdrop_tests.rs` name what moved.
+    Docs: `ui-patterns.md`, `slint-pitfalls.md` and the README's shortcuts.
 
 Check by hand: Tab and Shift+Tab across every page, a control below the fold scrolled fully into view,
 no ring after a click, seek and volume arrows after a click, sliders, a disabled Settings row skipped,
 the recent searches cleared from the keyboard then `N`, a tooltip on Tab, the ring over a hero and on an
-accent button, Orca on a button, a switch and a slider, both title bar kinds, light and dark themes.
+accent button, a menu closed with Esc and one closed with the mouse, Orca on a button, a switch and a
+slider, both title bar kinds, light and dark themes.
 
 ## Phase 5: menus and dialogs
 
@@ -334,13 +339,15 @@ a short window.
 
 ## Phase 6: lists and grids
 
-1. `GroupFocus` on `TrackList`, the queue, Up Next, folders, pick lists, duplicates, kept-out files, the
-   seven grids, card strips, lyrics lines, the timing editor's rows, mosaic covers, recent searches and
-   a station's history. The current item is an index on the list, so a sort or a fetch can't lose it.
-   A screen reader follows it through `accessible-item-index`, which the duplicates' rows gain: without
+1. A `ListFocus`, one holder on the list with `KeyboardFocus.landing` for its arrows, on `TrackList`, the
+   queue, Up Next, folders, pick lists, duplicates, kept-out files, the seven grids, card strips, lyrics
+   lines, the timing editor's rows, mosaic covers, recent searches and a station's history. A
+   `GroupFocus` won't do, a `ListView` destroying the row that would hold the keyboard. The current item
+   is an index on the list, so a sort or a fetch can't lose it. A row a screen reader focuses hands the
+   keyboard to its list, at its own place, and the reader follows it through `accessible-item-index`, which the duplicates' rows gain: without
    one Slint counts among the rows on screen (`accessibility.rs:126-154`) and names the wrong row.
 2. Keeping it on screen: `ListView.ensure-row-visible`. Browse, Artist Detail and Search nest their list
-   in a second scroller, which has to move too, and in Search is the only one that can. `GroupFocus`
+   in a second scroller, which has to move too, and in Search is the only one that can. `ListFocus`
    puts its own box on the current item, or tabbing into a long list scrolls the page to the list's
    edge. This is the phase's riskiest part.
 3. ↑ and ↓, Home, End, Page Up and Page Down move, and ← and → in a grid. Shift with them picks a run,
@@ -349,7 +356,8 @@ a short window.
 4. Menu or Shift+F10 opens the current row's own menu at the row, as `CardCell.open-menu` allows.
 5. A list with the keyboard counts as clicked for the queue's Ctrl+A and Delete.
 6. Memory and scrolling: peak RSS before and after on the large library, as rows gain a property.
-7. Docs: the README table gains Pick; `ui-patterns.md` on a list holding the keyboard for its rows, and
+7. Docs: the README table gains Pick and its screen reader line drops "Not everything can be reached
+   with `Tab` yet"; `ui-patterns.md` on a list holding the keyboard for its rows, and
    its line that a list mixing headers with rows gives no places, which the duplicates' then do.
 
 Check by hand: a few thousand rows walked with ↓ held, Home, End, Page Up and Down, Shift runs up and

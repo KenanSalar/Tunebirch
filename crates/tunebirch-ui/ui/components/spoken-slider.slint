@@ -1,6 +1,10 @@
-import { ScreenReaderFocus } from "screen-reader-focus.slint";
+import { Theme } from "../theme.slint";
+import { KeyboardFocus } from "../globals/keyboard-focus.slint";
+import { FocusStop } from "control-focus.slint";
+import { FocusRing } from "focus-ring.slint";
 
-// What a screen reader hears of a slider and can do to it, the host drawing the slider itself.
+// What a screen reader hears of a slider, and what it and the keyboard can do to it, the host
+// drawing the slider itself.
 //
 // `reading` is a bare number in the setting's own unit, since AT-SPI carries a slider's value only
 // as one and drops a readout like "2.5 s". The bounds and the step have to be whole: Slint writes
@@ -11,15 +15,31 @@ export component SpokenSlider inherits Rectangle {
     in property <float> maximum;
     in property <float> step: 1;
     in property <bool> is-disabled: false;
+    // Which arrows step it. The other two stay the player's.
+    in property <Orientation> orientation: Orientation.horizontal;
+    in property <length> ring-radius: Theme.radius-sm;
+    in property <brush> ring-ink: Theme.accent;
+    in property <length> ring-inset: 0px;
+    // Less than the whole where the host reads the value out beside the slider.
+    in property <length> ring-width: root.width;
+    out property <bool> ring-shown: focus.ring-shown;
     // For a value that moves by itself: a screen reader speaks every change of the slider it is on.
     in property <bool> holds-while-focused: false;
     // The value it says while held. The host sets it too, so a move made elsewhere is heard.
     in-out property <float> held-reading;
 
     callback moved-to(float);
+    // A key's step, which a held key repeats, then the end of them once it is let go. For a host
+    // that saves or seeks per move, which would do it for every repeat.
+    callback stepped-to(float);
+    callback steps-ended(float);
+    stepped-to(target) => { root.moved-to(target); }
 
     property <float> spoken-reading:
-        root.holds-while-focused && reader-focus.has-focus ? root.held-reading : root.reading;
+        root.holds-while-focused && focus.has-focus ? root.held-reading : root.reading;
+
+    property <bool> stepping: false;
+    property <float> stepped-target;
 
     function move-to(target: float) {
         if (root.is-disabled) {
@@ -28,6 +48,40 @@ export component SpokenSlider inherits Rectangle {
         let landing = clamp(target, root.minimum, root.maximum);
         root.held-reading = landing;
         root.moved-to(landing);
+    }
+
+    function step-to(target: float) {
+        if (root.is-disabled) {
+            return;
+        }
+        root.stepped-target = clamp(target, root.minimum, root.maximum);
+        root.held-reading = root.stepped-target;
+        root.stepping = true;
+        root.stepped-to(root.stepped-target);
+    }
+
+    function end-steps() {
+        if (root.stepping) {
+            root.stepping = false;
+            root.steps-ended(root.stepped-target);
+        }
+    }
+
+    // Answers whether the key was the slider's.
+    function take-key(key: string) -> bool {
+        let vertical = root.orientation == Orientation.vertical;
+        if (key == Key.Home) {
+            root.step-to(root.minimum);
+        } else if (key == Key.End) {
+            root.step-to(root.maximum);
+        } else if (key == (vertical ? Key.DownArrow : Key.LeftArrow)) {
+            root.step-to(root.reading - root.step);
+        } else if (key == (vertical ? Key.UpArrow : Key.RightArrow)) {
+            root.step-to(root.reading + root.step);
+        } else {
+            return false;
+        }
+        return true;
     }
 
     // The request is written with a point whatever the locale, and `to-float` reads the locale's
@@ -54,6 +108,7 @@ export component SpokenSlider inherits Rectangle {
     }
 
     accessible-role: slider;
+    accessible-orientation: root.orientation;
     accessible-enabled: !root.is-disabled;
     accessible-value: root.spoken-reading.to-string-unlocalized();
     accessible-value-minimum: root.minimum;
@@ -67,12 +122,24 @@ export component SpokenSlider inherits Rectangle {
     // and a gain at once. The step asked for starts from the held value, which must survive both.
     property <bool> focus-just-left: false;
 
-    reader-focus := ScreenReaderFocus {
-        focus-lost(reason) => { root.focus-just-left = true; }
+    focus := FocusStop {
+        control-enabled: !root.is-disabled;
+        focus-lost(reason) => {
+            root.focus-just-left = true;
+            // The release goes to whatever has the keyboard by then.
+            root.end-steps();
+        }
         focus-gained(reason) => {
             if (!root.focus-just-left) {
                 root.held-reading = root.reading;
             }
+        }
+        key-pressed(event) => {
+            return KeyboardFocus.is-plain(event) && root.take-key(event.text) ? accept : reject;
+        }
+        key-released(event) => {
+            root.end-steps();
+            return reject;
         }
     }
 
@@ -83,4 +150,12 @@ export component SpokenSlider inherits Rectangle {
     }
 
     @children
+
+    FocusRing {
+        width: root.ring-width;
+        shown: focus.ring-shown;
+        radius: root.ring-radius;
+        ink: root.ring-ink;
+        inset: root.ring-inset;
+    }
 }

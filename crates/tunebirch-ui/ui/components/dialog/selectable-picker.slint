@@ -3,7 +3,8 @@ import { Theme } from "../../theme.slint";
 import { ArtworkImage } from "../artwork-image.slint";
 import { MaterialIcon } from "../material-icon.slint";
 import { OverlayScrollbar } from "../overlay-scrollbar.slint";
-import { ScreenReaderFocus } from "../screen-reader-focus.slint";
+import { ControlFocus, FocusStop } from "../control-focus.slint";
+import { FocusRing } from "../focus-ring.slint";
 
 // The selectable-list dialogs' toolkit, data-agnostic so neither picker's globals reach in.
 // No rounded `clip` holds the rows, its texture softening text on a fractional pixel.
@@ -68,7 +69,7 @@ export component SelectableRow inherits Rectangle {
         if (!root.disabled) { root.toggled(); }
     }
 
-    ScreenReaderFocus {}
+    FocusStop { tab-stop: false; }
 
     HorizontalLayout {
         padding-left: Theme.pad-sm;
@@ -142,7 +143,9 @@ export component SelectAllHeader inherits Rectangle {
     accessible-checked: root.checked;
     accessible-action-default => { root.toggled(); }
 
-    ScreenReaderFocus {}
+    focus := ControlFocus {
+        pressed => { root.toggled(); }
+    }
 
     HorizontalLayout {
         padding-left: Theme.pad-md;
@@ -193,6 +196,11 @@ export component SelectAllHeader inherits Rectangle {
     header-touch := TouchArea {
         mouse-cursor: pointer;
         clicked => { root.toggled(); }
+    }
+
+    FocusRing {
+        shown: focus.ring-shown;
+        radius: root.border-radius;
     }
 }
 

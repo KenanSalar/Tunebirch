@@ -1,6 +1,7 @@
 import { Theme } from "../../theme.slint";
+import { ControlFocus } from "../control-focus.slint";
+import { FocusRing } from "../focus-ring.slint";
 import { MaterialIcon } from "../material-icon.slint";
-import { ScreenReaderFocus } from "../screen-reader-focus.slint";
 import { FlyoutMetrics } from "./flyout-presets.slint";
 
 // One row inside a now-playing popup menu, drawing the same icon and label the
@@ -41,7 +42,10 @@ export component OverflowRow inherits Rectangle {
         if (root.button-enabled) { root.clicked(); }
     }
 
-    ScreenReaderFocus {}
+    focus := ControlFocus {
+        control-enabled: root.button-enabled;
+        pressed => { root.click(); }
+    }
 
     HorizontalLayout {
         padding-left: Theme.pad-sm;
@@ -81,5 +85,10 @@ export component OverflowRow inherits Rectangle {
     touch := TouchArea {
         mouse-cursor: root.button-enabled ? pointer : default;
         clicked => { root.click(); }
+    }
+
+    FocusRing {
+        shown: focus.ring-shown;
+        radius: root.border-radius;
     }
 }

@@ -5,8 +5,8 @@ import { Lyrics, LyricsState } from "../../globals/lyrics.slint";
 import { SpokenText } from "../../globals/spoken-text.slint";
 import { NpOverlayScrollbar } from "np-overlay-scrollbar.slint";
 import { NpEmptyState } from "np-empty-state.slint";
+import { FocusStop } from "../control-focus.slint";
 import { MaterialIcon } from "../material-icon.slint";
-import { ScreenReaderFocus } from "../screen-reader-focus.slint";
 
 // The lyrics arm of a now-playing column, in the full view and the miniplayer. The scroller, bar
 // and palette are the station panel's, so the two sit into the backdrop alike.
@@ -105,7 +105,7 @@ export component LyricsPanel inherits Rectangle {
                     }
                 }
 
-                ScreenReaderFocus {}
+                FocusStop { tab-stop: false; }
 
                 // Every part spells its own `y`: one with none is centred.
                 Text {

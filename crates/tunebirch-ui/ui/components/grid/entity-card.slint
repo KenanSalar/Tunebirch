@@ -5,7 +5,7 @@ import { MaterialIcon } from "../material-icon.slint";
 import { PlayCountBadge } from "play-count-badge.slint";
 import { ContextClick } from "../context-menu.slint";
 import { SkeletonBar, SkeletonTile } from "../skeleton.slint";
-import { ScreenReaderFocus } from "../screen-reader-focus.slint";
+import { FocusStop } from "../control-focus.slint";
 import { SpokenText } from "../../globals/spoken-text.slint";
 
 // The card every grid and strip draws. Its slot is a fixed size the host derives from the
@@ -134,7 +134,7 @@ export component EntityCard inherits Rectangle {
         }
     }
 
-    ScreenReaderFocus {}
+    FocusStop { tab-stop: false; }
 
     inner := Rectangle {
         width: 100%;

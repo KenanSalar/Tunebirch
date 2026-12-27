@@ -11,5 +11,6 @@ export component RatingSlider inherits SpokenSlider {
     minimum: 0;
     maximum: 5;
     accessible-label: @tr("Rating");
+    ring-inset: -3px;
     moved-to(stars) => { root.rated(round(stars)); }
 }

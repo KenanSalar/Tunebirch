@@ -1,4 +1,5 @@
 import { Theme } from "../../theme.slint";
+import { GroupPlace } from "../../globals/keyboard-focus.slint";
 import { Radio } from "../../globals/radio.slint";
 import { ActionPill, PillButton } from "../../components/action-pill.slint";
 import { GridEmptyState } from "../../components/grid/grid-empty-state.slint";
@@ -26,6 +27,8 @@ export component RadioBrowseTab inherits Rectangle {
     // The pill's 32 px plus the `pad-md` it is padded by, summed so the two can't drift.
     private property <length> pill-band: 32px + 2 * Theme.pad-md;
 
+    property <GroupPlace> suggestion-last;
+
     VerticalLayout {
         padding-top: Theme.pad-md;
 
@@ -38,8 +41,11 @@ export component RadioBrowseTab inherits Rectangle {
             padding-bottom: Theme.pad-md;
             spacing: Theme.pad-sm;
 
-            for suggestion in Radio.suggestions: SuggestionPill {
+            for suggestion[i] in Radio.suggestions: SuggestionPill {
                 data: suggestion;
+                place: i;
+                group-count: Radio.suggestions.length;
+                group-last <=> root.suggestion-last;
                 picked => {
                     Radio.suggestion-picked(suggestion.kind, suggestion.name, suggestion.code);
                 }

@@ -1,0 +1,37 @@
+import { Theme } from "../theme.slint";
+import { KeyboardFocus } from "../globals/keyboard-focus.slint";
+
+// Has the keyboard while a popup is open, so what is under it hears no key, and fires `close()` when
+// the OS window goes unfocused. **Wraps everything in the popup's own `PopupWindow`**: keys climb
+// only through what is round the focused item, and that body exists only while the popup is open.
+//
+// Escape is left alone, Slint closing a popup only for one nothing took.
+export component PopupFocus inherits FocusScope {
+    callback close();
+
+    focus-on-click: false;
+    focus-on-tab-navigation: KeyboardFocus.recovering;
+
+    init => { self.focus(); }
+
+    capture-key-pressed(event) => {
+        if (event.text == KeyboardFocus.check-key) {
+            return accept;
+        }
+        if (event.text == KeyboardFocus.let-go-key) {
+            self.focus();
+            return accept;
+        }
+        KeyboardFocus.ring-shown = true;
+        return reject;
+    }
+
+    property <bool> watched-focused: Theme.window-focused;
+    changed watched-focused => {
+        if (!self.watched-focused) {
+            root.close();
+        }
+    }
+
+    @children
+}

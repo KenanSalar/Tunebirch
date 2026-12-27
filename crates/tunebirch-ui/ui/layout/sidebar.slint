@@ -4,18 +4,41 @@ import { Settings } from "../settings.slint";
 import { Nav, NavEnterFrom } from "../globals/nav.slint";
 import { WindowChrome } from "../globals/shell.slint";
 import { ShortcutAction } from "../globals/shortcuts.slint";
+import { GroupPlace, KeyboardFocus } from "../globals/keyboard-focus.slint";
+import { ControlFocus } from "../components/control-focus.slint";
+import { FocusRing } from "../components/focus-ring.slint";
 import { MaterialIcon } from "../components/material-icon.slint";
-import { ScreenReaderFocus } from "../components/screen-reader-focus.slint";
 import { NavRow } from "../components/nav-row.slint";
 import { OverlayScrollbar } from "../components/overlay-scrollbar.slint";
 import { EdgeResizeHandle, GrowEdge } from "../components/edge-resize-handle.slint";
 
+// The entries as they stand down the sidebar, one Tab stop between them (`GroupFocus`).
+global SidebarOrder {
+    out property <int> count: Settings.radio-enabled ? 7 : 6;
+    in-out property <GroupPlace> last;
+
+    // Where the entry of a nav index stands, as `Sidebar` mounts them.
+    public pure function place-of(index: int) -> int {
+        return index == 8 ? 3
+            : index == 3 ? 4
+            : index == 10 ? 5
+            : index == 9 ? root.count - 1
+            : index;
+    }
+}
+
 component SidebarItem inherits NavRow {
     in property <int> index;
     in property <ShortcutAction> tooltip-action;
+    in property <bool> scrolls: true;
 
+    place: SidebarOrder.place-of(root.index);
+    group-count: SidebarOrder.count;
+    group-selected: SidebarOrder.place-of(Nav.selected-index);
+    group-last <=> SidebarOrder.last;
     selected: Nav.selected-index == root.index;
     spoken-selected: root.selected && !Nav.now-playing-open;
+    tab-stop: !KeyboardFocus.from-rest;
     show-label: !Nav.sidebar-rail;
     // Expanded, a fraction of the width, so the icons drift outward as the sidebar is dragged.
     pad-left: Nav.sidebar-rail ? 4px : Nav.sidebar-expanded-w * 10%;
@@ -24,13 +47,14 @@ component SidebarItem inherits NavRow {
 
     // `app-window.slint` paints the pill, for the reason the global gives. **Published expanded
     // too**, so the tooltip is armed when the sidebar folds under a parked pointer.
-    private property <bool> hover-mirror: root.has-hover;
+    private property <bool> hover-mirror: root.has-hover || root.ring-shown;
     changed hover-mirror => {
         if (self.hover-mirror) {
             Nav.sidebar-tip-idx = root.index;
             Nav.sidebar-tip-label = root.label;
             Nav.sidebar-tip-action = root.tooltip-action;
-            Nav.sidebar-tip-y = root.absolute-position.y;
+            Nav.sidebar-tip-scrolls = root.scrolls;
+            Nav.sidebar-tip-y = root.scrolls ? root.y : root.absolute-position.y;
             Nav.sidebar-tip-h = root.height;
         } else if (Nav.sidebar-tip-idx == root.index) {
             Nav.sidebar-tip-idx = -1;
@@ -56,6 +80,8 @@ export component Sidebar inherits Rectangle {
     // What the row leaves the sidebar beside the content's floor and any docked queue panel, the
     // furthest its edge drags.
     in property <length> room;
+    // Where the entries' scrolled column starts, in the window's coordinates.
+    out property <length> column-y: nav-scroll.absolute-position.y + nav-scroll.content-y;
 
     width: Nav.sidebar-rail ? Theme.sidebar-collapsed-w : Nav.sidebar-expanded-w;
     animate width { duration: Theme.dur-med; easing: ease-in-out; enabled: !Nav.sidebar-dragging; }
@@ -66,8 +92,6 @@ export component Sidebar inherits Rectangle {
     // Translators: the area with the sidebar, for screen readers
     accessible-label: @tr("Navigation");
 
-    property <int> entry-count: Settings.radio-enabled ? 7 : 6;
-
     // The list encloses the collapse button too, Settings sitting outside the scroller the other
     // entries share.
     VerticalLayout {
@@ -75,7 +99,7 @@ export component Sidebar inherits Rectangle {
         spacing: Theme.pad-xs;
 
         accessible-role: list;
-        accessible-item-count: root.entry-count;
+        accessible-item-count: SidebarOrder.count;
 
         // Collapse / expand toggle
         Rectangle {
@@ -90,13 +114,14 @@ export component Sidebar inherits Rectangle {
             }
 
             // The tooltip shows only on the rail, so it names the click's action, "Expand".
-            property <bool> hover-mirror: collapse-touch.has-hover;
+            property <bool> hover-mirror: collapse-touch.has-hover || collapse-focus.ring-shown;
             changed hover-mirror => {
                 if (self.hover-mirror) {
                     Nav.sidebar-tip-idx = Nav.sidebar-collapse-tip-idx;
                     // Translators: the action a click takes, expanding the sidebar
                     Nav.sidebar-tip-label = @tr("Expand");
                     Nav.sidebar-tip-action = ShortcutAction.sidebar;
+                    Nav.sidebar-tip-scrolls = false;
                     Nav.sidebar-tip-y = self.absolute-position.y;
                     Nav.sidebar-tip-h = self.height;
                 } else if (Nav.sidebar-tip-idx == Nav.sidebar-collapse-tip-idx) {
@@ -111,10 +136,14 @@ export component Sidebar inherits Rectangle {
                 easing: cubic-bezier(0.34, 1.56, 0.64, 1);
             }
 
-            ScreenReaderFocus {}
+            collapse-focus := ControlFocus {
+                tab-stop: !KeyboardFocus.from-rest;
+                control-enabled: collapse-touch.enabled;
+                pressed => { collapse-touch.clicked(); }
+            }
 
             // Scales on press while the outer keeps the fixed layout slot.
-            Rectangle {
+            collapse-row := Rectangle {
                 width: parent.width * parent.press-scale;
                 height: parent.height * parent.press-scale;
                 x: (parent.width - self.width) / 2;
@@ -146,6 +175,11 @@ export component Sidebar inherits Rectangle {
                         accessible-role: none;
                     }
                 }
+
+                FocusRing {
+                    shown: collapse-focus.ring-shown;
+                    radius: collapse-row.border-radius;
+                }
             }
             // Off while a narrow window forces the rail: there is no room to expand into, and a
             // click would flip the user's own fold with nothing on screen to show for it.
@@ -172,22 +206,22 @@ export component Sidebar inherits Rectangle {
 
                 Divider {}
 
-                SidebarItem { index: 0; place: 0; label: @tr("Search"); icon: "search"; tooltip-action: ShortcutAction.search; }
-                SidebarItem { index: 1; place: 1; label: @tr("Browse"); icon: "folder"; }
+                SidebarItem { index: 0; label: @tr("Search"); icon: "search"; tooltip-action: ShortcutAction.search; }
+                SidebarItem { index: 1; label: @tr("Browse"); icon: "folder"; }
 
                 Divider {}
 
                 // **Recently Played keeps index 8 and renders here**: the order follows the
                 // source, so no persisted index moves.
-                SidebarItem { index: 2; place: 2; label: @tr("Favorites");       icon: "favorite";      }
-                SidebarItem { index: 8; place: 3; label: @tr("Recently Played"); icon: "history";       }
-                SidebarItem { index: 3; place: 4; label: @tr("My Library");      icon: "library_music"; }
+                SidebarItem { index: 2; label: @tr("Favorites");       icon: "favorite";      }
+                SidebarItem { index: 8; label: @tr("Recently Played"); icon: "history";       }
+                SidebarItem { index: 3; label: @tr("My Library");      icon: "library_music"; }
 
                 // Past a divider, the one row that reaches the network. **The divider is gated
                 // too**, or it doubles against the one above Settings. Two `if`s, since a wrapper
                 // would still claim the column's spacing.
                 if Settings.radio-enabled: Divider {}
-                if Settings.radio-enabled: SidebarItem { index: 10; place: 5; label: @tr("Radio"); icon: "radio"; }
+                if Settings.radio-enabled: SidebarItem { index: 10; label: @tr("Radio"); icon: "radio"; }
             }
         }
 
@@ -195,7 +229,7 @@ export component Sidebar inherits Rectangle {
 
         SidebarItem {
             index: 9;
-            place: root.entry-count - 1;
+            scrolls: false;
             label: @tr("Settings");
             icon: "settings";
             tooltip-action: ShortcutAction.settings;

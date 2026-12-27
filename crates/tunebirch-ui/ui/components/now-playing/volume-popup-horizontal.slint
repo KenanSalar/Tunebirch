@@ -1,10 +1,10 @@
 import { Theme } from "../../theme.slint";
 import { Player } from "../../globals/player.slint";
 import { WindowChrome } from "../../globals/shell.slint";
+import { PopupFocus } from "../popup-focus.slint";
 import { PopupSurface } from "../popup-surface.slint";
 import { SliderTrack } from "../slider-track.slint";
 import { Tooltip, TooltipSide } from "../tooltip.slint";
-import { FocusLossWatcher } from "../focus-loss-watcher.slint";
 import { PopupDismissCatcher } from "../popup-dismiss-catcher.slint";
 import { VolumeSlider } from "volume-slider.slint";
 import { VolumeTrigger } from "volume-trigger.slint";
@@ -50,58 +50,58 @@ export component VolumePopupHorizontal inherits Rectangle {
         height: 72px;
         close-policy: close-on-click-outside;
 
-        FocusLossWatcher {
+        PopupFocus {
             close => { pop.close(); }
-        }
 
-        PopupDismissCatcher {
-            x: 0;
-            y: 0;
-            width: parent.width;
-            height: parent.height - chrome.height;
-            close-requested => { pop.close(); }
-        }
-
-        chrome := PopupSurface {
-            x: 0;
-            y: parent.height - self.height;
-            width: parent.width;
-            height: 40px;
-            pill: true;
-
-            slider := VolumeSlider {
-                x: Theme.pad-md;
+            PopupDismissCatcher {
+                x: 0;
                 y: 0;
-                width: parent.width - 2 * Theme.pad-md;
-                height: parent.height;
+                width: parent.width;
+                height: parent.height - chrome.height;
+                close-requested => { pop.close(); }
+            }
 
-                track := SliderTrack {
-                    value: slider.fraction;
-                    show-max-stop: true;
-                    // The surface behind it; the default is the now-playing bar's.
-                    seam-mask-color: Theme.crust;
+            chrome := PopupSurface {
+                x: 0;
+                y: parent.height - self.height;
+                width: parent.width;
+                height: 40px;
+                pill: true;
 
-                    changed(v) => { slider.drag-to(v); }
-                    committed(v) => { slider.release(); }
-                    scroll-event(event) => { return Player.wheel-volume(event); }
+                slider := VolumeSlider {
+                    x: Theme.pad-md;
+                    y: 0;
+                    width: parent.width - 2 * Theme.pad-md;
+                    height: parent.height;
+
+                    track := SliderTrack {
+                        value: slider.fraction;
+                        show-max-stop: true;
+                        // The surface behind it; the default is the now-playing bar's.
+                        seam-mask-color: Theme.crust;
+
+                        changed(v) => { slider.drag-to(v); }
+                        committed(v) => { slider.release(); }
+                        scroll-event(event) => { return Player.wheel-volume(event); }
+                    }
                 }
             }
-        }
 
-        // A zero-size anchor over the live thumb, so the readout hangs off the value it shows.
-        Rectangle {
-            x: chrome.x + slider.x + track.thumb-cx;
-            y: chrome.y;
-            width: 0px;
-            height: 0px;
+            // A zero-size anchor over the live thumb, so the readout hangs off the value it shows.
+            Rectangle {
+                x: chrome.x + slider.x + track.thumb-cx;
+                y: chrome.y;
+                width: 0px;
+                height: 0px;
 
-            Tooltip {
-                text: round(Player.vm.volume) + "%";
-                host-width: 0px;
-                host-height: 0px;
-                side: TooltipSide.above;
-                in-popup: true;
-                force-shown: track.dragging || track.has-hover;
+                Tooltip {
+                    text: round(Player.vm.volume) + "%";
+                    host-width: 0px;
+                    host-height: 0px;
+                    side: TooltipSide.above;
+                    in-popup: true;
+                    force-shown: track.dragging || track.has-hover || slider.ring-shown;
+                }
             }
         }
     }

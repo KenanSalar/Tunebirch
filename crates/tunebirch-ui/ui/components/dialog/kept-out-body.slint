@@ -7,7 +7,7 @@ import { GridEmptyState } from "../grid/grid-empty-state.slint";
 import { IconButton } from "../icon-button.slint";
 import { MaterialIcon } from "../material-icon.slint";
 import { OverlayScrollbar } from "../overlay-scrollbar.slint";
-import { ScreenReaderFocus } from "../screen-reader-focus.slint";
+import { FocusStop } from "../control-focus.slint";
 import { SkeletonLines } from "../skeleton.slint";
 import { TooltipSide } from "../tooltip.slint";
 import { KeptOutMenu } from "duplicates-menus.slint";
@@ -46,7 +46,7 @@ component KeptOutRowItem inherits Rectangle {
         root.row-data.removed != "" ? root.removed-label : "");
     accessible-item-index: root.row-index;
 
-    ScreenReaderFocus {}
+    FocusStop { tab-stop: false; }
 
     Rectangle {
         x: root.inset-left;
@@ -129,6 +129,7 @@ component KeptOutRowItem inherits Rectangle {
         width: self.preferred-width;
         // Not on a pending row, which can't yet say which file it would bring back.
         visible: !root.pending && !KeptOutUi.bringing-back;
+        tab-stop: false;
         icon: "library_add";
         label: @tr("Bring Back");
         clicked => { KeptOutUi.bring-back(root.row-data.id); }
@@ -145,6 +146,7 @@ component KeptOutRowItem inherits Rectangle {
         hover-fg: Theme.text;
         hover-bg: Theme.card-control;
         force-bg: menu.is-open;
+        tab-stop: false;
         tooltip-text: @tr("More");
         tooltip-side: TooltipSide.left;
         clicked => { menu.show-at(self.x, self.y + self.height); }

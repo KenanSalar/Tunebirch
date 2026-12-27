@@ -1,5 +1,6 @@
 import { Theme } from "../theme.slint";
 import { ActionPill, PillButton, PillDivider } from "action-pill.slint";
+import { GroupPlace } from "../globals/keyboard-focus.slint";
 import { SortDirection } from "../globals/sort-direction.slint";
 
 // A row of sort pills, **the `TabBar` shape**: the sortable globals are distinct generated types,
@@ -17,6 +18,14 @@ export component SortPillRow inherits ActionPill {
 
     callback request-sort(string);
 
+    property <GroupPlace> last-pill;
+    // The sorted pill's place, a row of these being two or three.
+    property <int> sorted-place: root.sort-field == "" ? -1
+        : root.sort-field == root.fields[0] ? 0
+        : root.sort-field == root.fields[1] ? 1
+        : root.sort-field == root.fields[2] ? 2
+        : -1;
+
     for label[i] in root.labels: HorizontalLayout {
         spacing: Theme.pad-xs;
         alignment: center;
@@ -26,6 +35,10 @@ export component SortPillRow inherits ActionPill {
 
         PillButton {
             text: label;
+            place: i;
+            group-count: root.labels.length;
+            group-selected: root.sorted-place;
+            group-last <=> root.last-pill;
             reserve-sort-slot: true;
             sort-direction: root.sort-field == root.fields[i] ? root.sort-dir : "";
             active: root.sort-field == root.fields[i];

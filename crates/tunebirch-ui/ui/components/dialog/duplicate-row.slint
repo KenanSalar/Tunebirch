@@ -9,7 +9,7 @@ import { ContextClick } from "../context-menu.slint";
 import { IconButton } from "../icon-button.slint";
 import { MaterialIcon } from "../material-icon.slint";
 import { MetaChip } from "../meta-chip.slint";
-import { ScreenReaderFocus } from "../screen-reader-focus.slint";
+import { FocusStop } from "../control-focus.slint";
 import { SkeletonLines } from "../skeleton.slint";
 import { TooltipSide } from "../tooltip.slint";
 import { DuplicateRowMenu } from "duplicates-menus.slint";
@@ -90,7 +90,7 @@ component GroupHeaderRow inherits Rectangle {
         : SpokenText.joined(root.match-label,
             SpokenText.joined(root.dismissed-label, root.count-label));
 
-    ScreenReaderFocus {}
+    FocusStop { tab-stop: false; }
 
     background: Theme.surface0;
     border-top-left-radius: Theme.radius-md;
@@ -219,7 +219,7 @@ component CopyRow inherits Rectangle {
         }
     }
 
-    ScreenReaderFocus {}
+    FocusStop { tab-stop: false; }
 
     background: Theme.surface0;
     border-bottom-left-radius: root.last-copy ? Theme.radius-md : 0px;
@@ -455,6 +455,7 @@ export component DuplicateRowItem inherits Rectangle {
         hover-fg: Theme.text;
         hover-bg: Theme.card-control;
         force-bg: menu.is-open;
+        tab-stop: false;
         tooltip-text: @tr("More");
         // A pill above the first row would fall outside the list's viewport.
         tooltip-side: TooltipSide.left;

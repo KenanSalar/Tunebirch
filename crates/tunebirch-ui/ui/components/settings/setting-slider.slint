@@ -19,10 +19,13 @@ export component SettingSlider inherits SpokenSlider {
     }
 
     reading: round(root.value);
+    ring-width: root.width - root.readout-width - Theme.pad-md;
     moved-to(target) => {
         root.changed(target);
         root.committed(target);
     }
+    stepped-to(target) => { root.changed(target); }
+    steps-ended(target) => { root.committed(target); }
 
     HorizontalLayout {
         spacing: Theme.pad-md;

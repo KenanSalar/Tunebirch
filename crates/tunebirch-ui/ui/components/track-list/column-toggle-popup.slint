@@ -2,11 +2,12 @@ import { Theme } from "../../theme.slint";
 import { TrackColumns } from "../../models.slint";
 import { PillButton } from "../action-pill.slint";
 import { Checkbox } from "../checkbox.slint";
+import { ControlFocus } from "../control-focus.slint";
+import { FocusRing } from "../focus-ring.slint";
 import { PopupColumn } from "../popup-column.slint";
 import { PopupFit } from "../popup-fit.slint";
+import { PopupFocus } from "../popup-focus.slint";
 import { PopupSurface } from "../popup-surface.slint";
-import { FocusLossWatcher } from "../focus-loss-watcher.slint";
-import { ScreenReaderFocus } from "../screen-reader-focus.slint";
 
 // One row inside the column-toggle popup. Locked entries (Title, Length) render
 // dimmed and never fire `toggled()`.
@@ -39,7 +40,10 @@ component ColumnToggleRow inherits Rectangle {
         }
     }
 
-    ScreenReaderFocus {}
+    focus := ControlFocus {
+        control-enabled: !root.locked;
+        pressed => { root.toggle(); }
+    }
 
     HorizontalLayout {
         padding-left: Theme.pad-sm;
@@ -64,6 +68,11 @@ component ColumnToggleRow inherits Rectangle {
     touch := TouchArea {
         mouse-cursor: root.locked ? default : pointer;
         clicked => { root.toggle(); }
+    }
+
+    FocusRing {
+        shown: focus.ring-shown;
+        radius: root.border-radius;
     }
 }
 
@@ -119,104 +128,104 @@ export component ColumnTogglePopup inherits Rectangle {
         height: PopupFit.side-h(self.above-y, self.below-y, col.rows-h);
         close-policy: close-on-click-outside;
 
-        FocusLossWatcher {
+        PopupFocus {
             close => { pop.close(); }
-        }
 
-        PopupSurface {
-            x: 0px;
-            y: 0px;
-            width: parent.width - Theme.pad-lg;
-            height: parent.height;
+            PopupSurface {
+                x: 0px;
+                y: 0px;
+                width: parent.width - Theme.pad-lg;
+                height: parent.height;
 
-            col := PopupColumn {
-                width: 100%;
-                height: 100%;
+                col := PopupColumn {
+                    width: 100%;
+                    height: 100%;
 
-                ColumnToggleRow {
-                    // `#` is a numeric column glyph, not a word — left as-is.
-                    label: "#";
-                    checked: root.columns.show_number;
-                    toggled => {
-                        root.columns.show_number = !root.columns.show_number;
-                        root.toggled("number");
+                    ColumnToggleRow {
+                        // A numeric column's glyph rather than a word, so not translated.
+                        label: "#";
+                        checked: root.columns.show_number;
+                        toggled => {
+                            root.columns.show_number = !root.columns.show_number;
+                            root.toggled("number");
+                        }
                     }
-                }
-                ColumnToggleRow {
-                    label: @tr("Artwork");
-                    checked: root.columns.show_artwork;
-                    toggled => {
-                        root.columns.show_artwork = !root.columns.show_artwork;
-                        root.toggled("artwork");
+                    ColumnToggleRow {
+                        label: @tr("Artwork");
+                        checked: root.columns.show_artwork;
+                        toggled => {
+                            root.columns.show_artwork = !root.columns.show_artwork;
+                            root.toggled("artwork");
+                        }
                     }
-                }
-                ColumnToggleRow {
-                    label: @tr("Title");
-                    checked: true;
-                    locked: true;
-                }
-                ColumnToggleRow {
-                    // Translators: the heart shown beside a favourite track's title
-                    label: @tr("Favorite mark");
-                    checked: root.columns.show_favorite_mark;
-                    toggled => {
-                        root.columns.show_favorite_mark = !root.columns.show_favorite_mark;
-                        root.toggled("favorite_mark");
+                    ColumnToggleRow {
+                        label: @tr("Title");
+                        checked: true;
+                        locked: true;
                     }
-                }
-                ColumnToggleRow {
-                    // Translators: the stars beside a track's title while its row is hovered
-                    label: @tr("Rating on hover");
-                    checked: root.columns.show_rating_strip;
-                    toggled => {
-                        root.columns.show_rating_strip = !root.columns.show_rating_strip;
-                        root.toggled("rating_strip");
+                    ColumnToggleRow {
+                        // Translators: the heart shown beside a favourite track's title
+                        label: @tr("Favorite mark");
+                        checked: root.columns.show_favorite_mark;
+                        toggled => {
+                            root.columns.show_favorite_mark = !root.columns.show_favorite_mark;
+                            root.toggled("favorite_mark");
+                        }
                     }
-                }
-                if !root.hide-artist: ColumnToggleRow {
-                    label: @tr("Artist");
-                    checked: root.columns.show_artist;
-                    toggled => {
-                        root.columns.show_artist = !root.columns.show_artist;
-                        root.toggled("artist");
+                    ColumnToggleRow {
+                        // Translators: the stars beside a track's title while its row is hovered
+                        label: @tr("Rating on hover");
+                        checked: root.columns.show_rating_strip;
+                        toggled => {
+                            root.columns.show_rating_strip = !root.columns.show_rating_strip;
+                            root.toggled("rating_strip");
+                        }
                     }
-                }
-                if !root.hide-album: ColumnToggleRow {
-                    label: @tr("Album");
-                    checked: root.columns.show_album;
-                    toggled => {
-                        root.columns.show_album = !root.columns.show_album;
-                        root.toggled("album");
+                    if !root.hide-artist: ColumnToggleRow {
+                        label: @tr("Artist");
+                        checked: root.columns.show_artist;
+                        toggled => {
+                            root.columns.show_artist = !root.columns.show_artist;
+                            root.toggled("artist");
+                        }
                     }
-                }
-                if !root.hide-genre: ColumnToggleRow {
-                    label: @tr("Genre");
-                    checked: root.columns.show_genre;
-                    toggled => {
-                        root.columns.show_genre = !root.columns.show_genre;
-                        root.toggled("genre");
+                    if !root.hide-album: ColumnToggleRow {
+                        label: @tr("Album");
+                        checked: root.columns.show_album;
+                        toggled => {
+                            root.columns.show_album = !root.columns.show_album;
+                            root.toggled("album");
+                        }
                     }
-                }
-                ColumnToggleRow {
-                    label: @tr("Year");
-                    checked: root.columns.show_year;
-                    toggled => {
-                        root.columns.show_year = !root.columns.show_year;
-                        root.toggled("year");
+                    if !root.hide-genre: ColumnToggleRow {
+                        label: @tr("Genre");
+                        checked: root.columns.show_genre;
+                        toggled => {
+                            root.columns.show_genre = !root.columns.show_genre;
+                            root.toggled("genre");
+                        }
                     }
-                }
-                ColumnToggleRow {
-                    label: @tr("Length");
-                    checked: true;
-                    locked: true;
-                }
-                ColumnToggleRow {
-                    // Translators: the heart shown in place of a track's length on hover
-                    label: @tr("Favorite on hover");
-                    checked: root.columns.show_favorite_button;
-                    toggled => {
-                        root.columns.show_favorite_button = !root.columns.show_favorite_button;
-                        root.toggled("favorite_button");
+                    ColumnToggleRow {
+                        label: @tr("Year");
+                        checked: root.columns.show_year;
+                        toggled => {
+                            root.columns.show_year = !root.columns.show_year;
+                            root.toggled("year");
+                        }
+                    }
+                    ColumnToggleRow {
+                        label: @tr("Length");
+                        checked: true;
+                        locked: true;
+                    }
+                    ColumnToggleRow {
+                        // Translators: the heart shown in place of a track's length on hover
+                        label: @tr("Favorite on hover");
+                        checked: root.columns.show_favorite_button;
+                        toggled => {
+                            root.columns.show_favorite_button = !root.columns.show_favorite_button;
+                            root.toggled("favorite_button");
+                        }
                     }
                 }
             }

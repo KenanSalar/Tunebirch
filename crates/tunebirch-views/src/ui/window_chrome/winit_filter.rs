@@ -1,7 +1,7 @@
 //! The winit `WindowEvent` filter, for what Slint sees too late or not at all: a left press the OS
 //! has to take over as a move or resize, a press a child took first, Mouse-4/5, the key behind a
-//! character, the vendored fork's file drags, a wheel a nested `ListView` would swallow, and the
-//! tick a Win32 drag parks. Each arm argues itself at its handler.
+//! character, a key nothing would hear, the vendored fork's file drags, a wheel a nested `ListView`
+//! would swallow, and the tick a Win32 drag parks. Each arm argues itself at its handler.
 
 use std::cell::Cell;
 use std::path::PathBuf;
@@ -25,6 +25,7 @@ use tunebirch_ui::{
     Theme, WindowChrome,
 };
 
+use crate::ui::keyboard_focus;
 use crate::ui::nav_history::{self, Direction};
 use crate::ui::shortcuts::letter;
 
@@ -113,7 +114,7 @@ pub(super) fn install(app: &AppWindow, state: &AppState, targets: PressTargets) 
             _ => {}
         }
         if let WindowEvent::MouseInput { state: ElementState::Pressed, .. } = event {
-            if stop_key_wait(&weak) {
+            if take_from_keyboard(&weak) {
                 return EventResult::PreventDefault;
             }
             claim_queue_keys(&weak);
@@ -125,7 +126,7 @@ pub(super) fn install(app: &AppWindow, state: &AppState, targets: PressTargets) 
         if let WindowEvent::Touch(touch) = event
             && touch.phase == TouchPhase::Started
         {
-            if stop_key_wait(&weak) {
+            if take_from_keyboard(&weak) {
                 return EventResult::PreventDefault;
             }
             disarm_drag(&weak, Pointer::Touch);
@@ -156,7 +157,8 @@ pub(super) fn install(app: &AppWindow, state: &AppState, targets: PressTargets) 
             {
                 nav_button(&weak, &state, direction)
             }
-            WindowEvent::KeyboardInput { event, .. } => on_key(event),
+            // A synthetic one is a key already down as the window gains the focus, which Slint drops.
+            WindowEvent::KeyboardInput { event, is_synthetic: false, .. } => on_key(&weak, event),
             WindowEvent::Resized(_) => on_resized(w, &weak),
             // Never on Wayland, so there a press straight after a move drag can still double it.
             WindowEvent::Moved(_) => {
@@ -241,6 +243,15 @@ fn disarm_drag(weak: &slint::Weak<AppWindow>, pointer: Pointer) {
     drag.invoke_disarm();
 }
 
+/// Hands over to the pointer: a control lets go of the keyboard, and a wait for a key ends, which
+/// [`stop_key_wait`] answers for.
+fn take_from_keyboard(weak: &slint::Weak<AppWindow>) -> bool {
+    if let Some(ui) = weak.upgrade() {
+        keyboard_focus::on_pointer_press(&ui);
+    }
+    stop_key_wait(weak)
+}
+
 /// Drops the first key of a two-press shortcut once the user has turned to something else, and ends
 /// the recording of one, answering whether there was a recording. A press that ends one goes no
 /// further, as one outside an open popup doesn't: the row recorded for can change height with it,
@@ -287,8 +298,11 @@ fn walked_by(button: MouseButton) -> Option<Direction> {
     }
 }
 
-fn on_key(event: &KeyEvent) -> EventResult {
+fn on_key(weak: &slint::Weak<AppWindow>, event: &KeyEvent) -> EventResult {
     if event.state == ElementState::Pressed {
+        if let Some(ui) = weak.upgrade() {
+            keyboard_focus::ensure_holder(&ui);
+        }
         letter::note(event);
     }
     EventResult::Propagate

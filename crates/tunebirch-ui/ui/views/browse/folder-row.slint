@@ -1,6 +1,6 @@
 import { Theme } from "../../theme.slint";
 import { MaterialIcon } from "../../components/material-icon.slint";
-import { ScreenReaderFocus } from "../../components/screen-reader-focus.slint";
+import { FocusStop } from "../../components/control-focus.slint";
 
 // The label's `min-width` is its natural width, so a folder name never truncates.
 export component BrowseFolderRowItem inherits Rectangle {
@@ -16,7 +16,7 @@ export component BrowseFolderRowItem inherits Rectangle {
     accessible-item-index: root.row-index;
     accessible-action-default => { root.clicked(); }
 
-    ScreenReaderFocus {}
+    FocusStop { tab-stop: false; }
 
     inner := Rectangle {
         y: 0;

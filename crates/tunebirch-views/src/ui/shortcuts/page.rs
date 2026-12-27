@@ -18,7 +18,9 @@ use tunebirch_core::shortcuts::recorder::{Heard, Recorder};
 use tunebirch_core::shortcuts::resolver::SEQUENCE_WAIT;
 use tunebirch_core::shortcuts::sequence::Sequence;
 use tunebirch_core::utils::needle::fold_needle;
-use tunebirch_ui::{AppWindow, ShortcutEdit, ShortcutEditStage, ShortcutText, Shortcuts};
+use tunebirch_ui::{
+    AppWindow, KeyboardFocus, ShortcutEdit, ShortcutEditStage, ShortcutText, Shortcuts,
+};
 
 struct Recording {
     action: ShortcutAction,
@@ -120,8 +122,10 @@ impl KeyboardPage {
             ..ShortcutEdit::default()
         });
         // A search box holding the keyboard would show its cursor through the recording, and take
-        // the keys after it.
-        if let Some(ui) = self.app.upgrade() {
+        // the keys after it. A control keeps it, so the user is still there once it ends.
+        if let Some(ui) = self.app.upgrade()
+            && !ui.global::<KeyboardFocus>().get_on_control()
+        {
             let shortcuts = ui.global::<Shortcuts>();
             shortcuts.set_regrab_tick(shortcuts.get_regrab_tick().wrapping_add(1));
         }

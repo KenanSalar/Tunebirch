@@ -1,6 +1,7 @@
 import { Theme } from "../../theme.slint";
 import { MaterialIcon } from "../material-icon.slint";
-import { ScreenReaderFocus } from "../screen-reader-focus.slint";
+import { ControlFocus } from "../control-focus.slint";
+import { FocusRing } from "../focus-ring.slint";
 
 // The labelled pill button, filled primary or outline secondary. A host's children lie over it,
 // each setting its own `x` and `y` to stay out of the button's size, and paint in `ink`, which
@@ -12,6 +13,7 @@ export component SectionButton inherits Rectangle {
     // size, there being no empty-`image` literal, and on `icon` being empty.
     in property <image>  leading-image;
     in property <bool>   button-enabled: true;
+    in property <bool>   tab-stop: true;
     in property <bool>   primary: true;   // false = outline / "text" variant
     // The filled variant only; hover brightens the red rather than reaching for a second hue.
     // Not `PillButton`'s `danger`, a different treatment.
@@ -57,7 +59,11 @@ export component SectionButton inherits Rectangle {
         if (root.button-enabled) { root.clicked(); }
     }
 
-    ScreenReaderFocus {}
+    focus := ControlFocus {
+        tab-stop: root.tab-stop;
+        control-enabled: root.button-enabled;
+        pressed => { root.click(); }
+    }
 
     HorizontalLayout {
         padding-left: Theme.pad-md;
@@ -100,5 +106,13 @@ export component SectionButton inherits Rectangle {
     touch := TouchArea {
         mouse-cursor: root.button-enabled ? pointer : default;
         clicked => { root.click(); }
+    }
+
+    FocusRing {
+        property <bool> on-fill: root.primary && root.button-enabled;
+        shown: focus.ring-shown;
+        radius: root.corner-radius;
+        ink: self.on-fill ? root.ink : Theme.accent;
+        inset: self.on-fill ? 2px : 0px;
     }
 }

@@ -2,8 +2,8 @@ import { Theme } from "../theme.slint";
 import { StationHistoryRow } from "../models.slint";
 import { CopyActions } from "../globals/copy-actions.slint";
 import { ContextClick, ContextMenuMetrics, MenuItem } from "./context-menu.slint";
-import { FocusLossWatcher } from "./focus-loss-watcher.slint";
 import { IconButton } from "./icon-button.slint";
+import { PopupFocus } from "./popup-focus.slint";
 import { PopupSurface } from "./popup-surface.slint";
 import { TooltipSide } from "./tooltip.slint";
 
@@ -229,29 +229,29 @@ export component StationHistory inherits Rectangle {
         y: root.menu-y;
         width: ContextMenuMetrics.menu-w(menu-vl.preferred-width);
 
-        FocusLossWatcher {
+        PopupFocus {
             close => { menu.close(); }
-        }
 
-        PopupSurface {
-            menu-vl := VerticalLayout {
-                padding: ContextMenuMetrics.inset;
-                spacing: 0;
+            PopupSurface {
+                menu-vl := VerticalLayout {
+                    padding: ContextMenuMetrics.inset;
+                    spacing: 0;
 
-                MenuItem {
-                    label: @tr("Copy");
-                    icon: "content_copy";
-                    clicked => { CopyActions.copy-text(root.menu-row.line); menu.close(); }
-                }
-                if root.menu-row.title != "": MenuItem {
-                    label: @tr("Copy Title");
-                    icon: "title";
-                    clicked => { CopyActions.copy-text(root.menu-row.title); menu.close(); }
-                }
-                if root.menu-row.artist != "": MenuItem {
-                    label: @tr("Copy Artist");
-                    icon: "person";
-                    clicked => { CopyActions.copy-text(root.menu-row.artist); menu.close(); }
+                    MenuItem {
+                        label: @tr("Copy");
+                        icon: "content_copy";
+                        clicked => { CopyActions.copy-text(root.menu-row.line); menu.close(); }
+                    }
+                    if root.menu-row.title != "": MenuItem {
+                        label: @tr("Copy Title");
+                        icon: "title";
+                        clicked => { CopyActions.copy-text(root.menu-row.title); menu.close(); }
+                    }
+                    if root.menu-row.artist != "": MenuItem {
+                        label: @tr("Copy Artist");
+                        icon: "person";
+                        clicked => { CopyActions.copy-text(root.menu-row.artist); menu.close(); }
+                    }
                 }
             }
         }

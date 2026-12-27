@@ -13,7 +13,7 @@ import { Checkbox } from "../checkbox.slint";
 import { SelectionPill } from "selection-pill.slint";
 import { SkeletonBar, SkeletonTile } from "../skeleton.slint";
 import { HoverButton } from "../hover-button.slint";
-import { ScreenReaderFocus } from "../screen-reader-focus.slint";
+import { FocusStop } from "../control-focus.slint";
 import { SpokenText } from "../../globals/spoken-text.slint";
 import { TrackSpeech } from "../../globals/track-speech.slint";
 
@@ -131,10 +131,10 @@ export component TrackListRowItem inherits Rectangle {
         if (root.enabled) { root.double-clicked-row(); }
     }
 
-    reader-focus := ScreenReaderFocus {}
+    focus := FocusStop { tab-stop: false; }
 
     changed playing => {
-        if (self.playing && reader-focus.has-focus) {
+        if (self.playing && focus.has-focus) {
             TrackSpeech.said-by-focus = TrackSpeech.label(root.row-data.title, root.row-data.artist);
         }
     }

@@ -12,7 +12,7 @@ import { SelectionPill } from "../../components/track-list/selection-pill.slint"
 import { TrackTitle } from "../../components/track-list/track-title.slint";
 import { SkeletonBar, SkeletonTile } from "../../components/skeleton.slint";
 import { HoverButton } from "../../components/hover-button.slint";
-import { ScreenReaderFocus } from "../../components/screen-reader-focus.slint";
+import { FocusStop } from "../../components/control-focus.slint";
 import { TrackSpeech } from "../../globals/track-speech.slint";
 
 // Favourite and rating are the row menu's, so the title keeps the room a heart and stars would
@@ -92,10 +92,10 @@ export component QueueRowItem inherits Rectangle {
     accessible-item-selected: root.selected;
     accessible-action-default => { Queue.skip-to(root.row-index); }
 
-    reader-focus := ScreenReaderFocus {}
+    focus := FocusStop { tab-stop: false; }
 
     changed playing => {
-        if (self.playing && reader-focus.has-focus) {
+        if (self.playing && focus.has-focus) {
             TrackSpeech.said-by-focus = TrackSpeech.label(root.row-data.title, root.row-data.artist);
         }
     }

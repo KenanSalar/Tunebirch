@@ -4,8 +4,9 @@ import { Player } from "../../../globals/player.slint";
 import { Lyrics } from "../../../globals/lyrics.slint";
 import { LyricsTiming } from "../../../globals/lyrics-timing.slint";
 import { Dialog, DialogKind } from "../../../globals/dialog.slint";
+import { ControlFocus } from "../../control-focus.slint";
+import { FocusRing } from "../../focus-ring.slint";
 import { MaterialIcon } from "../../material-icon.slint";
-import { ScreenReaderFocus } from "../../screen-reader-focus.slint";
 import { NpOverlayScrollbar } from "../np-overlay-scrollbar.slint";
 import { TimingRowView } from "timing-row.slint";
 
@@ -40,7 +41,10 @@ component FooterButton inherits Rectangle {
         if (root.enabled) { root.clicked(); }
     }
 
-    ScreenReaderFocus {}
+    focus := ControlFocus {
+        control-enabled: root.enabled;
+        pressed => { root.clicked(); }
+    }
 
     HorizontalLayout {
         padding-left: Theme.pad-md;
@@ -72,6 +76,12 @@ component FooterButton inherits Rectangle {
         clicked => {
             root.clicked();
         }
+    }
+
+    FocusRing {
+        shown: focus.ring-shown;
+        radius: root.border-radius;
+        ink: root.ink;
     }
 }
 

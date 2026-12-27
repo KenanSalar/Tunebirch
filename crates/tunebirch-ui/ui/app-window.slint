@@ -12,11 +12,12 @@ import { Crossfeed, Equalizer, HeadphoneCorrection, HeardDeviceUi, ReplayGain, V
 import { HeadphonePicker } from "globals/correction-dialogs.slint";
 import { Favorites, RecentlyPlayed } from "globals/curated.slint";
 import { SmartEditor, TagEditor, TagLock, ScrobbleUi, RadioForm } from "globals/dialog-forms.slint";
-import { Dialog, DialogKind } from "globals/dialog.slint";
+import { Dialog } from "globals/dialog.slint";
 import { DuplicatesUi, KeptOutUi } from "globals/duplicates.slint";
 import { Genres, GenreDetail } from "globals/genres.slint";
 import { HeroBackdrop } from "globals/hero-backdrop.slint";
 import { HeroChips } from "globals/hero-chips.slint";
+import { KeyboardFocus } from "globals/keyboard-focus.slint";
 import { LibrarySettings } from "globals/library-settings.slint";
 import { MyLibrary } from "globals/my-library.slint";
 import { Lyrics } from "globals/lyrics.slint";
@@ -40,7 +41,7 @@ import { SettingsPage } from "globals/settings-page.slint";
 import { Shortcuts } from "globals/shortcuts.slint";
 import { ShortcutActions } from "globals/shortcut-actions.slint";
 import { ShortcutText } from "globals/shortcut-text.slint";
-import { DragRegion, WindowChrome, MiniPlayer, CompositeScroll } from "globals/shell.slint";
+import { WindowChrome, MiniPlayer, CompositeScroll } from "globals/shell.slint";
 import { SignalPathUi } from "globals/signal-path.slint";
 import { Tracks, Browse, RowCovers } from "globals/tracks.slint";
 import { TrackColumnSizing } from "globals/track-columns.slint";
@@ -80,6 +81,7 @@ import { LiveAnnouncer } from "components/live-announcer.slint";
 import { DragGhost } from "components/drag-ghost.slint";
 import { WindowRectReport } from "components/window-rect-report.slint";
 import { MiniPlayerSwitch } from "components/mini-player-switch.slint";
+import { FocusMirrors } from "components/focus-mirrors.slint";
 import { SectionGates } from "components/section-gates.slint";
 import { Tooltip, TooltipSide } from "components/tooltip.slint";
 import { ViewTransition } from "components/view-transition.slint";
@@ -88,7 +90,7 @@ import { ViewTransition } from "components/view-transition.slint";
 // through the main file. The only place the full list appears: `globals/` has no barrel, every
 // consumer importing the file it needs, so an import above that only feeds this block is not dead.
 export {
-    Brand, Theme, Settings, SettingsPage, Player, HeroBackdrop, HeroChips, Equalizer, HeardDeviceUi, HeadphoneCorrection, Crossfeed, HeadphonePicker, ParametricImport, ReplayGain, Visualizer, SignalPathUi, ScrobbleUi, SmartEditor, TagEditor, TagLock, DuplicatesUi, KeptOutUi, Nav, CompositeScroll, MiniPlayer, MyLibrary, Tracks, Browse, LibrarySettings, Dialog, WindowChrome, Queue, Notifications, UndoText, UndoSettings, NowPlaying, Favorites, RecentlyPlayed, Albums, AlbumDetail, Artists, ArtistDetail, Genres, GenreDetail, Playlists, PlaylistDetail, Search, UpdaterUi, RowCovers, Radio, RadioForm, Onboarding, Lyrics, LyricsFinder, LyricsTiming, TrackColumnSizing, CardSelection, CardActions, CopyActions, FavoriteActions, Selection, Drag, DragOrigin, FileDrag, FileDropTarget, WindowRect, Shortcuts, ShortcutActions, ShortcutText,
+    Brand, Theme, Settings, SettingsPage, Player, HeroBackdrop, HeroChips, Equalizer, HeardDeviceUi, HeadphoneCorrection, Crossfeed, HeadphonePicker, ParametricImport, ReplayGain, Visualizer, SignalPathUi, ScrobbleUi, SmartEditor, TagEditor, TagLock, DuplicatesUi, KeptOutUi, Nav, CompositeScroll, MiniPlayer, MyLibrary, Tracks, Browse, LibrarySettings, Dialog, WindowChrome, Queue, Notifications, UndoText, UndoSettings, NowPlaying, Favorites, RecentlyPlayed, Albums, AlbumDetail, Artists, ArtistDetail, Genres, GenreDetail, Playlists, PlaylistDetail, Search, UpdaterUi, RowCovers, Radio, RadioForm, Onboarding, Lyrics, LyricsFinder, LyricsTiming, TrackColumnSizing, CardSelection, CardActions, CopyActions, FavoriteActions, Selection, Drag, DragOrigin, FileDrag, FileDropTarget, WindowRect, KeyboardFocus, Shortcuts, ShortcutActions, ShortcutText,
     TrackSummaryRow, TrackListRow, PlayerVm, QueueVm, QueueRow, FolderListRow, LyricRow, TimingRow, LiftedRun,
     TrackColumns, TrackColumnLayout, TrackColumn,
     BrowseFolderRow, BreadcrumbRow, NotificationRow, TrackMetaRow,
@@ -171,85 +173,22 @@ export component AppWindow inherits Window {
         return Brand.name;
     }
 
-    // Up here because `SettingsView` is unmounted before a handler inside it could see the leaving
-    // transition, and on a mirror because `changed` rejects path expressions on globals.
-    property <int> watched-nav-idx: Nav.selected-index;
-    changed watched-nav-idx => {
-        CompositeScroll.reset();
-        if (self.watched-nav-idx != 9) {
-            SettingsPage.clear-search();
-        }
-        // No gate can see this edge: Now Playing already made the predicate false, and the
-        // sidebar moves both in one handler, so the page's own leave goes false to false.
-        MyLibrary.page-active-changed(self.watched-nav-idx == 3);
-        // Synchronous, so SearchView's autofocus wins.
-        shortcut-scope.grab-focus();
-    }
-
-    // A tab pick swaps the body without moving the nav index, and Artist Detail is composite.
-    property <int> watched-my-library-tab: MyLibrary.tab-idx;
-    changed watched-my-library-tab => {
-        CompositeScroll.reset();
-        shortcut-scope.grab-focus();
-    }
-
-    // Lets Rust gate the Up Next rebuild, `NowPlayingView` being unmounted while closed.
-    property <bool> watched-now-playing-open: Nav.now-playing-open;
-    changed watched-now-playing-open => {
-        CompositeScroll.reset();
-        Nav.now-playing-open-changed(self.watched-now-playing-open);
-        shortcut-scope.grab-focus();
-    }
-
-    // Arms the visualizer's sample tap only while something draws it. A mirror of its own,
-    // `now-playing-open-changed`'s one slot being `wire_now_playing_open`'s.
+    // Arms the visualizer's sample tap only while something draws it. On a mirror because `changed`
+    // rejects path expressions on globals, and one of its own, `now-playing-open-changed`'s one slot
+    // being `wire_now_playing_open`'s.
     property <bool> watched-viz-active: Nav.now-playing-open && Visualizer.enabled;
     changed watched-viz-active => {
         Visualizer.set-active(self.watched-viz-active);
     }
 
-    // Composite, and opens and closes with no nav change.
-    property <int> watched-artist-detail-id: ArtistDetail.artist-id;
-    changed watched-artist-detail-id => {
-        CompositeScroll.reset();
+    // Here because Rust reaches only the root's functions.
+    public function take-keyboard() {
         shortcut-scope.grab-focus();
     }
 
-    // The other three unmount a grid whose filter may hold focus; none is composite.
-    property <int> watched-album-detail-id: AlbumDetail.album-id;
-    changed watched-album-detail-id => {
-        shortcut-scope.grab-focus();
-    }
-
-    property <int> watched-genre-detail-id: GenreDetail.genre-id;
-    changed watched-genre-detail-id => {
-        shortcut-scope.grab-focus();
-    }
-
-    property <int> watched-playlist-detail-id: PlaylistDetail.playlist-id;
-    changed watched-playlist-detail-id => {
-        shortcut-scope.grab-focus();
-    }
-
-    // The swap unmounts the whole full UI with no nav change.
-    property <bool> watched-mini-render: mini-switch.render-active;
-    changed watched-mini-render => {
-        CompositeScroll.reset();
-        // The rail dies with no leave event, so its last row would read as hovered on return. Any
-        // other path destroying the rail owes the same clear.
-        Nav.sidebar-tip-idx = -1;
-        // So do both drag regions, and one unmounted under a still pointer never reports it gone,
-        // leaving every press a window drag.
-        WindowChrome.drag-region-changed(DragRegion.none);
-        shortcut-scope.grab-focus();
-    }
-
-    // A dialog body dies with its kind. Ungated, the bodies never autofocusing, so an open takes
-    // the keys off a SearchBar too. Safe where `focus()` from `init` isn't, a `changed` handler
-    // running outside the evaluator's recursion guard.
-    property <DialogKind> watched-dialog-kind: Dialog.kind;
-    changed watched-dialog-kind => {
-        shortcut-scope.grab-focus();
+    FocusMirrors {
+        mini-render-active: mini-switch.render-active;
+        take-keyboard => { root.take-keyboard(); }
     }
 
     // The row the sidebar, content and queue panel share, less its gutter. Narrowing takes room
@@ -310,22 +249,6 @@ export component AppWindow inherits Window {
         || (root.queue-docked && root.sidebar-would-yield);
     changed sidebar-yields => {
         Nav.sidebar-yields = self.sidebar-yields;
-    }
-
-    // Nothing moves focus onto the scope when the queue's keys go live, so a filter would swallow
-    // the `a`. **Rising edge only**: the press taking the keys away is one Slint is about to hand a
-    // field.
-    property <bool> watched-queue-keys: Queue.keys-owned || Queue.floating;
-    changed watched-queue-keys => {
-        if (self.watched-queue-keys) {
-            shortcut-scope.grab-focus();
-        }
-    }
-
-    // The card's buttons can hold focus as it closes. No composite view, so no reset.
-    property <bool> watched-onboarding-mounted: Onboarding.mounted;
-    changed watched-onboarding-mounted => {
-        shortcut-scope.grab-focus();
     }
 
     // Fed the live size, a component root having no `parent`.
@@ -585,7 +508,8 @@ export component AppWindow inherits Window {
             // 500 ms reveal outlasts the collapse, so no pill surfaces beside readable labels.
             sidebar-tip := Rectangle {
                 x: sidebar.absolute-position.x - parent.absolute-position.x;
-                y: Nav.sidebar-tip-y - parent.absolute-position.y;
+                y: Nav.sidebar-tip-y + (Nav.sidebar-tip-scrolls ? sidebar.column-y : 0px)
+                    - parent.absolute-position.y;
                 width: sidebar.width;
                 height: Nav.sidebar-tip-h;
 

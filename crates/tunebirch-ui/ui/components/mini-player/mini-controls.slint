@@ -154,10 +154,14 @@ export component MiniTimeline inherits HorizontalLayout {
     padding-left: 4px;
     padding-right: 4px;
 
+    // A property, since a constant `z` moves its element past its siblings in the tree, whose order
+    // Tab follows.
+    property <int> lifted: 1;
+
     // Both pills open beside: the controls paint over this row, so one above lands under them.
     // Shuffle's opens onto the seek row, declared after it, hence lifted over it.
     MiniIconButton {
-        z: 1;
+        z: root.lifted;
         icon: "shuffle";
         active: Player.queue.shuffle;
         tooltip-text: Player.queue.shuffle

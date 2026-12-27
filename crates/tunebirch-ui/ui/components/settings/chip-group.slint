@@ -1,4 +1,5 @@
 import { Theme } from "../../theme.slint";
+import { GroupPlace } from "../../globals/keyboard-focus.slint";
 import { FilledChip } from "../filled-chip.slint";
 
 // One pill in a `ChipGroup`. Unexported — it's useful nowhere else.
@@ -42,6 +43,8 @@ export component ChipGroup inherits Rectangle {
 
     callback selected(int);
 
+    property <GroupPlace> last-chip;
+
     // Left to the flex, the widest chip is a floor the card can't shrink past.
     min-width: 0px;
     // Bound, because the flex reports no maximum and stretches its lines by default: a host
@@ -56,6 +59,12 @@ export component ChipGroup inherits Rectangle {
 
         for option[idx] in root.options: Chip {
             accessible-item-index: idx;
+            place: idx;
+            group-count: root.options.length;
+            // Wrapped at their own widths, the chips have no columns to go up and down in.
+            group-columns: root.options.length;
+            group-selected: root.selected-index;
+            group-last <=> root.last-chip;
             label: option;
             selected: idx == root.selected-index;
             clicked => {

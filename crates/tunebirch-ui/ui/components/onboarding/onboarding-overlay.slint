@@ -14,7 +14,7 @@ import { OnboardingStartupPanel } from "startup-panel.slint";
 //
 // No `changed` handler watching anything outside the branch: the branch drops on close, so such a
 // tracker survives the first open and panics on the second. That rules out `TabBar`, `SearchBar`,
-// `GridColumnsSync`, `FilterThrottle` and `FocusLossWatcher` here.
+// `GridColumnsSync`, `FilterThrottle` and `PopupFocus` here.
 // A `Tooltip`, the accent dots', tracks only its own hover, so it may stay.
 export component OnboardingOverlay inherits Rectangle {
     width: 100%;

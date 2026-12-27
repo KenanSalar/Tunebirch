@@ -1,9 +1,19 @@
 import { Theme } from "../../theme.slint";
 import { TrackColumns, TrackColumnLayout, TrackColumn } from "../../models.slint";
 import { TrackColumnSizing } from "../../globals/track-columns.slint";
+import { GroupPlace } from "../../globals/keyboard-focus.slint";
 import { SortDirection } from "../../globals/sort-direction.slint";
+import { FocusRing } from "../focus-ring.slint";
+import { GroupFocus } from "../group-focus.slint";
 import { MaterialIcon } from "../material-icon.slint";
-import { ScreenReaderFocus } from "../screen-reader-focus.slint";
+
+// What the cells share as one Tab stop (`GroupFocus`).
+struct HeaderStop {
+    count: int,
+    // The sorted column's place, or -1.
+    sorted: int,
+    reachable: bool,
+}
 
 // The column divider, as wide as the gap between two cells, with a hairline in its middle that
 // brightens on hover and again while dragging. It reports how far the pointer has travelled since
@@ -51,6 +61,9 @@ component HeaderCell inherits Rectangle {
     in property <string> active-field;
     in property <string> active-dir;
     in property <bool> sortable: true;
+    in property <int> place;
+    in property <HeaderStop> stop;
+    in-out property <GroupPlace> group-last <=> focus.last;
 
     callback clicked();
 
@@ -67,10 +80,18 @@ component HeaderCell inherits Rectangle {
         if (root.sortable) { root.clicked(); }
     }
 
-    ScreenReaderFocus {}
+    focus := GroupFocus {
+        place: root.place;
+        count: root.stop.count;
+        columns: root.stop.count;
+        selected: root.stop.sorted;
+        tab-stop: root.stop.reachable;
+        control-enabled: root.sortable;
+        pressed => { root.clicked(); }
+    }
 
     // Its `x` and `y` keep it out of the cell's layout info.
-    Rectangle {
+    fill := Rectangle {
         x: 0;
         y: Theme.pad-xs;
         width: 100%;
@@ -78,6 +99,11 @@ component HeaderCell inherits Rectangle {
         background: touch.has-hover ? Theme.surface0 : transparent;
         animate background { duration: Theme.dur-fast; easing: ease-in-out; enabled: !Theme.recoloring; }
         border-radius: Theme.radius-md;
+
+        FocusRing {
+            shown: focus.ring-shown;
+            radius: fill.border-radius;
+        }
     }
 
     HorizontalLayout {
@@ -122,6 +148,9 @@ component HeaderColumn inherits Rectangle {
     in property <bool> sortable: true;
     // Off for the last column, which has no gap after it.
     in property <bool> resizable: true;
+    in property <int> place;
+    in property <HeaderStop> stop;
+    in-out property <GroupPlace> group-last <=> cell.group-last;
 
     callback sort-clicked(string /*field*/);
     callback grabbed();
@@ -129,11 +158,13 @@ component HeaderColumn inherits Rectangle {
 
     private property <length> cell-w: root.resizable ? root.width - Theme.pad-sm : root.width;
 
-    HeaderCell {
+    cell := HeaderCell {
         x: 0;
         y: 0;
         width: root.cell-w;
         height: root.height;
+        place: root.place;
+        stop: root.stop;
         label: root.label;
         field: root.field;
         active-field: root.active-field;
@@ -165,8 +196,34 @@ export component TrackListHeader inherits Rectangle {
 
     // Off for a list whose order is the page rather than the user's pick (Recently Played).
     in property <bool> sortable: true;
+    // Off for an empty list, whose header its empty state paints over.
+    in property <bool> tab-stop: true;
 
     callback sort-clicked(string /*field*/);
+
+    // Each cell's place among the shown ones.
+    property <int> title-place: root.columns.show_number ? 1 : 0;
+    property <int> artist-place: root.title-place + 1;
+    property <int> album-place: root.artist-place + (root.columns.show_artist ? 1 : 0);
+    property <int> genre-place: root.album-place + (root.columns.show_album ? 1 : 0);
+    property <int> year-place: root.genre-place + (root.columns.show_genre ? 1 : 0);
+    property <int> length-place: root.year-place + (root.columns.show_year ? 1 : 0);
+
+    // A sort by a hidden column answers with the cell that took its place.
+    property <int> sorted-place: root.sort-field == "track_number" ? 0
+        : root.sort-field == "title" ? root.title-place
+        : root.sort-field == "artist" ? root.artist-place
+        : root.sort-field == "album" ? root.album-place
+        : root.sort-field == "genre" ? root.genre-place
+        : root.sort-field == "year" ? root.year-place
+        : root.sort-field == "length" ? root.length-place
+        : -1;
+    property <HeaderStop> stop: {
+        count: root.length-place + 1,
+        sorted: root.sorted-place,
+        reachable: root.tab-stop,
+    };
+    property <GroupPlace> last-cell;
 
     // What `columns` held when the current drag began.
     property <TrackColumns> pressed-columns;
@@ -189,6 +246,9 @@ export component TrackListHeader inherits Rectangle {
         y: 0;
         width: root.layout.number_w + 2 * Theme.pad-sm;
         height: root.height;
+        place: 0;
+        stop: root.stop;
+        group-last <=> root.last-cell;
         label: "#";
         field: "track_number";
         active-field: root.sort-field;
@@ -204,6 +264,9 @@ export component TrackListHeader inherits Rectangle {
         y: 0;
         width: root.layout.title_w + Theme.pad-sm;
         height: root.height;
+        place: root.title-place;
+        stop: root.stop;
+        group-last <=> root.last-cell;
         label: @tr("Title");
         field: "title";
         active-field: root.sort-field;
@@ -219,6 +282,9 @@ export component TrackListHeader inherits Rectangle {
         y: 0;
         width: root.layout.artist_w + Theme.pad-sm;
         height: root.height;
+        place: root.artist-place;
+        stop: root.stop;
+        group-last <=> root.last-cell;
         label: @tr("Artist");
         field: "artist";
         active-field: root.sort-field;
@@ -234,6 +300,9 @@ export component TrackListHeader inherits Rectangle {
         y: 0;
         width: root.layout.album_w + Theme.pad-sm;
         height: root.height;
+        place: root.album-place;
+        stop: root.stop;
+        group-last <=> root.last-cell;
         label: @tr("Album");
         field: "album";
         active-field: root.sort-field;
@@ -249,6 +318,9 @@ export component TrackListHeader inherits Rectangle {
         y: 0;
         width: root.layout.genre_w + Theme.pad-sm;
         height: root.height;
+        place: root.genre-place;
+        stop: root.stop;
+        group-last <=> root.last-cell;
         label: @tr("Genre");
         field: "genre";
         active-field: root.sort-field;
@@ -264,6 +336,9 @@ export component TrackListHeader inherits Rectangle {
         y: 0;
         width: root.layout.year_w + Theme.pad-sm;
         height: root.height;
+        place: root.year-place;
+        stop: root.stop;
+        group-last <=> root.last-cell;
         label: @tr("Year");
         field: "year";
         active-field: root.sort-field;
@@ -280,6 +355,9 @@ export component TrackListHeader inherits Rectangle {
         y: 0;
         width: root.layout.length_w;
         height: root.height;
+        place: root.length-place;
+        stop: root.stop;
+        group-last <=> root.last-cell;
         label: @tr("Length");
         field: "length";
         active-field: root.sort-field;

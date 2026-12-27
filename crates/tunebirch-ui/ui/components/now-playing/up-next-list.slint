@@ -10,7 +10,7 @@ import { ArtworkImage } from "../artwork-image.slint";
 import { ContextClick } from "../context-menu.slint";
 import { DragSource } from "../drag-source.slint";
 import { ListDropTarget } from "../list-drop-target.slint";
-import { ScreenReaderFocus } from "../screen-reader-focus.slint";
+import { FocusStop } from "../control-focus.slint";
 import { TrackContextMenu } from "../track-list/track-context-menu.slint";
 import { NpOverlayScrollbar } from "np-overlay-scrollbar.slint";
 import { NpEmptyState } from "np-empty-state.slint";
@@ -41,7 +41,7 @@ component UpNextRow inherits Rectangle {
 
     height: row-height;
 
-    ScreenReaderFocus {}
+    FocusStop { tab-stop: false; }
 
     property <length> pad-v: compact ? Theme.pad-xs : Theme.pad-sm;
     // Every hover binding reads this, so the row stays lit under its own menu.

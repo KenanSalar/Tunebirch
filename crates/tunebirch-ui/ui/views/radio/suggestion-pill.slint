@@ -2,8 +2,8 @@ import { Theme } from "../../theme.slint";
 import { Radio } from "../../globals/radio.slint";
 import { RadioSuggestionRow } from "../../models.slint";
 import { FilledChip } from "../../components/filled-chip.slint";
+import { GroupPlace } from "../../globals/keyboard-focus.slint";
 import { MaterialIcon } from "../../components/material-icon.slint";
-import { ScreenReaderFocus } from "../../components/screen-reader-focus.slint";
 
 // A scope the needle could be asking for: "Language: Turkish · 281 stations". Taking one fills
 // the chip of that name and empties the box in one query edit (`ui::radio::suggest::apply`). The
@@ -13,6 +13,9 @@ import { ScreenReaderFocus } from "../../components/screen-reader-focus.slint";
 // floor the window's resize at the widest locale's label.
 export component SuggestionPill inherits Rectangle {
     in property <RadioSuggestionRow> data;
+    in property <int> place <=> chip.place;
+    in property <int> group-count <=> chip.group-count;
+    in-out property <GroupPlace> group-last <=> chip.group-last;
 
     callback picked();
 
@@ -41,14 +44,14 @@ export component SuggestionPill inherits Rectangle {
 
     chip := FilledChip {
         height: 100%;
+        // Wrapped at their own widths, the pills have no columns to go up and down in.
+        group-columns: self.group-count;
         clicked => { root.picked(); }
 
         accessible-role: button;
         accessible-label: root.line;
         accessible-description: root.count-text;
         accessible-action-default => { root.picked(); }
-
-        ScreenReaderFocus {}
 
         HorizontalLayout {
             padding-left: Theme.pad-sm;

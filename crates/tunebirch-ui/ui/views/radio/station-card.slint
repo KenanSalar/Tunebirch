@@ -117,6 +117,7 @@ export component StationCard inherits Rectangle {
             filled: true;
             idle-bg: Theme.floating-chrome-bg;
             fade: card-body.overlay-fade;
+            tab-stop: false;
             accessible-label: @tr("Play");
             clicked => { root.play-clicked(); }
         }
@@ -130,6 +131,7 @@ export component StationCard inherits Rectangle {
             diameter: 30px;
             idle-bg: Theme.floating-chrome-bg;
             fade: card-body.overlay-fade;
+            tab-stop: false;
             accessible-label: @tr("Open Website");
             clicked => { root.homepage-clicked(); }
         }
@@ -145,6 +147,7 @@ export component StationCard inherits Rectangle {
             idle-bg: Theme.floating-chrome-bg;
             hover-fg: Theme.danger;
             fade: card-body.overlay-fade;
+            tab-stop: false;
             accessible-label: @tr("Remove");
             clicked => { root.remove-clicked(); }
         }
@@ -158,6 +161,7 @@ export component StationCard inherits Rectangle {
             diameter: 30px;
             idle-bg: Theme.floating-chrome-bg;
             fade: card-body.overlay-fade;
+            tab-stop: false;
             accessible-label: @tr("Edit");
             clicked => { root.edit-clicked(); }
         }

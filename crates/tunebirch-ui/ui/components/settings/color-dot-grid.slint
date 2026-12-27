@@ -1,4 +1,7 @@
 import { Theme } from "../../theme.slint";
+import { GroupPlace } from "../../globals/keyboard-focus.slint";
+import { FocusRing } from "../focus-ring.slint";
+import { GroupFocus } from "../group-focus.slint";
 import { MaterialIcon } from "../material-icon.slint";
 import { Tooltip, TooltipSide } from "../tooltip.slint";
 
@@ -11,6 +14,12 @@ component ColorDot inherits Rectangle {
     // Rows after the first point downward: anchored above, their pill would
     // land on the row of dots over them.
     in property <TooltipSide> tip-side: TooltipSide.above;
+    in property <int> place <=> focus.place;
+    in property <int> group-count <=> focus.count;
+    in property <int> group-columns <=> focus.columns;
+    in property <int> group-selected <=> focus.selected;
+    in-out property <GroupPlace> group-last <=> focus.last;
+    in property <bool> dot-enabled <=> focus.control-enabled;
 
     callback clicked();
 
@@ -24,6 +33,10 @@ component ColorDot inherits Rectangle {
     accessible-checkable: true;
     accessible-checked: root.selected;
     accessible-action-default => { root.clicked(); }
+
+    focus := GroupFocus {
+        pressed => { root.clicked(); }
+    }
 
     if root.selected: MaterialIcon {
         x: (parent.width - self.width) / 2;
@@ -48,7 +61,7 @@ component ColorDot inherits Rectangle {
 
     Tooltip {
         text: root.label;
-        hovered: touch.has-hover;
+        hovered: touch.has-hover || focus.ring-shown;
         host-width: parent.width;
         // `below` clears by this, so without it the pill lands one `gap` off the dot's own
         // top rather than under it.
@@ -59,6 +72,13 @@ component ColorDot inherits Rectangle {
     touch := TouchArea {
         mouse-cursor: pointer;
         clicked => { root.clicked(); }
+    }
+
+    FocusRing {
+        shown: focus.ring-shown;
+        radius: root.border-radius;
+        ink: Theme.ink-on(root.swatch);
+        inset: 2px;
     }
 }
 
@@ -79,6 +99,11 @@ export component ColorDotGrid inherits Rectangle {
     // The cell runs a little taller than the dot, so the hover ring isn't
     // clipped against the row edge.
     property <length> cell-h: 36px;
+
+    property <GroupPlace> last-dot;
+    property <length> dot-pitch: 32px + Theme.pad-sm;
+    // As many as the flex fits on a line, for the arrows up and down.
+    property <int> columns: max(1, Math.floor((root.width + Theme.pad-sm) / root.dot-pitch));
 
     min-width: 0px;
     height: flow.preferred-height;
@@ -104,6 +129,12 @@ export component ColorDotGrid inherits Rectangle {
             ColorDot {
                 accessible-enabled: root.enabled;
                 accessible-item-index: i;
+                place: i;
+                group-count: root.colors.length;
+                group-columns: root.columns;
+                group-selected: root.selected-index;
+                group-last <=> root.last-dot;
+                dot-enabled: root.enabled;
                 swatch: color;
                 selected: i == root.selected-index;
                 label: i < root.labels.length ? root.labels[i] : "";

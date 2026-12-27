@@ -47,6 +47,39 @@ export component SearchView inherits Rectangle {
     // everything scrolls behind it from there.
     private property <length> bar-inset: 56px;
 
+    // Over the results and the scrollbar. A property, since a constant `z` moves its element past
+    // its siblings in the tree, and Tab would reach the bar only after everything it found.
+    private property <int> bar-z: 1;
+
+    // The height is pinned, a layout in a plain `Rectangle` otherwise filling the view; the side
+    // padding keeps it off the scrollbar, the bar compressing toward its `min-w` rather than
+    // overrunning.
+    HorizontalLayout {
+        z: root.bar-z;
+        y: 0;
+        height: root.bar-inset;
+        padding-left: Theme.pad-lg;
+        padding-right: Theme.pad-lg;
+        alignment: center;
+        cross-axis-alignment: center;
+
+        search-bar := SearchBar {
+            text <=> Search.query;
+            placeholder: @tr("Search your library…");
+            blur-trigger: Search.blur-search-tick;
+            input-width: 420px;
+            edited(t) => {
+                Search.debounce-tick-pending += 1;
+                Search.query-changed(t);
+            }
+            // Enter commits at once, the ticks aligned so the pending fire doesn't repeat it.
+            accepted => {
+                Search.debounce-tick-applied = Search.debounce-tick-pending;
+                Search.commit-search(Search.query);
+            }
+        }
+    }
+
     body := Rectangle {
         width: 100%;
         height: 100%;
@@ -143,33 +176,5 @@ export component SearchView inherits Rectangle {
         content-size: below-sv.content-height;
         offset: -below-sv.content-y;
         scroll-to(o) => { below-sv.content-y = -o; }
-    }
-
-    // Last, so it paints over the results and the scrollbar. The height is pinned, a layout in a
-    // plain `Rectangle` otherwise filling the view; the side padding keeps it off the scrollbar,
-    // the bar compressing toward its `min-w` rather than overrunning.
-    HorizontalLayout {
-        y: 0;
-        height: root.bar-inset;
-        padding-left: Theme.pad-lg;
-        padding-right: Theme.pad-lg;
-        alignment: center;
-        cross-axis-alignment: center;
-
-        search-bar := SearchBar {
-            text <=> Search.query;
-            placeholder: @tr("Search your library…");
-            blur-trigger: Search.blur-search-tick;
-            input-width: 420px;
-            edited(t) => {
-                Search.debounce-tick-pending += 1;
-                Search.query-changed(t);
-            }
-            // Enter commits at once, the ticks aligned so the pending fire doesn't repeat it.
-            accepted => {
-                Search.debounce-tick-applied = Search.debounce-tick-pending;
-                Search.commit-search(Search.query);
-            }
-        }
     }
 }

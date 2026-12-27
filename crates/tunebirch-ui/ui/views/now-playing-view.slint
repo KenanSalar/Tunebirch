@@ -96,6 +96,7 @@ export component NowPlayingView inherits Rectangle {
 
             if Player.vm.has_track: RatingSlider {
                 rating: Player.vm.track.rating;
+                ring-ink: Player.np-accent-bright;
                 rated(n) => { Player.set-current-rating(n); }
 
                 StarRating {

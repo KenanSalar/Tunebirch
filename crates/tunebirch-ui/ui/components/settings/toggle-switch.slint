@@ -1,4 +1,6 @@
 import { Theme } from "../../theme.slint";
+import { ControlFocus } from "../control-focus.slint";
+import { FocusRing } from "../focus-ring.slint";
 
 // An M3 switch. The travel eases on a float the thumb's `x` derives from, an eased `x` phase-lagging
 // the width-derived binding under it.
@@ -45,6 +47,11 @@ export component ToggleSwitch inherits Rectangle {
         }
     }
 
+    focus := ControlFocus {
+        control-enabled: root.enabled;
+        pressed => { root.toggle(); }
+    }
+
     track := Rectangle {
         background: root.checked ? root.track-on : root.track-off;
         border-radius: root.height / 2;
@@ -67,5 +74,13 @@ export component ToggleSwitch inherits Rectangle {
     touch := TouchArea {
         mouse-cursor: pointer;
         clicked => { root.toggle(); }
+    }
+
+    FocusRing {
+        shown: focus.ring-shown;
+        radius: track.border-radius;
+        ink: root.checked ? root.thumb-on : root.track-on;
+        // Clear of the thumb, which is the ring's own colour.
+        inset: root.checked ? 1px : 0px;
     }
 }

@@ -2,8 +2,8 @@ import { Theme } from "../../../theme.slint";
 import { Player } from "../../../globals/player.slint";
 import { LyricsTiming } from "../../../globals/lyrics-timing.slint";
 import { TimingRow } from "../../../models.slint";
+import { FocusStop } from "../../control-focus.slint";
 import { MaterialIcon } from "../../material-icon.slint";
-import { ScreenReaderFocus } from "../../screen-reader-focus.slint";
 import { TooltipSide } from "../../tooltip.slint";
 import { AccentGlyphButton } from "../accent-glyph-button.slint";
 import { InlineField } from "inline-field.slint";
@@ -40,7 +40,7 @@ export component TimingRowView inherits Rectangle {
         LyricsTiming.select(root.index);
     }
 
-    ScreenReaderFocus {}
+    FocusStop { tab-stop: false; }
 
     // Every control is this tall, the padding centring them in the row.
     property <length> control-h: 28px;
@@ -81,6 +81,7 @@ export component TimingRowView inherits Rectangle {
                 diameter: root.control-h;
                 direction: -1;
                 button-enabled: root.movable;
+                tab-stop: false;
                 clicked => {
                     root.step(-1);
                 }
@@ -119,6 +120,7 @@ export component TimingRowView inherits Rectangle {
                 diameter: root.control-h;
                 direction: 1;
                 button-enabled: root.movable;
+                tab-stop: false;
                 clicked => {
                     root.step(1);
                 }
@@ -133,6 +135,7 @@ export component TimingRowView inherits Rectangle {
                 icon: "play_arrow";
                 tooltip-text: @tr("Play from here");
                 button-enabled: root.data.time != "";
+                tab-stop: false;
                 // Off the backdrop's tier, as the steps' is.
                 disabled-fg: Player.np-on-backdrop-muted;
                 clicked => {
@@ -205,6 +208,7 @@ export component TimingRowView inherits Rectangle {
             tooltip-text: root.data.expanded ? @tr("Hide words") : @tr("Show words");
             // Beside it: centred above, the pill would hang past the list's edge, which clips it.
             tooltip-side: TooltipSide.right;
+            tab-stop: false;
             accessible-label: @tr("Show words");
             accessible-checkable: true;
             accessible-checked: root.data.expanded;

@@ -1,7 +1,8 @@
 import { Theme } from "../../theme.slint";
 import { Search } from "../../globals/search.slint";
 import { MaterialIcon } from "../../components/material-icon.slint";
-import { ScreenReaderFocus } from "../../components/screen-reader-focus.slint";
+import { ControlFocus, FocusStop } from "../../components/control-focus.slint";
+import { FocusRing } from "../../components/focus-ring.slint";
 
 // One history chip: the body re-runs the term, the X forgets it. Unexported, as `ChipGroup`'s
 // own `Chip` is — nothing else wants a removable pill.
@@ -59,7 +60,7 @@ component RecentChip inherits Rectangle {
         accessible-label: root.term;
         accessible-action-default => { root.picked(); }
 
-        ScreenReaderFocus {}
+        FocusStop { tab-stop: false; }
     }
 
     close-cell := Rectangle {
@@ -75,7 +76,7 @@ component RecentChip inherits Rectangle {
         accessible-role: button;
         accessible-label: @tr("Remove");
         accessible-action-default => { root.removed(); }
-        ScreenReaderFocus {}
+        FocusStop { tab-stop: false; }
         MaterialIcon {
             name: "close";
             icon-size: 14px;
@@ -120,7 +121,9 @@ export component RecentSearches inherits VerticalLayout {
             accessible-role: button;
             accessible-label: clear-label.text;
             accessible-action-default => { clear-touch.clicked(); }
-            ScreenReaderFocus {}
+            clear-all-focus := ControlFocus {
+                pressed => { clear-touch.clicked(); }
+            }
             clear-label := Text {
                 x: 8px;
                 y: (parent.height - self.height) / 2;
@@ -132,6 +135,10 @@ export component RecentSearches inherits VerticalLayout {
             clear-touch := TouchArea {
                 mouse-cursor: pointer;
                 clicked => { Search.recent-clear(); }
+            }
+            FocusRing {
+                shown: clear-all-focus.ring-shown;
+                radius: clear-target.border-radius;
             }
         }
     }

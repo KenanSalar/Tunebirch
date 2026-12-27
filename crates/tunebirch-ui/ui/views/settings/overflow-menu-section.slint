@@ -5,7 +5,8 @@ import { SectionCard } from "../../components/settings/section-card.slint";
 import { SettingRowStacked } from "../../components/settings/setting-row-stacked.slint";
 import { Checkbox } from "../../components/checkbox.slint";
 import { MaterialIcon } from "../../components/material-icon.slint";
-import { ScreenReaderFocus } from "../../components/screen-reader-focus.slint";
+import { ControlFocus } from "../../components/control-focus.slint";
+import { FocusRing } from "../../components/focus-ring.slint";
 
 // One checkbox cell, local because nothing outside this section's grid wants it.
 // `toggled` fires *after* `checked` flips, so the host can pass the new value
@@ -32,7 +33,9 @@ component OverflowCheckCell inherits Rectangle {
         root.toggled();
     }
 
-    ScreenReaderFocus {}
+    focus := ControlFocus {
+        pressed => { root.toggle(); }
+    }
 
     HorizontalLayout {
         padding: Theme.pad-sm;
@@ -62,6 +65,11 @@ component OverflowCheckCell inherits Rectangle {
     touch := TouchArea {
         mouse-cursor: pointer;
         clicked => { root.toggle(); }
+    }
+
+    FocusRing {
+        shown: focus.ring-shown;
+        radius: root.border-radius;
     }
 }
 

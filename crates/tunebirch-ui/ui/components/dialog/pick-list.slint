@@ -5,7 +5,7 @@ import { PickRow } from "../../models.slint";
 import { GridEmptyState } from "../grid/grid-empty-state.slint";
 import { MetaChip } from "../meta-chip.slint";
 import { OverlayScrollbar } from "../overlay-scrollbar.slint";
-import { ScreenReaderFocus } from "../screen-reader-focus.slint";
+import { FocusStop } from "../control-focus.slint";
 import { SearchBar } from "../search-bar.slint";
 import { SpokenText } from "../../globals/spoken-text.slint";
 import { SelectIndicator } from "selectable-picker.slint";
@@ -40,7 +40,7 @@ component PickRowItem inherits Rectangle {
     accessible-item-selected: root.picked;
     accessible-action-default => { root.clicked(); }
 
-    ScreenReaderFocus {}
+    FocusStop { tab-stop: false; }
 
     Rectangle {
         x: root.inset-left;

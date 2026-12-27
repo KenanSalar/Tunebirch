@@ -1,4 +1,7 @@
 import { Theme } from "../theme.slint";
+import { GroupPlace } from "../globals/keyboard-focus.slint";
+import { FocusRing } from "focus-ring.slint";
+import { GroupFocus } from "group-focus.slint";
 
 // The filled pill a click acts on: `ChipGroup`'s options, Radio's facet chips and its scope
 // suggestions. Each host keeps its own height, padding and contents, and paints what it draws on
@@ -17,6 +20,14 @@ export component FilledChip inherits Rectangle {
     // Over the chip, its touch area takes the hover from a host lit by its own.
     out property <bool> has-hover: touch.has-hover;
 
+    // For a chip in a set that shares one Tab stop (`GroupFocus`).
+    in property <int> place <=> focus.place;
+    in property <int> group-count <=> focus.count;
+    in property <int> group-columns <=> focus.columns;
+    in property <int> group-selected <=> focus.selected;
+    in-out property <GroupPlace> group-last <=> focus.last;
+    in property <bool> tab-stop <=> focus.tab-stop;
+
     callback clicked();
 
     border-radius: self.height / 2;
@@ -25,10 +36,21 @@ export component FilledChip inherits Rectangle {
         : (touch.has-hover || root.held ? root.hover-fill : root.idle-fill);
     animate background { duration: Theme.dur-fast; easing: ease-in-out; enabled: !Theme.recoloring; }
 
+    focus := GroupFocus {
+        pressed => { root.clicked(); }
+    }
+
     @children
 
     touch := TouchArea {
         mouse-cursor: pointer;
         clicked => { root.clicked(); }
+    }
+
+    FocusRing {
+        shown: focus.ring-shown;
+        radius: root.border-radius;
+        ink: root.selected ? root.ink : Theme.accent;
+        inset: root.selected ? 2px : 0px;
     }
 }

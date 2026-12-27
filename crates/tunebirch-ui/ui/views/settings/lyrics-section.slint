@@ -109,6 +109,7 @@ export component LyricsSection inherits Rectangle {
                 // The row's `disabled` stops the pointer but not a screen reader's press. Not in
                 // `button-enabled`, which would dim the button again under the row's scrim.
                 accessible-enabled: Settings.lyrics-enabled && self.button-enabled;
+                tab-stop: Settings.lyrics-enabled;
                 clicked => { if (Settings.lyrics-enabled) { Dialog.open-lyrics-finder(); } }
             }
         }

@@ -26,6 +26,7 @@ pub mod grid_rows;
 pub mod hero_backdrop;
 pub mod hero_chips;
 pub mod hero_folds;
+pub mod keyboard_focus;
 pub mod landing;
 pub mod launcher;
 pub mod list_selection;
