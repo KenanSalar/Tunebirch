@@ -14,13 +14,12 @@
 
 use tunebirch_testkit::{MIN_SLINT_SOURCES, UI_DIR, spellings_outside, stripped_sources};
 
-/// The ten writes as of this pin: seven closers and three index flips. A floor rather than
-/// an equality: an eleventh is fine, a walk that stopped finding them is not.
+/// A floor rather than an equality: a new mount is fine, a walk that stopped finding them is not.
 const MIN_MOUNTS: usize = 10;
 
 const MARK: &str = "Nav.pending-enter-from = NavEnterFrom.above;";
 
-/// How far back the mark may sit. One line covers seven of the ten; the sidebar and
+/// How far back the mark may sit. More than one line, since the sidebar and
 /// `ShortcutActions.open-page` each put two writes under one mark, and the miniplayer swap owes
 /// its mark to the swap itself rather than the close nested in the `if` below it.
 const LOOKBACK: usize = 3;
