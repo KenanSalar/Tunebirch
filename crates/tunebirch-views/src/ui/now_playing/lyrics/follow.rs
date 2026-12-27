@@ -17,7 +17,7 @@ use slint::{ComponentHandle, Model};
 use super::clock::Report;
 use super::measure::wrapped_lines;
 use super::{LyricsUi, Metrics, Row, RowKind};
-use tunebirch_ui::{AppWindow, LyricRow, Lyrics, Player};
+use tunebirch_ui::{AppWindow, LyricRow, LyricSpan, Lyrics, Player};
 
 /// How long a click keeps its line lit over a later one under the same stamp.
 const PIN_HOLDS_FOR_MS: f64 = 2_000.0;
@@ -230,18 +230,24 @@ fn write_active(ui: &AppWindow, ly: &LyricsUi, index: Option<usize>, position_ms
         global.set_active_index(-1);
         return;
     };
-    let offsets = ly.offsets.borrow();
     let rows = ly.rows.borrow();
-    let (Some(top), Some(row)) = (offsets.get(index), rows.get(index)) else {
+    let (Some(span), Some(row)) = (span_of(ly, index), rows.get(index)) else {
         return;
     };
 
     global.set_active_index(i32::try_from(index).unwrap_or(i32::MAX));
-    global.set_active_offset(*top);
+    global.set_active_offset(span.top);
     // The whole row, gloss included, so the pair is centred together rather than the words alone.
-    global.set_active_height(ly.metrics.row_height(row));
+    global.set_active_height(span.height);
     global.set_interlude_progress(interlude_progress(row, position_ms));
     publish_words(&global, ly, index, row, position_ms);
+}
+
+/// Where a row is drawn down the sheet, gloss included.
+pub(super) fn span_of(ly: &LyricsUi, index: usize) -> Option<LyricSpan> {
+    let top = *ly.offsets.borrow().get(index)?;
+    let height = ly.metrics.row_height(ly.rows.borrow().get(index)?);
+    Some(LyricSpan { top, height })
 }
 
 /// How far through a gap the song is, for the notes to fill against. Zero on a row of words, which

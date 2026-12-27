@@ -61,6 +61,19 @@ export global KeyboardFocus {
     out property <string> check-key: "\u{f7ff}";
     out property <string> let-go-key: "\u{f7fe}";
 
+    // Three more, for the list that has the keyboard (`ListFocus`), which accepts each whether or not
+    // it has a use for it.
+    out property <string> pick-key: "\u{f7fd}";
+    out property <string> select-all-key: "\u{f7fc}";
+    out property <string> remove-key: "\u{f7fb}";
+    // Sends one of the three, and answers whether a list had the keyboard. Not while a text field has
+    // it, which would type the key.
+    callback ask-list(string) -> bool;
+
+    public pure function is-for-list(key: string) -> bool {
+        return key == root.pick-key || key == root.select-all-key || key == root.remove-key;
+    }
+
     // Send Slint a Tab or a Shift+Tab, which moves the keyboard before they return.
     callback step-forward();
     callback step-back();
@@ -71,6 +84,16 @@ export global KeyboardFocus {
     public pure function is-plain(event: KeyEvent) -> bool {
         return !event.modifiers.control && !event.modifiers.alt && !event.modifiers.shift
             && !event.modifiers.meta;
+    }
+
+    public pure function is-shifted(event: KeyEvent) -> bool {
+        return event.modifiers.shift && !event.modifiers.control && !event.modifiers.alt
+            && !event.modifiers.meta;
+    }
+
+    public pure function opens-menu(event: KeyEvent) -> bool {
+        return (root.is-plain(event) && event.text == Key.Menu)
+            || (root.is-shifted(event) && event.text == Key.F10);
     }
 
     public pure function is-press(event: KeyEvent) -> bool {
@@ -132,5 +155,17 @@ export global KeyboardFocus {
             }
         }
         return -1;
+    }
+
+    // `landing` for a list, which also moves by `page-rows`, keeping to the column.
+    public pure function list-landing(key: string, place: int, count: int, columns: int,
+            page-rows: int) -> int {
+        if (count > 1 && key == Key.PageUp) {
+            return place - min(page-rows, Math.floor(place / columns)) * columns;
+        }
+        if (count > 1 && key == Key.PageDown) {
+            return place + min(page-rows, Math.floor((count - 1 - place) / columns)) * columns;
+        }
+        return root.landing(key, place, count, columns);
     }
 }

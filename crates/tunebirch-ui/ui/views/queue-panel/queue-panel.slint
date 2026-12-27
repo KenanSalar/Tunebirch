@@ -1,4 +1,3 @@
-import { ListView } from "std-widgets.slint";
 import { Theme } from "../../theme.slint";
 import { Dialog, DialogKind } from "../../globals/dialog.slint";
 import { KeyboardFocus } from "../../globals/keyboard-focus.slint";
@@ -13,6 +12,7 @@ import { OverlayScrollbar } from "../../components/overlay-scrollbar.slint";
 import { EdgeResizeHandle, GrowEdge } from "../../components/edge-resize-handle.slint";
 import { DragSource } from "../../components/drag-source.slint";
 import { ListDropTarget } from "../../components/list-drop-target.slint";
+import { ListView } from "../../components/list-view.slint";
 import { DropLabel } from "../../components/drop-label.slint";
 import { Drag, DragItems, DragOrigin, FileDrag, FileDropTarget } from "../../globals/drag.slint";
 import { WindowRectReport } from "../../components/window-rect-report.slint";
@@ -302,18 +302,29 @@ export component QueuePanel inherits Rectangle {
                     height: 100%;
 
                     inner-list := ListView {
-                        vertical-scrollbar-policy: always-off;
-                        horizontal-scrollbar-policy: always-off;
                         width: 100%;
                         height: 100%;
-                        // A row drag and a drag-pan are one gesture; pinned rather than left to
-                        // the style.
-                        mouse-drag-pan-enabled: false;
-
                         accessible-label: @tr("Queue");
-                        accessible-item-count: Queue.rows.length;
+
+                        item-count: Queue.rows.length;
+                        pickable: true;
+                        has-picks: Queue.selected-count > 0;
+                        entered(idx) => { Queue.skip-to(idx); }
+                        picked(idx, shift, ctrl) => { Queue.toggle-select(idx, ctrl, shift); }
+                        pick-all => { Queue.select-all(); }
+                        clear-picks => { Queue.clear-selection(); }
+                        removed(idx) => {
+                            if (Queue.selected-count > 0) {
+                                Queue.remove-selected();
+                            } else {
+                                Queue.remove(idx);
+                            }
+                        }
 
                         for row[idx] in Queue.rows: QueueRowItem {
+                            focused: inner-list.holds(idx);
+                            menu-asked: inner-list.menu-at == idx;
+                            focus-asked => { inner-list.take-keyboard(idx); }
                             row-data: row;
                             row-index: idx;
                             row-height: root.row-height;

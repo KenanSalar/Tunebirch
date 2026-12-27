@@ -45,7 +45,7 @@ fn delete_and_backspace_act_below_the_dialog_guard_and_only_on_the_queues_keys()
         "the queue's actions sit below the guard: {order:?}"
     );
     assert!(
-        queue.contains("if (action == ShortcutAction.queue-remove && Queue.keys-live"),
+        queue.contains("if (action == ShortcutAction.remove && Queue.keys-live"),
         "the removal reads `keys-live`:\n{queue}"
     );
     assert_eq!(

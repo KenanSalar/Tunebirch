@@ -8,7 +8,7 @@ export component KeyboardPage inherits Rectangle {
     vertical-stretch: 0;
 
     out property <bool> has-matches: intro.has-matches || playback.has-matches
-        || seeking.has-matches || volume.has-matches || queue.has-matches
+        || seeking.has-matches || volume.has-matches || lists.has-matches
         || navigation.has-matches;
 
     // What the row being edited shows, said here once rather than by a live region in each row.
@@ -34,7 +34,7 @@ export component KeyboardPage inherits Rectangle {
         playback := ShortcutGroupSection { category-name: @tr("Keyboard"); group: ShortcutGroup.playback; }
         seeking := ShortcutGroupSection { category-name: @tr("Keyboard"); group: ShortcutGroup.seeking; }
         volume := ShortcutGroupSection { category-name: @tr("Keyboard"); group: ShortcutGroup.volume; }
-        queue := ShortcutGroupSection { category-name: @tr("Keyboard"); group: ShortcutGroup.queue; }
+        lists := ShortcutGroupSection { category-name: @tr("Keyboard"); group: ShortcutGroup.lists; }
         navigation := ShortcutGroupSection { category-name: @tr("Keyboard"); group: ShortcutGroup.navigation; }
     }
 }

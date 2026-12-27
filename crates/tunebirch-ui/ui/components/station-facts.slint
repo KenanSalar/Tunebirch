@@ -2,7 +2,10 @@ import { Theme } from "../theme.slint";
 import { StationHistoryRow } from "../models.slint";
 import { CopyActions } from "../globals/copy-actions.slint";
 import { ContextClick, ContextMenuMetrics, MenuItem } from "./context-menu.slint";
+import { FocusStop } from "./control-focus.slint";
+import { FocusRing } from "./focus-ring.slint";
 import { IconButton } from "./icon-button.slint";
+import { ListFocus } from "./list-focus.slint";
 import { PopupFocus } from "./popup-focus.slint";
 import { PopupSurface } from "./popup-surface.slint";
 import { TooltipSide } from "./tooltip.slint";
@@ -177,48 +180,104 @@ export component StationHistory inherits Rectangle {
     in property <[StationHistoryRow]> rows;
     in property <brush> heading-color: Theme.subtext0;
     in property <brush> row-color: Theme.text;
+    in property <brush> ring-ink: Theme.accent;
 
     property <StationHistoryRow> menu-row;
     property <length> menu-x;
     property <length> menu-y;
 
+    // In this component's frame.
+    function show-menu(row: StationHistoryRow, x: length, y: length) {
+        root.menu-row = row;
+        root.menu-x = x;
+        root.menu-y = y;
+        menu.show();
+    }
+
     vertical-stretch: 0;
 
-    VerticalLayout {
-        VerticalLayout {
-            alignment: center;
-            min-height: Theme.row-h-compact;
-            max-height: Theme.row-h-compact;
-            Text {
-                text: @tr("Recently played on this station");
-                color: root.heading-color;
-                font-size: Theme.font-size-sm;
-                font-weight: Theme.page-title-weight;
-                overflow: elide;
-            }
+    property <int> menu-asked-at: focus.menu-at;
+    changed menu-asked-at => {
+        if (self.menu-asked-at >= 0) {
+            root.show-menu(root.rows[self.menu-asked-at], Theme.pad-md, focus.y + focus.height / 2);
         }
-        for entry in root.rows: Rectangle {
-            min-height: Theme.row-h-compact;
-            max-height: Theme.row-h-compact;
+    }
 
+    // Not on the root, mounted behind an `if`, for the reason a `HoverButton` never is.
+    Rectangle {
+        accessible-role: list;
+        accessible-label: heading.text;
+        accessible-item-count: root.rows.length;
+        accessible-delegate-focus: focus.current;
+
+        focus := ListFocus {
+            // The heading's row comes first.
+            y: (self.current + 1) * Theme.row-h-compact;
+            height: Theme.row-h-compact;
+            count: root.rows.length;
+            page-rows: 10;
+            moved(index) => { self.ensure-visible(ScrollBehavior.instant); }
+            // A click on a row does nothing, so Enter goes to all it offers.
+            entered(index) => { self.open-menu(); }
+        }
+
+        VerticalLayout {
             VerticalLayout {
                 alignment: center;
-                Text {
-                    text: "\u{200e}" + entry.line;
-                    color: root.row-color;
-                    font-size: Theme.font-size-md;
+                min-height: Theme.row-h-compact;
+                max-height: Theme.row-h-compact;
+                heading := Text {
+                    text: @tr("Recently played on this station");
+                    color: root.heading-color;
+                    font-size: Theme.font-size-sm;
+                    font-weight: Theme.page-title-weight;
                     overflow: elide;
+                    accessible-role: none;
                 }
             }
+            for entry[i] in root.rows: line := Rectangle {
+                min-height: Theme.row-h-compact;
+                max-height: Theme.row-h-compact;
 
-            touch := TouchArea {
-                pointer-event(ev) => {
-                    if (ContextClick.raises-menu(ev, self.mouse-x, self.mouse-y, self.width, self.height)) {
-                        root.menu-row = entry;
-                        root.menu-x = touch.absolute-position.x + touch.mouse-x - root.absolute-position.x;
-                        root.menu-y = touch.absolute-position.y + touch.mouse-y - root.absolute-position.y;
-                        menu.show();
+                accessible-role: list-item;
+                accessible-label: entry.line;
+                accessible-item-index: i;
+                accessible-action-default => {
+                    root.show-menu(entry, Theme.pad-md, line.y + line.height / 2);
+                }
+
+                FocusStop {
+                    tab-stop: false;
+                    focus-gained(reason) => { focus.take-keyboard(i); }
+                }
+
+                property <bool> ringed: focus.ring-shown && focus.current == i;
+
+                VerticalLayout {
+                    alignment: center;
+                    // The row runs to its scroller's edge, which would cut a ring drawn outside it.
+                    padding-left: line.ringed ? Theme.pad-sm : 0px;
+                    Text {
+                        text: "\u{200e}" + entry.line;
+                        color: root.row-color;
+                        font-size: Theme.font-size-md;
+                        overflow: elide;
+                        accessible-role: none;
                     }
+                }
+
+                TouchArea {
+                    pointer-event(ev) => {
+                        if (ContextClick.raises-menu(ev, self.mouse-x, self.mouse-y, self.width, self.height)) {
+                            root.show-menu(entry, self.mouse-x, line.y + self.mouse-y);
+                        }
+                    }
+                }
+
+                FocusRing {
+                    shown: line.ringed;
+                    radius: Theme.radius-sm;
+                    ink: root.ring-ink;
                 }
             }
         }

@@ -1,6 +1,6 @@
-import { ListView } from "std-widgets.slint";
 import { Theme } from "../../theme.slint";
 import { KeptOutUi } from "../../globals/duplicates.slint";
+import { KeyboardFocus } from "../../globals/keyboard-focus.slint";
 import { KeptOutRow } from "../../models.slint";
 import { ContextClick } from "../context-menu.slint";
 import { GridEmptyState } from "../grid/grid-empty-state.slint";
@@ -8,6 +8,8 @@ import { IconButton } from "../icon-button.slint";
 import { MaterialIcon } from "../material-icon.slint";
 import { OverlayScrollbar } from "../overlay-scrollbar.slint";
 import { FocusStop } from "../control-focus.slint";
+import { FocusRing } from "../focus-ring.slint";
+import { ListView } from "../list-view.slint";
 import { SkeletonLines } from "../skeleton.slint";
 import { TooltipSide } from "../tooltip.slint";
 import { KeptOutMenu } from "duplicates-menus.slint";
@@ -24,6 +26,10 @@ component KeptOutRowItem inherits Rectangle {
     // The cards' margins inside the list, the right one holding the list's scrollbar.
     in property <length> inset-left;
     in property <length> inset-right;
+    // The keyboard's three, as `TrackListRowItem` takes them.
+    in property <bool> focused;
+    in property <bool> menu-asked;
+    callback focus-asked();
 
     property <bool> pending: root.row-data.pending;
     property <length> card-h: 60px;
@@ -46,7 +52,16 @@ component KeptOutRowItem inherits Rectangle {
         root.row-data.removed != "" ? root.removed-label : "");
     accessible-item-index: root.row-index;
 
-    FocusStop { tab-stop: false; }
+    FocusStop {
+        tab-stop: false;
+        focus-gained(reason) => { root.focus-asked(); }
+    }
+
+    changed menu-asked => {
+        if (self.menu-asked) {
+            menu.show-at(root.inset-left + Theme.pad-md, root.card-y + root.card-h / 2);
+        }
+    }
 
     Rectangle {
         x: root.inset-left;
@@ -103,6 +118,11 @@ component KeptOutRowItem inherits Rectangle {
                 span: root.text-w;
                 title-size: Theme.font-size-row;
             }
+        }
+
+        FocusRing {
+            shown: root.focused && KeyboardFocus.ring-shown;
+            radius: Theme.radius-md;
         }
     }
 
@@ -214,13 +234,15 @@ export component KeptOutBody inherits VerticalLayout {
             y: 0px;
             width: parent.width;
             height: parent.height;
-            vertical-scrollbar-policy: always-off;
-            horizontal-scrollbar-policy: always-off;
-            mouse-drag-pan-enabled: false;
 
-            accessible-item-count: KeptOutUi.rows.length;
+            item-count: KeptOutUi.rows.length;
+            // A click on a row does nothing, so Enter goes to all it offers.
+            entered(idx) => { list.open-menu(); }
 
             for row[idx] in KeptOutUi.rows: KeptOutRowItem {
+                focused: list.holds(idx);
+                menu-asked: list.menu-at == idx;
+                focus-asked => { list.take-keyboard(idx); }
                 row-data: row;
                 list-start: idx == 0;
                 list-end: idx == KeptOutUi.rows.length - 1;

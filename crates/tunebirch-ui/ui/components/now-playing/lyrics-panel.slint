@@ -6,6 +6,8 @@ import { SpokenText } from "../../globals/spoken-text.slint";
 import { NpOverlayScrollbar } from "np-overlay-scrollbar.slint";
 import { NpEmptyState } from "np-empty-state.slint";
 import { FocusStop } from "../control-focus.slint";
+import { FocusRing } from "../focus-ring.slint";
+import { ListFocus } from "../list-focus.slint";
 import { MaterialIcon } from "../material-icon.slint";
 
 // The lyrics arm of a now-playing column, in the full view and the miniplayer. The scroller, bar
@@ -44,6 +46,13 @@ export component LyricsPanel inherits Rectangle {
 
     property <bool> has-rows: Lyrics.rows.length > 0 && Lyrics.state == LyricsState.ready;
 
+    function seek-to(row: int) {
+        if (Lyrics.synced) {
+            Lyrics.seek-to-row(row);
+            root.settled = false;
+        }
+    }
+
     // Under the words' size, so a break reads as a beat rather than a control. Panel-local: an
     // interlude row is one line tall, so Rust's offset table needs neither.
     property <length> note-size: 15px;
@@ -56,15 +65,36 @@ export component LyricsPanel inherits Rectangle {
         vertical-scrollbar-policy: always-off;
         content-width: self.width;
 
+        accessible-role: list;
+        accessible-label: @tr("Lyrics");
+        accessible-item-count: Lyrics.rows.length;
+        accessible-delegate-focus: focus.current;
+
+        focus := ListFocus {
+            count: root.has-rows ? Lyrics.rows.length : 0;
+            page-rows: max(1, Math.floor(self.count * sv.visible-height / max(1px, sv.content-height)) - 1);
+            selected: Lyrics.active-index;
+            // Written rather than bound, Rust re-measuring the rows under the same index.
+            moved(index) => {
+                let span = Lyrics.row-span(index);
+                self.y = span.top;
+                self.height = span.height;
+                self.ensure-visible(ScrollBehavior.instant);
+                root.suspend-ticks = root.suspend-ticks-total;
+                root.settled = false;
+            }
+            entered(index) => {
+                root.seek-to(index);
+                // The song is where the reader asked for, so the panel goes on with it.
+                root.suspend-ticks = 0;
+            }
+        }
+
         VerticalLayout {
             padding-right: Theme.scrollbar-slot;
             // Rust adds the same term per row to its offset table.
             spacing: Lyrics.row-gap;
             alignment: start;
-
-            accessible-role: list;
-            accessible-label: @tr("Lyrics");
-            accessible-item-count: Lyrics.rows.length;
 
             for row[i] in Lyrics.rows: line := Rectangle {
                 // Rust's heights, matching its offset table; a `for` can't read drawn ones back.
@@ -98,14 +128,12 @@ export component LyricsPanel inherits Rectangle {
                 accessible-label: row.is_interlude ? @tr("Instrumental break") : row.text;
                 accessible-description: SpokenText.joined(row.romanization, row.translation);
                 accessible-item-index: i;
-                accessible-action-default => {
-                    if (Lyrics.synced) {
-                        Lyrics.seek-to-row(i);
-                        root.settled = false;
-                    }
-                }
+                accessible-action-default => { root.seek-to(i); }
 
-                FocusStop { tab-stop: false; }
+                FocusStop {
+                    tab-stop: false;
+                    focus-gained(reason) => { focus.take-keyboard(i); }
+                }
 
                 // Every part spells its own `y`: one with none is centred.
                 Text {
@@ -206,6 +234,12 @@ export component LyricsPanel inherits Rectangle {
                             fade: parent.lit;
                         }
                     }
+                }
+
+                FocusRing {
+                    shown: focus.ring-shown && focus.current == i;
+                    radius: line.border-radius;
+                    ink: root.ink;
                 }
             }
         }

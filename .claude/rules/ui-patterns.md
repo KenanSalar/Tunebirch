@@ -43,10 +43,11 @@ Paths are under `crates/tunebirch-ui/ui/components/` unless stated.
   short set, `EntityCardGrid` otherwise. `CardFavoriteButton` is a card's heart,
   `grid/play-count-badge.slint` its count, `GridEmptyState` the empty block for grids and lists
   alike.
-- **Lists.** `TrackList` with `TrackListScrollbars`; `TrackTitle` for any row showing a track's
-  title; `DragSource`, `ListDropTarget` and `DragGhost` for an in-window drag, and `DropLabel` for
-  the header row naming what letting go of another list's drag does; `WindowRectReport`
-  and `FileDropBanner` for a file dragged in from the OS (`window_chrome::file_drop` has the route);
+- **Lists.** `list-view.slint`'s `ListView`, never std's; `TrackList` with `TrackListScrollbars`;
+  `TrackTitle` for any row showing a track's title; `DragSource`, `ListDropTarget` and `DragGhost` for
+  an in-window drag, and `DropLabel` for the header row naming what letting go of another list's drag
+  does; `WindowRectReport` and `FileDropBanner` for a file dragged in from the OS
+  (`window_chrome::file_drop` has the route);
   `SkeletonBar` and `SkeletonTile` for a row or card still loading, `SkeletonLines` for a list
   row's stacked text.
 - **Heroes.** `TabSearchHeader` (the only `TabBar` mount), `MosaicTabHero` and `LibraryTabBand`,
@@ -68,11 +69,12 @@ Paths are under `crates/tunebirch-ui/ui/components/` unless stated.
   headphone correction or those bands. `ShortcutRow` is an action on the Keyboard page, with
   `KeyRecorder` while its keys are awaited.
 - **Keyboard.** `ControlFocus` for a control Enter and Space press, `GroupFocus` for one of a set
-  that is a single Tab stop, `MenuFocus` for an entry of a menu with a flyout, `FocusStop` where the
-  keyboard only rests (a row, a slider with keys of its own), and `FocusRing` for all four.
-  `PopupFocus` has the keyboard while a popup is open and moves it between the entries, `ModalCard`
-  while a modal is. `KeyboardFocus` holds what has the keyboard, who may take it from a Tab, and the
-  arrow arithmetic. `DialogScrollPane.scrolls-by-key` scrolls a body holding nothing to focus.
+  that is a single Tab stop, `MenuFocus` for an entry of a menu with a flyout, `ListFocus` for a whole
+  list, `FocusStop` where the keyboard only rests (a slider with keys of its own) or is handed on (a
+  row), and `FocusRing` for all of them. `PopupFocus` has the keyboard while a popup is open and moves
+  it between the entries, `ModalCard` while a modal is. `KeyboardFocus` holds what has the keyboard,
+  who may take it from a Tab, and the arrow arithmetic. `DialogScrollPane.scrolls-by-key` scrolls a
+  body holding nothing to focus.
 - **Shortcuts.** `KeyCaps` draws one wherever it is shown, `KeyChip` in a pill on a card inside a
   `KeyChipFlow` after its `ShortcutName`, and `ShortcutText` names every action and key, a sentence
   and a screen reader taking `shortcut-name`. `Shortcuts.entry` answers an action's keys.
@@ -105,6 +107,14 @@ Paths are under `crates/tunebirch-ui/ui/components/` unless stated.
 - **What can't be seen or belongs to a row is no Tab stop**: `tab-stop: false` on a row, on its
   buttons, on one only a hover fades in, and on the title bar's. A control in a `SettingRow` that can
   be `disabled` tests that for its stop too.
+- **A list has the keyboard for its rows** (`ListFocus`, inside every `ListView`): a mount gives it
+  `item-count` and answers `entered`, and `picked`, `pick-all`, `clear-picks` and `removed` where its
+  rows can be picked or taken out. A row takes `focused`, for its ring, `menu-asked`, for its menu, and
+  `focus-asked`, off its own `FocusStop`. `GroupFocus` instead only where nothing destroys a member: a
+  short set, all of it built, in a model that is spliced rather than replaced.
+- **A list always takes Enter**, or in a dialog it would confirm, so where a click on a row does
+  nothing `entered` opens the row's menu. Space stays the player's, `takes-space` aside. `rows[i]` is
+  read in the handler that acts and never in a binding, reading one moving a paged list's fetch window.
 - **A button whose press removes it moves the keyboard first where a neighbour can take it**:
   `IconButton.removes-itself` to the next stop, or the host by the neighbour's `take-keyboard()`. One
   that takes its surroundings along (Clear all, Back) leaves it to `keyboard_focus.rs`.
@@ -112,10 +122,10 @@ Paths are under `crates/tunebirch-ui/ui/components/` unless stated.
   wraps them, `LabeledInput` passing its caption. So is a `TrackList`, an `EntityCardGrid` and a
   `StationGrid`, by its tab's title or its detail's name.
 - **A row is a `list-item` on its own root and says everything in it**: a label, a description, its
-  `accessible-item-index` and its press, every `Text` inside silent. Its list says the count
-  (`accessible-item-count`), `ListView` being a `list` already and a plain layout taking the role. A
-  list mixing headers with rows gives no places. A track is worded by `TrackSpeech`, any other pair
-  by `SpokenText.joined`.
+  `accessible-item-index` and its press, every `Text` inside silent. The index is what
+  `accessible-delegate-focus` finds the row by, so in a list mixing headers with rows both have one.
+  Its list says the count, `ListView` through `item-count` and anything else by taking the role and
+  `accessible-item-count`. A track is worded by `TrackSpeech`, any other pair by `SpokenText.joined`.
 - **A row is selectable only while it is selected**, a tab always (`slint-pitfalls.md`'s
   Accessibility). A row whose click ticks it is a `checkbox` instead.
 - **A card's place is `EntityCard`'s own**, off the `row-index`, `column-index` and `columns` every
@@ -176,7 +186,8 @@ Paths are under `crates/tunebirch-ui/ui/components/` unless stated.
 - **A leave shrinks the grid tier to proxies** (`hand_back_covers`), and a prewarm is guarded ahead
   of its decode, on `section_active()` or `SectionState::grid_on_screen`.
 - **`ShortcutScope` hears every key a control leaves**, and answers Escape alone. A control takes only
-  the keys that work it, unmodified, so the rest stay shortcuts. While the Keyboard page records, Rust
+  the keys that work it, unmodified, so the rest stay shortcuts, and a list Shift with a move besides.
+  An action for a list reaches the one with the keyboard through `KeyboardFocus.ask-list`. While the Keyboard page records, Rust
   takes every press first, Escape included. A new shortcut is a `ShortcutAction` in `tunebirch-core`'s
   `shortcuts/action.rs`, in its `ALL`, the same name in `globals/shortcuts.slint`, its words in
   `ShortcutText.action-name`, and an arm in `ShortcutActions` saying what it does and where it stands

@@ -6,7 +6,9 @@ import { ArtworkImage } from "../artwork-image.slint";
 import { CoverMosaic } from "../grid/cover-mosaic.slint";
 import { EdgeOutline } from "../edge-outline.slint";
 import { OverlayScrollbar } from "../overlay-scrollbar.slint";
-import { FocusStop } from "../control-focus.slint";
+import { GroupPlace } from "../../globals/keyboard-focus.slint";
+import { FocusRing } from "../focus-ring.slint";
+import { GroupFocus } from "../group-focus.slint";
 import { SectionButton } from "../settings/section-button.slint";
 
 // The Edit Artwork dialog's body. The candidate tiles take the row tier, a near-exact fit at
@@ -15,6 +17,11 @@ import { SectionButton } from "../settings/section-button.slint";
 export component PlaylistMosaicPicker inherits Rectangle {
     private property <length> cand-tile: 64px;
     private property <length> cand-gap: 8px;
+    // What the flex below fits in a line, which it reports to nobody.
+    private property <int> cand-columns: max(1, Math.floor(
+        (root.width - Theme.pad-xs - Theme.scrollbar-slot - root.bar-inset + root.cand-gap)
+            / (root.cand-tile + root.cand-gap)));
+    private property <GroupPlace> cand-last;
     // Two rows visible.
     private property <length> grid-area-h: 160px;
     // Off the card's border; the tiles' gutter clears it too.
@@ -223,7 +230,13 @@ export component PlaylistMosaicPicker inherits Rectangle {
                                 Playlists.toggle-mosaic-candidate(path);
                             }
 
-                            FocusStop { tab-stop: false; }
+                            cand-focus := GroupFocus {
+                                place: i;
+                                count: Dialog.mosaic-candidates.length;
+                                columns: root.cand-columns;
+                                last <=> root.cand-last;
+                                pressed => { Playlists.toggle-mosaic-candidate(path); }
+                            }
 
                             ArtworkImage {
                                 artwork-path: path;
@@ -288,6 +301,13 @@ export component PlaylistMosaicPicker inherits Rectangle {
                                 clicked => {
                                     Playlists.toggle-mosaic-candidate(path);
                                 }
+                            }
+
+                            FocusRing {
+                                shown: cand-focus.ring-shown;
+                                radius: Theme.radius-sm;
+                                // Clear of the pick's ring, which is the accent too.
+                                inset: cand.slot >= 0 ? 4px : 0px;
                             }
                         }
                     }

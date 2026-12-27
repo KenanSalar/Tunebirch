@@ -10,6 +10,8 @@ import { TrackList } from "../../components/track-list/track-list.slint";
 // The matching tracks: a heading row carrying the column-toggle pill, the list itself,
 // and the show-all toggle under it. No inputs — everything is on `Search`.
 export component SongsSection inherits VerticalLayout {
+    in property <length> head-room;
+
     horizontal-stretch: 1;
     spacing: Theme.pad-sm;
 
@@ -47,6 +49,7 @@ export component SongsSection inherits VerticalLayout {
         // scrollbar rather than one at its own edge.
         inset-left: 0px;
         inset-right: 0px;
+        head-room: root.head-room;
 
         rows: Search.tracks;
         columns <=> Search.track-columns;

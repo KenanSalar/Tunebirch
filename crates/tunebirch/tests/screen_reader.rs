@@ -237,9 +237,11 @@ fn every_control_answers_a_screen_readers_press() {
     assert_only_exempt(
         &dead,
         &[
-            // A group's header and a kept-out file, neither of which a click does anything to.
+            // A group's header, a kept-out file and a skipped line, none of which a click does
+            // anything to.
             ("components/dialog/duplicate-row.slint", 1),
             ("components/dialog/kept-out-body.slint", 1),
+            ("components/dialog/parametric-import-body.slint", 1),
             // The value, whose press is the box's.
             (DROPDOWN, 1),
         ],

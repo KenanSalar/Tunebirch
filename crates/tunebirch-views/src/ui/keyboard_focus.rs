@@ -14,6 +14,8 @@ pub fn install(app: &AppWindow) {
     let weak = app.as_weak();
     focus.on_step_back(move || step(&weak, Key::Backtab));
     let weak = app.as_weak();
+    focus.on_ask_list(move |key| weak.upgrade().is_some_and(|ui| press(ui.window(), key)));
+    let weak = app.as_weak();
     focus.on_build_due(move || {
         if let Some(ui) = weak.upgrade() {
             // Slint builds what is due ahead of any key, and this one does nothing.

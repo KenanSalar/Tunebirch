@@ -9,7 +9,7 @@ pub enum ShortcutGroup {
     Playback,
     Seeking,
     Volume,
-    Queue,
+    Lists,
     Navigation,
 }
 
@@ -40,10 +40,11 @@ pub enum ShortcutAction {
     Favorite,
     Shuffle,
     Repeat,
-    Queue,
-    QueueSelectAll,
-    QueueRemove,
+    Pick,
+    SelectAll,
+    Remove,
     Undo,
+    Queue,
     NowPlaying,
     Back,
     Forward,
@@ -57,7 +58,7 @@ pub enum ShortcutAction {
 
 impl ShortcutAction {
     /// In the order a group lists them.
-    pub const ALL: [Self; 38] = [
+    pub const ALL: [Self; 39] = [
         Self::PlayPause,
         Self::Previous,
         Self::Next,
@@ -83,10 +84,11 @@ impl ShortcutAction {
         Self::Favorite,
         Self::Shuffle,
         Self::Repeat,
-        Self::Queue,
-        Self::QueueSelectAll,
-        Self::QueueRemove,
+        Self::Pick,
+        Self::SelectAll,
+        Self::Remove,
         Self::Undo,
+        Self::Queue,
         Self::NowPlaying,
         Self::Back,
         Self::Forward,
@@ -125,8 +127,9 @@ impl ShortcutAction {
             | Self::VolumeUpFine
             | Self::VolumeDownFine
             | Self::Mute => ShortcutGroup::Volume,
-            Self::Queue | Self::QueueSelectAll | Self::QueueRemove => ShortcutGroup::Queue,
+            Self::Pick | Self::SelectAll | Self::Remove => ShortcutGroup::Lists,
             Self::Undo
+            | Self::Queue
             | Self::NowPlaying
             | Self::Back
             | Self::Forward
@@ -167,10 +170,11 @@ impl ShortcutAction {
             Self::Favorite => "favorite",
             Self::Shuffle => "shuffle",
             Self::Repeat => "repeat",
-            Self::Queue => "queue",
-            Self::QueueSelectAll => "queue_select_all",
-            Self::QueueRemove => "queue_remove",
+            Self::Pick => "pick",
+            Self::SelectAll => "select_all",
+            Self::Remove => "remove",
             Self::Undo => "undo",
+            Self::Queue => "queue",
             Self::NowPlaying => "now_playing",
             Self::Back => "back",
             Self::Forward => "forward",
@@ -236,11 +240,14 @@ impl ShortcutAction {
             Self::Favorite => vec![typed('l')],
             Self::Shuffle => vec![typed('s')],
             Self::Repeat => vec![typed('r')],
-            Self::Queue => vec![typed('q')],
-            Self::QueueSelectAll => vec![control(Key::Char('a'))],
+            // Control there too, Cmd with Space opening Spotlight.
+            Self::Pick if cfg!(target_os = "macos") => vec![meta(Key::Space)],
+            Self::Pick => vec![control(Key::Space)],
+            Self::SelectAll => vec![control(Key::Char('a'))],
             // Backspace too, being the key a Mac labels delete.
-            Self::QueueRemove => vec![bare(Key::Delete), bare(Key::Backspace)],
+            Self::Remove => vec![bare(Key::Delete), bare(Key::Backspace)],
             Self::Undo => vec![control(Key::Char('z'))],
+            Self::Queue => vec![typed('q')],
             Self::NowPlaying => vec![typed('f')],
             // Option with an arrow moves by words in a Mac's text fields.
             Self::Back if cfg!(target_os = "macos") => vec![control(Key::Char('['))],
@@ -271,6 +278,10 @@ fn control(key: Key) -> Press {
 
 fn alt(key: Key) -> Press {
     Press::new(key, Modifiers::ALT)
+}
+
+fn meta(key: Key) -> Press {
+    Press::new(key, Modifiers::META)
 }
 
 fn shift(key: Key) -> Press {

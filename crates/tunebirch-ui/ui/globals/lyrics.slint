@@ -14,6 +14,11 @@ export enum LyricsState {
     unavailable,
 }
 
+export struct LyricSpan {
+    top: length,
+    height: length,
+}
+
 // Rust owns everything here but the header's and the menu's switches, which Now Playing writes
 // directly so each swaps on the click rather than after a round trip.
 export global Lyrics {
@@ -100,8 +105,10 @@ export global Lyrics {
     // **A point rather than a row**: one `TouchArea` covers the sheet, and the offset table Rust
     // keeps already answers which row it landed in.
     callback seek-at(length);
-    // A screen reader's press, which names its row and has no point.
+    // A screen reader's press or the keyboard's, which names its row and has no point.
     callback seek-to-row(int);
+    // Where a row is drawn down the sheet, off that table too.
+    callback row-span(int /*row*/) -> LyricSpan;
 
     // Moves the sung line between position ticks, which arrive about once a second. Fired by the
     // panel's own `Timer`, so it dies with the panel.

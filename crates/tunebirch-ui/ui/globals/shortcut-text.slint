@@ -30,7 +30,8 @@ export global ShortcutText {
         return group == ShortcutGroup.playback ? @tr("Playback")
             : group == ShortcutGroup.seeking ? @tr("Seeking")
             : group == ShortcutGroup.volume ? @tr("Volume")
-            : group == ShortcutGroup.queue ? @tr("Queue")
+            // Translators: heads the shortcuts for the lists and grids, and for the queue
+            : group == ShortcutGroup.lists ? @tr("Lists")
             : @tr("Navigation");
     }
 
@@ -79,11 +80,12 @@ export global ShortcutText {
         }
         if (action == ShortcutAction.mute) { return @tr("Mute"); }
 
-        if (action == ShortcutAction.queue) { return @tr("Queue"); }
-        if (action == ShortcutAction.queue-select-all) { return @tr("Select all in the queue"); }
-        if (action == ShortcutAction.queue-remove) { return @tr("Remove from Queue"); }
+        if (action == ShortcutAction.pick) { return root.pick-name(); }
+        if (action == ShortcutAction.select-all) { return @tr("Select all"); }
+        if (action == ShortcutAction.remove) { return root.remove-name(); }
 
         if (action == ShortcutAction.undo) { return @tr("Undo"); }
+        if (action == ShortcutAction.queue) { return @tr("Queue"); }
         if (action == ShortcutAction.now-playing) { return @tr("Now Playing"); }
         if (action == ShortcutAction.back) { return @tr("Back"); }
         if (action == ShortcutAction.forward) { return @tr("Forward"); }
@@ -117,6 +119,16 @@ export global ShortcutText {
 
     pure function volume-down-name(percent: int) -> string {
         return @tr("Volume down {}%", percent);
+    }
+
+    pure function pick-name() -> string {
+        // Translators: ticks or unticks the row or card the keyboard is on
+        return @tr("Select or deselect");
+    }
+
+    pure function remove-name() -> string {
+        // Translators: takes the selected tracks out of the queue or a playlist
+        return @tr("Remove from the list");
     }
 
     // Empty for a key drawn as its name.

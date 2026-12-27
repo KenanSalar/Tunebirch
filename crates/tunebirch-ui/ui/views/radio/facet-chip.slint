@@ -1,10 +1,10 @@
-import { ListView } from "std-widgets.slint";
 import { Theme } from "../../theme.slint";
 import { RadioFacetRow } from "../../models.slint";
 import { KeyboardFocus } from "../../globals/keyboard-focus.slint";
 import { ControlFocus } from "../../components/control-focus.slint";
 import { FilledChip } from "../../components/filled-chip.slint";
 import { FocusRing } from "../../components/focus-ring.slint";
+import { ListView } from "../../components/list-view.slint";
 import { MaterialIcon } from "../../components/material-icon.slint";
 import { OverlayScrollbar } from "../../components/overlay-scrollbar.slint";
 import { PopupFit } from "../../components/popup-fit.slint";
@@ -220,11 +220,8 @@ export component FacetChip inherits Rectangle {
                         list := ListView {
                             width: 100%;
                             height: 100%;
-                            vertical-scrollbar-policy: always-off;
-                            horizontal-scrollbar-policy: always-off;
-                            // An option click picks the facet, so it answers the way a card
-                            // does; argument on `views/radio/station-grid.slint`.
-                            mouse-drag-pan-enabled: false;
+                            item-count: root.options.length;
+                            tab-stop: false;
 
                             // At once and with a row to spare either way: Slint's own scroll is
                             // eased, and a held arrow would outrun the rows the list has built.

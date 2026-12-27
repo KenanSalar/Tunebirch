@@ -128,6 +128,13 @@ there, never in the `.slint`.
 - **A component writing its own `in-out property` detaches a one-way `name: source` binding.** Use
   `<=>`, or a `manual: true` that only fires the callback (`ToggleSwitch`, `Dropdown`).
 
+- **A component passes a child's writable property on as `x <=> child.y` on its root, never as
+  `y <=> root.x` at the child.** The compiler learns that a property is written from the left side of
+  a `<=>` alone (`propagate_is_set_on_aliases`, `passes/binding_analysis.rs`), so the second leaves
+  the host property bound to `x` a constant, and the child's first write panics: "Const property
+  marked as dirty". It builds and draws. Tell: the host's property in `CONSTANT_PROPERTIES`
+  (`GroupFocus.last`).
+
 - **`changed` takes no path on a global**: mirror it,
   `property <int> watched-nav-idx: Nav.selected-index; changed watched-nav-idx => {}`.
 
@@ -292,6 +299,17 @@ there, never in the `.slint`.
   `model/repeater.rs`), and Slint eases its scroll to what gains the focus, so a held arrow stepping
   by Tab outruns the rows and leaves the list. Scroll it from the row's `focus-gained`, at once and
   with a row to spare (`facet-chip.slint`).
+
+- **The compiler virtualizes a `for` by the name of the type round it**: `ListView`, of whatever
+  import, and in it that `for` alone (`check_list_view_children`, `object_tree.rs`). A component of
+  ours by that name can hold more, whose `y` is then against the viewport and not the content
+  (`create_content_element`, `passes/flickable.rs`; `list-view.slint`). Tell:
+  `ensure_updated_listview`.
+
+- **Writing `content-y` leaves a scroll Slint is easing running**, which then adds what it had left
+  (`intercept_set`, `properties/properties_animations.rs`). `ensure-row-visible` and `ensure-visible`
+  with `ScrollBehavior.instant` end it. The first moves its own list alone, by a row that needn't be
+  built, the second every scroller round an element.
 
 - **A `changed` handler can run before the `if` its own change mounts is built**: the event loop
   runs handlers ahead of the frame, where a key or a click builds first. Focusing into a branch from
@@ -523,6 +541,10 @@ there, never in the `.slint`.
   while it syncs its cursor with the focus. `control-focus.slint` says what happens to one
   nothing takes. On a control already focused it still runs `focus-lost` then `focus-gained`, so
   state a `focus-gained` resets is gone before the action behind it lands (`spoken-slider.slint`).
+
+- **`accessible-delegate-focus` reaches no further than the next element with a role**
+  (`accessible_descendents`, `i-slint-core/accessibility.rs`), so it goes on the list itself, the
+  keyboard's holder inside it. On anything round a `ListView`, itself a `list`, it finds no row.
 
 - **A screen reader's press reaches no `close-policy`**, which answers only the mouse and Escape
   (`WindowInner`, `i-slint-core/window.rs`), so a popup entry leaning on it acts and leaves its menu

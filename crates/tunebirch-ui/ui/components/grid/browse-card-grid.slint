@@ -1,9 +1,9 @@
-import { ListView } from "std-widgets.slint";
-import { BrowseCardGridRow, TrackListRow } from "../../models.slint";
+import { BrowseCardGridRow, BrowseCardRow, TrackListRow } from "../../models.slint";
 import { EntityCard } from "entity-card.slint";
 import { CardContextMenu } from "card-context-menu.slint";
 import { CardFavoriteButton } from "card-favorite-button.slint";
 import { GridPlaces } from "../grid-geometry.slint";
+import { ListView } from "../list-view.slint";
 
 // Browse's card view over subfolders and files, in the list's order. `EntityCardGrid`'s skeleton,
 // to be kept in step with it; the card differs, carrying a folder path, a fallback glyph and
@@ -52,15 +52,39 @@ export component BrowseCardGrid inherits Rectangle {
     callback set-v-offset(length);
     set-v-offset(o) => { list.content-y = -o; }
 
-    list := ListView {
-        vertical-scrollbar-policy: always-off;
-        horizontal-scrollbar-policy: always-off;
-        // The style's default too, pinned: a drag-pan takes any press that drifts.
-        mouse-drag-pan-enabled: false;
+    pure function card-at(place: int) -> BrowseCardRow {
+        return root.rows[GridPlaces.row-of(place, root.columns)]
+            .cards[GridPlaces.column-of(place, root.columns)];
+    }
 
+    function open-card(card: BrowseCardRow) {
+        if (card.is_folder) {
+            root.folder-clicked(card.path);
+        } else if (card.enabled) {
+            root.track-clicked(card.id, card.row_index);
+        }
+    }
+
+    list := ListView {
         accessible-label: @tr("Browse");
-        accessible-item-count: GridPlaces.card-count(root.rows.length, root.columns,
+
+        item-count: GridPlaces.card-count(root.rows.length, root.columns,
             root.rows[root.rows.length - 1].cards.length);
+        columns: root.columns;
+        pickable: true;
+        has-picks: root.selected-ids.length > 0;
+        entered(place) => {
+            let card = root.card-at(place);
+            root.open-card(card);
+            // The grid stays up for what the folder holds.
+            if (card.is_folder) { self.take-keyboard(0); }
+        }
+        picked(place, shift, ctrl) => {
+            let card = root.card-at(place);
+            root.select-card(card.row_index, card.id, shift, ctrl);
+        }
+        pick-all => { root.select-all(); }
+        clear-picks => { root.clear-selection(); }
 
         for grid-row[row-idx] in root.rows: Rectangle {
             min-height: root.row-height;
@@ -94,13 +118,10 @@ export component BrowseCardGrid inherits Rectangle {
                         row-index: row-idx;
                         column-index: col-idx;
                         columns: root.columns;
-                        clicked => {
-                            if (card.is_folder) {
-                                root.folder-clicked(card.path);
-                            } else {
-                                root.track-clicked(card.id, card.row_index);
-                            }
-                        }
+                        focused: list.holds(self.place);
+                        menu-asked: list.menu-at == self.place;
+                        focus-asked => { list.take-keyboard(self.place); }
+                        clicked => { root.open-card(card); }
 
                         // A folder and a disk-only file both hold `id == 0`, out of an id-keyed set.
                         selectable: card.enabled && !card.is_folder;

@@ -103,7 +103,7 @@ pub(super) fn core_group(group: SlintGroup) -> ShortcutGroup {
         SlintGroup::Playback => ShortcutGroup::Playback,
         SlintGroup::Seeking => ShortcutGroup::Seeking,
         SlintGroup::Volume => ShortcutGroup::Volume,
-        SlintGroup::Queue => ShortcutGroup::Queue,
+        SlintGroup::Lists => ShortcutGroup::Lists,
         SlintGroup::Navigation => ShortcutGroup::Navigation,
     }
 }
@@ -139,10 +139,11 @@ pub(super) fn slint_action(action: ShortcutAction) -> SlintAction {
         ShortcutAction::Favorite => SlintAction::Favorite,
         ShortcutAction::Shuffle => SlintAction::Shuffle,
         ShortcutAction::Repeat => SlintAction::Repeat,
-        ShortcutAction::Queue => SlintAction::Queue,
-        ShortcutAction::QueueSelectAll => SlintAction::QueueSelectAll,
-        ShortcutAction::QueueRemove => SlintAction::QueueRemove,
+        ShortcutAction::Pick => SlintAction::Pick,
+        ShortcutAction::SelectAll => SlintAction::SelectAll,
+        ShortcutAction::Remove => SlintAction::Remove,
         ShortcutAction::Undo => SlintAction::Undo,
+        ShortcutAction::Queue => SlintAction::Queue,
         ShortcutAction::NowPlaying => SlintAction::NowPlaying,
         ShortcutAction::Back => SlintAction::Back,
         ShortcutAction::Forward => SlintAction::Forward,

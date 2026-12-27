@@ -1,8 +1,10 @@
 import { Theme } from "../../theme.slint";
 import { Search } from "../../globals/search.slint";
 import { MaterialIcon } from "../../components/material-icon.slint";
-import { ControlFocus, FocusStop } from "../../components/control-focus.slint";
+import { ControlFocus } from "../../components/control-focus.slint";
 import { FocusRing } from "../../components/focus-ring.slint";
+import { GroupFocus } from "../../components/group-focus.slint";
+import { GroupPlace } from "../../globals/keyboard-focus.slint";
 
 // One history chip: the body re-runs the term, the X forgets it. Unexported, as `ChipGroup`'s
 // own `Chip` is — nothing else wants a removable pill.
@@ -11,6 +13,14 @@ component RecentChip inherits Rectangle {
 
     callback picked();
     callback removed();
+
+    // The strip is one Tab stop, a chip and its X each a place along it.
+    in property <int> index;
+    in property <int> chip-count;
+    // The strip's, for each of the two.
+    in-out property <GroupPlace> term-last <=> term-focus.last;
+    in-out property <GroupPlace> close-last <=> close-focus.last;
+    property <int> places: 2 * root.chip-count;
 
     // The 20 px close cell, the 4 px either side of it and the 10 px lead inset.
     property <length> chrome-w: 38px;
@@ -60,7 +70,12 @@ component RecentChip inherits Rectangle {
         accessible-label: root.term;
         accessible-action-default => { root.picked(); }
 
-        FocusStop { tab-stop: false; }
+        term-focus := GroupFocus {
+            place: 2 * root.index;
+            count: root.places;
+            columns: root.places;
+            pressed => { root.picked(); }
+        }
     }
 
     close-cell := Rectangle {
@@ -76,7 +91,16 @@ component RecentChip inherits Rectangle {
         accessible-role: button;
         accessible-label: @tr("Remove");
         accessible-action-default => { root.removed(); }
-        FocusStop { tab-stop: false; }
+        close-focus := GroupFocus {
+            place: 2 * root.index + 1;
+            count: root.places;
+            columns: root.places;
+            // The X goes with its chip, so the keyboard first moves to the next X, or back from the last.
+            pressed => {
+                self.move-to(self.place + 2 < self.count ? self.place + 2 : max(0, self.place - 2));
+                root.removed();
+            }
+        }
         MaterialIcon {
             name: "close";
             icon-size: 14px;
@@ -87,6 +111,15 @@ component RecentChip inherits Rectangle {
             // Declared after the chip's own, so this sits on top and wins dispatch here.
             clicked => { root.removed(); }
         }
+        FocusRing {
+            shown: close-focus.ring-shown;
+            radius: close-cell.border-radius;
+        }
+    }
+
+    FocusRing {
+        shown: term-focus.ring-shown;
+        radius: root.border-radius;
     }
 }
 
@@ -94,6 +127,8 @@ component RecentChip inherits Rectangle {
 // Everything it reads and writes is on `Search`; the mount site gates it on there being
 // history, so it never renders an empty case of its own.
 export component RecentSearches inherits VerticalLayout {
+    property <GroupPlace> chip-last;
+
     vertical-stretch: 0;
     spacing: Theme.pad-sm;
     // Hands out no surplus height: the flex below reports no maximum and stretches its lines by
@@ -146,7 +181,11 @@ export component RecentSearches inherits VerticalLayout {
     FlexboxLayout {
         spacing: Theme.pad-sm;
 
-        for t in Search.recent-rows: RecentChip {
+        for t[i] in Search.recent-rows: RecentChip {
+            index: i;
+            chip-count: Search.recent-rows.length;
+            term-last <=> root.chip-last;
+            close-last <=> root.chip-last;
             term: t;
             picked => { Search.recent-pick(self.term); }
             removed => { Search.recent-remove(self.term); }

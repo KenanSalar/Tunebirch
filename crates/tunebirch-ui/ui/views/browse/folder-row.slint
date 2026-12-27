@@ -1,11 +1,16 @@
 import { Theme } from "../../theme.slint";
 import { MaterialIcon } from "../../components/material-icon.slint";
 import { FocusStop } from "../../components/control-focus.slint";
+import { FocusRing } from "../../components/focus-ring.slint";
+import { KeyboardFocus } from "../../globals/keyboard-focus.slint";
 
 // The label's `min-width` is its natural width, so a folder name never truncates.
 export component BrowseFolderRowItem inherits Rectangle {
     in property <string> name;
     in property <int> row-index;
+    // As `TrackListRowItem` takes them.
+    in property <bool> focused;
+    callback focus-asked();
     callback clicked();
 
     // The gap is baked in, a `ListView` having no `spacing`; the host's height cap counts on it.
@@ -16,7 +21,10 @@ export component BrowseFolderRowItem inherits Rectangle {
     accessible-item-index: root.row-index;
     accessible-action-default => { root.clicked(); }
 
-    FocusStop { tab-stop: false; }
+    FocusStop {
+        tab-stop: false;
+        focus-gained(reason) => { root.focus-asked(); }
+    }
 
     inner := Rectangle {
         y: 0;
@@ -61,6 +69,11 @@ export component BrowseFolderRowItem inherits Rectangle {
         touch := TouchArea {
             mouse-cursor: pointer;
             clicked => { root.clicked(); }
+        }
+
+        FocusRing {
+            shown: root.focused && KeyboardFocus.ring-shown;
+            radius: inner.border-radius;
         }
     }
 }

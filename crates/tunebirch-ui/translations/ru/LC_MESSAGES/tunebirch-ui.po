@@ -785,6 +785,7 @@ msgstr "Выбрано: {}"
 #: ui/components/grid/station-context-menu.slint
 #: ui/components/text-edit-menu.slint
 #: ui/components/track-list/track-context-menu.slint
+#: ui/globals/shortcut-text.slint
 msgid "Select all"
 msgstr "Выбрать все"
 
@@ -2528,7 +2529,7 @@ msgid "Remove {} from Queue"
 msgstr "Удалить из очереди ({})"
 
 #: ui/components/track-list/track-context-menu.slint
-#: ui/globals/shortcut-text.slint ui/views/queue-panel/queue-row.slint
+#: ui/views/queue-panel/queue-row.slint
 msgid "Remove from Queue"
 msgstr "Удалить из очереди"
 
@@ -2911,6 +2912,11 @@ msgstr "Воспроизведение"
 msgid "Seeking"
 msgstr "Перемотка"
 
+#. Translators: heads the shortcuts for the lists and grids, and for the queue
+#: ui/globals/shortcut-text.slint
+msgid "Lists"
+msgstr "Списки"
+
 #. Translators: the area with the sidebar, for screen readers
 #: ui/globals/shortcut-text.slint ui/layout/sidebar.slint
 msgid "Navigation"
@@ -2923,10 +2929,6 @@ msgstr "Воспроизведение или пауза"
 #: ui/globals/shortcut-text.slint
 msgid "Mute"
 msgstr "Выключить звук"
-
-#: ui/globals/shortcut-text.slint
-msgid "Select all in the queue"
-msgstr "Выбрать все в очереди"
 
 #: ui/globals/shortcut-text.slint ui/globals/undo-text.slint
 #: ui/views/settings/undo-section.slint
@@ -2963,6 +2965,16 @@ msgstr "Громче на {}%"
 #: ui/globals/shortcut-text.slint
 msgid "Volume down {}%"
 msgstr "Тише на {}%"
+
+#. Translators: ticks or unticks the row or card the keyboard is on
+#: ui/globals/shortcut-text.slint
+msgid "Select or deselect"
+msgstr "Выделить или снять выделение"
+
+#. Translators: takes the selected tracks out of the queue or a playlist
+#: ui/globals/shortcut-text.slint
+msgid "Remove from the list"
+msgstr "Удалить из списка"
 
 #. Translators: the space bar
 #: ui/globals/shortcut-text.slint

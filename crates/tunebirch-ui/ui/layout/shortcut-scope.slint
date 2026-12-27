@@ -75,6 +75,10 @@ export component ShortcutScope inherits FocusScope {
         if (ev.text == KeyboardFocus.check-key) {
             return accept;
         }
+        // Asked by an action already running, so there is nothing to work out about it.
+        if (KeyboardFocus.is-for-list(ev.text)) {
+            return reject;
+        }
         // Here because a global reading it compiles to a constant `false`.
         ShortcutActions.field-focused = TextInputInterface.text-input-focused;
         // A field has the keyboard, so a flag still on is stale (`KeyboardFocus.on-control`).
@@ -93,6 +97,10 @@ export component ShortcutScope inherits FocusScope {
     }
 
     key-pressed(ev) => {
+        // No list had the keyboard.
+        if (KeyboardFocus.is-for-list(ev.text)) {
+            return reject;
+        }
         // Priority: the dialog, the welcome card, the queue's picks, the floating queue, Now
         // Playing, then a live selection.
         if (ev.text == Key.Escape) {

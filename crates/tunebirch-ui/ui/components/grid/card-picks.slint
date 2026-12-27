@@ -1,0 +1,20 @@
+import { CardSelection } from "../../globals/card-selection.slint";
+
+// A grid's picks as its keyboard makes them, where a card makes its own through `CardCell`.
+export component CardPicks {
+    // The one its cells are given.
+    in property <string> scope;
+    out property <bool> live: CardSelection.any-in(root.scope);
+
+    public function pick(card-id: int, shift: bool, ctrl: bool) {
+        CardSelection.pick(root.scope, card-id, shift, ctrl);
+    }
+
+    public function pick-all() {
+        CardSelection.select-all(root.scope);
+    }
+
+    public function clear() {
+        CardSelection.clear();
+    }
+}

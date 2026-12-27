@@ -32,6 +32,20 @@ export component GroupFocus inherits ControlFocus {
         }
     }
 
+    // From this member, which has the keyboard, to another.
+    public function move-to(target: int) {
+        if (target == root.place) {
+            return;
+        }
+        // First, only the current member taking the Tab.
+        root.last = { at: target, selected: root.selected, holds: false };
+        if (target > root.place) {
+            KeyboardFocus.step-forward();
+        } else {
+            KeyboardFocus.step-back();
+        }
+    }
+
     other-key(event) => {
         if (!KeyboardFocus.is-plain(event)) {
             return reject;
@@ -40,15 +54,7 @@ export component GroupFocus inherits ControlFocus {
         if (target < 0) {
             return reject;
         }
-        if (target != root.place) {
-            // First, only the current member taking the Tab.
-            root.last = { at: target, selected: root.selected, holds: false };
-            if (target > root.place) {
-                KeyboardFocus.step-forward();
-            } else {
-                KeyboardFocus.step-back();
-            }
-        }
+        root.move-to(target);
         return accept;
     }
 }

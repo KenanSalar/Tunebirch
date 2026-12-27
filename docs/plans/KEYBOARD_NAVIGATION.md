@@ -1,14 +1,15 @@
 # Plan: keyboard navigation and changeable shortcuts (#37)
 
-Status: Phases 1 to 5 are built and checked in the running app on Linux. Each phase waits for its own
-go and is ticked here in its own change. The files and lines below hold at `bed086c8`, before Phase 1.
+Status: Phases 1 to 6 are built and checked in the running app on Linux, Phase 6's memory included. Each
+phase waits for its own go and is ticked here in its own change. The files and lines below hold at
+`bed086c8`, before Phase 1.
 
 - [x] Phase 1: one table behind every shortcut
 - [x] Phase 2: the Keyboard page
 - [x] Phase 3: showing the keys
 - [x] Phase 4: Tab, the ring, and every single control
 - [x] Phase 5: menus and dialogs
-- [ ] Phase 6: lists and grids
+- [x] Phase 6: lists and grids
 - [ ] Phase 7: Tests
 
 All of it ships in one PR, which you open once every phase has landed on `feat/keyboard-navigation`.
@@ -138,6 +139,9 @@ want another.
 | `UI/views/settings/keyboard-section.slint`, `components/settings/{shortcut-row,key-recorder}.slint` (new) | the Keyboard page |
 | `UI/components/dialog/shortcuts-body.slint` (new) | the `?` list |
 | `UI/components/control-focus.slint` (renames `screen-reader-focus.slint`) | `FocusStop`, where the keyboard can sit, with `tab-stop`, off where the control takes only a screen reader's request; `ControlFocus`, that plus Enter and Space |
+| `UI/components/list-focus.slint` (new) | the keyboard for a whole list: which item is current, what each key does, where Tab comes in, a Shift run |
+| `UI/components/list-view.slint` (new) | the `ListView` every virtualized list is made of: a `ListFocus` inside it, the row a screen reader is led to, scrolling to it |
+| `UI/components/grid/card-picks.slint` (new) | a grid's picks as its keyboard makes them |
 | `UI/components/focus-ring.slint` (new) | drawing the ring, inside its host's edge since scrollers clip, in the accent or the host's own ink |
 | `UI/components/group-focus.slint` (new) | one member of a set that is a single Tab stop: which member that is, and moving to another |
 | `UI/components/menu-focus.slint` (new) | one entry of a menu with a flyout: whether it is in the menu or the flyout, and stepping into the flyout |
@@ -181,8 +185,8 @@ Ideas only: the four apps here are GPL or AGPL.
 - **nori** `crates/desktop/src/keys.rs:118-126`: without modifiers, Shift is part of the character.
   `src/app.rs:2211` takes back a keyboard nothing holds. Not taken: it asks Slint's internals, where a
   private key asks through public API.
-- **Slint's `StandardListView`** (`widgets/common/listview.slint`): one focus holder on the list, an
-  index, and `accessible-delegate-focus` so a screen reader follows it. The model for `ListFocus`
+- **Slint's `StandardListView`** (`widgets/common/listview.slint`): one focus holder inside the list,
+  an index, and `accessible-delegate-focus` so a screen reader follows it. The model for `ListFocus`
   (Phase 6).
 
 ## Phase 1: one table behind every shortcut
@@ -361,27 +365,34 @@ Space, Orca on a menu and a dialog.
 
 ## Phase 6: lists and grids
 
-1. A `ListFocus`, one holder on the list with `KeyboardFocus.landing` for its arrows, on `TrackList`, the
-   queue, Up Next, folders, pick lists, duplicates, kept-out files, the seven grids, card strips, lyrics
-   lines, the timing editor's rows, mosaic covers, recent searches and a station's history. A
-   `GroupFocus` won't do, a `ListView` destroying the row that would hold the keyboard. The current item
-   is an index on the list, so a sort or a fetch can't lose it. A row a screen reader focuses hands the
-   keyboard to its list, at its own place, and the reader follows it through `accessible-item-index`,
-   which the duplicates' rows gain: without one Slint counts among the rows on screen
-   (`accessibility.rs:126-154`) and names the wrong row.
-2. Keeping it on screen: `ListView.ensure-row-visible`. Browse, Artist Detail and Search nest their list
-   in a second scroller, which has to move too, and in Search is the only one that can. `ListFocus`
-   puts its own box on the current item, or tabbing into a long list scrolls the page to the list's
-   edge. This is the phase's riskiest part.
-3. ↑ and ↓, Home, End, Page Up and Page Down move, and ← and → in a grid. Shift with them picks a run,
-   Pick toggles one and joins the table as its 39th action, Ctrl+A takes all, through the callbacks a
-   click uses. Enter does nothing on a row still loading.
-4. Menu or Shift+F10 opens the current row's own menu at the row, as `CardCell.open-menu` allows.
-5. A list with the keyboard counts as clicked for the queue's Ctrl+A and Delete.
-6. Memory and scrolling: peak RSS before and after on the large library, as rows gain a property.
-7. Docs: the README table gains Pick and its screen reader line drops "Not everything can be reached
-   with `Tab` yet"; `ui-patterns.md` on a list holding the keyboard for its rows, and
-   its line that a list mixing headers with rows gives no places, which the duplicates' then do.
+1. What this rests on, read in Slint 1.19.1's source:
+   - `accessible-delegate-focus` looks for the row no further than the next element with a role
+     (`accessibility.rs:80-154`), so the holder has to sit inside the `ListView`, which the compiler
+     keeps to its one `for` (`object_tree.rs:1844`). It goes by the type's name and takes one of ours.
+   - `ensure-row-visible` finds a row that isn't built, and `ensure-visible` moves every scroller round
+     an element. Both, with `instant`, also end a scroll Slint is easing, which writing `content-y`
+     doesn't.
+2. `ListFocus`, one holder for the whole list, with the current item an index, so a sort or a fetch
+   can't lose it. It sits in a `ListView` of our own, which every virtualized list is now made of, and in
+   card strips, lyrics and a station's history. The picker dialogs' rows, mosaic covers and recent
+   searches take `GroupFocus`, nothing destroying their members.
+3. A row a screen reader focuses hands the keyboard to its list, at its own place, and the reader follows
+   it through `accessible-item-index`, which the duplicates' headers and copies gain.
+4. It scrolls to the current item before Slint would, its own scroller first and then the ones round it,
+   so Browse, Artist Detail and Search need nothing of their own. Search's floating bar is `head-room`.
+5. ↑ and ↓, Home, End, Page Up and Page Down move, and ← and → in a grid. Shift with them picks a run
+   from the item it starts on, in place of earlier picks. Tab comes in at the item it left, or the first
+   on screen. Enter does nothing on a row still loading, and opens the menu where a click does nothing.
+6. Pick is the 39th action. It, Select all and Remove go to the list with the keyboard by a private key,
+   ahead of the queue. Remove acts in a playlist, the queue and Up Next. The three are a group of their
+   own on the Keyboard page, in place of the queue's.
+7. Menu or Shift+F10 opens the current row's own menu at the row.
+8. The timing editor's rows have no menu, so the picked one's controls are Tab stops, and a field gives
+   the keyboard back as its typing ends.
+9. Memory: measured against the commit before and against main on the large library, scrolling Songs,
+   Albums, Artists and the queue. Private memory is level with both, the property each row gains included.
+10. Docs: README, `ui-patterns.md` and `slint-pitfalls.md`. Tests that named what moved: `scrollbars.rs`,
+    `playlists_tests.rs`, `queue_panel_tests.rs`, `card_selection.rs`, `screen_reader.rs`.
 
 Check by hand: a few thousand rows walked with ↓ held, Home, End, Page Up and Down, Shift runs up and
 down across the screen's edge, sort while on a row, Enter, the menu, Space pausing, Esc clearing picks,

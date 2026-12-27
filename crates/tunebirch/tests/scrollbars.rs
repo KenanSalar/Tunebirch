@@ -2,7 +2,7 @@
 //! Slint's stock scrollbar.
 //!
 //! Also for what a scroller does with a *drag*, which lands here rather than beside itself
-//! because it is answered on the same two elements by the same block walk.
+//! because it is answered on the same elements by the same block walk.
 //!
 //! The rule is both policies `always-off` on every scroller, with a sibling
 //! `OverlayScrollbar` pinned by absolute coordinates, because std-widgets' bar paints
@@ -19,12 +19,16 @@ use tunebirch_testkit::{
     stripped_sources,
 };
 
-/// The elements both block walks recognise. `Flickable` is deliberately absent, and
-/// the reason differs per walk: it owns no scrollbar pair to turn off, and its own
-/// `mouse-drag-pan-enabled` defaults on where every style's `ScrollView` pins it off. The
+/// The element both block walks recognise, [`LIST_VIEW`]'s own among them. `Flickable` is
+/// deliberately absent, and the reason differs per walk: it owns no scrollbar pair to turn off, and
+/// its own `mouse-drag-pan-enabled` defaults on where every style's `ScrollView` pins it off. The
 /// tree declares none — held by [`the_tree_declares_no_bare_flickable`], since one that
 /// appears is outside every walk in this file.
-const SCROLLERS: [&str; 2] = ["ScrollView", "ListView"];
+const SCROLLER: &str = "ScrollView";
+
+/// The `ListView` every list is made of, which turns off for them all what a `ScrollView` turns off
+/// at its mount.
+const LIST_VIEW: &str = "components/list-view.slint";
 const AXES: [&str; 2] = ["horizontal", "vertical"];
 const OPT_OUT: &str = "always-off";
 
@@ -38,17 +42,6 @@ const CARD_TRACK: &str = "track-color: Theme.scrollbar-track-on-card;";
 /// The card surfaces, every one of them click-to-open. Scoped to the directory rather than
 /// listed, so a new one is held on the day it lands.
 const GRID_DIR: &str = "components/grid/";
-
-/// The click-to-act lists outside [`GRID_DIR`], which no directory scope reaches.
-///
-/// `track-list.slint` is deliberately absent, its binding being pinned by an exact count in
-/// `ui::playlists::tests` instead, a drag there being Playlist Detail's reorder itself.
-const CARD_SHAPED_LISTS: [&str; 4] = [
-    "views/radio/station-grid.slint",
-    "views/browse-view.slint",
-    "views/radio/facet-chip.slint",
-    "components/now-playing/up-next-list.slint",
-];
 
 const DRAG_PAN: &str = "mouse-drag-pan-enabled";
 const DRAG_PAN_OPT_OUT: &str = "false";
@@ -80,14 +73,6 @@ fn mounts(src: &str, component: &str) -> bool {
     !blocks_named(src, component).is_empty()
 }
 
-/// Every scroller declared in `src`, as `(element, body)` — [`blocks_named`] over [`SCROLLERS`].
-fn scroller_blocks(src: &str) -> Vec<(&'static str, &str)> {
-    SCROLLERS
-        .iter()
-        .flat_map(|name| blocks_named(src, name).into_iter().map(move |body| (*name, body)))
-        .collect()
-}
-
 /// Whether `body` turns the stock bar off on `axis`. Its own binding only: the composite views nest
 /// a `TrackList`'s scrollers inside their own, so one binding nothing would pass on its child's.
 fn opts_out_of_stock_bar(body: &str, axis: &str) -> bool {
@@ -107,85 +92,95 @@ fn every_scroller_opts_out_of_the_stock_scrollbar() {
     let mut offenders = Vec::new();
 
     for (path, src) in &sources {
-        for (element, body) in scroller_blocks(src) {
+        for body in blocks_named(src, SCROLLER) {
             blocks += 1;
             for axis in AXES {
                 if !opts_out_of_stock_bar(body, axis) {
                     offenders.push(format!(
-                        "{path}: {element} does not set {axis}-scrollbar-policy: {OPT_OUT}"
+                        "{path}: {SCROLLER} does not set {axis}-scrollbar-policy: {OPT_OUT}"
                     ));
                 }
             }
         }
     }
 
-    assert!(blocks >= 20, "only {blocks} scrollers found — the walk is broken");
+    assert!(blocks >= 10, "only {blocks} scrollers found, so the walk is broken");
     assert!(
         offenders.is_empty(),
-        "every ScrollView/ListView must turn both stock scrollbars off and mount an \
-         OverlayScrollbar instead, std-widgets' bar painting inside padded containers:\n{}",
+        "every ScrollView must turn both stock scrollbars off and mount an OverlayScrollbar \
+         instead, std-widgets' bar painting inside padded containers:\n{}",
         offenders.join("\n")
     );
 }
 
-/// A card click and a drag-pan are one gesture, and which of them a grid gets is the
-/// *style's* answer unless the grid states one: every style's `ScrollView` publishes
-/// `mouse-drag-pan-enabled` off today, so a scroller binding nothing rides a default no file
-/// here owns. Where the pan is on, 8 px of travel inside 500 ms hands the flickable the grab and
-/// every item under it is sent a cancel, so a press that drifts that far never lands as a
-/// click — "sometimes it doesn't open", on a grid long enough to flick and nowhere else.
-/// `views/radio/station-grid.slint` carries the argument.
+/// A click on a card or a row and a drag-pan are one gesture, and which of them a scroller gets is
+/// the *style's* answer unless it states one: every style's `ScrollView` publishes
+/// `mouse-drag-pan-enabled` off today, so a scroller binding nothing rides a default no file here
+/// owns. Where the pan is on, 8 px of travel inside 500 ms hands the flickable the grab and every
+/// item under it is sent a cancel, so a press that drifts that far never lands as a click, on a list
+/// long enough to flick and nowhere else.
 #[test]
-fn every_grid_scroller_opts_out_of_drag_to_pan() {
+fn every_list_and_card_strip_opts_out_of_drag_to_pan() {
     let sources = sources();
-    let mut blocks = 0usize;
+    let mut found = Vec::new();
     let mut offenders = Vec::new();
 
-    for (path, src) in sources.iter().filter(|(path, _)| path.contains(GRID_DIR)) {
-        for (element, body) in scroller_blocks(src) {
-            blocks += 1;
+    for (path, src) in &sources {
+        if !path.contains(GRID_DIR) && path != LIST_VIEW {
+            continue;
+        }
+        for body in blocks_named(src, SCROLLER) {
+            found.push(path.as_str());
             if !opts_out_of_drag_pan(body) {
-                offenders.push(format!("{path}: {element} does not set {DRAG_PAN} false"));
+                offenders.push(format!("{path}: {SCROLLER} does not set {DRAG_PAN} false"));
             }
         }
     }
 
-    assert!(blocks >= 7, "only {blocks} grid scrollers found — the walk is broken");
+    assert!(found.contains(&LIST_VIEW), "the walk never reached `{LIST_VIEW}`: {found:?}");
     assert!(
         offenders.is_empty(),
-        "a card grid's delegates are click-to-open, so drag-to-pan costs a click it \
-         intercepts and buys a gesture nothing here wants:\n{}",
+        "a click acts on a card or a row, so drag-to-pan costs a click it intercepts and buys a \
+         gesture nothing here wants:\n{}",
         offenders.join("\n")
     );
 }
 
-/// [`every_grid_scroller_opts_out_of_drag_to_pan`] for the click-to-act lists a directory
-/// scope can't reach. Per file rather than per block, which is the granularity
-/// [`CARD_SHAPED_LISTS`] is written at: Browse mounts the page scroller its folder list sits
-/// inside, and that one wraps a `TrackList` that keeps the default.
+/// What [`LIST_VIEW`] turns off holds only for a list that is one of its own and binds none of it
+/// back. std's `ListView` has the same name, so the import is all that tells the two apart.
 #[test]
-fn every_card_shaped_list_opts_out_of_drag_to_pan() {
+fn every_list_is_our_own_and_leaves_its_scroller_alone() {
     let sources = sources();
+    let mut lists = 0usize;
     let mut offenders = Vec::new();
 
-    for name in CARD_SHAPED_LISTS {
-        let Some((path, src)) = sources.iter().find(|(path, _)| path.as_str() == name) else {
-            offenders.push(format!("{name}: named here but not in the tree"));
-            continue;
-        };
-        if !scroller_blocks(src).into_iter().any(|(_, body)| opts_out_of_drag_pan(body)) {
-            offenders.push(format!("{path}: no scroller sets {DRAG_PAN} false"));
+    for (path, src) in &sources {
+        let imports_stds = src.lines().any(|line| {
+            line.starts_with("import") && line.contains("ListView") && line.contains("std-widgets")
+        });
+        if imports_stds {
+            offenders.push(format!("{path}: imports std's ListView"));
+        }
+        for body in blocks_named(src, "ListView") {
+            lists += 1;
+            let policies = AXES.map(|axis| format!("{axis}-scrollbar-policy"));
+            for name in policies.iter().map(String::as_str).chain([DRAG_PAN]) {
+                if own_binding(body, name).is_some() {
+                    offenders.push(format!("{path}: a ListView binds {name}"));
+                }
+            }
         }
     }
 
+    assert!(lists >= 15, "only {lists} lists found, so the walk is broken");
     assert!(
         offenders.is_empty(),
-        "these lists act on a click the way a card does, so they answer the same way:\n{}",
+        "every list is `{LIST_VIEW}`'s, which answers for its bars and its drag-pan:\n{}",
         offenders.join("\n")
     );
 }
 
-/// Both block walks key on [`SCROLLERS`], so what makes them complete is that nothing
+/// Both block walks key on [`SCROLLER`], so what makes them complete is that nothing
 /// declares a bare `Flickable`, which carries the `true` drag-pan default the opt-outs exist
 /// to pin against and is invisible to every needle here.
 #[test]
@@ -268,7 +263,7 @@ fn no_scrollbar_policy_asks_for_the_stock_bar() {
         }
     }
 
-    assert!(policies >= 40, "only {policies} policies found — the walk is broken");
+    assert!(policies >= 25, "only {policies} policies found — the walk is broken");
     assert!(
         offenders.is_empty(),
         "the only scrollbar in the tree is OverlayScrollbar, so every policy reads \

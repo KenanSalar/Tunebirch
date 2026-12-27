@@ -2,7 +2,9 @@ import { Theme } from "../../../theme.slint";
 import { Player } from "../../../globals/player.slint";
 import { LyricsTiming } from "../../../globals/lyrics-timing.slint";
 import { TimingRow } from "../../../models.slint";
+import { KeyboardFocus } from "../../../globals/keyboard-focus.slint";
 import { FocusStop } from "../../control-focus.slint";
+import { FocusRing } from "../../focus-ring.slint";
 import { MaterialIcon } from "../../material-icon.slint";
 import { TooltipSide } from "../../tooltip.slint";
 import { AccentGlyphButton } from "../accent-glyph-button.slint";
@@ -17,6 +19,9 @@ export component TimingRowView inherits Rectangle {
     in property <TimingRow> data;
     in property <bool> selected;
     in property <bool> sung;
+    // As `TrackListRowItem` takes them.
+    in property <bool> focused;
+    callback focus-asked();
 
     property <bool> movable: root.data.settable && root.data.time != "";
     property <bool> ends-line: root.data.depth > 0 && root.data.text == "";
@@ -40,7 +45,13 @@ export component TimingRowView inherits Rectangle {
         LyricsTiming.select(root.index);
     }
 
-    FocusStop { tab-stop: false; }
+    FocusStop {
+        tab-stop: false;
+        focus-gained(reason) => { root.focus-asked(); }
+    }
+
+    // The row has no menu to hold what its controls do, so on the picked one they are Tab stops.
+    property <bool> controls-stop: root.selected;
 
     // Every control is this tall, the padding centring them in the row.
     property <length> control-h: 28px;
@@ -81,7 +92,7 @@ export component TimingRowView inherits Rectangle {
                 diameter: root.control-h;
                 direction: -1;
                 button-enabled: root.movable;
-                tab-stop: false;
+                tab-stop: root.controls-stop;
                 clicked => {
                     root.step(-1);
                 }
@@ -94,6 +105,7 @@ export component TimingRowView inherits Rectangle {
                 height: root.control-h;
                 text: root.data.time;
                 enabled: root.data.settable;
+                tab-stop: root.controls-stop;
                 editing: LyricsTiming.typing-row == root.index;
                 opened => {
                     LyricsTiming.start-typing(root.index);
@@ -120,7 +132,7 @@ export component TimingRowView inherits Rectangle {
                 diameter: root.control-h;
                 direction: 1;
                 button-enabled: root.movable;
-                tab-stop: false;
+                tab-stop: root.controls-stop;
                 clicked => {
                     root.step(1);
                 }
@@ -135,7 +147,7 @@ export component TimingRowView inherits Rectangle {
                 icon: "play_arrow";
                 tooltip-text: @tr("Play from here");
                 button-enabled: root.data.time != "";
-                tab-stop: false;
+                tab-stop: root.controls-stop;
                 // Off the backdrop's tier, as the steps' is.
                 disabled-fg: Player.np-on-backdrop-muted;
                 clicked => {
@@ -152,6 +164,7 @@ export component TimingRowView inherits Rectangle {
                 height: root.control-h;
                 text: root.data.text;
                 enabled: !LyricsTiming.saving;
+                tab-stop: root.controls-stop;
                 editing: LyricsTiming.text-row == root.index;
                 reset: LyricsTiming.text-reset;
                 label-color: root.sung ? Player.np-on-backdrop : Player.np-on-backdrop-muted;
@@ -208,7 +221,7 @@ export component TimingRowView inherits Rectangle {
             tooltip-text: root.data.expanded ? @tr("Hide words") : @tr("Show words");
             // Beside it: centred above, the pill would hang past the list's edge, which clips it.
             tooltip-side: TooltipSide.right;
-            tab-stop: false;
+            tab-stop: root.controls-stop;
             accessible-label: @tr("Show words");
             accessible-checkable: true;
             accessible-checked: root.data.expanded;
@@ -217,5 +230,11 @@ export component TimingRowView inherits Rectangle {
                 LyricsTiming.toggle-words(root.index);
             }
         }
+    }
+
+    FocusRing {
+        shown: root.focused && KeyboardFocus.ring-shown;
+        radius: root.border-radius;
+        ink: Player.np-on-backdrop;
     }
 }

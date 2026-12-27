@@ -755,6 +755,7 @@ msgstr "{} dipilih"
 #: ui/components/grid/station-context-menu.slint
 #: ui/components/text-edit-menu.slint
 #: ui/components/track-list/track-context-menu.slint
+#: ui/globals/shortcut-text.slint
 msgid "Select all"
 msgstr "Pilih semua"
 
@@ -2482,7 +2483,7 @@ msgid "Remove {} from Queue"
 msgstr "Hapus {} dari Antrean"
 
 #: ui/components/track-list/track-context-menu.slint
-#: ui/globals/shortcut-text.slint ui/views/queue-panel/queue-row.slint
+#: ui/views/queue-panel/queue-row.slint
 msgid "Remove from Queue"
 msgstr "Hapus dari Antrean"
 
@@ -2843,6 +2844,11 @@ msgstr "Pemutaran"
 msgid "Seeking"
 msgstr "Maju dan mundur"
 
+#. Translators: heads the shortcuts for the lists and grids, and for the queue
+#: ui/globals/shortcut-text.slint
+msgid "Lists"
+msgstr "Daftar"
+
 #. Translators: the area with the sidebar, for screen readers
 #: ui/globals/shortcut-text.slint ui/layout/sidebar.slint
 msgid "Navigation"
@@ -2855,10 +2861,6 @@ msgstr "Putar atau jeda"
 #: ui/globals/shortcut-text.slint
 msgid "Mute"
 msgstr "Bisukan"
-
-#: ui/globals/shortcut-text.slint
-msgid "Select all in the queue"
-msgstr "Pilih semua di antrean"
 
 #: ui/globals/shortcut-text.slint ui/globals/undo-text.slint
 #: ui/views/settings/undo-section.slint
@@ -2895,6 +2897,16 @@ msgstr "Naikkan volume {}%"
 #: ui/globals/shortcut-text.slint
 msgid "Volume down {}%"
 msgstr "Turunkan volume {}%"
+
+#. Translators: ticks or unticks the row or card the keyboard is on
+#: ui/globals/shortcut-text.slint
+msgid "Select or deselect"
+msgstr "Pilih atau batalkan pilihan"
+
+#. Translators: takes the selected tracks out of the queue or a playlist
+#: ui/globals/shortcut-text.slint
+msgid "Remove from the list"
+msgstr "Hapus dari daftar"
 
 #. Translators: the space bar
 #: ui/globals/shortcut-text.slint

@@ -129,11 +129,12 @@ export component SearchView inherits Rectangle {
 
                     if Search.top-kind != "": TopResultCard { }
 
-                    SongsSection { }
+                    SongsSection { head-room: root.bar-inset; }
                 }
 
                 if Search.album-rows.length > 0: HorizontalCardStrip {
                     heading: @tr("Albums");
+                    head-room: root.bar-inset;
                     rows: Search.album-rows;
                     card-width: 160px;
                     card-height: 206px;
@@ -149,6 +150,7 @@ export component SearchView inherits Rectangle {
 
                 if Search.artist-rows.length > 0: HorizontalCardStrip {
                     heading: @tr("Artists");
+                    head-room: root.bar-inset;
                     rows: Search.artist-rows;
                     card-width: 160px;
                     card-height: 206px;

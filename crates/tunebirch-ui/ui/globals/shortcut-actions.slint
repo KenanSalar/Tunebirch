@@ -1,4 +1,5 @@
 import { Dialog } from "dialog.slint";
+import { KeyboardFocus } from "keyboard-focus.slint";
 import { Nav, NavEnterFrom } from "nav.slint";
 import { Notifications } from "notifications.slint";
 import { Onboarding } from "onboarding.slint";
@@ -30,7 +31,23 @@ export global ShortcutActions {
         // A confirm-only dialog has no input to consume Space, and the welcome card none at all.
         if (Dialog.open || Onboarding.open) { return false; }
 
-        return root.run-playback(action) || root.run-queue(action) || root.run-window(action);
+        return root.run-playback(action) || root.run-in-list(action) || root.run-queue(action)
+            || root.run-window(action);
+    }
+
+    // Ahead of the queue, which was clicked last but isn't where the ring is.
+    function run-in-list(action: ShortcutAction) -> bool {
+        if (root.field-focused) { return false; }
+        if (action == ShortcutAction.pick) {
+            return KeyboardFocus.ask-list(KeyboardFocus.pick-key);
+        }
+        if (action == ShortcutAction.select-all) {
+            return KeyboardFocus.ask-list(KeyboardFocus.select-all-key);
+        }
+        if (action == ShortcutAction.remove) {
+            return KeyboardFocus.ask-list(KeyboardFocus.remove-key);
+        }
+        return false;
     }
 
     function run-playback(action: ShortcutAction) -> bool {
@@ -96,11 +113,11 @@ export global ShortcutActions {
             Queue.toggle();
             return true;
         }
-        if (action == ShortcutAction.queue-select-all && Queue.keys-live && !root.field-focused) {
+        if (action == ShortcutAction.select-all && Queue.keys-live && !root.field-focused) {
             Queue.select-all();
             return true;
         }
-        if (action == ShortcutAction.queue-remove && Queue.keys-live && Queue.selected-count > 0) {
+        if (action == ShortcutAction.remove && Queue.keys-live && Queue.selected-count > 0) {
             Queue.remove-selected();
             return true;
         }

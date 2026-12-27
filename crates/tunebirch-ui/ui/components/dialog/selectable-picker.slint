@@ -3,8 +3,10 @@ import { Theme } from "../../theme.slint";
 import { ArtworkImage } from "../artwork-image.slint";
 import { MaterialIcon } from "../material-icon.slint";
 import { OverlayScrollbar } from "../overlay-scrollbar.slint";
-import { ControlFocus, FocusStop } from "../control-focus.slint";
+import { GroupPlace } from "../../globals/keyboard-focus.slint";
+import { ControlFocus } from "../control-focus.slint";
 import { FocusRing } from "../focus-ring.slint";
+import { GroupFocus } from "../group-focus.slint";
 
 // The selectable-list dialogs' toolkit, data-agnostic so neither picker's globals reach in.
 // No rounded `clip` holds the rows, its texture softening text on a fractional pixel.
@@ -48,6 +50,11 @@ export component SelectableRow inherits Rectangle {
     in property <bool> disabled;
     callback toggled();
 
+    // `GroupFocus`'s, the rows being one Tab stop.
+    in property <int> place;
+    in property <int> count;
+    in-out property <GroupPlace> group-last <=> focus.last;
+
     // Through each brush, `opacity` holding a texture for as long as the row is disabled.
     private property <float> fade: root.disabled ? 0.5 : 1.0;
 
@@ -69,7 +76,14 @@ export component SelectableRow inherits Rectangle {
         if (!root.disabled) { root.toggled(); }
     }
 
-    FocusStop { tab-stop: false; }
+    // Not disabled with the row, or an arrow onto it would leave the list.
+    focus := GroupFocus {
+        place: root.place;
+        count: root.count;
+        pressed => {
+            if (!root.disabled) { root.toggled(); }
+        }
+    }
 
     HorizontalLayout {
         padding-left: Theme.pad-sm;
@@ -119,6 +133,13 @@ export component SelectableRow inherits Rectangle {
         enabled: !root.disabled;
         mouse-cursor: pointer;
         clicked => { root.toggled(); }
+    }
+
+    FocusRing {
+        // Short of the list's bar, which is drawn over the end of its rows.
+        width: parent.width - Theme.scrollbar-slot;
+        shown: focus.ring-shown;
+        radius: root.border-radius;
     }
 }
 
@@ -210,6 +231,8 @@ export component SelectAllHeader inherits Rectangle {
 export component PickerListCard inherits Rectangle {
     in property <int> row-count;
     in property <length> list-max-height: 312px;
+    // For the rows, which share it.
+    in-out property <GroupPlace> group-last;
 
     // `row-h` equals `SelectableRow.height`, so the card sizes itself from `row-count` alone.
     private property <length> row-h: 60px;

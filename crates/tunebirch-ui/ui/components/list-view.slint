@@ -1,0 +1,98 @@
+import { ScrollView } from "std-widgets.slint";
+import { ListFocus } from "list-focus.slint";
+
+// Slint's `ListView` with the keyboard in it, which every virtualized list is made of. **The name is
+// what virtualizes it**: the compiler looks for a `for` in an element of a type called `ListView`.
+// It also refuses anything beside that `for`, hence a component of our own.
+//
+// A row binds its look to `holds`, opens its menu on a change of `menu-at`, and hands on through
+// `take-keyboard` what a screen reader focuses. The bar is the host's (`OverlayScrollbar`).
+export component ListView inherits ScrollView {
+    // Rows, or cards where a row holds `columns` of them.
+    in property <int> item-count;
+    // Off where the rows are controls that hold the keyboard themselves, as a popup's are.
+    in property <bool> tab-stop: true;
+    in property <int> columns: 1;
+    in property <int> selected: -1;
+    in property <bool> pickable;
+    in property <bool> has-picks;
+    in property <bool> takes-space;
+    // What floats over the top of a scroller round the list.
+    in property <length> head-room: 0px;
+    out property <int> menu-at: focus.menu-at;
+
+    callback entered(int /*index*/);
+    callback picked(int /*index*/, bool /*shift*/, bool /*ctrl*/);
+    callback pick-all();
+    callback clear-picks();
+    callback removed(int /*index*/);
+
+    // Exact where every row is as tall, and an estimate elsewhere.
+    property <int> row-count: Math.ceil(root.item-count / max(1, root.columns));
+    property <length> row-h: root.content-height / max(1, root.row-count);
+    // Of a row, for one flush with an edge to count as on screen whatever the rounding.
+    property <float> row-slack: 0.01;
+
+    // The compiler writes the body.
+    public function ensure-row-visible(row: int, behavior: ScrollBehavior) { }
+
+    public pure function holds(index: int) -> bool {
+        return focus.has-focus && focus.current == index;
+    }
+
+    public function take-keyboard(index: int) {
+        focus.take-keyboard(index);
+    }
+
+    public function open-menu() {
+        focus.open-menu();
+    }
+
+    vertical-scrollbar-policy: always-off;
+    horizontal-scrollbar-policy: always-off;
+    // The style's default too, pinned: a drag-pan takes any press that drifts, a click or a row's
+    // own drag alike.
+    mouse-drag-pan-enabled: false;
+
+    accessible-role: list;
+    accessible-orientation: Orientation.vertical;
+    accessible-item-count: root.item-count;
+    accessible-delegate-focus: focus.current;
+
+    focus := ListFocus {
+        property <int> current-row: Math.floor(self.current / max(1, root.columns));
+        property <length> shown-h: min(root.row-h, root.visible-height);
+
+        // Against the viewport, where Slint places a `ListView`'s rows, and kept inside it, so an
+        // estimate for a row not built yet scrolls nothing.
+        y: clamp(self.current-row * root.row-h + root.content-y, 0px,
+            root.visible-height - self.shown-h) - root.head-room;
+        height: self.shown-h + root.head-room;
+
+        tab-stop: root.tab-stop && self.count > 0;
+        count: root.item-count;
+        columns: max(1, root.columns);
+        page-rows: max(1, Math.floor(root.visible-height / max(1px, root.row-h)) - 1);
+        first-shown: Math.ceil(-root.content-y / max(1px, root.row-h) - root.row-slack)
+            * self.columns;
+        last-shown: Math.floor((root.visible-height - root.content-y) / max(1px, root.row-h)
+            + root.row-slack) * self.columns - 1;
+        selected: root.selected;
+        pickable: root.pickable;
+        has-picks: root.has-picks;
+        takes-space: root.takes-space;
+
+        // Its own scroller, then the ones round it.
+        moved(index) => {
+            root.ensure-row-visible(self.current-row, ScrollBehavior.instant);
+            self.ensure-visible(ScrollBehavior.instant);
+        }
+        entered(index) => { root.entered(index); }
+        picked(index, shift, ctrl) => { root.picked(index, shift, ctrl); }
+        pick-all => { root.pick-all(); }
+        clear-picks => { root.clear-picks(); }
+        removed(index) => { root.removed(index); }
+    }
+
+    @children
+}
