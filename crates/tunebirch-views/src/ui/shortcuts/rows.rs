@@ -1,5 +1,4 @@
-//! Every action with the keys it has now, as the Keyboard page, the shortcut list and the tooltips
-//! read them.
+//! Every action with the keys it has now, in a model per group that an edit updates in place.
 
 use std::rc::Rc;
 

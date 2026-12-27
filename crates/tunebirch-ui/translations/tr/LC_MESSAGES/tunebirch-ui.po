@@ -72,7 +72,7 @@ msgstr "Geri Yükle"
 
 #: ui/components/caption-buttons.slint
 #: ui/components/dialog/notification-card.slint
-#: ui/components/macos-titlebar-cluster.slint ui/globals/shortcut-actions.slint
+#: ui/components/macos-titlebar-cluster.slint ui/globals/dialog.slint
 #: ui/views/queue-panel/queue-panel.slint
 #: ui/views/settings/duplicates-section.slint
 msgid "Close"
@@ -2731,6 +2731,11 @@ msgstr "Düzeltme İçe Aktar"
 msgid "Import Bands"
 msgstr "Bantları İçe Aktar"
 
+#: ui/globals/dialog.slint ui/globals/shortcut-text.slint
+#: ui/views/settings/keyboard-section.slint
+msgid "Keyboard Shortcuts"
+msgstr "Klavye Kısayolları"
+
 #: ui/globals/duplicates.slint
 msgid "{n} copy removed from the library"
 msgid_plural "{n} copies removed from the library"
@@ -2833,11 +2838,6 @@ msgstr "Önceki (geri sarmak için basılı tut)"
 #: ui/globals/player.slint
 msgid "Next (hold to fast-forward)"
 msgstr "Sonraki (ileri sarmak için basılı tut)"
-
-#: ui/globals/shortcut-actions.slint ui/globals/shortcut-text.slint
-#: ui/views/settings/keyboard-section.slint
-msgid "Keyboard Shortcuts"
-msgstr "Klavye Kısayolları"
 
 #. Translators: the Ctrl key, as a keyboard labels it
 #: ui/globals/shortcut-text.slint

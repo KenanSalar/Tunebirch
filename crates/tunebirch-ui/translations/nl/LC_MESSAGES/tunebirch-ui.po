@@ -72,7 +72,7 @@ msgstr "Herstellen"
 
 #: ui/components/caption-buttons.slint
 #: ui/components/dialog/notification-card.slint
-#: ui/components/macos-titlebar-cluster.slint ui/globals/shortcut-actions.slint
+#: ui/components/macos-titlebar-cluster.slint ui/globals/dialog.slint
 #: ui/views/queue-panel/queue-panel.slint
 #: ui/views/settings/duplicates-section.slint
 msgid "Close"
@@ -2721,6 +2721,11 @@ msgstr "Een correctie importeren"
 msgid "Import Bands"
 msgstr "Banden importeren"
 
+#: ui/globals/dialog.slint ui/globals/shortcut-text.slint
+#: ui/views/settings/keyboard-section.slint
+msgid "Keyboard Shortcuts"
+msgstr "Sneltoetsen"
+
 #: ui/globals/duplicates.slint
 msgid "{n} copy removed from the library"
 msgid_plural "{n} copies removed from the library"
@@ -2821,11 +2826,6 @@ msgstr "Vorige (ingedrukt houden om terug te spoelen)"
 #: ui/globals/player.slint
 msgid "Next (hold to fast-forward)"
 msgstr "Volgende (ingedrukt houden om vooruit te spoelen)"
-
-#: ui/globals/shortcut-actions.slint ui/globals/shortcut-text.slint
-#: ui/views/settings/keyboard-section.slint
-msgid "Keyboard Shortcuts"
-msgstr "Sneltoetsen"
 
 #. Translators: the Ctrl key, as a keyboard labels it
 #: ui/globals/shortcut-text.slint

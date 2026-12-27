@@ -269,9 +269,9 @@ export global Dialog {
     }
 
     // Openers state what a dialog says, as `accepted` routes where it goes. **A kind earns one on
-    // either of two counts**: two callers share it, or its raise is deferred past a fetch and so
-    // has to take a claim. `crates/tunebirch/tests/dialog_openers.rs` walks the tree for a populate
-    // block spelled again, which opens the right dialog and is free to drift.
+    // any of three counts**: two callers share it, its raise waits on a fetch, or a key raises it,
+    // maybe over one still fetching. `crates/tunebirch/tests/dialog_openers.rs` walks the tree for
+    // a populate block spelled again, which opens the right dialog and is free to drift.
 
     // Retires whatever a slower intent was still resolving. Every opener opens with it.
     function claim-request() {
@@ -518,6 +518,18 @@ export global Dialog {
         root.kind = DialogKind.parametric-import;
         ParametricImport.destination = destination;
         ParametricImport.step = ImportStep.paste;
+        root.open = true;
+    }
+
+    // One caller, here for the claim: its key works while another raise is still fetching.
+    public function open-shortcut-list() {
+        root.claim-request();
+        root.title = @tr("Keyboard Shortcuts");
+        root.message = "";
+        root.confirm-label = @tr("Close");
+        root.cancel-label = "";
+        root.destructive = false;
+        root.kind = DialogKind.shortcuts;
         root.open = true;
     }
 }
