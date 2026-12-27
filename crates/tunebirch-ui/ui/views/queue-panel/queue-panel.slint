@@ -1,6 +1,7 @@
 import { ListView } from "std-widgets.slint";
 import { Theme } from "../../theme.slint";
 import { Dialog, DialogKind } from "../../globals/dialog.slint";
+import { KeyboardFocus } from "../../globals/keyboard-focus.slint";
 import { Queue } from "../../globals/queue.slint";
 import { Selection } from "../../globals/selection.slint";
 import { ListTravel } from "../../globals/list-travel.slint";
@@ -243,6 +244,8 @@ export component QueuePanel inherits Rectangle {
                                 text: @tr("Clear queue");
                                 clicked => {
                                     if (!Queue.clear-confirms) {
+                                        // First, as an empty queue takes this pill away.
+                                        if (KeyboardFocus.on-control) { close-button.take-keyboard(); }
                                         Queue.clear-queue();
                                         return;
                                     }
@@ -257,7 +260,7 @@ export component QueuePanel inherits Rectangle {
                                 }
                             }
                         }
-                        IconButton {
+                        close-button := IconButton {
                             icon: "close";
                             diameter: 32px;
                             icon-size: 18px;

@@ -8,8 +8,8 @@ export component FocusRing inherits Rectangle {
     in property <length> radius;
     // The host's own ink where the accent wouldn't show: on a hero, or on an accent fill.
     in property <brush> ink: Theme.accent;
-    // Off the edge of a filled control, the fill then framing a ring that at the very edge only makes
-    // the control look smaller. Negative where the content runs up to the edge.
+    // For a filled control, where a ring at the very edge only makes it look smaller. Negative where
+    // the content runs up to the edge.
     in property <length> inset: 0px;
 
     // Pinned, so it stays out of its host's layout info.

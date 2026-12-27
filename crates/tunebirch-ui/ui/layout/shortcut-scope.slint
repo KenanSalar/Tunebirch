@@ -13,7 +13,7 @@ import { ShortcutActions } from "../globals/shortcut-actions.slint";
 // Escape is answered here, under a dialog too, where it routes to `Dialog.cancelled()`; every other
 // key goes to `Shortcuts`.
 export component ShortcutScope inherits FocusScope {
-    // No stop of its own, one nobody sees. `KeyboardFocus.recovering` argues the exception.
+    // Not a Tab stop, having nothing to show. `KeyboardFocus.recovering` argues the exception.
     focus-on-tab-navigation: KeyboardFocus.recovering;
 
     // Slint doesn't hand focus back to an ancestor scope when the focused item dies, so the host
@@ -22,7 +22,7 @@ export component ShortcutScope inherits FocusScope {
         self.focus();
     }
 
-    // The control that had it can be gone, and one that is reports no loss.
+    // Clears a flag a destroyed control left on (`KeyboardFocus.on-control`).
     focus-gained(reason) => { KeyboardFocus.on-control = false; }
 
     // First grab, at first show.
@@ -80,7 +80,7 @@ export component ShortcutScope inherits FocusScope {
         }
         // Here because a global reading it compiles to a constant `false`.
         ShortcutActions.field-focused = TextInputInterface.text-input-focused;
-        // A control destroyed under the keyboard says nothing, so a field that has it since does.
+        // A field has the keyboard, so a flag still on is stale (`KeyboardFocus.on-control`).
         if (ShortcutActions.field-focused) {
             KeyboardFocus.on-control = false;
         }

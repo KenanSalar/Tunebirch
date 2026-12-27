@@ -37,8 +37,7 @@ export global SettingsPage {
 
     in-out property <int> blur-search-tick: 0;
 
-    // Spelled once for its two callers, `FocusMirrors`' nav-away and Rust's category pick. A
-    // `public function` because a callback has one handler slot, which a Rust registration takes.
+    // A `public function`, since a Rust handler on a callback would replace its body.
     public function clear-search() {
         root.search-input = "";
         root.search-query = "";

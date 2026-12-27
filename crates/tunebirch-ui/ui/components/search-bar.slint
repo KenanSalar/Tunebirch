@@ -96,7 +96,7 @@ export component SearchBar inherits Rectangle {
     }
 
     function clear() {
-        // Ahead of the text, which takes the ✕ away and the keyboard with it.
+        // First, as clearing the text removes the ✕, and the keyboard with it.
         if (KeyboardFocus.on-control) { input.focus-input(); }
         root.text = "";
         root.edited("");

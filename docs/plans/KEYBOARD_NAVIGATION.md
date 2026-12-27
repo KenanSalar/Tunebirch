@@ -278,7 +278,8 @@ tooltips; a long translation.
 2. **A lost keyboard recovers by itself.** Before each press the filter sends a private key, U+F7FF,
    which Slint gives no meaning. `ShortcutScope` and `PopupFocus` accept it. A rejection means the
    holder is gone, and a Tab only those two take puts one of them back before the real key lands. With
-   a modifier held Slint moves nothing for a Tab, so the window's `take-keyboard()` does it.
+   Shift held that Tab goes back to the last control instead, so the let-go key (4) follows it. With
+   Ctrl, Alt or Meta held it moves nothing, and the window's `take-keyboard()` does it.
    `ShortcutScope` is no Tab stop itself. A Tab pressed while it holds the keyboard skips the sidebar
    and starts at the page.
 3. `ControlFocus` on every single control, the dropdown and facet options and the switches included. A
@@ -294,7 +295,7 @@ tooltips; a long translation.
    and sends a Tab or Shift+Tab, so Slint scrolls to the member and a screen reader is on the control.
    Breadcrumbs are stops of their own, an arrow having no way past the ones the bar cuts off.
 6. Sliders: the arrows along the slider step it, Home and End go to the ends. A held key previews and
-   saves once let go.
+   saves once let go, except on a rating, which has no preview and saves each star once.
 7. `FocusMirrors` takes the 11 watchers that call `grab-focus()` out of `app-window.slint`. The seven for
    page, tab and detail changes stand down while a control has the keyboard, so Enter in the sidebar
    stays there. The miniplayer's doesn't, the swap destroying every control in the window.
@@ -303,7 +304,7 @@ tooltips; a long translation.
 9. `PopupFocus` wraps what is in a popup and holds the keyboard while it is open, leaving Esc to Slint,
    which closes the menu. `MenuSurface` is gone, its watcher being this one's.
 10. Tab order fixed where a constant `z` had moved an element: Search's bar and the miniplayer's Shuffle.
-    A button whose press removes it hands the keyboard to a neighbour first.
+    A button whose press removes it hands the keyboard to a neighbour first, where one can take it.
 11. Fixed here: `screen_reader.rs`, `popup_dismiss.rs` and `hero_backdrop_tests.rs` name what moved.
     Docs: `ui-patterns.md`, `slint-pitfalls.md` and the README's shortcuts.
 
@@ -344,8 +345,9 @@ a short window.
    lines, the timing editor's rows, mosaic covers, recent searches and a station's history. A
    `GroupFocus` won't do, a `ListView` destroying the row that would hold the keyboard. The current item
    is an index on the list, so a sort or a fetch can't lose it. A row a screen reader focuses hands the
-   keyboard to its list, at its own place, and the reader follows it through `accessible-item-index`, which the duplicates' rows gain: without
-   one Slint counts among the rows on screen (`accessibility.rs:126-154`) and names the wrong row.
+   keyboard to its list, at its own place, and the reader follows it through `accessible-item-index`,
+   which the duplicates' rows gain: without one Slint counts among the rows on screen
+   (`accessibility.rs:126-154`) and names the wrong row.
 2. Keeping it on screen: `ListView.ensure-row-visible`. Browse, Artist Detail and Search nest their list
    in a second scroller, which has to move too, and in Search is the only one that can. `ListFocus`
    puts its own box on the current item, or tabbing into a long list scrolls the page to the list's

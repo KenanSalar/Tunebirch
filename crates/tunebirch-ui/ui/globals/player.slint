@@ -192,7 +192,7 @@ export global Player {
         root.seek-run-ticks = 0;
     }
 
-    // Every seek naming a position comes through here; only the run's own flush calls `seek` bare.
+    // Every one-off seek comes through here; only the run's own flush calls `seek` bare.
     public function seek-to(ms: int) {
         root.end-seek-run();
         root.seek(ms);
@@ -210,6 +210,11 @@ export global Player {
             }
             root.seek-run-ticks = root.seek-run-window-ticks;
         }
+    }
+
+    // `bump-seek` for a key naming a position, counted from wherever the run has got to.
+    public function run-seek-to(ms: int) {
+        root.bump-seek(ms - root.seek-run-base());
     }
 
     // Unlike a key repeat every step is sent, the scan interval being the rate limit. At either end

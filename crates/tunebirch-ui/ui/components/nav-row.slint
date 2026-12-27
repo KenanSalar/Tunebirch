@@ -13,8 +13,8 @@ export component NavRow inherits Rectangle {
     // What a screen reader hears as selected. A host turns it off while pressing the current row
     // still does something, a select of a selected row being dropped on Windows.
     in property <bool> spoken-selected: root.selected;
-    // Where the row stands in its list, from 0, which shares one Tab stop (`GroupFocus`). A row on
-    // its own leaves the other three.
+    // The row's index, from 0, in a list that is one Tab stop (`GroupFocus`). A row on its own leaves
+    // this and the `group-*` properties unset.
     in property <int> place <=> focus.place;
     in property <int> group-count <=> focus.count;
     in property <int> group-selected <=> focus.selected;

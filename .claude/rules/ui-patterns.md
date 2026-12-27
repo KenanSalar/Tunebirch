@@ -98,14 +98,14 @@ Paths are under `crates/tunebirch-ui/ui/components/` unless stated.
   hands none: the miniplayer's Full Player sits where Maximize does.
 - **A control holds the keyboard itself**: its first child is a `ControlFocus`, a `GroupFocus` or a
   `FocusStop` (`control-focus.slint`, `screen_reader.rs`), its `pressed` running what the click does,
-  and its last, in the element that draws its shape, a `FocusRing`. The ring's `ink` is the host's own
-  wherever the accent is the fill or the ground is a hero, and on a fill it takes an `inset` too, or
-  it only makes the control look smaller. A tooltip shows on the ring as on the hover.
+  and its last, in the element that draws its shape, a `FocusRing`, which says when a host sets its
+  `ink` and `inset`. A tooltip shows on the ring as on the hover.
 - **What can't be seen or belongs to a row is no Tab stop**: `tab-stop: false` on a row, on its
   buttons, on one only a hover fades in, and on the title bar's. A control in a `SettingRow` that can
   be `disabled` tests that for its stop too.
-- **A button whose press removes it moves the keyboard first**: `IconButton.removes-itself` to the
-  next stop, or the host to a neighbour by its `take-keyboard()`.
+- **A button whose press removes it moves the keyboard first where a neighbour can take it**:
+  `IconButton.removes-itself` to the next stop, or the host by the neighbour's `take-keyboard()`. One
+  that takes its surroundings along (Clear all, Back) leaves it to `keyboard_focus.rs`.
 - **A text field is named through `spoken-label`**, on `SingleLineInput`, `MultilineInput` and what
   wraps them, `LabeledInput` passing its caption. So is a `TrackList`, an `EntityCardGrid` and a
   `StationGrid`, by its tab's title or its detail's name.
@@ -174,11 +174,12 @@ Paths are under `crates/tunebirch-ui/ui/components/` unless stated.
 - **A leave shrinks the grid tier to proxies** (`hand_back_covers`), and a prewarm is guarded ahead
   of its decode, on `section_active()` or `SectionState::grid_on_screen`.
 - **`ShortcutScope` hears every key a control leaves**, and answers Escape alone. A control takes only
-  the keys that work it, unmodified, so the rest stay shortcuts. While the Keyboard page records, Rust takes every press first, Escape included. A new shortcut is a
-  `ShortcutAction` in `tunebirch-core`'s `shortcuts/action.rs`, in its `ALL`, the same name in
-  `globals/shortcuts.slint`, its words in `ShortcutText.action-name`, and an arm in `ShortcutActions`
-  saying what it does and where it stands down. One left out of `ALL` has no keys and no row, one
-  with no words a blank row, one with no arm runs nothing, and none of them fails.
+  the keys that work it, unmodified, so the rest stay shortcuts. While the Keyboard page records, Rust
+  takes every press first, Escape included. A new shortcut is a `ShortcutAction` in `tunebirch-core`'s
+  `shortcuts/action.rs`, in its `ALL`, the same name in `globals/shortcuts.slint`, its words in
+  `ShortcutText.action-name`, and an arm in `ShortcutActions` saying what it does and where it stands
+  down. One left out of `ALL` has no keys and no row, one with no words a blank row, one with no arm
+  runs nothing, and none of them fails.
 - **A `changed` mirror in `FocusMirrors` on each view-mounting branch selector takes the keyboard
   back**, unless a control has it; one unmounting a composite view also owes
   `CompositeScroll.reset()`.

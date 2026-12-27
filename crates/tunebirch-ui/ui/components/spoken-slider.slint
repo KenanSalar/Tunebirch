@@ -34,6 +34,10 @@ export component SpokenSlider inherits Rectangle {
     callback stepped-to(float);
     callback steps-ended(float);
     stepped-to(target) => { root.moved-to(target); }
+    // An arrow's step as a distance, for a host that can be ahead of `reading`. Home and End name a
+    // position, so they stay with `stepped-to`.
+    callback stepped-by(float);
+    stepped-by(distance) => { root.stepped-to(root.stepped-target); }
 
     property <float> spoken-reading:
         root.holds-while-focused && focus.has-focus ? root.held-reading : root.reading;
@@ -54,10 +58,22 @@ export component SpokenSlider inherits Rectangle {
         if (root.is-disabled) {
             return;
         }
+        root.begin-step(target);
+        root.stepped-to(root.stepped-target);
+    }
+
+    function step-by(distance: float) {
+        if (root.is-disabled) {
+            return;
+        }
+        root.begin-step(root.reading + distance);
+        root.stepped-by(distance);
+    }
+
+    function begin-step(target: float) {
         root.stepped-target = clamp(target, root.minimum, root.maximum);
         root.held-reading = root.stepped-target;
         root.stepping = true;
-        root.stepped-to(root.stepped-target);
     }
 
     function end-steps() {
@@ -75,9 +91,9 @@ export component SpokenSlider inherits Rectangle {
         } else if (key == Key.End) {
             root.step-to(root.maximum);
         } else if (key == (vertical ? Key.DownArrow : Key.LeftArrow)) {
-            root.step-to(root.reading - root.step);
+            root.step-by(-root.step);
         } else if (key == (vertical ? Key.UpArrow : Key.RightArrow)) {
-            root.step-to(root.reading + root.step);
+            root.step-by(root.step);
         } else {
             return false;
         }

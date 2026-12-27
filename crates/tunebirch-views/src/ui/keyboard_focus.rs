@@ -33,8 +33,9 @@ pub(super) fn ensure_holder(ui: &AppWindow) {
     focus.set_recovering(true);
     press(ui.window(), Key::Tab.into());
     focus.set_recovering(false);
-    // Slint moves nothing for a Tab with a modifier held.
-    if !press(ui.window(), focus.get_check_key()) {
+    // With Shift held that Tab goes back to the last control, which lets go here. With Ctrl, Alt or
+    // Meta held it moves nothing.
+    if !press(ui.window(), focus.get_let_go_key()) {
         ui.invoke_take_keyboard();
     }
 }

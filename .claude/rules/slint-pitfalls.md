@@ -278,9 +278,8 @@ there, never in the `.slint`.
 
 ## Keyboard
 
-- **A destroyed item that had the focus reports no loss, and no key reaches anything after it**:
-  `process_key_input` (`i-slint-core/window.rs`) starts at the focused item. `keyboard_focus.rs` puts
-  the keyboard back at the next key, so a flag a `focus-lost` clears can be stale until then.
+- **A flag a `focus-lost` clears outlives its item**: a destroyed one reports no loss, so the flag can
+  stay stale until the next key puts the keyboard back (`keyboard_focus.rs`).
 
 - **A constant `z` moves its element past its siblings in the tree, and Tab with it**
   (`reorder_static_z`, `passes/z_order.rs`), where one read from a property only repaints in that
