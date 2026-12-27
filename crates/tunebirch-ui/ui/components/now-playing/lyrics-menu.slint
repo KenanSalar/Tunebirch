@@ -111,6 +111,7 @@ export component LyricsMenu inherits Rectangle {
                     // For a timed sheet that runs early or late. A menu row's height, so the
                     // reserve counts it as one.
                     FlyoutStepper {
+                        in-flyout: false;
                         height: FlyoutMetrics.menu-row-h;
                         text: root.timing-label(Lyrics.nudge-ms);
                         decrease-icon: "chevron_left";

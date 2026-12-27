@@ -1,7 +1,7 @@
 import { Theme } from "../../theme.slint";
-import { ControlFocus } from "../control-focus.slint";
 import { FocusRing } from "../focus-ring.slint";
 import { MaterialIcon } from "../material-icon.slint";
+import { MenuFocus } from "../menu-focus.slint";
 import { FlyoutMetrics } from "./flyout-presets.slint";
 
 // One row inside a now-playing popup menu, drawing the same icon and label the
@@ -19,6 +19,9 @@ export component OverflowRow inherits Rectangle {
     // Empty means unrendered. The label column stretches, so these dock right.
     in property <string> trailing-text;
     in property <string> trailing-icon;
+    // Opens a flyout rather than acting.
+    in property <bool> submenu;
+    in property <bool> submenu-open;
 
     callback clicked();
 
@@ -36,14 +39,18 @@ export component OverflowRow inherits Rectangle {
     accessible-label: root.label;
     accessible-description: root.trailing-text;
     accessible-enabled: root.button-enabled;
+    accessible-checkable: root.submenu;
+    accessible-checked: root.submenu-open;
     accessible-action-default => { root.click(); }
 
     function click() {
         if (root.button-enabled) { root.clicked(); }
     }
 
-    focus := ControlFocus {
+    focus := MenuFocus {
         control-enabled: root.button-enabled;
+        submenu: root.submenu;
+        submenu-open: root.submenu-open;
         pressed => { root.click(); }
     }
 

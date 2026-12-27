@@ -17,7 +17,7 @@ import { DuplicatesUi, KeptOutUi } from "globals/duplicates.slint";
 import { Genres, GenreDetail } from "globals/genres.slint";
 import { HeroBackdrop } from "globals/hero-backdrop.slint";
 import { HeroChips } from "globals/hero-chips.slint";
-import { KeyboardFocus } from "globals/keyboard-focus.slint";
+import { KeyboardAim, KeyboardFocus } from "globals/keyboard-focus.slint";
 import { LibrarySettings } from "globals/library-settings.slint";
 import { MyLibrary } from "globals/my-library.slint";
 import { Lyrics } from "globals/lyrics.slint";
@@ -181,14 +181,41 @@ export component AppWindow inherits Window {
         Visualizer.set-active(self.watched-viz-active);
     }
 
+    // Disabled, so its `focus()` walks the window for what `KeyboardAim` says.
+    window-start := FocusScope {
+        x: 0px;
+        y: 0px;
+        width: 0px;
+        height: 0px;
+        enabled: false;
+    }
+
     // Here because Rust reaches only the root's functions.
     public function take-keyboard() {
-        shortcut-scope.grab-focus();
+        KeyboardFocus.aim = KeyboardAim.holder;
+        window-start.focus();
+        KeyboardFocus.aim = KeyboardAim.stops;
+    }
+
+    // After a modal the pointer closed, the arrows are the player's.
+    function return-keyboard(opening: int) {
+        if (KeyboardFocus.ring-shown) {
+            KeyboardFocus.on-control = false;
+            KeyboardFocus.waiting-for = opening;
+            KeyboardFocus.aim = KeyboardAim.waiting;
+            window-start.focus();
+            KeyboardFocus.aim = KeyboardAim.stops;
+            if (KeyboardFocus.on-control || TextInputInterface.text-input-focused) {
+                return;
+            }
+        }
+        root.take-keyboard();
     }
 
     FocusMirrors {
         mini-render-active: mini-switch.render-active;
         take-keyboard => { root.take-keyboard(); }
+        return-keyboard(opening) => { root.return-keyboard(opening); }
     }
 
     // The row the sidebar, content and queue panel share, less its gutter. Narrowing takes room
@@ -331,9 +358,10 @@ export component AppWindow inherits Window {
             }
         }
 
-        shortcut-scope := ShortcutScope {
+        ShortcutScope {
             width: 100%;
             height: 100%;
+            take-keyboard => { root.take-keyboard(); }
 
         // On `render-active`, the fade-delayed `active`, so only one branch is ever mounted.
         if !mini-switch.render-active: Rectangle {
@@ -557,7 +585,7 @@ export component AppWindow inherits Window {
             visible: mini-switch.fade-opacity < 1.0;
         }
 
-        // The overlays sit inside `shortcut-scope`, so keys a focused control in one leaves alone
+        // The overlays sit inside `ShortcutScope`, so keys a focused control in one leaves alone
         // reach the shortcuts, and inside the shell's clip, so a dialog's backdrop takes the
         // window's corners and nothing paints into the native miniplayer's transparent margins.
 

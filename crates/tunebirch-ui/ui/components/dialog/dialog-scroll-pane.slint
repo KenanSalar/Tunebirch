@@ -1,5 +1,8 @@
 import { ScrollView } from "std-widgets.slint";
 import { Theme } from "../../theme.slint";
+import { KeyboardFocus } from "../../globals/keyboard-focus.slint";
+import { FocusStop } from "../control-focus.slint";
+import { FocusRing } from "../focus-ring.slint";
 import { OverlayScrollbar } from "../overlay-scrollbar.slint";
 
 // A scrollable column inside a dialog card with its `OverlayScrollbar`, declared together so the
@@ -7,6 +10,9 @@ import { OverlayScrollbar } from "../overlay-scrollbar.slint";
 // the pane.
 export component DialogScrollPane inherits Rectangle {
     in property <length> content-spacing: Theme.pad-sm;
+    // For content holding nothing to focus, which Tab couldn't bring into view: the pane is then a
+    // stop of its own while there is more than it shows.
+    in property <bool> scrolls-by-key: false;
 
     // Off the column, never the scroller: a `ScrollView`'s `content-height` is
     // `max(content, flickable.height)`, so a host sizing itself off it closes a loop.
@@ -20,6 +26,40 @@ export component DialogScrollPane inherits Rectangle {
 
     public function scroll-to-start() {
         sv.content-y = 0px;
+    }
+
+    property <length> key-step: 40px;
+
+    function scroll-by(distance: length) {
+        sv.content-y = clamp(sv.content-y - distance,
+            min(0px, sv.visible-height - sv.content-height), 0px);
+    }
+
+    // Answers whether the key was the pane's.
+    function take-key(key: string) -> bool {
+        if (key == Key.DownArrow) {
+            root.scroll-by(root.key-step);
+        } else if (key == Key.UpArrow) {
+            root.scroll-by(-root.key-step);
+        } else if (key == Key.PageDown) {
+            root.scroll-by(sv.visible-height - root.key-step);
+        } else if (key == Key.PageUp) {
+            root.scroll-by(root.key-step - sv.visible-height);
+        } else if (key == Key.Home) {
+            root.scroll-to-start();
+        } else if (key == Key.End) {
+            root.scroll-to-end();
+        } else {
+            return false;
+        }
+        return true;
+    }
+
+    focus := FocusStop {
+        tab-stop: root.scrolls-by-key && root.content-height > root.height;
+        key-pressed(event) => {
+            return KeyboardFocus.is-plain(event) && root.take-key(event.text) ? accept : reject;
+        }
     }
 
     sv := ScrollView {
@@ -50,5 +90,11 @@ export component DialogScrollPane inherits Rectangle {
         scroll-to(o) => {
             sv.content-y = -o;
         }
+    }
+
+    FocusRing {
+        shown: focus.ring-shown;
+        radius: Theme.radius-sm;
+        inset: -Theme.pad-xs;
     }
 }

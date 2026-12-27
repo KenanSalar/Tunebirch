@@ -1,13 +1,13 @@
 # Plan: keyboard navigation and changeable shortcuts (#37)
 
-Status: Phases 1 to 4 are built and checked in the running app on Linux. Each phase waits for its own
+Status: Phases 1 to 5 are built and checked in the running app on Linux. Each phase waits for its own
 go and is ticked here in its own change. The files and lines below hold at `bed086c8`, before Phase 1.
 
 - [x] Phase 1: one table behind every shortcut
 - [x] Phase 2: the Keyboard page
 - [x] Phase 3: showing the keys
 - [x] Phase 4: Tab, the ring, and every single control
-- [ ] Phase 5: menus and dialogs
+- [x] Phase 5: menus and dialogs
 - [ ] Phase 6: lists and grids
 - [ ] Phase 7: Tests
 
@@ -140,8 +140,10 @@ want another.
 | `UI/components/control-focus.slint` (renames `screen-reader-focus.slint`) | `FocusStop`, where the keyboard can sit, with `tab-stop`, off where the control takes only a screen reader's request; `ControlFocus`, that plus Enter and Space |
 | `UI/components/focus-ring.slint` (new) | drawing the ring, inside its host's edge since scrollers clip, in the accent or the host's own ink |
 | `UI/components/group-focus.slint` (new) | one member of a set that is a single Tab stop: which member that is, and moving to another |
-| `UI/components/popup-focus.slint` (renames `focus-loss-watcher.slint`) | a popup's: holding the keyboard while it is open, and closing it when the window loses focus |
-| `UI/globals/keyboard-focus.slint` (new) | whether the ring shows, whether a control has the keyboard, the two private keys, the arrow arithmetic by columns |
+| `UI/components/menu-focus.slint` (new) | one entry of a menu with a flyout: whether it is in the menu or the flyout, and stepping into the flyout |
+| `UI/components/popup-focus.slint` (renames `focus-loss-watcher.slint`) | a popup's: holding the keyboard while it is open, moving it between the entries, and closing it when the window loses focus |
+| `UI/components/dialog/modal-card.slint` | a modal's: holding the keyboard while it is open, keeping Tab inside, and when it is placed |
+| `UI/globals/keyboard-focus.slint` (new) | whether the ring shows, whether a control has the keyboard, who may take it from a Tab, the two private keys, the arrow arithmetic by columns |
 | `V/keyboard_focus.rs` (new) | sending Tab, putting a lost keyboard back, and letting go of a control on a pointer press |
 | `UI/components/focus-mirrors.slint` (new) | the watchers `app-window.slint` holds today: what a page, tab, detail, dialog or miniplayer change does to focus and the composite scroll |
 | `UI/globals/dialog-confirm.slint` (new) | whether a dialog can be confirmed, confirming it, and which kinds stay open after |
@@ -159,7 +161,7 @@ Collapsed first, in the phase that needs it:
 - Lists, grids, tabs, chips and the sidebar share `KeyboardFocus.landing` instead of each doing arrow
   maths.
 
-Line cap (700): `app-window.slint` is at 616, Phase 4 having moved the watchers that regrab focus into
+Line cap (700): `app-window.slint` is at 644, Phase 4 having moved the watchers that regrab focus into
 `components/focus-mirrors.slint`, mounted on the root as `SectionGates` is.
 `settings.slint` (669) isn't touched, the shortcuts having a global of their own.
 `globals/dialog.slint` (518) gains two kinds. No other file this plan grows is over 500.
@@ -316,27 +318,46 @@ slider, both title bar kinds, light and dark themes.
 
 ## Phase 5: menus and dialogs
 
-1. `PopupFocus` puts the keyboard on the first entry, or a dropdown's current one. ↑ and ↓ move by
-   sending Tab and Shift+Tab, which Slint keeps inside a popup. → opens a flyout, ← leaves it, except on
-   a menu's rating, which steps with both. Speed and Sleep are declared ahead of their menu, so their
-   order is fixed.
-2. Closing a popup hands the keyboard back; Slint does that already (`close_popup_impl`).
-3. `ModalCard` keeps Tab inside with a marker at each end, for dialogs and the welcome card alike. It
-   uses no `changed` handler, which its header forbids. On opening, the first field gets the keyboard,
-   or the main button where there is none.
-4. Closing hands it back: the control that lost it to the dialog waits and takes it again.
-5. Enter confirms through `DialogConfirm`. A field with its own Enter keeps it: the lyrics search, the
-   equalizer's numbers, the lyrics timing editor's, multi-line text. `SingleLineInput` drops a held
-   Enter's repeats before Slint's `accepted` sees them.
-6. The last two `grab-focus()` calls for dialogs and the welcome card go; the queue's stays.
-7. The `?` list scrolls with ↑, ↓, Page Up, Page Down, Home and End. It holds nothing to focus, so Tab
-   can't bring the rest of it into view, and until here only the wheel does. A screen reader misses the
+1. What this rests on, read in Slint 1.19.1's source:
+   - `focus()` on a disabled `FocusScope` walks on to the next item that takes a Tab, whatever is held
+     (`move_focus`). So nothing but an arrow in a menu and Shift+Tab past a dialog's start sends a key.
+   - `KeyboardFocus.aim` says who takes one on such a walk: every stop, text fields alone, what holds
+     the keyboard while no control does, or what lost it to a dialog. A `TextInput` takes every Tab
+     while it is enabled, so a field binds that to it.
+   - A `changed` handler can run before the content its change mounts is built, so a dialog's keyboard
+     is placed from a timer that has Slint build first.
+2. `PopupFocus` puts the keyboard on the first entry, or a dropdown's current one, where the popup was
+   opened from the keyboard. Opened with the mouse, the first arrow does. ↑ and ↓ move by sending Tab and
+   Shift+Tab, which Slint keeps inside a popup. → opens a flyout, ← leaves it, except on a menu's rating,
+   which steps with both. Speed and Sleep move after their menu in the tree, stepped forward into.
+3. Radio's filter lists scroll at once to the option that gains the keyboard. Slint's own scroll is
+   eased, so a held ↓ outran the rows a `ListView` had built. ↓ from the search box goes to the first
+   match, past the box's ✕, which stays a Tab stop. ↑ stops at the box, and End is the list's last.
+4. Closing a popup hands the keyboard back; Slint does that already (`close_popup_impl`).
+5. `ModalCard` keeps Tab inside with a marker at each end, for dialogs and the welcome card alike, and
+   holds the keyboard for what no control in it does, so a click on a dialog leaves it there. On opening,
+   the first field gets it, else the main button, else the first control. The `?` list opens on the list,
+   the equalizer on Done. Opened with the mouse, a dialog with no field gives no button the keyboard:
+   Enter confirms, and a Space meant for the player does nothing.
+6. Closing hands it back: openings are numbered, and the control or field that lost the keyboard to one
+   takes it again. After a mouse close, or with that control gone, `ShortcutScope` has it.
+7. Enter confirms through `DialogConfirm`, from any single-line field and from a dialog no control took
+   it in. A field with its own Enter keeps it: the lyrics search, the equalizer's numbers, the lyrics
+   timing editor's, multi-line text. `SingleLineInput` drops a held Enter's repeats before Slint's
+   `accepted` sees them.
+8. The last two `grab-focus()` calls for dialogs and the welcome card go; the queue's stays. A lost
+   keyboard is put back by the same walk, so Shift no longer needs a case of its own.
+9. The `?` list scrolls with ↑, ↓, Page Up, Page Down, Home and End, and so do the lyrics in Find Lyrics.
+   Neither holds anything to focus, so Tab can't bring the rest into view. A screen reader misses the
    same rows, Slint hiding from it what a scroller has out of view.
+10. Docs: `ui-patterns.md`, `slint-pitfalls.md` and the README's shortcuts. `screen_reader.rs` names
+    `MenuFocus`.
 
 Check by hand: every menu and dropdown, every dialog kind opened, tabbed round, confirmed and
 cancelled, Ctrl+N then typing, Delete Playlist by Enter and with Enter held from the menu on, the
 two-step duplicate and import dialogs, a dialog opened from a menu and closed, the `?` list scrolled in
-a short window.
+a short window, Ctrl+N from Search and Esc back into it, a delete dialog opened with the mouse then
+Space, Orca on a menu and a dialog.
 
 ## Phase 6: lists and grids
 

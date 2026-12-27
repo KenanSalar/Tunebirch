@@ -98,6 +98,7 @@ export component CardContextMenu inherits Rectangle {
         copy-fields: root.is-track ? TrackCopyFields.list : root.album-copy-fields;
         copy-row-y: copy-row.y;
         dismiss-requested => { root.dismiss(); }
+        flyout-exited => { root.copy-open = false; }
         copy-picked(token) => {
             if (root.is-track) {
                 CopyActions.copy-tracks(token, pop.effective-ids);

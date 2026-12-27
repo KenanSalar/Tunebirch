@@ -59,6 +59,11 @@ export component SectionButton inherits Rectangle {
         if (root.button-enabled) { root.clicked(); }
     }
 
+    // Not `focus`, the built-in element's.
+    public function take-keyboard() {
+        focus.focus();
+    }
+
     focus := ControlFocus {
         tab-stop: root.tab-stop;
         control-enabled: root.button-enabled;

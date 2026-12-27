@@ -1,5 +1,6 @@
 import { ListView } from "std-widgets.slint";
 import { Dialog } from "../../globals/dialog.slint";
+import { DialogConfirm } from "../../globals/dialog-confirm.slint";
 import { Theme } from "../../theme.slint";
 import { PickRow } from "../../models.slint";
 import { GridEmptyState } from "../grid/grid-empty-state.slint";
@@ -124,6 +125,8 @@ export component PickList inherits VerticalLayout {
 
     callback filter-changed(string);
     callback filter-accepted();
+    // `SingleLineInput`'s own answer, this one standing in front of it.
+    filter-accepted => { DialogConfirm.confirm(); }
     callback row-picked(int /*index*/);
     // A row's second line, for a host whose wording wraps the raw `subtitle`.
     pure callback subtitle-for(PickRow) -> string;

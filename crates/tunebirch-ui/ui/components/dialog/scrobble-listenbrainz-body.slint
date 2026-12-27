@@ -2,8 +2,7 @@ import { Theme } from "../../theme.slint";
 import { ScrobbleUi } from "../../globals/dialog-forms.slint";
 import { LabeledInput } from "../labeled-input.slint";
 
-// The ListenBrainz login: paste a token and verify it. Enter and the dialog's
-// own button both fire the verify. State lives on `ScrobbleUi`.
+// The ListenBrainz login: paste a token and verify it. State lives on `ScrobbleUi`.
 export component ScrobbleListenbrainzBody inherits VerticalLayout {
     spacing: Theme.pad-md;
 
@@ -11,11 +10,6 @@ export component ScrobbleListenbrainzBody inherits VerticalLayout {
         label: @tr("User token");
         placeholder: @tr("Paste your ListenBrainz user token");
         text <=> ScrobbleUi.lb-token;
-        accepted => {
-            if (ScrobbleUi.lb-token != "" && !ScrobbleUi.busy) {
-                ScrobbleUi.listenbrainz-verify(ScrobbleUi.lb-token);
-            }
-        }
     }
 
     Text {

@@ -1,7 +1,33 @@
 import { Theme } from "../../theme.slint";
+import { KeyboardAim, KeyboardFocus } from "../../globals/keyboard-focus.slint";
+
+// Either end of a modal, which a Tab reaches only on its way out.
+component ModalEdge inherits FocusScope {
+    in property <bool> interactive;
+
+    callback reached();
+
+    x: 0px;
+    y: 0px;
+    width: 0px;
+    height: 0px;
+    focus-on-click: false;
+    focus-on-tab-navigation: root.interactive
+        && (KeyboardFocus.aim == KeyboardAim.stops || KeyboardFocus.aim == KeyboardAim.fields);
+
+    focus-gained(reason) => {
+        if (reason == FocusReason.tab-navigation) {
+            root.reached();
+        }
+    }
+}
 
 // The dimmed backdrop and centred card a modal stands on. The host lays its content out at
 // `card-width` by `card-height` with an explicit origin: inside `@children`, `parent` is the host.
+//
+// **It keeps the keyboard while it is open**: a Tab goes round inside, and `holder` has what no
+// control in it does. The host calls `begin()` as it opens and answers where to start in
+// `place-keyboard`.
 //
 // No `changed` handler: the welcome card mounts this inside a branch that drops on close, which a
 // tracker can outlive and panic on the next open.
@@ -17,6 +43,64 @@ export component ModalCard inherits Rectangle {
     callback backdrop-clicked();
     // A click on the card that nothing on it took.
     callback card-clicked();
+    // An Enter nothing in the card took.
+    callback confirmed();
+    callback place-keyboard();
+    // `KeyboardFocus.modals-opened` as of this opening.
+    in-out property <int> opening;
+
+    property <bool> just-opened;
+    // Its own rather than the host's, a timer's `running` being a tracker too.
+    property <bool> placing;
+
+    public function begin() {
+        KeyboardFocus.modals-opened += 1;
+        root.opening = KeyboardFocus.modals-opened;
+        root.just-opened = true;
+        root.placing = true;
+    }
+
+    // For a host whose content changed under the keyboard.
+    public function begin-again() {
+        root.placing = true;
+    }
+
+    // For one closed before the card showed, or the timer would go on asking.
+    public function stop-placing() {
+        root.placing = false;
+    }
+
+    // Nothing hidden or not built yet takes the keyboard, so it waits for the card to show.
+    Timer {
+        interval: 16ms;
+        running: root.placing;
+        triggered => {
+            if (!root.interactive || !card.visible) {
+                return;
+            }
+            root.placing = false;
+            KeyboardFocus.build-due();
+            KeyboardFocus.taken-by = root.just-opened ? root.opening : 0;
+            root.just-opened = false;
+            root.place-keyboard();
+            KeyboardFocus.taken-by = 0;
+        }
+    }
+
+    public function hold-keyboard() {
+        holder.focus();
+    }
+
+    public function focus-first() {
+        entrance.focus();
+    }
+
+    // Leaves it with `holder` where the card has no field.
+    public function focus-first-field() {
+        KeyboardFocus.aim = KeyboardAim.fields;
+        entrance.focus();
+        KeyboardFocus.aim = KeyboardAim.stops;
+    }
 
     out property <length> card-width: card.width;
     // A centred card left uncapped runs off both edges of a short window.
@@ -42,31 +126,86 @@ export component ModalCard inherits Rectangle {
         clicked => { root.backdrop-clicked(); }
     }
 
-    card := Rectangle {
-        width: min(root.max-card-width, max(360px, root.width - 96px));
-        height: root.card-height;
-        x: (root.width - self.width) / 2;
-        y: (root.height - self.height) / 2 + (1.0 - root.card-t) * 12px;
-        background: Theme.surface0;
-        // `surface2`, never `Theme.border`, which is `surface0` itself and so invisible here.
-        border-color: Theme.surface2;
-        border-width: 1px;
-        border-radius: Theme.radius-lg;
-        opacity: root.card-t;
-        // So a stale click can't reach a button mid-fade.
-        visible: root.card-t > 0.01;
+    first-edge := ModalEdge {
+        interactive: root.interactive;
+        reached => {
+            last-edge.focus();
+            KeyboardFocus.step-back();
+            // Nothing in the card takes a Tab.
+            if (first-edge.has-focus) {
+                holder.focus();
+            }
+        }
+    }
 
-        accessible-role: region;
-        accessible-label: root.title;
+    holder := FocusScope {
+        width: 100%;
+        height: 100%;
+        focus-on-click: false;
+        focus-on-tab-navigation: root.interactive && KeyboardFocus.aim == KeyboardAim.holder;
 
-        // Keeps a click on the card from reaching the backdrop's dismiss.
-        TouchArea {
-            width: 100%;
-            height: 100%;
-            enabled: root.interactive;
-            clicked => { root.card-clicked(); }
+        // `ShortcutScope`'s reason.
+        focus-gained(reason) => { KeyboardFocus.on-control = false; }
+
+        key-pressed(event) => {
+            if (!root.interactive || !KeyboardFocus.is-plain(event) || event.text != Key.Return) {
+                return reject;
+            }
+            // Repeats are dropped for `ControlFocus`'s reason.
+            if (!event.repeat) {
+                root.confirmed();
+            }
+            return accept;
         }
 
-        @children
+        // Disabled, so its `focus()` lands on the first control (`KeyboardAim`).
+        entrance := FocusScope {
+            x: 0px;
+            y: 0px;
+            width: 0px;
+            height: 0px;
+            enabled: false;
+        }
+
+        card := Rectangle {
+            width: min(root.max-card-width, max(360px, root.width - 96px));
+            height: root.card-height;
+            x: (root.width - self.width) / 2;
+            y: (root.height - self.height) / 2 + (1.0 - root.card-t) * 12px;
+            background: Theme.surface0;
+            // `surface2`, never `Theme.border`, which is `surface0` itself and so invisible here.
+            border-color: Theme.surface2;
+            border-width: 1px;
+            border-radius: Theme.radius-lg;
+            opacity: root.card-t;
+            // So a stale click can't reach a button mid-fade.
+            visible: root.card-t > 0.01;
+
+            accessible-role: region;
+            accessible-label: root.title;
+
+            // Keeps a click on the card from reaching the backdrop's dismiss.
+            TouchArea {
+                width: 100%;
+                height: 100%;
+                enabled: root.interactive;
+                clicked => { root.card-clicked(); }
+            }
+
+            @children
+        }
+    }
+
+    last-edge := ModalEdge {
+        interactive: root.interactive;
+        reached => {
+            if (KeyboardFocus.aim == KeyboardAim.stops) {
+                entrance.focus();
+            }
+            // No field to find, or nothing in the card takes a Tab.
+            if (last-edge.has-focus) {
+                holder.focus();
+            }
+        }
     }
 }

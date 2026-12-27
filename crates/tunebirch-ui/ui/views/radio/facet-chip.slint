@@ -1,6 +1,7 @@
 import { ListView } from "std-widgets.slint";
 import { Theme } from "../../theme.slint";
 import { RadioFacetRow } from "../../models.slint";
+import { KeyboardFocus } from "../../globals/keyboard-focus.slint";
 import { ControlFocus } from "../../components/control-focus.slint";
 import { FilledChip } from "../../components/filled-chip.slint";
 import { FocusRing } from "../../components/focus-ring.slint";
@@ -17,8 +18,9 @@ component FacetOption inherits Rectangle {
     in property <bool> active;
 
     callback clicked();
+    callback focused();
+    callback end-asked();
 
-    height: 34px;
     border-radius: Theme.radius-sm;
     background: touch.has-hover ? Theme.surface1 : transparent;
     animate background { duration: 100ms; easing: ease-in-out; enabled: !Theme.recoloring; }
@@ -33,6 +35,14 @@ component FacetOption inherits Rectangle {
 
     focus := ControlFocus {
         pressed => { root.clicked(); }
+        focus-gained(reason) => { root.focused(); }
+        // `PopupFocus` goes to the last row there is, which the list has to have built.
+        other-key(event) => {
+            if (event.text == Key.End) {
+                root.end-asked();
+            }
+            return reject;
+        }
     }
 
     HorizontalLayout {
@@ -98,6 +108,7 @@ export component FacetChip inherits Rectangle {
     // The picker's height wherever the window has room for it; the list scrolls inside either way.
     property <length> popup-h: 380px;
     property <length> popup-gap: 4px;
+    property <length> option-h: 34px;
 
     height: 32px;
     // Never a bound `width`, which is reported as both `min` and `max`: five locale-sized labels
@@ -183,6 +194,12 @@ export component FacetChip inherits Rectangle {
                         edited(t) => {
                             root.needle-edited(t);
                         }
+                        // ↓ goes on to the first row built, so that has to be the first option.
+                        changed has-focus => {
+                            if (self.has-focus && KeyboardFocus.ring-shown) {
+                                list.show-option(0);
+                            }
+                        }
                     }
 
                     Rectangle {
@@ -216,7 +233,19 @@ export component FacetChip inherits Rectangle {
                             // does; argument on `views/radio/station-grid.slint`.
                             mouse-drag-pan-enabled: false;
 
-                            for option in root.options: FacetOption {
+                            // At once and with a row to spare either way: Slint's own scroll is
+                            // eased, and a held arrow would outrun the rows the list has built.
+                            function show-option(index: int) {
+                                let top = max(0, index - 1) * root.option-h;
+                                let bottom = min(root.options.length, index + 2) * root.option-h;
+                                self.content-y = min(0px,
+                                    max(-top, min(self.content-y, self.visible-height - bottom)));
+                            }
+
+                            for option[i] in root.options: FacetOption {
+                                height: root.option-h;
+                                focused => { list.show-option(i); }
+                                end-asked => { list.show-option(root.options.length - 1); }
                                 label: option.name;
                                 count: option.station_count;
                                 active: option.name == root.value;

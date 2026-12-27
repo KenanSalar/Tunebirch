@@ -15,6 +15,7 @@ export component SpokenSlider inherits Rectangle {
     in property <float> maximum;
     in property <float> step: 1;
     in property <bool> is-disabled: false;
+    in property <bool> tab-stop <=> focus.tab-stop;
     // Which arrows step it. The other two stay the player's.
     in property <Orientation> orientation: Orientation.horizontal;
     in property <length> ring-radius: Theme.radius-sm;

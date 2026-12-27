@@ -1,6 +1,6 @@
 import { Theme } from "../../theme.slint";
-import { ControlFocus } from "../control-focus.slint";
 import { FocusRing } from "../focus-ring.slint";
+import { MenuFocus } from "../menu-focus.slint";
 import { PopupColumn } from "../popup-column.slint";
 import { PopupSurface } from "../popup-surface.slint";
 import { FlyoutDivider, FlyoutOption } from "flyout-option.slint";
@@ -80,7 +80,8 @@ export component SleepTimerFlyout inherits PopupSurface {
                 accessible-label: start-label.text;
                 accessible-action-default => { root.start-custom(root.pending-seconds); }
 
-                start-focus := ControlFocus {
+                start-focus := MenuFocus {
+                    in-flyout: true;
                     pressed => { root.start-custom(root.pending-seconds); }
                 }
 

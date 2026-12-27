@@ -80,6 +80,7 @@ export component LyricsFinderBody inherits Rectangle {
             changed shown-pick => { pane.scroll-to-start(); }
 
             pane := DialogScrollPane {
+                scrolls-by-key: true;
                 x: Theme.pad-md;
                 y: Theme.pad-xs;
                 width: parent.width - Theme.pad-md - Theme.pad-xs;

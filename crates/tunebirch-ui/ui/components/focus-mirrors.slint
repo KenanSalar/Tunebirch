@@ -1,6 +1,6 @@
 import { AlbumDetail } from "../globals/albums.slint";
 import { ArtistDetail } from "../globals/artists.slint";
-import { Dialog, DialogKind } from "../globals/dialog.slint";
+import { Dialog } from "../globals/dialog.slint";
 import { GenreDetail } from "../globals/genres.slint";
 import { KeyboardFocus } from "../globals/keyboard-focus.slint";
 import { MyLibrary } from "../globals/my-library.slint";
@@ -20,12 +20,21 @@ export component FocusMirrors {
 
     // Puts the keyboard with `ShortcutScope`, before it returns.
     callback take-keyboard();
+    // Puts it back where the modal that just closed took it from, by that opening's number.
+    callback return-keyboard(int /*opening*/);
+
+    // An open modal has the keyboard, whatever changes behind it.
+    function take-from-the-page() {
+        if (!KeyboardFocus.modal-open) {
+            root.take-keyboard();
+        }
+    }
 
     // A control that has the keyboard keeps it, so Enter in the sidebar leaves the user there. One
     // the change destroys takes the keyboard with it, which the next key puts right.
     function take-from-the-view() {
         if (!KeyboardFocus.on-control) {
-            root.take-keyboard();
+            root.take-from-the-page();
         }
     }
 
@@ -90,15 +99,22 @@ export component FocusMirrors {
         // So do both drag regions, and one unmounted under a still pointer never reports it gone,
         // leaving every press a window drag.
         WindowChrome.drag-region-changed(DragRegion.none);
-        root.take-keyboard();
+        root.take-from-the-page();
     }
 
-    // A dialog body dies with its kind. Ungated, the bodies never autofocusing, so an open takes
-    // the keys off a SearchBar too. Safe where `focus()` from `init` isn't, a `changed` handler
-    // running outside the evaluator's recursion guard.
-    property <DialogKind> watched-dialog-kind: Dialog.kind;
-    changed watched-dialog-kind => {
-        root.take-keyboard();
+    // Falling edges only: the card takes the keyboard itself as it opens (`ModalCard`).
+    property <bool> watched-dialog-open: Dialog.open;
+    changed watched-dialog-open => {
+        if (!self.watched-dialog-open) {
+            root.return-keyboard(KeyboardFocus.dialog-opening);
+        }
+    }
+
+    property <bool> watched-welcome-open: Onboarding.open;
+    changed watched-welcome-open => {
+        if (!self.watched-welcome-open) {
+            root.return-keyboard(KeyboardFocus.welcome-opening);
+        }
     }
 
     // Nothing moves focus onto the scope when the queue's keys go live, so a filter would swallow
@@ -107,13 +123,7 @@ export component FocusMirrors {
     property <bool> watched-queue-keys: Queue.keys-owned || Queue.floating;
     changed watched-queue-keys => {
         if (self.watched-queue-keys) {
-            root.take-keyboard();
+            root.take-from-the-page();
         }
-    }
-
-    // The card's buttons can hold focus as it closes. No composite view, so no reset.
-    property <bool> watched-onboarding-mounted: Onboarding.mounted;
-    changed watched-onboarding-mounted => {
-        root.take-keyboard();
     }
 }

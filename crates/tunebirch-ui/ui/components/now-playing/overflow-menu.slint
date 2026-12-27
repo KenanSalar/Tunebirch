@@ -39,6 +39,10 @@ export component OverflowMenu inherits Rectangle {
 
     public function dismiss() {
         pop.close();
+        root.close-flyouts();
+    }
+
+    function close-flyouts() {
         root.speed-flyout-open = false;
         root.sleep-flyout-open = false;
     }
@@ -96,7 +100,7 @@ export component OverflowMenu inherits Rectangle {
         tooltip-text: @tr("More");
         force-bg: pop.is-open;
         clicked => {
-            root.speed-flyout-open = false; root.sleep-flyout-open = false;
+            root.close-flyouts();
             root.sleep-left-at-open = Player.sleep-timer-remaining;
             pop.show();
         }
@@ -119,45 +123,12 @@ export component OverflowMenu inherits Rectangle {
             close => {
                 root.dismiss();
             }
+            flyout-exited => { root.close-flyouts(); }
 
             PopupDismissCatcher {
                 width: parent.width;
                 height: parent.height;
                 close-requested => {
-                    root.dismiss();
-                }
-            }
-
-            // Bottom-anchored with the menu column, and right-aligned in the left column so the gap
-            // holds whichever flyout is wider.
-            if root.speed-flyout-open: SpeedFlyout {
-                x: root.left-col-w - self.width;
-                y: parent.height - self.height;
-                width: root.flyout-w + self.gutter;
-                height: min(root.flyout-h, parent.height);
-                current-percent: root.speed-percent;
-                pick(percent) => {
-                    Player.commit-playback-speed(percent);
-                    root.dismiss();
-                }
-                step(percent) => { Player.set-playback-speed(percent); }
-                commit(percent) => { Player.commit-playback-speed(percent); }
-            }
-
-            if root.sleep-flyout-open: SleepTimerFlyout {
-                x: root.left-col-w - self.width;
-                y: parent.height - self.height;
-                width: root.sleep-flyout-w + self.gutter;
-                height: min(root.sleep-flyout-h, parent.height);
-                active-total-seconds: Player.sleep-timer-total-seconds;
-                track-end-active: Player.vm.sleep_at_track_end;
-                track-end-unavailable: Player.vm.has_station;
-                pick(m) => {
-                    Player.set-sleep-timer(m);
-                    root.dismiss();
-                }
-                start-custom(secs) => {
-                    Player.set-sleep-timer-seconds(secs);
                     root.dismiss();
                 }
             }
@@ -181,8 +152,8 @@ export component OverflowMenu inherits Rectangle {
                         // `build_set_speed_actions` pins a station at 1.0, any other ratio starving
                         // or overrunning a live source's buffer; this makes the refusal visible.
                         button-enabled: !Player.vm.has_station;
-                        accessible-checkable: true;
-                        accessible-checked: root.speed-flyout-open;
+                        submenu: true;
+                        submenu-open: root.speed-flyout-open;
                         clicked => {
                             root.speed-flyout-open = !root.speed-flyout-open;
                             root.sleep-flyout-open = false;
@@ -202,8 +173,8 @@ export component OverflowMenu inherits Rectangle {
                         accessible-description:
                             Player.vm.sleep_at_track_end || Player.sleep-timer-total-seconds == 0
                                 ? self.trailing-text : root.sleep-left-at-open;
-                        accessible-checkable: true;
-                        accessible-checked: root.sleep-flyout-open;
+                        submenu: true;
+                        submenu-open: root.sleep-flyout-open;
                         clicked => {
                             root.sleep-flyout-open = !root.sleep-flyout-open;
                             root.speed-flyout-open = false;
@@ -299,6 +270,40 @@ export component OverflowMenu inherits Rectangle {
                         trailing-text: SignalPathUi.device-rate;
                         clicked => { SettingsPage.open-category(SettingsPage.category-output); root.dismiss(); }
                     }
+                }
+            }
+
+            // After the menu, whose rows step forward into them. Bottom-anchored with its column,
+            // and right-aligned in the left one so the gap holds whichever flyout is wider.
+            if root.speed-flyout-open: SpeedFlyout {
+                x: root.left-col-w - self.width;
+                y: parent.height - self.height;
+                width: root.flyout-w + self.gutter;
+                height: min(root.flyout-h, parent.height);
+                current-percent: root.speed-percent;
+                pick(percent) => {
+                    Player.commit-playback-speed(percent);
+                    root.dismiss();
+                }
+                step(percent) => { Player.set-playback-speed(percent); }
+                commit(percent) => { Player.commit-playback-speed(percent); }
+            }
+
+            if root.sleep-flyout-open: SleepTimerFlyout {
+                x: root.left-col-w - self.width;
+                y: parent.height - self.height;
+                width: root.sleep-flyout-w + self.gutter;
+                height: min(root.sleep-flyout-h, parent.height);
+                active-total-seconds: Player.sleep-timer-total-seconds;
+                track-end-active: Player.vm.sleep_at_track_end;
+                track-end-unavailable: Player.vm.has_station;
+                pick(m) => {
+                    Player.set-sleep-timer(m);
+                    root.dismiss();
+                }
+                start-custom(secs) => {
+                    Player.set-sleep-timer-seconds(secs);
+                    root.dismiss();
                 }
             }
         }

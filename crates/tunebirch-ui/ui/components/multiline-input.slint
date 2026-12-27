@@ -1,5 +1,6 @@
 import { ScrollView } from "std-widgets.slint";
 import { Theme } from "../theme.slint";
+import { KeyboardFocus } from "../globals/keyboard-focus.slint";
 import { ContextClick } from "context-menu.slint";
 import { FieldFrame } from "field-frame.slint";
 import { OverlayScrollbar } from "overlay-scrollbar.slint";
@@ -48,6 +49,8 @@ export component MultilineInput inherits FieldFrame {
         content-height: max(self.visible-height, ti.preferred-height);
 
         ti := TextInput {
+            // Only dialogs mount it, and no modal opens over one to take the keyboard from it.
+            enabled: KeyboardFocus.field-takes-tab(0);
             accessible-label: root.spoken-label;
             accessible-placeholder-text: root.placeholder;
             text <=> root.text;

@@ -5,7 +5,7 @@ use slint::platform::{Key, WindowEvent, WindowEventDispatchResult};
 use slint::{ComponentHandle, SharedString, Weak, Window};
 
 use tunebirch_core::error::describe;
-use tunebirch_ui::{AppWindow, KeyboardFocus};
+use tunebirch_ui::{AppWindow, KeyboardAim, KeyboardFocus};
 
 pub fn install(app: &AppWindow) {
     let focus = app.global::<KeyboardFocus>();
@@ -13,6 +13,13 @@ pub fn install(app: &AppWindow) {
     focus.on_step_forward(move || step(&weak, Key::Tab));
     let weak = app.as_weak();
     focus.on_step_back(move || step(&weak, Key::Backtab));
+    let weak = app.as_weak();
+    focus.on_build_due(move || {
+        if let Some(ui) = weak.upgrade() {
+            // Slint builds what is due ahead of any key, and this one does nothing.
+            press(ui.window(), ui.global::<KeyboardFocus>().get_check_key());
+        }
+    });
 }
 
 /// Moves the keyboard as Tab does. Called from a key handler, which Slint skips for a key sent
@@ -30,12 +37,11 @@ pub(super) fn ensure_holder(ui: &AppWindow) {
         return;
     }
     // From nothing, a Tab starts at the open popup, or at the window where there is none.
-    focus.set_recovering(true);
+    focus.set_aim(KeyboardAim::Holder);
     press(ui.window(), Key::Tab.into());
-    focus.set_recovering(false);
-    // With Shift held that Tab goes back to the last control, which lets go here. With Ctrl, Alt or
-    // Meta held it moves nothing.
-    if !press(ui.window(), focus.get_let_go_key()) {
+    focus.set_aim(KeyboardAim::Stops);
+    // With Ctrl, Alt or Meta held that Tab moves nothing.
+    if !press(ui.window(), focus.get_check_key()) {
         ui.invoke_take_keyboard();
     }
 }

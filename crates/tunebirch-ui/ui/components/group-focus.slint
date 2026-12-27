@@ -19,7 +19,8 @@ export component GroupFocus inherits ControlFocus {
     property <int> current: min(root.count - 1,
         root.last.selected == root.selected ? root.last.at : max(0, root.selected));
 
-    focus-on-tab-navigation: root.tab-stop && root.control-enabled && root.place == root.current;
+    focus-on-tab-navigation: root.control-enabled
+        && KeyboardFocus.takes-tab(root.tab-stop && root.place == root.current, root.lost-to);
 
     focus-gained(reason) => {
         root.last = { at: root.place, selected: root.selected, holds: true };

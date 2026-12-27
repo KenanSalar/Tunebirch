@@ -68,9 +68,11 @@ Paths are under `crates/tunebirch-ui/ui/components/` unless stated.
   headphone correction or those bands. `ShortcutRow` is an action on the Keyboard page, with
   `KeyRecorder` while its keys are awaited.
 - **Keyboard.** `ControlFocus` for a control Enter and Space press, `GroupFocus` for one of a set
-  that is a single Tab stop, `FocusStop` where the keyboard only rests (a row, a slider with keys of
-  its own), and `FocusRing` for all three. `KeyboardFocus` holds what has the keyboard and the arrow
-  arithmetic.
+  that is a single Tab stop, `MenuFocus` for an entry of a menu with a flyout, `FocusStop` where the
+  keyboard only rests (a row, a slider with keys of its own), and `FocusRing` for all four.
+  `PopupFocus` has the keyboard while a popup is open and moves it between the entries, `ModalCard`
+  while a modal is. `KeyboardFocus` holds what has the keyboard, who may take it from a Tab, and the
+  arrow arithmetic. `DialogScrollPane.scrolls-by-key` scrolls a body holding nothing to focus.
 - **Shortcuts.** `KeyCaps` draws one wherever it is shown, `KeyChip` in a pill on a card inside a
   `KeyChipFlow` after its `ShortcutName`, and `ShortcutText` names every action and key, a sentence
   and a screen reader taking `shortcut-name`. `Shortcuts.entry` answers an action's keys.
@@ -96,10 +98,10 @@ Paths are under `crates/tunebirch-ui/ui/components/` unless stated.
 - **A button that runs a `ShortcutAction` hands it to its tooltip**, as `tooltip-action`, or as an
   `action` beside the label it publishes for a `TooltipFrame`. A button that only looks like one
   hands none: the miniplayer's Full Player sits where Maximize does.
-- **A control holds the keyboard itself**: its first child is a `ControlFocus`, a `GroupFocus` or a
-  `FocusStop` (`control-focus.slint`, `screen_reader.rs`), its `pressed` running what the click does,
-  and its last, in the element that draws its shape, a `FocusRing`, which says when a host sets its
-  `ink` and `inset`. A tooltip shows on the ring as on the hover.
+- **A control holds the keyboard itself**: its first child is a `ControlFocus`, a `GroupFocus`, a
+  `MenuFocus` or a `FocusStop` (`control-focus.slint`, `screen_reader.rs`), its `pressed` running
+  what the click does, and its last, in the element that draws its shape, a `FocusRing`, which says
+  when a host sets its `ink` and `inset`. A tooltip shows on the ring as on the hover.
 - **What can't be seen or belongs to a row is no Tab stop**: `tab-stop: false` on a row, on its
   buttons, on one only a hover fades in, and on the title bar's. A control in a `SettingRow` that can
   be `disabled` tests that for its stop too.
@@ -181,8 +183,15 @@ Paths are under `crates/tunebirch-ui/ui/components/` unless stated.
   down. One left out of `ALL` has no keys and no row, one with no words a blank row, one with no arm
   runs nothing, and none of them fails.
 - **A `changed` mirror in `FocusMirrors` on each view-mounting branch selector takes the keyboard
-  back**, unless a control has it; one unmounting a composite view also owes
+  back**, unless a control or an open modal has it; one unmounting a composite view also owes
   `CompositeScroll.reset()`.
+- **A dialog is confirmed through `DialogConfirm`**, its button and Enter alike, so a new kind that
+  isn't always ready, or that stays open across its request, says so there. A single-line field
+  confirms by itself: one with an Enter of its own answers `accepted` at its mount.
+- **A dialog opens on its first text field, else on its main button**, which
+  `DialogOverlay.place-keyboard` decides, and no body focuses anything itself.
+- **A flyout is mounted after its menu, its entries `in-flyout`**, and its host closes it on
+  `flyout-exited`: the keyboard steps forward into it from the row that opens it.
 - **A new detail view** is a `view_id::*` const, `set_last_detail_id` on open and close, and a seed
   fn.
 

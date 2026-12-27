@@ -1,0 +1,42 @@
+import { KeyboardFocus, MenuPart } from "../globals/keyboard-focus.slint";
+import { FocusStop } from "control-focus.slint";
+
+// `ControlFocus` for an entry of a menu that can open a flyout. The arrows stay in the menu or in
+// the flyout, whichever has the keyboard, so an entry says which it is in. `PopupFocus` moves them.
+export component MenuFocus inherits FocusStop {
+    in property <bool> in-flyout;
+    // The entry opens a flyout rather than acting: → does too, and either moves the keyboard in.
+    in property <bool> submenu;
+    in property <bool> submenu-open;
+
+    callback pressed();
+
+    focus-on-tab-navigation: root.control-enabled && KeyboardFocus.takes-tab(
+        KeyboardFocus.in-menu-part(root.in-flyout, root.submenu-open), root.lost-to);
+
+    // The flyout is mounted by the time the Tab walks, Slint building what is due ahead of a key.
+    function enter-flyout() {
+        KeyboardFocus.menu-part = MenuPart.flyout;
+        KeyboardFocus.step-forward();
+    }
+
+    key-pressed(event) => {
+        // Read ahead of the press, which can take the menu away.
+        let opens = root.submenu;
+        let steps-in = opens && KeyboardFocus.is-plain(event) && event.text == Key.RightArrow;
+        if (!steps-in && !KeyboardFocus.is-press(event)) {
+            return reject;
+        }
+        // Repeats are dropped for `ControlFocus`'s reason.
+        if (event.repeat || !root.control-enabled) {
+            return accept;
+        }
+        if (!steps-in || !root.submenu-open) {
+            root.pressed();
+        }
+        if (opens && root.submenu-open) {
+            root.enter-flyout();
+        }
+        return accept;
+    }
+}

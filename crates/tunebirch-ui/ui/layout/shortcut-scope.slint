@@ -1,5 +1,5 @@
 import { Dialog } from "../globals/dialog.slint";
-import { KeyboardFocus } from "../globals/keyboard-focus.slint";
+import { KeyboardAim, KeyboardFocus } from "../globals/keyboard-focus.slint";
 import { Nav, NavEnterFrom } from "../globals/nav.slint";
 import { Onboarding } from "../globals/onboarding.slint";
 import { Player } from "../globals/player.slint";
@@ -13,23 +13,20 @@ import { ShortcutActions } from "../globals/shortcut-actions.slint";
 // Escape is answered here, under a dialog too, where it routes to `Dialog.cancelled()`; every other
 // key goes to `Shortcuts`.
 export component ShortcutScope inherits FocusScope {
-    // Not a Tab stop, having nothing to show. `KeyboardFocus.recovering` argues the exception.
-    focus-on-tab-navigation: KeyboardFocus.recovering;
+    // The keyboard goes to whatever holds it now, an open modal rather than this scope.
+    callback take-keyboard();
 
-    // Slint doesn't hand focus back to an ancestor scope when the focused item dies, so the host
-    // calls this on every content-view switch.
-    public function grab-focus() {
-        self.focus();
-    }
+    // Not a Tab stop, having nothing to show.
+    focus-on-tab-navigation: KeyboardFocus.aim == KeyboardAim.holder && !KeyboardFocus.modal-open;
 
     // Clears a flag a destroyed control left on (`KeyboardFocus.on-control`).
     focus-gained(reason) => { KeyboardFocus.on-control = false; }
 
     // First grab, at first show.
-    init => { root.grab-focus(); }
+    init => { self.focus(); }
 
     property <int> watched-regrab: Shortcuts.regrab-tick;
-    changed watched-regrab => { root.grab-focus(); }
+    changed watched-regrab => { root.take-keyboard(); }
 
     // Debounces the persist of a volume step, key or wheel: the step reaches the backend at once,
     // and this commits once on the trailing edge. Here because a global holds no timer, and this
@@ -86,7 +83,7 @@ export component ShortcutScope inherits FocusScope {
         }
         if (ev.text == KeyboardFocus.let-go-key) {
             if (!ShortcutActions.field-focused) {
-                root.grab-focus();
+                root.take-keyboard();
             }
             return accept;
         }

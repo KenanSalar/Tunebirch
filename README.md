@@ -359,7 +359,7 @@ Windows keeps no PSS, so **Commit** is the figure to compare: the private memory
 
 `Space`, the arrow keys and single letters cover playback, the queue and navigation, and the OS media keys (play/pause, next, previous, stop) are handled too. Stop takes the track back to its start, as holding the Play/Pause button does. `?` lists every shortcut as it is set now, and a button's tooltip shows its own.
 
-`Tab` moves from control to control and a ring shows where it is. While it shows, `Enter` or `Space` presses that control, and the arrow keys move inside the sidebar, a row of tabs or chips, or a slider. A click hides the ring and gives those keys back to the player.
+`Tab` moves from control to control and a ring shows where it is. While it shows, `Enter` or `Space` presses that control, and the arrow keys move inside the sidebar, a row of tabs or chips, a menu, or a slider. In a menu `→` opens a submenu and `←` leaves it. A dialog keeps `Tab` inside it and `Enter` confirms it. A click hides the ring and gives those keys back to the player.
 
 Settings ▸ Keyboard lists every action and changes its keys. An action takes any number of shortcuts or none, each a single key, a key with modifiers, or two keys pressed in a row. If another action already has the keys, the page says which and asks before moving them. One action or all of them can go back to the defaults below.
 
@@ -393,6 +393,7 @@ Settings ▸ Keyboard lists every action and changes its keys. An action takes a
 | Close dialog / close Now Playing or the queue overlay / clear selection | `Esc` |
 | Next / previous control | `Tab` / `Shift+Tab` |
 | Press the control with the ring | `Enter` or `Space` |
+| Confirm a dialog | `Enter` |
 | Navigate back / forward through history | `Alt+←` / `Alt+→` (`⌘[` / `⌘]` on macOS), or `Mouse-4` / `Mouse-5` |
 
 </details>

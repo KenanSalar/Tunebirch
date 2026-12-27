@@ -1,29 +1,91 @@
 import { Theme } from "../theme.slint";
-import { KeyboardFocus } from "../globals/keyboard-focus.slint";
+import { KeyboardAim, KeyboardFocus, MenuPart } from "../globals/keyboard-focus.slint";
 
-// Has the keyboard while a popup is open, so what is under it hears no key, and fires `close()` when
-// the OS window goes unfocused. **Wraps everything in the popup's own `PopupWindow`**: keys climb
-// only through what is round the focused item, and that body exists only while the popup is open.
+// Has the keyboard while a popup is open, so what is under it hears no key, moves it between the
+// popup's entries, and fires `close()` when the OS window goes unfocused. **Wraps everything in the
+// popup's own `PopupWindow`**: keys climb only through what is round the focused item, and that body
+// exists only while the popup is open.
 //
 // Escape is left alone, Slint closing a popup only for one nothing took.
 export component PopupFocus inherits FocusScope {
     callback close();
+    // ← took the keyboard out of a flyout, back to the row that opened it. The host closes it.
+    callback flyout-exited();
 
     focus-on-click: false;
-    focus-on-tab-navigation: KeyboardFocus.recovering;
+    focus-on-tab-navigation: KeyboardFocus.aim == KeyboardAim.holder;
 
-    init => { self.focus(); }
+    init => {
+        KeyboardFocus.menu-part = MenuPart.menu;
+        self.focus();
+        // Opened with the pointer, no entry is marked until the first arrow.
+        if (KeyboardFocus.ring-shown) {
+            entrance.focus();
+        }
+    }
+
+    // Disabled, so its `focus()` lands on the first entry (`KeyboardAim`).
+    entrance := FocusScope {
+        x: 0px;
+        y: 0px;
+        width: 0px;
+        height: 0px;
+        enabled: false;
+    }
+
+    // Answers whether the key was the popup's. The Tab a step sends stays inside a popup, going round
+    // at the ends, and comes through here itself.
+    function take-key(key: string) -> bool {
+        if (key == Key.DownArrow) {
+            KeyboardFocus.by-arrow = true;
+            KeyboardFocus.step-forward();
+            KeyboardFocus.by-arrow = false;
+        } else if (key == Key.UpArrow) {
+            KeyboardFocus.by-arrow = true;
+            KeyboardFocus.step-back();
+            KeyboardFocus.by-arrow = false;
+        } else if (key == Key.Home) {
+            entrance.focus();
+        } else if (key == Key.End) {
+            root.focus();
+            KeyboardFocus.step-back();
+        } else if (key == Key.LeftArrow && KeyboardFocus.menu-part == MenuPart.flyout) {
+            root.exit-flyout();
+        } else {
+            return false;
+        }
+        return true;
+    }
+
+    // Moved first: the flyout takes the focused entry with it.
+    function exit-flyout() {
+        KeyboardFocus.menu-part = MenuPart.opener;
+        entrance.focus();
+        KeyboardFocus.menu-part = MenuPart.menu;
+        root.flyout-exited();
+    }
 
     capture-key-pressed(event) => {
         if (event.text == KeyboardFocus.check-key) {
             return accept;
         }
         if (event.text == KeyboardFocus.let-go-key) {
+            KeyboardFocus.menu-part = MenuPart.menu;
             self.focus();
             return accept;
         }
         KeyboardFocus.ring-shown = true;
+        // Ahead of a text field, which takes it for its cursor. ↑ stays the field's, so one held
+        // through the list stops there.
+        if (TextInputInterface.text-input-focused && KeyboardFocus.is-plain(event)
+            && event.text == Key.DownArrow) {
+            return root.take-key(event.text) ? accept : reject;
+        }
         return reject;
+    }
+
+    key-pressed(event) => {
+        return KeyboardFocus.is-plain(event) && root.take-key(event.text) ? accept : reject;
     }
 
     property <bool> watched-focused: Theme.window-focused;

@@ -281,6 +281,23 @@ there, never in the `.slint`.
 - **A flag a `focus-lost` clears outlives its item**: a destroyed one reports no loss, so the flag can
   stay stale until the next key puts the keyboard back (`keyboard_focus.rs`).
 
+- **`focus()` on a disabled `FocusScope` is no no-op**: `move_focus` (`i-slint-core/window.rs`) walks
+  on to the next item that takes a Tab, and leaves the keyboard nowhere if none does. It needs no key
+  sent, so a held modifier can't turn it round (`KeyboardAim`).
+
+- **A `TextInput` takes every Tab while it is `enabled`**, having no `focus-on-tab-navigation`, and
+  reports a focus change to no callback (`items/text.rs`): `changed has-focus`, which runs later.
+
+- **A `ListView` builds no row past its bottom edge** (`update_visible_instances`,
+  `model/repeater.rs`), and Slint eases its scroll to what gains the focus, so a held arrow stepping
+  by Tab outruns the rows and leaves the list. Scroll it from the row's `focus-gained`, at once and
+  with a row to spare (`facet-chip.slint`).
+
+- **A `changed` handler can run before the `if` its own change mounts is built**: the event loop
+  runs handlers ahead of the frame, where a key or a click builds first. Focusing into a branch from
+  one lands in the old content or nowhere. Go through a `Timer` and `KeyboardFocus.build-due()`
+  (`ModalCard`).
+
 - **A constant `z` moves its element past its siblings in the tree, and Tab with it**
   (`reorder_static_z`, `passes/z_order.rs`), where one read from a property only repaints in that
   order. So an element declared first and drawn last takes its `z` from a property.

@@ -51,6 +51,7 @@ export component ShortcutsBody inherits VerticalLayout {
     property <bool> beside: root.card-width >= 620px;
 
     pane := DialogScrollPane {
+        scrolls-by-key: true;
         min-height: 96px;
         preferred-height: pane.content-height;
         vertical-stretch: 1;

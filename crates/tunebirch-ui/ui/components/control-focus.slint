@@ -18,11 +18,16 @@ export component FocusStop inherits FocusScope {
     width: 0px;
     // A screen reader's request arrives as a pointer click, which a scope with this off turns away.
     focus-on-click: true;
-    focus-on-tab-navigation: root.tab-stop && root.control-enabled;
+    focus-on-tab-navigation: root.control-enabled
+        && KeyboardFocus.takes-tab(root.tab-stop, root.lost-to);
+
+    // The modal that took the keyboard from here, which hands it back as it closes.
+    out property <int> lost-to;
 
     // Apart from the gain and the loss, which a host may answer itself.
     focus-changed-event(reason) => {
         KeyboardFocus.on-control = self.has-focus;
+        root.lost-to = self.has-focus ? 0 : KeyboardFocus.taken-by;
         // Handed back by a popup the pointer closed, and the arrows are the player's after a click.
         if (self.has-focus && reason == FocusReason.popup-activation && !KeyboardFocus.ring-shown) {
             Shortcuts.regrab-tick += 1;
@@ -36,8 +41,7 @@ export component ControlFocus inherits FocusStop {
     callback other-key(KeyEvent) -> EventResult;
 
     key-pressed(event) => {
-        if (!KeyboardFocus.is-plain(event)
-            || (event.text != Key.Return && event.text != Key.Space)) {
+        if (!KeyboardFocus.is-press(event)) {
             return root.other-key(event);
         }
         // Repeats are taken and dropped: the first press can move the keyboard to another control,

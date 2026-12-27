@@ -32,7 +32,7 @@ const FOCUSABLE: [&str; 7] =
     ["button", "checkbox", "combobox", "list-item", "slider", "spinbox", "tab"];
 
 /// What takes that focus for its host.
-const FOCUS_HOLDERS: [&str; 3] = ["FocusStop", "ControlFocus", "GroupFocus"];
+const FOCUS_HOLDERS: [&str; 4] = ["FocusStop", "ControlFocus", "GroupFocus", "MenuFocus"];
 
 /// The controls a press does something to. A slider takes steps instead.
 const PRESSABLE: [&str; 7] =

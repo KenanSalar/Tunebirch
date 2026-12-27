@@ -1,7 +1,9 @@
 import { Theme } from "../../theme.slint";
+import { GroupPlace } from "../../globals/keyboard-focus.slint";
 import { MaterialIcon } from "../material-icon.slint";
 import { ControlFocus } from "../control-focus.slint";
 import { FocusRing } from "../focus-ring.slint";
+import { GroupFocus } from "../group-focus.slint";
 import { PopupColumn } from "../popup-column.slint";
 import { PopupFit } from "../popup-fit.slint";
 import { PopupFocus } from "../popup-focus.slint";
@@ -11,6 +13,10 @@ import { PopupSurface } from "../popup-surface.slint";
 component DropdownOption inherits Rectangle {
     in property <string> label;
     in property <bool>   active;
+    in property <int> place <=> focus.place;
+    in property <int> group-count <=> focus.count;
+    in property <int> group-selected <=> focus.selected;
+    in-out property <GroupPlace> group-last <=> focus.last;
 
     callback clicked();
 
@@ -25,7 +31,7 @@ component DropdownOption inherits Rectangle {
     accessible-checked: root.active;
     accessible-action-default => { root.clicked(); }
 
-    focus := ControlFocus {
+    focus := GroupFocus {
         pressed => { root.clicked(); }
     }
 
@@ -208,6 +214,8 @@ export component Dropdown inherits Rectangle {
             root.shown-options * root.option-h + 2 * PopupFit.column-inset);
         property <bool> opens-above:
             PopupFit.opens-above(self.above-y, self.below-y, self.wanted-h);
+        // On the popup, so each opening starts from the current choice.
+        property <GroupPlace> last-option;
 
         x: root.popup-align-end ? root.trigger-width - self.width : 0;
         y: self.opens-above ? -root.popup-gap - self.height : trigger.height + root.popup-gap;
@@ -233,6 +241,10 @@ export component Dropdown inherits Rectangle {
 
                     for option[i] in root.options: DropdownOption {
                         accessible-item-index: i;
+                        place: i;
+                        group-count: root.options.length;
+                        group-selected: root.selected-index;
+                        group-last <=> popup.last-option;
                         height: root.option-h;
                         label: option;
                         active: i == root.selected-index;
