@@ -32,9 +32,9 @@ pub enum SettingsCategory {
     Radio,
     Lyrics,
     Integrations,
-    Updates,
-    Accessibility,
     Keyboard,
+    Accessibility,
+    Updates,
     About,
 }
 
@@ -52,9 +52,9 @@ impl SettingsCategory {
         Self::Radio,
         Self::Lyrics,
         Self::Integrations,
-        Self::Updates,
-        Self::Accessibility,
         Self::Keyboard,
+        Self::Accessibility,
+        Self::Updates,
         Self::About,
     ];
 
@@ -71,9 +71,9 @@ impl SettingsCategory {
             Self::Radio => "radio",
             Self::Lyrics => "lyrics",
             Self::Integrations => "integrations",
-            Self::Updates => "updates",
-            Self::Accessibility => "accessibility",
             Self::Keyboard => "keyboard",
+            Self::Accessibility => "accessibility",
+            Self::Updates => "updates",
             Self::About => "about",
         }
     }
@@ -105,9 +105,9 @@ fn category_index(page: &SettingsPage<'_>, category: SettingsCategory) -> i32 {
         SettingsCategory::Radio => page.get_category_radio(),
         SettingsCategory::Lyrics => page.get_category_lyrics(),
         SettingsCategory::Integrations => page.get_category_integrations(),
-        SettingsCategory::Updates => page.get_category_updates(),
-        SettingsCategory::Accessibility => page.get_category_accessibility(),
         SettingsCategory::Keyboard => page.get_category_keyboard(),
+        SettingsCategory::Accessibility => page.get_category_accessibility(),
+        SettingsCategory::Updates => page.get_category_updates(),
         SettingsCategory::About => page.get_category_about(),
     }
 }
