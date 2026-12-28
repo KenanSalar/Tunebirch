@@ -214,6 +214,8 @@ export component MyLibraryView inherits Rectangle {
 
             // The latched sentence, not `live-count`.
             count-text: root.count-line;
+            // Albums' alone, no other tab's row folding for the count.
+            count-reserve: @tr("{n} album" | "{n} albums" % 88888);
 
             // A detail's arms first, so a drill-in states what the box now filters.
             filter-placeholder:

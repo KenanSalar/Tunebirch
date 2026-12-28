@@ -24,7 +24,6 @@ struct Grid {
     group_by: Option<&'static str>,
 }
 
-/// One term of a grid's order.
 struct SortKey {
     expr: String,
     dir: SortDir,
@@ -78,7 +77,7 @@ const FAVORITE_ARTISTS: Grid = Grid {
     group_by: Some("ar.id"),
 };
 
-/// When an album last gained a track, in RFC 3339, whose text order is its time order.
+/// `date_added` is RFC 3339, so its text order is its time order.
 const ALBUM_LAST_ADDED: &str = "(SELECT MAX(t.date_added) FROM tracks t WHERE t.album_id = al.id)";
 
 /// The Albums grid's ids in `sort`, narrowed by `needle` to the albums whose name or artist line

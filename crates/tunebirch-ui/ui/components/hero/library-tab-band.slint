@@ -27,6 +27,9 @@ export component LibraryTabBand inherits Rectangle {
     // In place of a page title, the tabs naming the page. Empty while the count is unfetched,
     // the host's guard: a bare `-1` reads as "-1 albums".
     in property <string> count-text;
+    // The widest sentence `count-text` is expected to hold, for `count-crowded`: off the drawn one
+    // alone, a row would open while the count is unfetched and fold as it lands.
+    in property <string> count-reserve;
 
     in property <bool> detail-open;
     // For a screen reader, the disc drawing no words.
@@ -382,6 +385,15 @@ export component LibraryTabBand inherits Rectangle {
         overflow: elide;
     }
 
+    count-ruler := Text {
+        x: 0px;
+        y: 0px;
+        visible: false;
+        text: root.count-reserve;
+        font-size: count.font-size;
+        font-weight: count.font-weight;
+    }
+
     // The room beside the cover, keyed on `detail-open` so it moves once per morph. Short of it
     // the host's labelled pills close onto their glyphs, latched like the tab bar against a
     // jittered resize drag.
@@ -392,9 +404,11 @@ export component LibraryTabBand inherits Rectangle {
     property <bool> pills-short:
         root.pill-room < root.pill-natural-w + (root.pill-latched ? root.pill-hysteresis : 0px);
 
-    // For a row that folds sooner than cut the count line short.
+    // For a row that folds rather than cut the count line short.
+    property <length> count-room:
+        max(count.preferred-width, count-ruler.preferred-width) + Theme.pad-md;
     property <bool> count-latched: false;
-    out property <bool> count-crowded: root.pill-room - count.preferred-width - Theme.pad-md
+    out property <bool> count-crowded: root.pill-room - root.count-room
         < root.pill-natural-w + (root.count-latched ? root.pill-hysteresis : 0px);
     changed count-crowded => { root.count-latched = root.count-crowded; }
 
