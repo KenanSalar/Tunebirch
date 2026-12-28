@@ -663,8 +663,9 @@ async fn a_deferred_clear_takes_a_late_preload_with_it() -> std::io::Result<()> 
     start(&engine, &fx.track_a);
     let _ = pull(&mut mix, WARMUP_FRAMES);
 
-    // Nothing staged yet, so the fade is allowed and the clear really defers.
-    engine.stop_with_fade(tunebirch_playback::player::playback::crossfade::PAUSE_FADE_MS);
+    // Nothing staged yet, so the fade is allowed and the clear really defers. A long fade, because
+    // a clear landing mid-preload waits on this thread to pull and gives up.
+    engine.stop_with_fade(FADE_MS);
     engine.preload_gapless(&whole_file(&fx.track_b), TrackReplayGain::default());
     assert!(
         engine.is_gapless_preloaded(),
