@@ -41,9 +41,10 @@ Paths are under `crates/tunebirch-ui/ui/components/` unless stated.
   is always mounted), `EdgeResizeHandle` for a resizable edge.
 - **Grids.** `EntityCard` inside `grid/card-cell.slint`'s `CardCell`, in a chunked `ListView` sized
   by `GridGeometry` and `GridColumnsSync`. `HorizontalCardStrip`, panel included, for every
-  short set, `EntityCardGrid` otherwise. `CardFavoriteButton` is a card's heart,
-  `grid/play-count-badge.slint` its count, `GridEmptyState` the empty block for grids and lists
-  alike.
+  short set, `EntityCardGrid` otherwise. `StripHeader` is the heading of a row that scrolls sideways,
+  with the arrows that page it. `CardPlayButton` plays a card from its cover, `CardFavoriteButton` is
+  its heart, `grid/play-count-badge.slint` its count, `GridEmptyState` the empty block for grids and
+  lists alike.
 - **Lists.** `list-view.slint`'s `ListView`, never std's; `TrackList` with `TrackListScrollbars`;
   `TrackTitle` for any row showing a track's title; `DragSource`, `ListDropTarget` and `DragGhost` for
   an in-window drag, and `DropLabel` for the header row naming what letting go of another list's drag

@@ -104,6 +104,19 @@ pub async fn last_played_album_ids(db: &DbPool, limit: i64) -> Result<Vec<i64>, 
     db.read(move |conn| sql::fetch_all(conn, LAST_PLAYED.as_str(), (limit,))).await
 }
 
+/// Grouped over `tracks` in one walk: a `NOT EXISTS` per album has `SQLite` go through the
+/// last-played index once for each.
+const UNPLAYED_SINCE: &str = "SELECT album_id FROM tracks \
+     WHERE album_id IS NOT NULL \
+     GROUP BY album_id \
+     HAVING COALESCE(MAX(last_played), '') < ?";
+
+/// The albums none of whose songs has a play since `cutoff`, those never played included, in no
+/// set order. `cutoff` is spelled as [`tunebirch_core::utils::rfc3339`] spells `last_played`.
+pub async fn album_ids_unplayed_since(db: &DbPool, cutoff: String) -> Result<Vec<i64>, AppError> {
+    db.read(move |conn| sql::fetch_all(conn, UNPLAYED_SINCE, (cutoff,))).await
+}
+
 /// Overwrites the albums' `artwork_path` inside the tag edit's transaction, where
 /// `update_album_artwork_from_tracks` keeps a cover any track still holds.
 pub(crate) fn set_album_artwork(

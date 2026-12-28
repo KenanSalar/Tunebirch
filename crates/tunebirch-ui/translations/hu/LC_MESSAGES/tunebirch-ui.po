@@ -1334,10 +1334,11 @@ msgid "Artist - Album"
 msgstr "Előadó - Album"
 
 #: ui/components/grid/card-context-menu.slint
+#: ui/components/grid/card-play-button.slint
 #: ui/components/grid/station-context-menu.slint
 #: ui/components/now-playing/play-button.slint
 #: ui/components/track-list/track-context-menu.slint
-#: ui/views/radio/station-card.slint ui/views/radio/tab-pills.slint
+#: ui/views/radio/tab-pills.slint
 msgid "Play"
 msgstr "Lejátszás"
 
@@ -1501,6 +1502,14 @@ msgstr "{} állomás eltávolítása a Nemrég lejátszottak közül"
 #: ui/components/grid/station-context-menu.slint
 msgid "Remove from Recently Played"
 msgstr "Eltávolítás a Nemrég lejátszottak közül"
+
+#: ui/components/grid/strip-header.slint
+msgid "Scroll left"
+msgstr "Görgetés balra"
+
+#: ui/components/grid/strip-header.slint
+msgid "Scroll right"
+msgstr "Görgetés jobbra"
 
 #. Translators: read out for a scan the user started, for screen readers
 #: ui/components/live-announcer.slint
@@ -2801,6 +2810,11 @@ msgstr "Hallgasd tovább"
 #: ui/globals/home.slint
 msgid "Recently added"
 msgstr "Nemrég hozzáadottak"
+
+#. Translators: heads albums not played for a long time, or never
+#: ui/globals/home.slint
+msgid "Rediscover your library"
+msgstr "Fedezd fel újra a könyvtáradat"
 
 #: ui/globals/home.slint
 msgid "Most played"
@@ -4259,8 +4273,8 @@ msgstr "Az AutoEq korrekciói, modellenként egy mérés."
 
 #. Translators: about favorite songs
 #: ui/views/settings/home-section.slint
-msgid "The ones you played longest ago first, then those you never played."
-msgstr "Elöl azok, amelyeket a legrégebben hallgattál, utánuk azok, amelyeket még soha."
+msgid "The ones you played before but not in the last 30 days, longest ago first."
+msgstr "Azok, amelyeket már hallgattál, de az elmúlt 30 napban nem, elöl a legrégebben hallgatottak."
 
 #: ui/views/settings/home-section.slint
 msgid "The albums you played last."
@@ -4271,6 +4285,10 @@ msgid "The albums you added last, or added a song to."
 msgstr "Azok az albumok, amelyeket utoljára adtál hozzá, vagy amelyekhez dalt adtál."
 
 #: ui/views/settings/home-section.slint
+msgid "Albums you haven't played in half a year, or never. Different ones each day."
+msgstr "Albumok, amelyeket fél éve nem vagy még soha nem hallgattál. Minden nap mások."
+
+#: ui/views/settings/home-section.slint
 msgid "The songs you played most often."
 msgstr "A dalok, amelyeket a legtöbbször játszottál le."
 
@@ -4279,8 +4297,8 @@ msgid "Show Home in the sidebar"
 msgstr "A kezdőlap megjelenítése az oldalsávon"
 
 #: ui/views/settings/home-section.slint
-msgid "A page with the albums you played and added last, your most played songs, and favorites you haven't played lately."
-msgstr "Egy oldal az utoljára hallgatott és hozzáadott albumokkal, a legtöbbet játszott dalaiddal és azokkal a kedvencekkel, amelyeket rég nem hallgattál."
+msgid "A page with the albums you played and added last, albums to rediscover, your most played songs, and favorites you haven't played lately."
+msgstr "Egy oldal az utoljára hallgatott és hozzáadott albumokkal, újra felfedezhető albumokkal, a legtöbbet játszott dalaiddal és azokkal a kedvencekkel, amelyeket rég nem hallgattál."
 
 #: ui/views/settings/keyboard-section.slint
 msgid "Change a shortcut"

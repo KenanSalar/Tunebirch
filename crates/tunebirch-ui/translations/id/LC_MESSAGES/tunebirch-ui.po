@@ -1316,10 +1316,11 @@ msgid "Artist - Album"
 msgstr "Artis - Album"
 
 #: ui/components/grid/card-context-menu.slint
+#: ui/components/grid/card-play-button.slint
 #: ui/components/grid/station-context-menu.slint
 #: ui/components/now-playing/play-button.slint
 #: ui/components/track-list/track-context-menu.slint
-#: ui/views/radio/station-card.slint ui/views/radio/tab-pills.slint
+#: ui/views/radio/tab-pills.slint
 msgid "Play"
 msgstr "Putar"
 
@@ -1483,6 +1484,14 @@ msgstr "Hapus {} dari Terakhir Diputar"
 #: ui/components/grid/station-context-menu.slint
 msgid "Remove from Recently Played"
 msgstr "Hapus dari Terakhir Diputar"
+
+#: ui/components/grid/strip-header.slint
+msgid "Scroll left"
+msgstr "Gulir ke kiri"
+
+#: ui/components/grid/strip-header.slint
+msgid "Scroll right"
+msgstr "Gulir ke kanan"
 
 #. Translators: read out for a scan the user started, for screen readers
 #: ui/components/live-announcer.slint
@@ -2765,6 +2774,11 @@ msgstr "Lanjutkan mendengarkan"
 #: ui/globals/home.slint
 msgid "Recently added"
 msgstr "Baru ditambahkan"
+
+#. Translators: heads albums not played for a long time, or never
+#: ui/globals/home.slint
+msgid "Rediscover your library"
+msgstr "Temukan kembali pustaka Anda"
 
 #: ui/globals/home.slint
 msgid "Most played"
@@ -4196,8 +4210,8 @@ msgstr "Koreksi dari AutoEq, satu pengukuran untuk tiap model."
 
 #. Translators: about favorite songs
 #: ui/views/settings/home-section.slint
-msgid "The ones you played longest ago first, then those you never played."
-msgstr "Yang paling lama tidak Anda putar lebih dulu, lalu yang belum pernah Anda putar."
+msgid "The ones you played before but not in the last 30 days, longest ago first."
+msgstr "Yang pernah Anda putar tetapi tidak dalam 30 hari terakhir, yang paling lama tidak diputar lebih dulu."
 
 #: ui/views/settings/home-section.slint
 msgid "The albums you played last."
@@ -4208,6 +4222,10 @@ msgid "The albums you added last, or added a song to."
 msgstr "Album yang terakhir Anda tambahkan atau beri lagu baru."
 
 #: ui/views/settings/home-section.slint
+msgid "Albums you haven't played in half a year, or never. Different ones each day."
+msgstr "Album yang tidak Anda putar selama setengah tahun atau belum pernah Anda putar. Berbeda setiap hari."
+
+#: ui/views/settings/home-section.slint
 msgid "The songs you played most often."
 msgstr "Lagu yang paling sering Anda putar."
 
@@ -4216,8 +4234,8 @@ msgid "Show Home in the sidebar"
 msgstr "Tampilkan Beranda di bilah sisi"
 
 #: ui/views/settings/home-section.slint
-msgid "A page with the albums you played and added last, your most played songs, and favorites you haven't played lately."
-msgstr "Halaman berisi album yang terakhir Anda putar dan tambahkan, lagu yang paling sering Anda putar, dan favorit yang sudah lama tidak Anda putar."
+msgid "A page with the albums you played and added last, albums to rediscover, your most played songs, and favorites you haven't played lately."
+msgstr "Halaman berisi album yang terakhir Anda putar dan tambahkan, album untuk ditemukan kembali, lagu yang paling sering Anda putar, dan favorit yang sudah lama tidak Anda putar."
 
 #: ui/views/settings/keyboard-section.slint
 msgid "Change a shortcut"

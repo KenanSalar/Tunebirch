@@ -37,6 +37,7 @@ pub mod scope {
     pub const RADIO_RECENT: &str = "radio-recent";
     pub const HOME_JUMP_BACK_IN: &str = "home-jump-back-in";
     pub const HOME_RECENTLY_ADDED: &str = "home-recently-added";
+    pub const HOME_REDISCOVER: &str = "home-rediscover";
     pub const HOME_MOST_PLAYED: &str = "home-most-played";
     pub const HOME_FORGOTTEN_FAVORITES: &str = "home-forgotten-favorites";
 }
@@ -243,6 +244,7 @@ fn visible_ids(ui: &AppWindow, asking_scope: &str) -> Vec<i32> {
         }
         scope::HOME_JUMP_BACK_IN
         | scope::HOME_RECENTLY_ADDED
+        | scope::HOME_REDISCOVER
         | scope::HOME_MOST_PLAYED
         | scope::HOME_FORGOTTEN_FAVORITES => home::card_ids_in(ui, asking_scope),
         _ => Vec::new(),

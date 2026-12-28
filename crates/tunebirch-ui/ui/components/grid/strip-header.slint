@@ -1,0 +1,125 @@
+import { Theme } from "../../theme.slint";
+import { CollapsibleSectionHeader } from "../collapsible-section-header.slint";
+import { IconButton } from "../icon-button.slint";
+import { SectionLink } from "../section-link.slint";
+
+// `unlinked` is a plain one set where a link's text is, for a row standing among linked ones.
+export enum StripHeading { plain, unlinked, collapsible, link }
+
+component PlainHeading inherits Text {
+    color: Theme.text;
+    font-size: Theme.font-size-md;
+    font-weight: 700;
+    letter-spacing: 0.4px;
+}
+
+component ArrowButton inherits IconButton {
+    diameter: 28px;
+    icon-size: 20px;
+    // The default is the colour of the panel this sits on.
+    hover-bg: Theme.card-control;
+    // The arrow keys walk the row already.
+    tab-stop: false;
+}
+
+// The heading over a row that scrolls sideways, and the arrows that page it. The scroller is the
+// host's, behind an `if` this can't reach into, so the host says how far it is scrolled and brings
+// the page `page-to` names into view.
+export component StripHeader inherits Rectangle {
+    in property <string> heading;
+    in property <StripHeading> kind: StripHeading.plain;
+    in property <bool> collapsed;
+
+    in property <int> columns;
+    in property <length> column-width;
+    in property <length> column-gap;
+    in property <length> scrolled;
+
+    callback toggled();
+    callback clicked();
+    callback page-to(length /*start*/);
+
+    private property <length> pitch: root.column-width + root.column-gap;
+    private property <length> last-start:
+        root.columns * root.pitch - root.column-gap - root.width;
+    private property <bool> pages: !root.collapsed && root.last-start > 0px;
+
+    // Where the row is, or is still going, so a quick second press asks for the page after the first's.
+    private property <length> counted-from: root.gliding ? root.asked : root.scrolled;
+    private property <length> asked;
+    private property <bool> gliding;
+
+    // Each a pixel generous, a column being whole in view a rounding short of its edge.
+    private property <int> columns-per-page:
+        max(1, Math.floor((root.width + root.column-gap + 1px) / root.pitch));
+    private property <int> first-whole: Math.ceil((root.counted-from - 1px) / root.pitch);
+    // Past the right edge, where the next page starts.
+    private property <int> first-cut:
+        Math.floor((root.counted-from + root.width + root.column-gap + 1px) / root.pitch);
+
+    function ask(start: length) {
+        root.asked = start;
+        root.gliding = true;
+        glide.restart();
+        root.page-to(start);
+    }
+
+    // Past the end of Slint's own scroll, which reports none. Started by the binding, `restart` doing
+    // nothing for a timer at rest.
+    glide := Timer {
+        interval: 400ms;
+        running: root.gliding;
+        triggered => { root.gliding = false; }
+    }
+
+    vertical-stretch: 0;
+
+    HorizontalLayout {
+        alignment: start;
+
+        if root.kind == StripHeading.collapsible: CollapsibleSectionHeader {
+            label: root.heading;
+            collapsed: root.collapsed;
+            toggled => { root.toggled(); }
+        }
+        if root.kind == StripHeading.link: SectionLink {
+            label: root.heading;
+            clicked => { root.clicked(); }
+        }
+        if root.kind == StripHeading.plain: PlainHeading {
+            text: root.heading;
+        }
+        if root.kind == StripHeading.unlinked: HorizontalLayout {
+            // `HeadingPill`'s padding and height.
+            padding-left: 10px;
+
+            PlainHeading {
+                text: root.heading;
+                height: 28px;
+                vertical-alignment: center;
+            }
+        }
+    }
+
+    // Placed rather than laid out, so a plain heading's row stays as tall as its text.
+    if root.pages: ArrowButton {
+        x: root.width - 2 * self.width - Theme.pad-xs;
+        y: (root.height - self.height) / 2;
+        icon: "chevron_left";
+        accessible-label: @tr("Scroll left");
+        button-enabled: root.scrolled > 1px;
+        clicked => {
+            root.ask(max(0px, (root.first-whole - root.columns-per-page) * root.pitch));
+        }
+    }
+    if root.pages: ArrowButton {
+        x: root.width - self.width;
+        y: (root.height - self.height) / 2;
+        icon: "chevron_right";
+        accessible-label: @tr("Scroll right");
+        button-enabled: root.scrolled < root.last-start - 1px;
+        clicked => {
+            root.ask(min(root.last-start, root.first-cut * root.pitch));
+        }
+    }
+}

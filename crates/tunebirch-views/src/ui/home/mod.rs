@@ -20,7 +20,7 @@ use crate::ui::grid_prewarm::nonempty_artwork_path;
 use crate::ui::paged_rows::tickets::KeysetTickets;
 use crate::ui::settings_bind::read_or_default;
 use crate::ui::view_ctx::ViewCtx;
-use tunebirch_app::library::home::CARDS_PER_ROW;
+use tunebirch_app::library::home::SONGS_PER_ROW;
 use tunebirch_app::services::settings::HomeFlags;
 use tunebirch_core::config::Paths;
 use tunebirch_core::entities::home::HomeRow;
@@ -36,7 +36,7 @@ const COVER_SIZE: u32 = 180;
 
 const COVER_SIZE_HIDPI: u32 = 256;
 
-const MAX_CARDS: usize = CARDS_PER_ROW as usize * HomeRow::ALL.len();
+const MAX_CARDS: usize = SONGS_PER_ROW as usize * HomeRow::ALL.len();
 
 /// Every card the page can show, so no row's covers evict another's.
 const COVER_CAP: NonZeroUsize = match NonZeroUsize::new(MAX_CARDS) {
@@ -129,6 +129,7 @@ fn scope_of(row: HomeRow) -> &'static str {
     match row {
         HomeRow::JumpBackIn => scope::HOME_JUMP_BACK_IN,
         HomeRow::RecentlyAdded => scope::HOME_RECENTLY_ADDED,
+        HomeRow::Rediscover => scope::HOME_REDISCOVER,
         HomeRow::MostPlayed => scope::HOME_MOST_PLAYED,
         HomeRow::ForgottenFavorites => scope::HOME_FORGOTTEN_FAVORITES,
     }
@@ -138,6 +139,7 @@ fn ui_row(row: HomeRow) -> UiHomeRow {
     match row {
         HomeRow::JumpBackIn => UiHomeRow::JumpBackIn,
         HomeRow::RecentlyAdded => UiHomeRow::RecentlyAdded,
+        HomeRow::Rediscover => UiHomeRow::Rediscover,
         HomeRow::MostPlayed => UiHomeRow::MostPlayed,
         HomeRow::ForgottenFavorites => UiHomeRow::ForgottenFavorites,
     }
@@ -147,6 +149,7 @@ pub(super) fn core_row(row: UiHomeRow) -> HomeRow {
     match row {
         UiHomeRow::JumpBackIn => HomeRow::JumpBackIn,
         UiHomeRow::RecentlyAdded => HomeRow::RecentlyAdded,
+        UiHomeRow::Rediscover => HomeRow::Rediscover,
         UiHomeRow::MostPlayed => HomeRow::MostPlayed,
         UiHomeRow::ForgottenFavorites => HomeRow::ForgottenFavorites,
     }

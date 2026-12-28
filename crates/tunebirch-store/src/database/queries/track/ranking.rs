@@ -91,30 +91,46 @@ async fn ranked_ids(
     db.read(move |conn| sql.fetch_all(conn)).await
 }
 
+/// `PLAYED` beside the minimum, which alone doesn't reach `idx_tracks_play_count`'s partial `WHERE`.
 static MOST_PLAYED_HEAD: LazyLock<String> = LazyLock::new(|| {
     format!(
-        "SELECT id FROM tracks WHERE {PLAYED} AND {IN_LIBRARY} ORDER BY {MOST_PLAYED_ORDER} LIMIT ?"
+        "SELECT id FROM tracks WHERE {PLAYED} AND play_count >= ? AND {IN_LIBRARY} \
+         ORDER BY {MOST_PLAYED_ORDER} LIMIT ?"
     )
 });
 
-/// The first `limit` of [`most_played_ids`] unfiltered, for a surface that shows no more of them.
-pub async fn most_played_head(db: &DbPool, limit: i64) -> Result<Vec<i64>, AppError> {
-    db.read(move |conn| sql::fetch_all(conn, MOST_PLAYED_HEAD.as_str(), (limit,))).await
+/// The first `limit` of [`most_played_ids`] unfiltered, down to `min_plays` plays, for a surface
+/// that shows no more of them.
+pub async fn most_played_head(
+    db: &DbPool,
+    min_plays: i64,
+    limit: i64,
+) -> Result<Vec<i64>, AppError> {
+    db.read(move |conn| sql::fetch_all(conn, MOST_PLAYED_HEAD.as_str(), (min_plays, limit))).await
+}
+
+static ANYTHING_PLAYED: LazyLock<String> = LazyLock::new(|| {
+    format!("SELECT EXISTS (SELECT 1 FROM tracks WHERE {PLAYED} AND {IN_LIBRARY})")
+});
+
+/// Whether any track of the library has a play.
+pub async fn anything_played(db: &DbPool) -> Result<bool, AppError> {
+    db.read(|conn| sql::fetch_one(conn, ANYTHING_PLAYED.as_str(), ())).await
 }
 
 /// `= TRUE` as `idx_tracks_is_favorite`'s own `WHERE` spells it, `= 1` not reaching a partial index.
 static FORGOTTEN_FAVORITES: LazyLock<String> = LazyLock::new(|| {
     format!(
         "SELECT id FROM tracks \
-         WHERE is_favorite = TRUE AND (last_played IS NULL OR last_played < ?) AND {IN_LIBRARY} \
-         ORDER BY last_played IS NULL, last_played, date_added DESC, id \
+         WHERE is_favorite = TRUE AND last_played < ? AND {IN_LIBRARY} \
+         ORDER BY last_played, date_added DESC, id \
          LIMIT ?"
     )
 });
 
-/// Up to `limit` favorites with no play since `cutoff`, the longest unheard first and those never
-/// played after them, newest added first. `cutoff` is spelled as
-/// [`tunebirch_core::utils::rfc3339`] spells `last_played`.
+/// Up to `limit` favorites played before `cutoff` and not since, the longest unheard first. One
+/// never played isn't among them. `cutoff` is spelled as [`tunebirch_core::utils::rfc3339`] spells
+/// `last_played`.
 pub async fn forgotten_favorite_ids(
     db: &DbPool,
     cutoff: String,

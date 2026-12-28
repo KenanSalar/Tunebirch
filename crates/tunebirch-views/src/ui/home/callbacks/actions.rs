@@ -36,7 +36,7 @@ pub(super) fn wire(
     home.on_card_clicked(move |row, id| {
         let id = i64::from(id);
         match row {
-            UiHomeRow::JumpBackIn | UiHomeRow::RecentlyAdded => {
+            UiHomeRow::JumpBackIn | UiHomeRow::RecentlyAdded | UiHomeRow::Rediscover => {
                 cross_tab_nav::open_album_cross_tab(
                     &s,
                     &au,
@@ -69,6 +69,8 @@ fn open_page_behind(ui: &AppWindow, state: &AppState, albums_ui: &Arc<AlbumsUi>,
             recently_played::go_to_tab(ui, ui.global::<RecentlyPlayed>().get_tab_songs());
         }
         UiHomeRow::RecentlyAdded => open_newest_albums(ui, state, albums_ui),
+        // No page lists these albums, so its heading is no link.
+        UiHomeRow::Rediscover => {}
         UiHomeRow::MostPlayed => {
             recently_played::go_to_tab(ui, ui.global::<RecentlyPlayed>().get_tab_most_played());
         }

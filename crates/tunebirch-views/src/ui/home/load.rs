@@ -13,10 +13,10 @@ use crate::ui::most_played::to_slint_most_played_row;
 use crate::ui::paged_rows::tickets::Ticket;
 use crate::ui::util::installed;
 use tunebirch_app::library;
-use tunebirch_app::library::home::{CARDS_PER_ROW, HomeCards};
+use tunebirch_app::library::home::HomeCards;
 use tunebirch_app::state::AppState;
 use tunebirch_core::entities::home::HomeRow;
-use tunebirch_core::error::describe;
+use tunebirch_core::error::{AppResult, describe};
 use tunebirch_ui::{AppWindow, EntityStripRow as UiEntityStripRow, Home, HomeStatus};
 
 /// Reads every row left on, superseding a load still running. The scale is read here, a worker
@@ -72,16 +72,25 @@ async fn why_empty(state: &AppState, rows: &[HomeRow]) -> Option<HomeStatus> {
     if rows.is_empty() {
         return Some(HomeStatus::NoRows);
     }
-    match library::home::library_is_empty(&state.db).await {
-        Ok(true) => Some(HomeStatus::NoLibrary),
-        // Only this row, empty, says that no song has a play.
-        Ok(false) if rows.contains(&HomeRow::MostPlayed) => Some(HomeStatus::NothingPlayed),
-        Ok(false) => Some(HomeStatus::NoRows),
+    match empty_status(state, rows).await {
+        Ok(status) => Some(status),
         Err(e) => {
-            log::warn!("home::library_is_empty: {}", describe(&e));
+            log::warn!("home::why_empty: {}", describe(&e));
             None
         }
     }
+}
+
+async fn empty_status(state: &AppState, rows: &[HomeRow]) -> AppResult<HomeStatus> {
+    if library::home::library_is_empty(&state.db).await? {
+        return Ok(HomeStatus::NoLibrary);
+    }
+    // The one row a first play fills. Without it, playing something would leave the page as it is.
+    let play_would_show = rows.contains(&HomeRow::JumpBackIn);
+    if play_would_show && !library::home::anything_played(&state.db).await? {
+        return Ok(HomeStatus::NothingPlayed);
+    }
+    Ok(HomeStatus::NoRows)
 }
 
 /// The page as one load sees it: once the load isn't the latest, it reads no further row, starts no
@@ -101,7 +110,7 @@ impl Page {
     async fn decode_covers(&self, cards: &[UiEntityStripRow]) {
         let paths = unique_artwork_paths(
             cards.iter().map(|card| Some(card.artwork_path.as_str())),
-            usize::from(CARDS_PER_ROW),
+            cards.len(),
         );
         let page = self.clone();
         let _ = tokio::task::spawn_blocking(move || {

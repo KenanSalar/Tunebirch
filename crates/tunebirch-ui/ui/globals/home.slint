@@ -3,6 +3,7 @@ import { EntityStripRow } from "../models.slint";
 export enum HomeRow {
     jump-back-in,
     recently-added,
+    rediscover,
     most-played,
     forgotten-favorites,
 }
@@ -48,6 +49,10 @@ export global HomeText {
             return @tr("Jump back in");
         }
         if (row == HomeRow.recently-added) { return @tr("Recently added"); }
+        if (row == HomeRow.rediscover) {
+            // Translators: heads albums not played for a long time, or never
+            return @tr("Rediscover your library");
+        }
         if (row == HomeRow.most-played) { return @tr("Most played"); }
         return @tr("Favorites you haven't played lately");
     }

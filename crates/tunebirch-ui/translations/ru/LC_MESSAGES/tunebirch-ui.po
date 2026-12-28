@@ -1348,10 +1348,11 @@ msgid "Artist - Album"
 msgstr "Исполнитель - Альбом"
 
 #: ui/components/grid/card-context-menu.slint
+#: ui/components/grid/card-play-button.slint
 #: ui/components/grid/station-context-menu.slint
 #: ui/components/now-playing/play-button.slint
 #: ui/components/track-list/track-context-menu.slint
-#: ui/views/radio/station-card.slint ui/views/radio/tab-pills.slint
+#: ui/views/radio/tab-pills.slint
 msgid "Play"
 msgstr "Воспроизвести"
 
@@ -1515,6 +1516,14 @@ msgstr "Удалить из недавно прослушанного ({})"
 #: ui/components/grid/station-context-menu.slint
 msgid "Remove from Recently Played"
 msgstr "Удалить из недавно прослушанного"
+
+#: ui/components/grid/strip-header.slint
+msgid "Scroll left"
+msgstr "Прокрутить влево"
+
+#: ui/components/grid/strip-header.slint
+msgid "Scroll right"
+msgstr "Прокрутить вправо"
 
 #. Translators: read out for a scan the user started, for screen readers
 #: ui/components/live-announcer.slint
@@ -2833,6 +2842,11 @@ msgstr "Продолжить прослушивание"
 #: ui/globals/home.slint
 msgid "Recently added"
 msgstr "Недавно добавленное"
+
+#. Translators: heads albums not played for a long time, or never
+#: ui/globals/home.slint
+msgid "Rediscover your library"
+msgstr "Откройте свою медиатеку заново"
 
 #: ui/globals/home.slint
 msgid "Most played"
@@ -4318,8 +4332,8 @@ msgstr "Коррекции AutoEq, по одному измерению на м�
 
 #. Translators: about favorite songs
 #: ui/views/settings/home-section.slint
-msgid "The ones you played longest ago first, then those you never played."
-msgstr "Сначала то, что вы не слушали дольше всего, затем то, что не слушали ни разу."
+msgid "The ones you played before but not in the last 30 days, longest ago first."
+msgstr "То, что вы уже слушали, но не за последние 30 дней, сначала то, что не слушали дольше всего."
 
 #: ui/views/settings/home-section.slint
 msgid "The albums you played last."
@@ -4330,6 +4344,10 @@ msgid "The albums you added last, or added a song to."
 msgstr "Альбомы, которые вы добавили последними или дополнили песней."
 
 #: ui/views/settings/home-section.slint
+msgid "Albums you haven't played in half a year, or never. Different ones each day."
+msgstr "Альбомы, которые вы не слушали полгода или ни разу. Каждый день другие."
+
+#: ui/views/settings/home-section.slint
 msgid "The songs you played most often."
 msgstr "Песни, которые вы слушали чаще всего."
 
@@ -4338,8 +4356,8 @@ msgid "Show Home in the sidebar"
 msgstr "Показывать «Главную» в боковой панели"
 
 #: ui/views/settings/home-section.slint
-msgid "A page with the albums you played and added last, your most played songs, and favorites you haven't played lately."
-msgstr "Страница с альбомами, которые вы слушали и добавили последними, часто прослушиваемыми песнями и избранным, которое вы давно не слушали."
+msgid "A page with the albums you played and added last, albums to rediscover, your most played songs, and favorites you haven't played lately."
+msgstr "Страница с альбомами, которые вы слушали и добавили последними, альбомами, которые стоит открыть заново, часто прослушиваемыми песнями и избранным, которое вы давно не слушали."
 
 #: ui/views/settings/keyboard-section.slint
 msgid "Change a shortcut"

@@ -1,0 +1,21 @@
+import { Theme } from "../../theme.slint";
+import { IconButton } from "../icon-button.slint";
+
+// Play over a card's cover, in `EntityCard`'s overlay slot. Centred, the top left being the selection
+// box's and the bottom right the play count's. The host owes the card
+// `overlay-hovered: <this>.has-hover`, and this the card's `overlay-fade`.
+export component CardPlayButton inherits IconButton {
+    // The card's published square: in that slot `parent` is the whole card.
+    in property <length> tile-size;
+
+    x: (root.tile-size - self.width) / 2;
+    y: (root.tile-size - self.height) / 2;
+    icon: "play_arrow";
+    icon-size: 18px;
+    diameter: 30px;
+    filled: true;
+    idle-bg: Theme.floating-chrome-bg;
+    tab-stop: false;
+
+    accessible-label: @tr("Play");
+}

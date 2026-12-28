@@ -1,8 +1,8 @@
 # Plan: a Home page (#235, from #233)
 
-Status: approved, Phases 1 to 4 built, Phase 4.5 waiting for your approval. Each phase waits for its own
-go and is ticked here in its own change. The files and lines below hold at `8c45ab28`, Phase 4.5's at
-`4ddef2eb`. They were read, and the queries were timed.
+Status: approved, Phases 1 to 4 built, Phase 4.5 being built in the four parts it lists. Each phase waits
+for its own go and is ticked here in its own change. The files and lines below hold at `8c45ab28`,
+Phase 4.5's at `4ddef2eb`. They were read, and the queries were timed.
 
 - [x] Phase 1: albums by date added
 - [x] Phase 2: the page, its switch and the four rows
@@ -339,7 +339,8 @@ All but the last two are product choices. Say so if you want another.
 - **A pin follows a rename.** An album or artist renamed in its tags is a new row, the old one pruned,
   by a tag edit, a scan or the watcher alike. A trigger on `tracks` moves the pin when the last song
   leaves the old row. Tried on a copy of the dev database: an album's pin stays while a song is left,
-  moves with the last one and survives the prune, and an artist's moves the same way.
+  moves with the last one and survives the prune, and an artist's moves the same way. An artist credited
+  only on albums, such as Various Artists, has no song to leave the row, so a rename loses its pin.
 
 ### Structure
 
@@ -353,7 +354,7 @@ All but the last two are product choices. Say so if you want another.
 | `A/library/home.rs` | the day's pick, the two-play minimum, and how many each row holds |
 | `V/home/pins.rs` (new) | the pins on screen, and what the menu asks to tell Pin from Unpin |
 | `V/callbacks/cross_tab_nav.rs` | opening a playlist from another page, beside the album's and the artist's |
-| `UI/components/grid/strip-header.slint` (new) | a strip's heading in its three kinds, and the arrows |
+| `UI/components/grid/strip-header.slint` (new) | a strip's heading in its four kinds, a plain one set in line with links being the fourth, and the arrows |
 | `UI/components/grid/card-play-button.slint` (new) | the play button over a cover |
 | `UI/components/grid/song-columns.slint`, `song-cell.slint` (new) | songs in columns of four, and one song |
 | `UI/components/grid/pin-grid.slint`, `pin-tile.slint` (new) | the tiles in up to four columns, and one tile |
@@ -363,11 +364,19 @@ Collapsed first:
   one. The scroller can't move with it: Slint rejects `@children` in a conditional element, and a
   collapsed strip unmounts its cards.
 - The play button moves out of `station-card.slint`, which looks the same afterwards.
+- Album, artist and genre each spell the return to where they were opened from, and the hand-off in
+  `cross_tab_nav.rs`. Both become shared functions before playlists need them, the origin moving onto
+  `DetailGlobal`.
 
-Line cap: `playlist.rs` (659) and `app-window.slint` (655) aren't touched. `card-context-menu.slint`
-(361) gains two entries. No other file this phase grows is over 600.
+Line cap: `playlist.rs` (659), `app-window.slint` (655) and `settings.slint` (669) aren't touched, the
+toast's text going in `HomeText`. `card-context-menu.slint` (361) gains two entries. No other file this
+phase grows is over 600.
 
 ### Steps
+
+Built in four parts, each with its own hand test: A is steps 1 to 7 (built and checked in the app), B is
+8 and 9, C is 10 to 13, D is 14. Not checked for A: reduced motion, Orca, and an update from the released
+version.
 
 1. **Most played** asks for two plays. An empty row then no longer proves that nothing was played, so
    `why_empty` asks the database, and "Nothing played yet" shows only while Jump back in is on, the one
@@ -385,10 +394,16 @@ Line cap: `playlist.rs` (659) and `app-window.slint` (655) aren't touched. `card
    anywhere else on the card still opens the album.
 6. **Arrows** at the right of the heading, there only when the row overflows, the spent one greyed out.
    One press moves by the whole cards that fit, the last page ending flush. `ScrollView` has no
-   `scroll-to`, so a marker the width of the view is put at the page and brought in with
-   `ensure-visible(ScrollBehavior.smooth)`, which respects reduced motion. Nothing here scrolls that way
-   yet, so this is tried first, watching that the page doesn't move with it. They are no Tab stop, the
-   arrow keys already walking the row.
+   `scroll-to`, so a marker is put at the page and brought in with
+   `ensure-visible(ScrollBehavior.smooth)`, which respects reduced motion. The marker is a point, at the
+   page's edge that is still outside. One as wide as the view stays put at the offsets where rounding
+   makes it wider (`choose_min_move`), which left an arrow dead after a wheel scroll. One with a height
+   would move the page too, `ensure-visible` scrolling every scroller round it. Checked in the app: the
+   page moves only while the row's cards are all below the window's edge, and then just to them. A press
+   while the row is still moving counts from where it is going, or two quick ones fall short. The
+   scroller is inside an `if`, out of the heading's reach: the strip publishes its offset, and the
+   heading works out the page and asks for it. The arrows are no Tab stop, the arrow keys already
+   walking the row.
 7. **Play count**: `PlayCountBadge` draws "×" for its glyph. The font has it.
 8. **Song list**: 48 px rows, four to a column, columns at least 280 px wide that share the width. A row
    has the small cover, title over artist, the count on Most played, and the accent on the song playing,
@@ -396,23 +411,28 @@ Line cap: `playlist.rs` (659) and `app-window.slint` (655) aren't touched. `card
    `RowCovers`, so Home's own tier shrinks to its 45 album covers. At 943 px that is eight songs in view.
 9. Songs run down, then across, or the first ones wouldn't be the ones in view. `ListFocus` counts
    across, so it learns to turn the four arrow keys. The song's menu and picking come from `CardCell`.
-10. **Pins, stored**: the migration, `Q/home_pins.rs`, ordered by id, a new one always being the
-    highest. `PlaylistSnapshot` keeps the pin, and Undo puts it back unless eight others stand there.
+10. **Pins, stored**: the migration, `Q/home_pins.rs`, ordered by id. `AUTOINCREMENT` makes a new one
+    always the highest, where SQLite would hand the last deleted id out again and Undo could find its
+    place taken. `PlaylistSnapshot` keeps the pin, and Undo puts it back unless eight others stand there.
 11. **Pins, read**: at launch and on `library_changed`, whether or not Home is open, the menu needing
     them on every page. A playlist created, renamed, deleted or brought back moves no signal today, so
     `refresh_after_write` bumps a new one that pins follow, as pinning itself does. With Home off
     nothing is read.
 12. **Pins, drawn** above the first row: small cover, name, kind, and Play on hover. A click opens it.
-    The menu is the card's own, a playlist's Rename and Delete included. With a pin on the page it is
-    never "empty".
+    The menu is the card's own, a playlist's Rename and Delete included, without Select all: a pin can't
+    be picked, an album and an artist sharing ids. With a pin on the page it is never "empty".
+    Rename reads the name and description off the Playlists tab's loaded cards, so from Home it would
+    open empty and then clear the description. The pin carries both. Edit Artwork needs that card too,
+    and asks the database where there is none.
 13. **Back from a playlist** returns to Home. Only albums, artists and genres remember where they were
     opened from, so `PlaylistDetail` gains the same `origin-nav-index`, and `optional_pages.rs` clears
-    it with theirs.
+    it with theirs. So does deleting the open playlist, which closes its page without Back.
 14. **Measured again** as in Phase 4, with five rows and eight pins: memory open and after leaving, and
     the time to the last row. The 20 MB limit stands.
 
 Tests this breaks, fixed here: `card_selection.rs` (the scopes), `context_click.rs` (who may ask for a
-menu) and `translations.rs`. `entity_card_overlay.rs` and `scrollbars.rs` start checking the new mounts.
+menu), `stray_release.rs` (who picks), `my_library_tests.rs` (who writes an origin) and
+`translations.rs`. `entity_card_overlay.rs` and `scrollbars.rs` start checking the new mounts.
 
 Docs: Home's line in README, the catalogue in `ui-patterns.md`, and all 15 catalogs for the new texts.
 
@@ -440,7 +460,9 @@ Docs: Home's line in README, the catalogue in `ui-patterns.md`, and all 15 catal
   a song list, and Orca on one.
 - **Pins:** each kind pinned from its grid and from Home, a ninth, one unpinned, Back from each, an album
   and an artist renamed in Edit Tags and by another program, a playlist renamed, deleted and brought
-  back, a folder removed, Home off and on, a restart, and an update from the released version.
+  back, a folder removed, Home off and on, a restart, and an update from the released version. Rename
+  and Edit Artwork on a pinned playlist with a description, before the Playlists tab was ever open. A
+  playlist opened from Home and deleted there, then another opened from its grid: Back goes to the grid.
 
 ## Phase 5: Tests
 

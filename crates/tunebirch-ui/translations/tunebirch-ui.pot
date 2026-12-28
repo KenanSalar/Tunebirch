@@ -1332,10 +1332,11 @@ msgid "Artist - Album"
 msgstr ""
 
 #: ui/components/grid/card-context-menu.slint
+#: ui/components/grid/card-play-button.slint
 #: ui/components/grid/station-context-menu.slint
 #: ui/components/now-playing/play-button.slint
 #: ui/components/track-list/track-context-menu.slint
-#: ui/views/radio/station-card.slint ui/views/radio/tab-pills.slint
+#: ui/views/radio/tab-pills.slint
 msgid "Play"
 msgstr ""
 
@@ -1498,6 +1499,14 @@ msgstr ""
 
 #: ui/components/grid/station-context-menu.slint
 msgid "Remove from Recently Played"
+msgstr ""
+
+#: ui/components/grid/strip-header.slint
+msgid "Scroll left"
+msgstr ""
+
+#: ui/components/grid/strip-header.slint
+msgid "Scroll right"
 msgstr ""
 
 #. Translators: read out for a scan the user started, for screen readers
@@ -2798,6 +2807,11 @@ msgstr ""
 
 #: ui/globals/home.slint
 msgid "Recently added"
+msgstr ""
+
+#. Translators: heads albums not played for a long time, or never
+#: ui/globals/home.slint
+msgid "Rediscover your library"
 msgstr ""
 
 #: ui/globals/home.slint
@@ -4257,7 +4271,7 @@ msgstr ""
 
 #. Translators: about favorite songs
 #: ui/views/settings/home-section.slint
-msgid "The ones you played longest ago first, then those you never played."
+msgid "The ones you played before but not in the last 30 days, longest ago first."
 msgstr ""
 
 #: ui/views/settings/home-section.slint
@@ -4269,6 +4283,10 @@ msgid "The albums you added last, or added a song to."
 msgstr ""
 
 #: ui/views/settings/home-section.slint
+msgid "Albums you haven't played in half a year, or never. Different ones each day."
+msgstr ""
+
+#: ui/views/settings/home-section.slint
 msgid "The songs you played most often."
 msgstr ""
 
@@ -4277,7 +4295,7 @@ msgid "Show Home in the sidebar"
 msgstr ""
 
 #: ui/views/settings/home-section.slint
-msgid "A page with the albums you played and added last, your most played songs, and favorites you haven't played lately."
+msgid "A page with the albums you played and added last, albums to rediscover, your most played songs, and favorites you haven't played lately."
 msgstr ""
 
 #: ui/views/settings/keyboard-section.slint

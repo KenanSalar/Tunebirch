@@ -27,26 +27,29 @@ export component HomeSection inherits Rectangle {
     pure function strip-desc(row: HomeRow) -> string {
         if (row == HomeRow.forgotten-favorites) {
             // Translators: about favorite songs
-            return @tr("The ones you played longest ago first, then those you never played.");
+            return @tr("The ones you played before but not in the last 30 days, longest ago first.");
         }
         if (row == HomeRow.jump-back-in) { return @tr("The albums you played last."); }
         if (row == HomeRow.recently-added) { return @tr("The albums you added last, or added a song to."); }
+        if (row == HomeRow.rediscover) { return @tr("Albums you haven't played in half a year, or never. Different ones each day."); }
         return @tr("The songs you played most often.");
     }
 
     pure function strip-icon(row: HomeRow) -> string {
         if (row == HomeRow.jump-back-in) { return "history"; }
         if (row == HomeRow.recently-added) { return "library_add"; }
+        if (row == HomeRow.rediscover) { return "refresh"; }
         if (row == HomeRow.most-played) { return "bar_chart"; }
         return "favorite";
     }
 
     property <string> enabled-label: @tr("Show Home in the sidebar");
-    property <string> enabled-desc: @tr("A page with the albums you played and added last, your most played songs, and favorites you haven't played lately.");
+    property <string> enabled-desc: @tr("A page with the albums you played and added last, albums to rediscover, your most played songs, and favorites you haven't played lately.");
 
     property <bool> show-home: row-visible(enabled-label, enabled-desc)
         || strip-visible(HomeRow.jump-back-in)
         || strip-visible(HomeRow.recently-added)
+        || strip-visible(HomeRow.rediscover)
         || strip-visible(HomeRow.most-played)
         || strip-visible(HomeRow.forgotten-favorites);
     property <bool> show-strips: root.show-home && Home.enabled;

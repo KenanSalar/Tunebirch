@@ -1,6 +1,6 @@
 //! What each row of the Home page holds.
 
-use jiff::Timestamp;
+use jiff::{Timestamp, ZonedDateTime, civil};
 
 use tunebirch_core::entities::album::AlbumStats;
 use tunebirch_core::entities::grid_order::AlbumSort;
@@ -13,11 +13,20 @@ use tunebirch_core::utils::{days_before, rfc3339};
 use tunebirch_store::database::queries::entity_keyset;
 use tunebirch_store::database::{DbPool, queries};
 
-/// The most cards a row holds.
-pub const CARDS_PER_ROW: u8 = 15;
+/// The most cards a row of albums holds.
+pub const ALBUMS_PER_ROW: u8 = 15;
+
+/// The most cards a row of songs holds.
+pub const SONGS_PER_ROW: u8 = 16;
+
+/// The plays a song needs to rank among the most played, a first one saying nothing about it.
+const MOST_PLAYED_MIN_PLAYS: i64 = 2;
 
 /// How long a favorite goes unplayed before it counts as forgotten.
 const FORGOTTEN_AFTER_DAYS: i64 = 30;
+
+/// How long an album goes unplayed before it is one to rediscover.
+const REDISCOVER_AFTER_DAYS: i64 = 180;
 
 /// One row's cards, in the order it shows them.
 pub enum HomeCards {
@@ -26,15 +35,24 @@ pub enum HomeCards {
 }
 
 pub async fn cards(db: &DbPool, row: HomeRow) -> Result<HomeCards, AppError> {
-    let limit = i64::from(CARDS_PER_ROW);
     match row {
         HomeRow::JumpBackIn => {
+            let limit = i64::from(ALBUMS_PER_ROW);
             albums(db, queries::album::last_played_album_ids(db, limit).await?).await
         }
         HomeRow::RecentlyAdded => albums(db, recently_added_album_ids(db).await?).await,
-        HomeRow::MostPlayed => tracks(db, queries::track::most_played_head(db, limit).await?).await,
+        HomeRow::Rediscover => {
+            let due = queries::album::album_ids_unplayed_since(db, cutoff(REDISCOVER_AFTER_DAYS));
+            albums(db, pick_of_day(due.await?, ZonedDateTime::now().date())).await
+        }
+        HomeRow::MostPlayed => {
+            let limit = i64::from(SONGS_PER_ROW);
+            let ids = queries::track::most_played_head(db, MOST_PLAYED_MIN_PLAYS, limit).await?;
+            tracks(db, ids).await
+        }
         HomeRow::ForgottenFavorites => {
-            let cutoff = rfc3339(days_before(Timestamp::now(), FORGOTTEN_AFTER_DAYS));
+            let limit = i64::from(SONGS_PER_ROW);
+            let cutoff = cutoff(FORGOTTEN_AFTER_DAYS);
             tracks(db, queries::track::forgotten_favorite_ids(db, cutoff, limit).await?).await
         }
     }
@@ -46,13 +64,39 @@ pub async fn library_is_empty(db: &DbPool) -> Result<bool, AppError> {
     Ok(facts.tracks == 0)
 }
 
+/// Whether any song has a play, which no row left empty can answer.
+pub async fn anything_played(db: &DbPool) -> Result<bool, AppError> {
+    queries::track::anything_played(db).await
+}
+
+/// `days` ago, in the spelling `last_played` is compared in.
+fn cutoff(days: i64) -> String {
+    rfc3339(days_before(Timestamp::now(), days))
+}
+
 /// The head of the Albums tab sorted by date added, newest first, so row and tab can't disagree.
 async fn recently_added_album_ids(db: &DbPool) -> Result<Vec<i64>, AppError> {
     let mut ids =
         entity_keyset::album_ids(db, AlbumSort::DateAdded, SortDir::Desc, &Needle::default())
             .await?;
-    ids.truncate(usize::from(CARDS_PER_ROW));
+    ids.truncate(usize::from(ALBUMS_PER_ROW));
     Ok(ids)
+}
+
+/// The albums of `due` a row shows on `day`. Each one's place hangs on itself and the day alone, so
+/// one that gets played leaves without moving the others, as reseeding a shuffle would.
+fn pick_of_day(mut due: Vec<i64>, day: civil::Date) -> Vec<i64> {
+    due.sort_by_cached_key(|&album_id| place_on(day, album_id));
+    due.truncate(usize::from(ALBUMS_PER_ROW));
+    due
+}
+
+fn place_on(day: civil::Date, album_id: i64) -> [u8; blake3::OUT_LEN] {
+    let mut hasher = blake3::Hasher::new();
+    hasher.update(&day.year().to_le_bytes());
+    hasher.update(&day.day_of_year().to_le_bytes());
+    hasher.update(&album_id.to_le_bytes());
+    *hasher.finalize().as_bytes()
 }
 
 async fn albums(db: &DbPool, ids: Vec<i64>) -> Result<HomeCards, AppError> {

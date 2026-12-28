@@ -3,13 +3,15 @@ import { Theme } from "../theme.slint";
 import { Home, HomeRow, HomeStatus, HomeText } from "../globals/home.slint";
 import { SettingsPage } from "../globals/settings-page.slint";
 import { GridEmptyState } from "../components/grid/grid-empty-state.slint";
-import { HorizontalCardStrip, StripHeading } from "../components/grid/horizontal-card-strip.slint";
+import { HorizontalCardStrip } from "../components/grid/horizontal-card-strip.slint";
+import { StripHeading } from "../components/grid/strip-header.slint";
 import { OverlayScrollbar } from "../components/overlay-scrollbar.slint";
 
 // A row of albums or songs per `Home.strips` entry, an empty one mounting nothing.
 export component HomeView inherits Rectangle {
     pure function holds-albums(row: HomeRow) -> bool {
-        return row == HomeRow.jump-back-in || row == HomeRow.recently-added;
+        return row == HomeRow.jump-back-in || row == HomeRow.recently-added
+            || row == HomeRow.rediscover;
     }
 
     sv := ScrollView {
@@ -31,8 +33,12 @@ export component HomeView inherits Rectangle {
 
                 if strip.cards.length > 0: HorizontalCardStrip {
                     heading: HomeText.heading(strip.row);
-                    heading-kind: StripHeading.link;
+                    // No page lists what this one draws.
+                    heading-kind: strip.row == HomeRow.rediscover
+                        ? StripHeading.unlinked
+                        : StripHeading.link;
                     rows: strip.cards;
+                    cover-plays: root.holds-albums(strip.row);
                     show-play-count: strip.row == HomeRow.most-played;
                     fallback-icon: root.holds-albums(strip.row) ? "album" : "music-note";
                     card-kind: root.holds-albums(strip.row) ? "album" : "track";
@@ -40,6 +46,7 @@ export component HomeView inherits Rectangle {
                     // same id.
                     selection-scope: strip.row == HomeRow.jump-back-in ? "home-jump-back-in"
                         : strip.row == HomeRow.recently-added ? "home-recently-added"
+                        : strip.row == HomeRow.rediscover ? "home-rediscover"
                         : strip.row == HomeRow.most-played ? "home-most-played"
                         : "home-forgotten-favorites";
                     request-cover(path) => { return Home.request-cover(path); }
