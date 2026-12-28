@@ -20,7 +20,7 @@ nothing shows the albums played or added last, and the Albums tab sorts by name,
 After Phase 1, the Albums tab also sorts by date added, newest first on the first click.
 
 After Phases 2 to 4:
-- A switch in Settings, off by default, adds **Home** above Favorites in the sidebar.
+- **Home** stands above Favorites in the sidebar, and a switch in Settings takes it away.
 - Home shows up to four rows of 15 covers: Jump back in, Recently added, Most played, and Favorites
   you haven't played lately.
 - An album opens, a song plays with its row queued, and a right-click brings the usual menu.
@@ -73,8 +73,10 @@ So no index, no stored column and no cache. The covers are the cost, not the que
 
 ## Decisions
 
-The first five are product choices. Say so if you want another.
+The first six are product choices. Say so if you want another.
 
+- **Home is on by default**, for updated installs too, and the switch turns it off. Off by default, it
+  would only be found by someone looking through Settings.
 - **"Lately" is 30 days, and favorites never played come last.** The row is for songs you once played
   and forgot. Never played ones fill what is left of it.
 - **An album counts as new when any song in it is.** A bonus track brings its album back to the front.
@@ -94,8 +96,9 @@ The first five are product choices. Say so if you want another.
 - **Songs get no date added sort.** It needs a new column in the track lists, and a smart playlist
   already does it.
 - **A cover tier of Home's own**, as Search has: 60 covers, 180 px, or 256 px above the 1.25 scale
-  where the row covers switch. Each load reads the scale, so nothing retunes the tier in between. That is 5.8 MB or 11.8 MB while Home is open. The grids' shared tier
-  holds as few as 32 covers in a small window, so 60 cards would push each other out of it.
+  where the row covers switch. Each load reads the scale, so nothing retunes the tier in between. That
+  is 5.8 MB or 11.8 MB while Home is open. The grids' shared tier holds as few as 32 covers in a small
+  window, so 60 cards would push each other out of it.
 - **No shortcut to open it.** Only Search and Settings have one.
 - **Its settings are a card on the Library page**, not a 15th category.
 
@@ -177,7 +180,7 @@ widths.
 3. Nav index 11: 4 to 7 are retired and fold to My Library. `MAX_NAV_INDEX`, the router branch, its
    fall-through and `view-title` in `app-window.slint`, a gate in `SectionGates`, `view_tag.rs`, and
    `SidebarOrder`, whose places shift by one from Favorites down while Home is on.
-4. `HomeFlags.home_enabled`, off by default, and the card on Settings' Library page. The switch mounts
+4. `HomeFlags.home_enabled`, on by default, and the card on Settings' Library page. The switch mounts
    the page with no restart, as Radio's does.
 5. The queries, and `A/library/home.rs` over them. Songs keep to `IN_LIBRARY`; an album has no songs
    from outside it. The favorites are asked for as `is_favorite = TRUE`, without which SQLite skips

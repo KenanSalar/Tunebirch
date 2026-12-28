@@ -21,7 +21,7 @@ export enum HomeStatus {
 }
 
 export global Home {
-    in-out property <bool> enabled: false;
+    in-out property <bool> enabled: true;
     callback enabled-changed(bool);
 
     // Every row in order, empty ones too, each keeping its own model: one that fills or empties
