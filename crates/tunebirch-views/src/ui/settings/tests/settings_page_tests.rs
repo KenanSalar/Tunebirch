@@ -81,8 +81,8 @@ const PAGES: [(&str, &str); 14] = [
         include_str!("../../../../../tunebirch-ui/ui/views/settings/pages/integrations-page.slint"),
     ),
     (
-        "updates-page",
-        include_str!("../../../../../tunebirch-ui/ui/views/settings/pages/updates-page.slint"),
+        "keyboard-page",
+        include_str!("../../../../../tunebirch-ui/ui/views/settings/pages/keyboard-page.slint"),
     ),
     (
         "accessibility-page",
@@ -91,8 +91,8 @@ const PAGES: [(&str, &str); 14] = [
         ),
     ),
     (
-        "keyboard-page",
-        include_str!("../../../../../tunebirch-ui/ui/views/settings/pages/keyboard-page.slint"),
+        "updates-page",
+        include_str!("../../../../../tunebirch-ui/ui/views/settings/pages/updates-page.slint"),
     ),
     (
         "about-page",
