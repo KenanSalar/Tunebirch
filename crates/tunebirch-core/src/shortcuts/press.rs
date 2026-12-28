@@ -197,3 +197,7 @@ impl Display for Press {
         write!(f, "{}", self.key)
     }
 }
+
+#[cfg(all(test, target_os = "windows"))]
+#[path = "tests/press_tests.rs"]
+mod tests;
