@@ -274,7 +274,7 @@ pub fn grid_cover(artwork_path: &str) -> Image {
 }
 
 /// [`grid_cover`] for a surface with no generation to re-run its binding, so it decodes inline.
-/// Only for bounded, prewarmed ones: Artist Detail's Albums strip and the Edit Artwork dialog.
+/// Only where few miss at once: Artist Detail's Albums strip and the Edit Artwork dialog.
 pub fn grid_cover_blocking(artwork_path: &str) -> Image {
     tier()
         .map_or_default(|grid_tier| grid_tier.get_or_load_opt(nonempty_artwork_path(artwork_path)))

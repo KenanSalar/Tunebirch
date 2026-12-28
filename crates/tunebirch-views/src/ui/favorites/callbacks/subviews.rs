@@ -98,7 +98,8 @@ fn wire_tab_changed(ui: &AppWindow, state: &AppState, fav_ui: &Arc<FavoritesUi>)
         favorites_ui_mod::set_filter(&fu, "");
         crate::ui::hero_chips::publish_favorites(&ui, &fu);
 
-        if fu.take_tab_dirty(entering) {
+        // On a hidden page the load is the enter's.
+        if fu.section_active() && fu.take_tab_dirty(entering) {
             reload_tab(&ui, &s, &fu, entering);
         }
 

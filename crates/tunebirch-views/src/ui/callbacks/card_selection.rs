@@ -1,5 +1,5 @@
 //! Multi-selection for every card grid and Home's rows: one `(scope, set)` pair, not a copy each.
-//! Every callback carries the asking grid's scope, so a grid that doesn't hold the set reads back
+//! A pick and a read carry the asking grid's scope, so a grid that doesn't hold the set reads back
 //! an empty selection and replaces it on its first pick, which keeps a stale set from bleeding
 //! onto another grid whatever a mount forgets. The section leaves still hand it back, for the
 //! question `card-selection.slint` argues: a set no grid is showing.
@@ -260,7 +260,7 @@ pub fn keep_shown(ui: &AppWindow, asking_scope: &str) {
 }
 
 /// [`keep_shown`] under a filter, where a pick with no card may only be hidden. Runs `show`, which
-/// hands `asking_scope` its reloaded cards, and forgets the picks whose card that took away.
+/// reloads `asking_scope`'s cards under the same filter, and forgets the picks whose card it took.
 pub fn forget_departed(ui: &AppWindow, asking_scope: &str, show: impl FnOnce()) {
     if !holds_picks(ui, asking_scope) {
         show();

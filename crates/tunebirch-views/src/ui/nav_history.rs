@@ -291,8 +291,7 @@ impl PendingNav {
         // its origin section, so a same-section walk out of one has already left the page.
         let nav = ui.global::<Nav>();
         if nav.get_selected_index() != self.section {
-            nav.set_selected_index(self.section);
-            nav.invoke_persist_selected_index(self.section);
+            crate::ui::nav_transition::go_to_section(ui, self.section);
         }
     }
 

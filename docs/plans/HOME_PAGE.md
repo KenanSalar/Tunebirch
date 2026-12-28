@@ -232,7 +232,7 @@ combinations), the narrow rail, the Keyboard page and the sidebar in German.
    Recently Played, Favorites and Albums are opened on the tab the table names, without the filter they
    were left with. Albums also closes an open album first, or its page would show in place of the grid,
    and so would one the launch keeps for the tab's first enter.
-7. Docs: `ui-patterns.md`'s catalogue gains `SectionLink`, `HeadingPill` and the strip's new inputs.
+7. Docs: `ui-patterns.md`'s catalogue gains `SectionLink` and `HeadingPill`.
 
 Check by hand: each menu entry on an album and on a song, Select all and Ctrl+click in one row then
 another, Esc, Menu and Shift+F10 on a card, Tab and Enter on a heading, each heading with that page last

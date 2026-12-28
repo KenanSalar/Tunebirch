@@ -41,8 +41,7 @@ Paths are under `crates/tunebirch-ui/ui/components/` unless stated.
   is always mounted), `EdgeResizeHandle` for a resizable edge.
 - **Grids.** `EntityCard` inside `grid/card-cell.slint`'s `CardCell`, in a chunked `ListView` sized
   by `GridGeometry` and `GridColumnsSync`. `HorizontalCardStrip`, panel included, for every
-  short set, its cards with a menu and picks once it has a `card-kind` and a `selection-scope`, and
-  `EntityCardGrid` otherwise. `CardFavoriteButton` is a card's heart,
+  short set, `EntityCardGrid` otherwise. `CardFavoriteButton` is a card's heart,
   `grid/play-count-badge.slint` its count, `GridEmptyState` the empty block for grids and lists
   alike.
 - **Lists.** `list-view.slint`'s `ListView`, never std's; `TrackList` with `TrackListScrollbars`;

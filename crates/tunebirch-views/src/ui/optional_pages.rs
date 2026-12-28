@@ -7,6 +7,7 @@ use slint::ComponentHandle;
 use crate::ui::home::NAV_HOME;
 use crate::ui::my_library::NAV_MY_LIBRARY;
 use crate::ui::nav_history;
+use crate::ui::nav_transition::go_to_section;
 use crate::ui::radio::NAV_RADIO;
 use tunebirch_app::state::AppState;
 use tunebirch_ui::{AlbumDetail, AppWindow, ArtistDetail, GenreDetail, Nav};
@@ -55,8 +56,7 @@ pub fn leave_behind(ui: &AppWindow, page: OptionalPage) {
     let selected = nav.get_selected_index();
     let landed = fold_nav_index(selected, |other| other != page);
     if landed != selected {
-        nav.set_selected_index(landed);
-        nav.invoke_persist_selected_index(landed);
+        go_to_section(ui, landed);
     }
 
     // A row unmounted under the pointer leaves its tooltip up with nothing to retract it.

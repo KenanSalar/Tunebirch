@@ -67,7 +67,7 @@ async fn fetch_artist_header(
     let albums = library::artists::get_artist_albums(&state.db, artist_id).await?;
 
     // The strip decodes its covers inline on the UI thread, its callback carrying no generation to
-    // bring a scheduled one back, so a cold tier would stall one decode per card.
+    // bring a scheduled one back, so a cold tier would stall one decode per card near the view.
     let cap = grid_prewarm::tier().map_or(0, |tier| tier.capacity());
     let strip_covers: Vec<PathBuf> =
         grid_prewarm::unique_artwork_paths(albums.iter().map(|a| a.artwork_path.as_deref()), cap);

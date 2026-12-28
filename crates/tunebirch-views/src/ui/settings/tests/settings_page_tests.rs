@@ -284,10 +284,8 @@ fn opening_settings_on_a_category_writes_the_category_before_the_nav_index() {
         .and_then(|open| block_body(&src, open))
         .unwrap_or_default();
 
-    let writes = (
-        body.find("invoke_category_changed(idx)"),
-        body.find("invoke_persist_selected_index(NAV_SETTINGS)"),
-    );
+    let writes =
+        (body.find("invoke_category_changed(idx)"), body.find("go_to_section(ui, NAV_SETTINGS)"));
     assert!(
         matches!(writes, (Some(category), Some(nav)) if category < nav),
         "the category must be written before the nav index, and both through the persisting \

@@ -11,10 +11,10 @@ import { SectionLink } from "../section-link.slint";
 
 export enum StripHeading { plain, collapsible, link }
 
-// A horizontally scrolling row of `EntityCard`s under a heading. Every card is built and every
-// cover requested, which is affordable only for a short set; a library-sized one takes
-// `EntityCardGrid`. Its panel is a rounded fill rather than a rounded clip, which would render
-// the cards into a texture on every scroll frame.
+// A horizontally scrolling row of `EntityCard`s under a heading. Every card is built, which is
+// affordable only for a short set; a library-sized one takes `EntityCardGrid`. Its panel is a
+// rounded fill rather than a rounded clip, which would render the cards into a texture on every
+// scroll frame.
 export component HorizontalCardStrip inherits Rectangle {
     in property <string>             heading;
     in property <[EntityStripRow]>   rows;
@@ -31,7 +31,6 @@ export component HorizontalCardStrip inherits Rectangle {
 
     pure callback request-cover(string) -> image;
     callback row-clicked(int);
-    // A collapsible heading's press, and a link's.
     callback toggled();
     callback heading-clicked();
 
@@ -40,6 +39,10 @@ export component HorizontalCardStrip inherits Rectangle {
 
     private property <length> strip-height: root.card-height + 18px;
     private property <length> card-gap: Theme.pad-md;
+    private property <length> card-pitch: root.card-width + root.card-gap;
+    // How many cards a scroll passes before others ask for their covers, and how far past the view
+    // those reach. Few enough that Artist Detail's fit the grids' cover tier in a small window.
+    private property <int> cards-per-step: 6;
     private property <bool> has-menu: root.card-kind != "";
 
     background: Theme.surface0;
@@ -78,7 +81,14 @@ export component HorizontalCardStrip inherits Rectangle {
         }
 
         // Unmounted rather than hidden, since a collapse hands the strip's covers back.
-        if root.rows.length > 0 && !root.collapsed: Rectangle {
+        if root.rows.length > 0 && !root.collapsed: view := Rectangle {
+            // Stored rather than bound to the scroll, whose every frame would run each card's cover
+            // again, and a cover run again is uploaded again.
+            property <int> step: 0;
+            property <int> scrolled-steps:
+                Math.floor(-sv.content-x / (root.cards-per-step * root.card-pitch));
+            changed scrolled-steps => { self.step = self.scrolled-steps; }
+
             height: root.strip-height;
             clip: true;
 
@@ -98,7 +108,7 @@ export component HorizontalCardStrip inherits Rectangle {
                 content-height: self.height;
 
                 focus := ListFocus {
-                    x: self.current * (root.card-width + root.card-gap);
+                    x: self.current * root.card-pitch;
                     y: -root.head-room;
                     width: root.card-width;
                     height: root.card-height + root.head-room;
@@ -118,6 +128,13 @@ export component HorizontalCardStrip inherits Rectangle {
                     alignment: start;
 
                     for row[i] in root.rows: cell := CardCell {
+                        // A cover is asked for only near the view: a miss decodes on the UI thread,
+                        // and a card holds its image for as long as it asks.
+                        property <bool> near-view:
+                            i >= (view.step - 1) * root.cards-per-step
+                            && i * root.card-pitch < (view.step + 2) * root.cards-per-step
+                                * root.card-pitch + sv.visible-width;
+
                         card-width: root.card-width;
                         card-height: root.card-height;
                         scope: root.selection-scope;
@@ -134,7 +151,7 @@ export component HorizontalCardStrip inherits Rectangle {
                             focus-asked => { focus.take-keyboard(i); }
                             column-index: i;
                             artwork-path: row.artwork_path;
-                            cover: root.request-cover(row.artwork_path);
+                            cover: root.request-cover(cell.near-view ? row.artwork_path : "");
                             title: row.title;
                             subtitle: row.subtitle;
                             play-count: root.show-play-count ? row.play_count : 0;

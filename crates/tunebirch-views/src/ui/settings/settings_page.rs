@@ -131,8 +131,7 @@ pub fn open_on(ui: &AppWindow, category: SettingsCategory) {
     let nav = ui.global::<Nav>();
     nav.set_now_playing_open(false);
     if nav.get_selected_index() != NAV_SETTINGS {
-        nav.set_selected_index(NAV_SETTINGS);
-        nav.invoke_persist_selected_index(NAV_SETTINGS);
+        nav_transition::go_to_section(ui, NAV_SETTINGS);
     }
 }
 

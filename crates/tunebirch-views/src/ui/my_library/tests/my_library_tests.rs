@@ -1029,7 +1029,7 @@ fn a_history_walk_lands_the_tab_beside_the_detail_id() {
         "`replay`'s cross-view arm no longer builds a `PendingNav` — if the deferral moved, \
          move this pin with it",
     );
-    for write in ["persist_tab(ui,", "set_selected_index("] {
+    for write in ["persist_tab(ui,", "go_to_section(", "set_selected_index("] {
         assert!(
             !deferred.contains(write),
             "`replay` performs `{write}` synchronously on the arm that is also opening a \
