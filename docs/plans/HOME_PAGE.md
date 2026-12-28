@@ -248,7 +248,8 @@ artist's rows unchanged, Orca on a heading and a card.
    `tunebirch-v20261207000000.db`, which needs restoring first.
 4. If the last row takes long enough to notice, the fix is decoding the rows off screen after the ones
    on it, not a cache.
-5. Docs: README's feature list and settings text.
+5. Docs: README's feature list and settings text, and the screenshots that show the sidebar, which
+   predate Home.
 
 Check by hand: each row hidden and shown, all four hidden, a restart, a key no build knows edited into
 `settings.json`, Settings search finding the rows' names.

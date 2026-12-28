@@ -76,8 +76,6 @@ pub fn install_views(
     // Before any `wire_*`: every section seeds its `section_active` shadow off these, and its gate
     // can't correct a wrong seed (`ui_setup_tests` says why).
     if let Some(vs) = startup_view_state {
-        // One fold for the indices an older `views.json` holds that route nowhere now, one for
-        // the pages switched off. Neither belongs inside the other.
         let idx = ui::optional_pages::fold_nav_index(
             ui::my_library::fold_retired_nav_index(vs.last_nav_index),
             |page| page.is_on(state),

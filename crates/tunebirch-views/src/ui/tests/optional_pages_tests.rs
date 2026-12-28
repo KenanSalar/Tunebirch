@@ -3,10 +3,8 @@ use crate::ui::home::NAV_HOME;
 use crate::ui::my_library::NAV_MY_LIBRARY;
 use crate::ui::radio::NAV_RADIO;
 
-/// The fold runs at boot against a persisted `views.json` and again live from
-/// [`super::leave_behind`], and the two share this one function so they cannot disagree about
-/// where the user lands. Unfolded, a boot with a page off selects a router branch that is gated
-/// away and paints nothing at all, the `PlaceholderView` fall-through passing over both indices.
+/// Boot and [`super::leave_behind`] share this one fold, so they can't disagree about where the
+/// user lands.
 #[test]
 fn a_page_folds_onto_my_library_only_while_its_own_switch_is_off() {
     let only_home = |page| page == OptionalPage::Home;

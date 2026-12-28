@@ -1,4 +1,3 @@
-/// A row of the Home page.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum HomeRow {
     JumpBackIn,

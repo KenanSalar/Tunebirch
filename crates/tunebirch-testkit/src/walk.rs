@@ -29,8 +29,8 @@ pub const RAW_CLIENT_SPELLINGS: [&str; 6] = [
     "build_http_client",
 ];
 
-/// Every module that owns callback wiring: the cross-cutting root plus the twelve view
-/// slices that keep their own.
+/// Every module that owns callback wiring: the cross-cutting root plus the view slices that
+/// keep their own.
 ///
 /// **Checked for equality, not containment.** What this guards is a subtree that stops
 /// existing, which a floor cannot see: every count-based pin over the corpus quietly loses

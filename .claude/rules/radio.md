@@ -15,8 +15,8 @@ paths:
 
 # Internet radio
 
-- **A new way onto nav 10 owes `ui::optional_pages::leave_behind` a line**, or switching Radio off
-  leaves a route onto an empty panel. Home, nav 11, is taken away by the same function.
+- **A new way onto nav 10, or onto Home's 11, owes `ui::optional_pages::leave_behind` a line**, or
+  switching that page off leaves a route onto an empty panel.
 - **Nothing logs a stream URL**, which can carry a session token without reading as one.
 - **`id == 0` means "no database row"**, given that meaning once in `rows::station_has_row` and
   spelled by hand where `tunebirch-views` can't be named: `record_probed_codec` and

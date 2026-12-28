@@ -33,12 +33,16 @@ pub(super) fn load(ui: &AppWindow, state: &AppState, home_ui: &Arc<HomeUi>) {
     });
 }
 
-/// Loads the rows from the top, so the first shows early and nothing above it moves later. A row
-/// that can't be read keeps what it shows, and leaves no answer to why a page is empty.
+/// Loads the rows from the top, so the first shows early and one landing later pushes none down. A
+/// row that can't be read keeps what it shows, and leaves no answer to why a page is empty.
 async fn load_rows(state: &AppState, page: &Page) -> Option<HomeStatus> {
     let mut any_cards = false;
     let mut all_read = true;
     for row in HomeRow::ALL {
+        // The loads a hidden window held back all start together once it shows.
+        if !page.is_latest() {
+            return None;
+        }
         let cards = match library::home::cards(&state.db, row).await {
             Ok(cards) => to_slint_cards(cards),
             Err(e) => {
@@ -68,8 +72,9 @@ async fn load_rows(state: &AppState, page: &Page) -> Option<HomeStatus> {
     }
 }
 
-/// The page as one load sees it: whatever it decodes or writes is dropped once the load isn't the
-/// latest.
+/// The page as one load sees it: once the load isn't the latest, it reads no further row, starts no
+/// decode and writes nothing.
+#[derive(Clone)]
 struct Page {
     home_ui: Arc<HomeUi>,
     weak: Weak<AppWindow>,
@@ -77,25 +82,29 @@ struct Page {
 }
 
 impl Page {
+    fn is_latest(&self) -> bool {
+        self.home_ui.loads.is_latest(self.ticket)
+    }
+
     async fn decode_covers(&self, cards: &[UiEntityStripRow]) {
         let paths = unique_artwork_paths(
             cards.iter().map(|card| Some(card.artwork_path.as_str())),
             usize::from(CARDS_PER_ROW),
         );
-        let (home_ui, ticket) = (Arc::clone(&self.home_ui), self.ticket);
+        let page = self.clone();
         let _ = tokio::task::spawn_blocking(move || {
             // Asked on this thread, a decode starting after the leave having nothing to drop it.
-            if home_ui.loads.is_latest(ticket) {
-                home_ui.covers.prewarm(&paths);
+            if page.is_latest() {
+                page.home_ui.covers.prewarm(&paths);
             }
         })
         .await;
     }
 
     fn write(&self, write: impl FnOnce(&AppWindow) + Send + 'static) {
-        let (home_ui, ticket) = (Arc::clone(&self.home_ui), self.ticket);
+        let page = self.clone();
         let _ = self.weak.upgrade_in_event_loop(move |ui| {
-            if home_ui.loads.is_latest(ticket) {
+            if page.is_latest() {
                 write(&ui);
             }
         });

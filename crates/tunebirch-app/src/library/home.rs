@@ -46,7 +46,7 @@ pub async fn library_is_empty(db: &DbPool) -> Result<bool, AppError> {
     Ok(facts.tracks == 0)
 }
 
-/// The head of the Albums tab's own order, so the row and the tab can't disagree.
+/// The head of the Albums tab sorted by date added, newest first, so row and tab can't disagree.
 async fn recently_added_album_ids(db: &DbPool) -> Result<Vec<i64>, AppError> {
     let mut ids =
         entity_keyset::album_ids(db, AlbumSort::DateAdded, SortDir::Desc, &Needle::default())

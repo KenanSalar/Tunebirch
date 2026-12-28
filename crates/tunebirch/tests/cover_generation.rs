@@ -35,9 +35,9 @@ const MIN_LOOKUPS: usize = 6;
 /// **An equality, not a floor**, and the count is half of it: the boot file installs two, the row
 /// tier's and the grid tier's, so a set of *files* would find it either way and the one that
 /// matters most could go missing in silence. `set_decoded_notifier` is a `OnceLock`, so that
-/// single grid install is what bumps all six grid generations; Radio's logo tier is the one card
-/// tier that stays private — its station tile reads the decoded extent — so it keeps its own, and
-/// the queue panel's tier, dropped once the panel hides, keeps one too.
+/// single grid install is what bumps all six grid generations. Radio's logo tier, whose station
+/// tile reads the decoded extent, keeps its own, and so does the queue panel's, dropped once the
+/// panel hides.
 /// A tier whose notifier goes missing still compiles, still schedules and still decodes — it
 /// simply never tells anyone, so its cards sit on the placeholder until something unrelated
 /// dirties the binding.
@@ -123,12 +123,10 @@ fn every_scheduling_tier_installs_a_notifier() {
 
 /// Every file that builds a `CoverThumbs` of its own, and what makes each one's a separate tier.
 ///
-/// **An equality, not a floor**, because one more costs memory in exactly the way the seven this
-/// collapsed did: each holds a screenful of decoded RGB8, and those seven — in six view handles,
-/// Favorites holding two — were the same LRU at the same size with the same cap, split only so a
-/// section leave could release its own. That is what `grid_prewarm::hand_back_covers` replaced. A
-/// new tier here is either a decode size nothing else draws at, or a regression — and a passing
-/// suite is the last place it would show.
+/// An equality, not a floor: each tier holds decoded RGB8 of its own, so a new one needs a decode
+/// size, a capacity or a lifetime no tier here gives it, or a card that can't draw a proxy.
+/// Releasing covers on a section leave is no reason, `grid_prewarm::hand_back_covers` doing that
+/// for a shared tier.
 const TIER_HOMES: [(&str, &str); 6] = [
     ("boot/ui_setup/views.rs", "the row tier, at row-tile size"),
     ("ui/grid_prewarm.rs", "the one tier every card grid draws from"),
@@ -163,10 +161,11 @@ fn only_the_named_cover_tiers_are_built() {
         found,
         expected,
         "the set of files building a cover tier has moved. An *extra* one is a screenful of \
-         decoded covers this list hasn't been told about — say what decode size it draws at that \
-         no existing tier does, or route it through `grid_prewarm::tier()`. A *missing* one is a \
-         tier that has stopped existing and an entry to drop:\n  {}",
-        TIER_HOMES.map(|(path, why)| format!("{path} — {why}")).join("\n  ")
+         decoded covers this list hasn't been told about: say what it needs that no existing tier \
+         gives, a decode size, a capacity, a lifetime or a card that can't draw a proxy, or route \
+         it through `grid_prewarm::tier()`. A *missing* one is a tier that has stopped existing \
+         and an entry to drop:\n  {}",
+        TIER_HOMES.map(|(path, why)| format!("{path}: {why}")).join("\n  ")
     );
 }
 
