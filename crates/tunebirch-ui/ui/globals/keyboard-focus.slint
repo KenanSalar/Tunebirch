@@ -32,7 +32,7 @@ export struct GroupPlace {
 
 // What has the keyboard, and whether that shows.
 export global KeyboardFocus {
-    // Off after a mouse press or a touch, until the next key.
+    // Off after a mouse press or a touch, until a key brings it back (`show-ring-for`).
     in-out property <bool> ring-shown: true;
     // A control has the keyboard, rather than a text field, a popup or `ShortcutScope`. It stays on
     // when that control is destroyed, which reports no loss.
@@ -80,6 +80,14 @@ export global KeyboardFocus {
     // Has Slint build every `if` and `for` it would build with the next frame. Not for a `changed`
     // handler, which it can run again while that one still runs, a panic.
     callback build-due();
+
+    // Not for a repeat, Windows repeating a Ctrl or Shift held for a click, unless it is Tab's, which
+    // moves the keyboard each time.
+    public function show-ring-for(event: KeyEvent) {
+        if (!event.repeat || event.text == Key.Tab || event.text == Key.Backtab) {
+            root.ring-shown = true;
+        }
+    }
 
     public pure function is-plain(event: KeyEvent) -> bool {
         return !event.modifiers.control && !event.modifiers.alt && !event.modifiers.shift

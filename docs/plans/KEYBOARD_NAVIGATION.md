@@ -110,9 +110,10 @@ want another.
   an empty list means none. A default already given to another action is dropped.
 - **`settings.json` holds it**, like every preference. An older build drops keys it doesn't know when
   it saves, so a downgrade loses them, as with any newer setting.
-- **Esc, Tab, Shift+Tab and Enter are fixed**, listed but not changeable. In a text field bare keys
-  type, and Ctrl+A, C, V, X, Z and the Ctrl arrows stay the field's. Alt shortcuts run there, except
-  on macOS, where Option types characters.
+- **Esc, Tab, Shift+Tab and Enter are fixed**, listed but not changeable. On Windows no action can have
+  Alt+Space either, which opens the window menu there. In a text field bare keys type, and Ctrl+A, C,
+  V, X, Z and the Ctrl arrows stay the field's. Alt shortcuts run there, except on macOS, where Option
+  types characters.
 
 ## Structure
 
@@ -240,11 +241,12 @@ included.
    `subset-icon-fonts.py` and `check-icons.py`.
 3. A row per action: its shortcuts as caps with ×, a + to record, a reset shown only once changed.
    Settings search matches actions by asking Rust per group, Slint having no loop to do it with.
-4. The recorder: Esc cancels, a modifier alone is ignored, Tab and Enter are refused with a reason. The
-   first press shows at once and is kept if no second follows within the wait. `Shortcuts.capture`
-   hands Rust every press while it records, its capture running first (`window.rs:1427-1472`), or
-   recording Alt+← would go Back. A press, mouse or touch, or a lost window focus ends it, keeping a
-   key already shown, and the press goes no further, the row changing height under the pointer.
+4. The recorder: Esc cancels, a modifier alone is ignored, Tab, Enter and Windows' Alt+Space are refused
+   with a reason. The first press shows at once and is kept if no second follows within the wait.
+   `Shortcuts.capture` hands Rust every press while it records, its capture running first
+   (`window.rs:1427-1472`), or recording Alt+← would go Back. A press, mouse or touch, or a lost window
+   focus ends it, keeping a key already shown, and the press goes no further, the row changing height
+   under the pointer.
 5. Under the row: "N already runs Next" with Move Here and Cancel, or that a key now waits because it
    starts a sequence. A move changes both rows and saves both, so taking the key off again doesn't
    hand it back. Reset takes an action's default keys back from whoever has them. Reset all asks first, in

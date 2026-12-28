@@ -91,10 +91,7 @@ export component ShortcutScope inherits FocusScope {
             }
             return accept;
         }
-        // Windows repeats a held Ctrl or Shift, which would undo the click it is held for.
-        if (!ev.repeat) {
-            KeyboardFocus.ring-shown = true;
-        }
+        KeyboardFocus.show-ring-for(ev);
         KeyboardFocus.from-rest = self.has-focus;
         return Shortcuts.capture(ev) ? accept : reject;
     }
