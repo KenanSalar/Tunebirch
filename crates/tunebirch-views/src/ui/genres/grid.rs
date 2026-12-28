@@ -5,6 +5,7 @@ use std::sync::Arc;
 use slint::{ComponentHandle, ModelRc};
 
 use super::{GenresUi, to_slint_genre_row};
+use crate::ui::callbacks::card_selection::scope;
 use crate::ui::card_grid::{self, Card, CardGrid, GridLoads, SortedQuery};
 use crate::ui::paged_rows::unfiltered_total;
 use tunebirch_app::library;
@@ -25,6 +26,7 @@ impl CardGrid for GenresGrid {
     type Handle = GenresUi;
 
     const LABEL: &'static str = "Genres.grid-rows";
+    const SCOPE: &'static str = scope::GENRES;
 
     fn loads(handle: &GenresUi) -> &GridLoads {
         &handle.grid

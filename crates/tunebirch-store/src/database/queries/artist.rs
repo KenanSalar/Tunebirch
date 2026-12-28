@@ -15,10 +15,18 @@ pub async fn get_artists_by_ids(
     .await
 }
 
+/// The artist `id` names, off the table and not `artist_stats`, which leaves out one credited on
+/// albums alone ("Various Artists"): no list shows it, but Go to Artist on its albums opens it.
 pub async fn get_artist_by_id(db: &DbPool, id: i64) -> Result<artist::ArtistStats, AppError> {
-    db.read(move |conn| sql::fetch_optional(conn, "SELECT * FROM artist_stats WHERE id = ?", (id,)))
-        .await?
-        .ok_or_else(|| AppError::not_found("Artist", id))
+    db.read(move |conn| {
+        sql::fetch_optional(
+            conn,
+            "SELECT * FROM artists WHERE id = ? AND (track_count > 0 OR album_count > 0)",
+            (id,),
+        )
+    })
+    .await?
+    .ok_or_else(|| AppError::not_found("Artist", id))
 }
 
 /// The artist a track or album with no artist tag is filed under, inserted at a fixed id by the

@@ -5,6 +5,7 @@ use std::sync::Arc;
 use slint::{ComponentHandle, ModelRc, Weak};
 
 use super::{PlaylistsUi, to_slint_playlist_row};
+use crate::ui::callbacks::card_selection::scope;
 use crate::ui::card_grid::{self, Card, CardGrid, GridLoads};
 use crate::ui::paged_rows::grid::PagedGrid;
 use crate::ui::paged_rows::unfiltered_total;
@@ -30,6 +31,7 @@ impl CardGrid for PlaylistsGrid {
     type Handle = PlaylistsUi;
 
     const LABEL: &'static str = "Playlists.grid-rows";
+    const SCOPE: &'static str = scope::PLAYLISTS;
 
     fn loads(handle: &PlaylistsUi) -> &GridLoads {
         &handle.grid

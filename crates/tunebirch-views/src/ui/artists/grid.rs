@@ -5,6 +5,7 @@ use std::sync::Arc;
 use slint::{ComponentHandle, ModelRc};
 
 use super::{ArtistsUi, to_slint_artist_row};
+use crate::ui::callbacks::card_selection::scope;
 use crate::ui::card_grid::{self, Card, CardGrid, GridLoads, SortedQuery};
 use crate::ui::paged_rows::unfiltered_total;
 use crate::ui::track_detail::TrackDetail;
@@ -26,6 +27,7 @@ impl CardGrid for ArtistsGrid {
     type Handle = ArtistsUi;
 
     const LABEL: &'static str = "Artists.grid-rows";
+    const SCOPE: &'static str = scope::ARTISTS;
 
     fn loads(handle: &ArtistsUi) -> &GridLoads {
         &handle.grid

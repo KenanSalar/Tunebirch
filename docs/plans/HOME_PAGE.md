@@ -223,7 +223,7 @@ combinations), the narrow rail, the Keyboard page and the sidebar in German.
    album and a song having the same id. `crates/tunebirch/tests/card_selection.rs` finds a scope only as a
    literal in a `scope:` binding, so the page's one mount picks among the four by its row. Home's leave
    clears the picks from here on, and joins that test's list of leaves. A row that loses a
-   picked card clears them too, or favorites removed from the menu would leave picks nobody can see.
+   picked card forgets that pick, or favorites removed from the menu would leave picks nobody can see.
 4. `EntityStripRow` gains the album's artist for Go to Artist. Song cards don't offer it on Most Played
    either.
 5. Most played shows its play counts. No hearts on the cards: the menu has the favorite entry, and it

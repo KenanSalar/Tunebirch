@@ -116,7 +116,7 @@ fn write_cards(ui: &AppWindow, row: HomeRow, cards: Vec<UiEntityStripRow>) {
     let shown = cards_of(ui, ui_row(row));
     if let Some(model) = installed::<VecModel<_>, _>(&shown, "Home.strips") {
         apply_rows_keyed(model, cards, |card| card.id);
-        card_selection::drop_orphaned(ui, scope_of(row));
+        card_selection::keep_shown(ui, scope_of(row));
     }
 }
 

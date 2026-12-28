@@ -361,7 +361,9 @@ fn artist_chips(
     years: Option<(i32, i32)>,
 ) -> Vec<SharedString> {
     let mut out = Vec::with_capacity(4);
-    out.push(labels.tracks(artist.track_count));
+    if artist.track_count > 0 {
+        out.push(labels.tracks(artist.track_count));
+    }
     if artist.album_count > 0 {
         out.push(labels.albums(artist.album_count));
     }

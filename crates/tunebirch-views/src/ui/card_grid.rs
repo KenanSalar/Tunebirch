@@ -18,6 +18,7 @@ use std::sync::Arc;
 use parking_lot::Mutex;
 use slint::{ComponentHandle, ModelRc, Weak};
 
+use crate::ui::callbacks::card_selection;
 use crate::ui::grid_prewarm::{self, GRID_PREWARM_AHEAD};
 use crate::ui::paged_rows::grid::{GridRow, PagedGrid};
 use crate::ui::paged_rows::tickets::{KeysetTickets, Load};
@@ -38,7 +39,7 @@ pub trait CardGrid: Sized + 'static {
     /// A card as the store answers it.
     type Raw: Send + 'static;
     /// What a load runs under: the sort and the filter.
-    type Query: Send + 'static;
+    type Query: GridQuery + Send + 'static;
     /// What the grid states beside its cards, answered with each load.
     type Facts: Send + 'static;
     /// The view handle the grid's loads live on.
@@ -46,6 +47,9 @@ pub trait CardGrid: Sized + 'static {
 
     /// Names the grid in a log line.
     const LABEL: &'static str;
+
+    /// The `card_selection::scope` its cards are picked under.
+    const SCOPE: &'static str;
 
     fn loads(handle: &Self::Handle) -> &GridLoads;
 
@@ -97,11 +101,29 @@ impl GridLoads {
     }
 }
 
+/// What every grid's query answers, whatever it sorts by.
+pub trait GridQuery {
+    /// The filter, empty where every card is shown.
+    fn needle(&self) -> &Needle;
+}
+
+impl GridQuery for Needle {
+    fn needle(&self) -> &Needle {
+        self
+    }
+}
+
 /// A grid's sort field, direction and needle, as its global spells them.
 pub struct SortedQuery<S> {
     pub sort: S,
     pub dir: SortDir,
     pub needle: Needle,
+}
+
+impl<S> GridQuery for SortedQuery<S> {
+    fn needle(&self) -> &Needle {
+        &self.needle
+    }
 }
 
 impl<S> SortedQuery<S> {
@@ -135,25 +157,28 @@ fn fetcher<K: CardGrid>(
     }
 }
 
-/// Which cards a load reads back beside its ids.
-enum Seed {
-    /// The window around where the grid is scrolled, which it opens on.
-    Window,
-    /// These alone, the only ones the change behind the load can have moved.
-    Only(Vec<i64>),
+/// What a load is asked for. It reads back the window around where the grid is scrolled, which it
+/// opens on, except after a change to single cards.
+enum Cause {
+    /// A library change or a re-entry: a card that leaves is gone.
+    Reload,
+    /// A sort or a filter: a card that leaves may only be hidden.
+    Query,
+    /// These cards changed and no other can have, so they are read back alone.
+    Cards(Vec<i64>),
 }
 
 /// Reload `K`: its ids, the cards it opens on with their covers warm, and every card it holds
 /// read again. UI thread.
 pub fn reload<K: CardGrid>(ui: &AppWindow, state: &AppState, handle: &Arc<K::Handle>) {
     let ticket = K::loads(handle).tickets.issue_reload();
-    spawn_load::<K>(ui, state, handle, Load::Reload(ticket), Seed::Window);
+    spawn_load::<K>(ui, state, handle, Load::Reload(ticket), Cause::Reload);
 }
 
 /// Load `K`'s ids under a new sort or filter, the cards it holds being current. UI thread.
 pub fn requery<K: CardGrid>(ui: &AppWindow, state: &AppState, handle: &Arc<K::Handle>) {
     let load = K::loads(handle).tickets.issue_requery();
-    spawn_load::<K>(ui, state, handle, load, Seed::Window);
+    spawn_load::<K>(ui, state, handle, load, Cause::Query);
 }
 
 /// Load `K`'s ids again with only `ids` read back, for a change that can have moved those cards
@@ -165,7 +190,7 @@ pub fn refresh_cards<K: CardGrid>(
     ids: Vec<i64>,
 ) {
     let load = K::loads(handle).tickets.issue_requery();
-    spawn_load::<K>(ui, state, handle, load, Seed::Only(ids));
+    spawn_load::<K>(ui, state, handle, load, Cause::Cards(ids));
 }
 
 /// Chunk `K` at `columns` cards a row, keeping every cached card. UI thread.
@@ -207,14 +232,14 @@ fn spawn_load<K: CardGrid>(
     state: &AppState,
     handle: &Arc<K::Handle>,
     load: Load,
-    seed: Seed,
+    cause: Cause,
 ) {
     let query = K::query(ui, handle);
     let state = state.clone();
     let handle = Arc::clone(handle);
     let weak = ui.as_weak();
     state.runtime.clone().spawn(async move {
-        if let Err(e) = load_now::<K>(state, Arc::clone(&handle), weak, load, seed, query).await {
+        if let Err(e) = load_now::<K>(state, Arc::clone(&handle), weak, load, cause, query).await {
             log::warn!("{}: load failed: {}", K::LABEL, describe(&e));
             K::load_failed(&handle);
         }
@@ -226,19 +251,21 @@ async fn load_now<K: CardGrid>(
     handle: Arc<K::Handle>,
     weak: Weak<AppWindow>,
     load: Load,
-    seed: Seed,
+    cause: Cause,
     query: K::Query,
 ) -> AppResult<()> {
     let (Load::Requery(ticket) | Load::Reload(ticket)) = load;
     let reload = matches!(load, Load::Reload(_));
+    let filtered = !query.needle().is_empty();
     let read = ReadStamp::now();
     let (ids, facts) = K::keyset(state.clone(), query).await?;
     let loads = K::loads(&handle);
-    let opens_on_window = matches!(seed, Seed::Window);
-    let seed_ids = match seed {
+    let library_changed = matches!(cause, Cause::Reload);
+    let opens_on_window = !matches!(cause, Cause::Cards(_));
+    let seed_ids = match cause {
         // Asked once the ids are in, the latest the scroll position can be read before the seed.
-        Seed::Window => ids[window(ids.len(), loads.scroll.row())].to_vec(),
-        Seed::Only(ids) => ids,
+        Cause::Reload | Cause::Query => ids[window(ids.len(), loads.scroll.row())].to_vec(),
+        Cause::Cards(ids) => ids,
     };
     let seed = K::rows(state, seed_ids).await?;
     if !loads.tickets.is_latest(ticket) {
@@ -270,7 +297,15 @@ async fn load_now<K: CardGrid>(
         let seed = seed.iter().map(|raw| K::card(&ui, raw)).collect();
         // A grid released while hidden missed every column change since.
         grid.set_columns(K::columns(&ui));
-        grid.show(Keyset { ids: ids.into(), seed, read });
+        let show = || grid.show(Keyset { ids: ids.into(), seed, read });
+        if !filtered {
+            show();
+            card_selection::keep_shown(&ui, K::SCOPE);
+        } else if library_changed {
+            card_selection::forget_departed(&ui, K::SCOPE, show);
+        } else {
+            show();
+        }
         if reload {
             grid.reread();
             loads.tickets.reload_shown(ticket);

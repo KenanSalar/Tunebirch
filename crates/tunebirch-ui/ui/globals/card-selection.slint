@@ -23,6 +23,8 @@ export global CardSelection {
     callback pick(string /*scope*/, int /*id*/, bool /*shift*/, bool /*ctrl*/);
     // Scope-guarded, so a grid selects only its own.
     callback select-all(string /*scope*/);
+    // Drops these picks and keeps the rest, for cards that left their grid.
+    callback forget([int] /*ids*/);
     callback clear();
 
     // Pure Slint, its two inputs dirtying on their own, so it needs no generation. One home for

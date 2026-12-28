@@ -7,6 +7,7 @@ use std::sync::Arc;
 use slint::{ComponentHandle, ModelRc};
 
 use super::{RecentlyPlayedTab, RecentlyPlayedUi, current_filter};
+use crate::ui::callbacks::card_selection::scope;
 use crate::ui::card_grid::{self, Card, CardGrid, GridLoads};
 use crate::ui::most_played::{self, to_slint_most_played_row};
 use crate::ui::util::len_as_i32;
@@ -28,6 +29,7 @@ impl CardGrid for RecentMostPlayed {
     type Handle = RecentlyPlayedUi;
 
     const LABEL: &'static str = "RecentlyPlayed.most-played-rows";
+    const SCOPE: &'static str = scope::RECENT_MOST_PLAYED;
 
     fn loads(handle: &RecentlyPlayedUi) -> &GridLoads {
         &handle.most_played

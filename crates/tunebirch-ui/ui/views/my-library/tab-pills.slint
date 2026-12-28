@@ -87,6 +87,8 @@ export component MyLibraryTabPills inherits Rectangle {
         }
 
         if root.artist-open: ActionPill {
+            // An artist credited on albums alone has no songs to act on.
+            visible: ArtistDetail.artist.track_count > 0;
             PillButton {
                 icon: "shuffle";
                 text: @tr("Shuffle");

@@ -68,6 +68,9 @@ export component ArtistDetailBody inherits Rectangle {
                     }
 
                     tl := TrackList {
+                        // Off for an artist credited on albums alone, and not an `if`, since the
+                        // scrollbars read it.
+                        visible: ArtistDetail.artist.track_count > 0;
                         horizontal-stretch: 1;
                         vertical-stretch: 0;
                         height: min(self.content-height, below-sv.visible-height);

@@ -70,6 +70,16 @@ impl Selection {
         let members = ids.iter().copied().collect();
         Self { scope, ids, members, anchor }
     }
+
+    /// The selection less `gone`, empty once nothing is left of it.
+    fn without(&self, gone: &HashSet<i32>) -> Self {
+        let kept: Vec<i32> = self.ids.iter().copied().filter(|id| !gone.contains(id)).collect();
+        if kept.is_empty() {
+            return Self::default();
+        }
+        let anchor = if gone.contains(&self.anchor) { NO_ANCHOR } else { self.anchor };
+        Self::new(self.scope.clone(), kept, anchor)
+    }
 }
 
 impl Default for Selection {
@@ -79,7 +89,7 @@ impl Default for Selection {
     }
 }
 
-/// Wire the four `CardSelection` callbacks. UI-thread only, like every other selection path.
+/// Wire every `CardSelection` callback. UI-thread only, like every other selection path.
 pub fn wire(ui: &AppWindow) {
     let global = ui.global::<CardSelection>();
     let weak = ui.as_weak();
@@ -129,6 +139,18 @@ pub fn wire(ui: &AppWindow) {
                 if current.scope == scope { current.anchor } else { NO_ANCHOR }
             };
             publish(&ui, &selection, Selection::new(scope, ids, anchor));
+        });
+    }
+
+    {
+        let weak = weak.clone();
+        let selection = selection.clone();
+        global.on_forget(move |ids| {
+            let Some(ui) = weak.upgrade() else { return };
+            let gone: HashSet<i32> = ids.iter().collect();
+            // Resolved before the write, for `on_pick`'s reason.
+            let next = selection.borrow().without(&gone);
+            publish(&ui, &selection, next);
         });
     }
 
@@ -227,16 +249,42 @@ fn visible_ids(ui: &AppWindow, asking_scope: &str) -> Vec<i32> {
     }
 }
 
-/// Drops `asking_scope`'s picks once the card of one is gone: it can't be unticked, and every click
-/// picks while a set is held. Not for a grid with a filter, which only hides its cards.
-pub fn drop_orphaned(ui: &AppWindow, asking_scope: &str) {
-    let global = ui.global::<CardSelection>();
-    if global.get_scope() != asking_scope {
+/// Forgets the picks `asking_scope` shows no card for: one can't be unticked, and every click picks
+/// while any is held. For cards no filter narrows, where having none means being gone.
+pub fn keep_shown(ui: &AppWindow, asking_scope: &str) {
+    if !holds_picks(ui, asking_scope) {
         return;
     }
-    let shown = visible_ids(ui, asking_scope);
-    if global.get_selected_ids().iter().any(|id| !shown.contains(&id)) {
-        global.invoke_clear();
+    let shown = visible_set(ui, asking_scope);
+    forget(ui, |id| !shown.contains(&id));
+}
+
+/// [`keep_shown`] under a filter, where a pick with no card may only be hidden. Runs `show`, which
+/// hands `asking_scope` its reloaded cards, and forgets the picks whose card that took away.
+pub fn forget_departed(ui: &AppWindow, asking_scope: &str, show: impl FnOnce()) {
+    if !holds_picks(ui, asking_scope) {
+        show();
+        return;
+    }
+    let before = visible_set(ui, asking_scope);
+    show();
+    let after = visible_set(ui, asking_scope);
+    forget(ui, |id| before.contains(&id) && !after.contains(&id));
+}
+
+fn holds_picks(ui: &AppWindow, asking_scope: &str) -> bool {
+    ui.global::<CardSelection>().invoke_any_in(SharedString::from(asking_scope))
+}
+
+fn visible_set(ui: &AppWindow, asking_scope: &str) -> HashSet<i32> {
+    visible_ids(ui, asking_scope).into_iter().collect()
+}
+
+fn forget(ui: &AppWindow, is_gone: impl Fn(i32) -> bool) {
+    let global = ui.global::<CardSelection>();
+    let gone: Vec<i32> = global.get_selected_ids().iter().filter(|&id| is_gone(id)).collect();
+    if !gone.is_empty() {
+        global.invoke_forget(ModelRc::new(VecModel::from(gone)));
     }
 }
 
