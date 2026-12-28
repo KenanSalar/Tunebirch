@@ -1,0 +1,122 @@
+//! Reading the rows, and writing each once its covers are decoded.
+
+use std::sync::Arc;
+
+use slint::{ComponentHandle, SharedString, VecModel, Weak};
+
+use super::{HomeUi, cards_of, cover_size, ui_row};
+use crate::ui::albums::to_slint_album_strip_row;
+use crate::ui::grid_prewarm::unique_artwork_paths;
+use crate::ui::model_diff::apply_rows_keyed;
+use crate::ui::most_played::to_slint_most_played_row;
+use crate::ui::paged_rows::tickets::Ticket;
+use crate::ui::util::installed;
+use tunebirch_app::library;
+use tunebirch_app::library::home::{CARDS_PER_ROW, HomeCards};
+use tunebirch_app::state::AppState;
+use tunebirch_core::entities::home::HomeRow;
+use tunebirch_core::error::describe;
+use tunebirch_ui::{AppWindow, EntityStripRow as UiEntityStripRow, Home, HomeStatus};
+
+/// Reads every row, superseding a load still running. The scale is read here, a worker having no
+/// window to ask.
+pub(super) fn load(ui: &AppWindow, state: &AppState, home_ui: &Arc<HomeUi>) {
+    let ticket = home_ui.loads.issue_reload();
+    home_ui.covers.set_thumb_size(cover_size(f64::from(ui.window().scale_factor())));
+
+    let state = state.clone();
+    let page = Page { home_ui: Arc::clone(home_ui), weak: ui.as_weak(), ticket };
+    state.runtime.clone().spawn(async move {
+        if let Some(status) = load_rows(&state, &page).await {
+            page.write(move |ui| ui.global::<Home>().set_status(status));
+        }
+    });
+}
+
+/// Loads the rows from the top, so the first shows early and nothing above it moves later. A row
+/// that can't be read keeps what it shows, and leaves no answer to why a page is empty.
+async fn load_rows(state: &AppState, page: &Page) -> Option<HomeStatus> {
+    let mut any_cards = false;
+    let mut all_read = true;
+    for row in HomeRow::ALL {
+        let cards = match library::home::cards(&state.db, row).await {
+            Ok(cards) => to_slint_cards(cards),
+            Err(e) => {
+                log::warn!("home::cards({row:?}): {}", describe(&e));
+                all_read = false;
+                continue;
+            }
+        };
+        any_cards |= !cards.is_empty();
+        page.decode_covers(&cards).await;
+        page.write(move |ui| write_cards(ui, row, cards));
+    }
+
+    if any_cards {
+        return Some(HomeStatus::Filled);
+    }
+    if !all_read {
+        return None;
+    }
+    match library::home::library_is_empty(&state.db).await {
+        Ok(true) => Some(HomeStatus::NoLibrary),
+        Ok(false) => Some(HomeStatus::NothingPlayed),
+        Err(e) => {
+            log::warn!("home::library_is_empty: {}", describe(&e));
+            None
+        }
+    }
+}
+
+/// The page as one load sees it: whatever it decodes or writes is dropped once the load isn't the
+/// latest.
+struct Page {
+    home_ui: Arc<HomeUi>,
+    weak: Weak<AppWindow>,
+    ticket: Ticket,
+}
+
+impl Page {
+    async fn decode_covers(&self, cards: &[UiEntityStripRow]) {
+        let paths = unique_artwork_paths(
+            cards.iter().map(|card| Some(card.artwork_path.as_str())),
+            usize::from(CARDS_PER_ROW),
+        );
+        let (home_ui, ticket) = (Arc::clone(&self.home_ui), self.ticket);
+        let _ = tokio::task::spawn_blocking(move || {
+            // Asked on this thread, a decode starting after the leave having nothing to drop it.
+            if home_ui.loads.is_latest(ticket) {
+                home_ui.covers.prewarm(&paths);
+            }
+        })
+        .await;
+    }
+
+    fn write(&self, write: impl FnOnce(&AppWindow) + Send + 'static) {
+        let (home_ui, ticket) = (Arc::clone(&self.home_ui), self.ticket);
+        let _ = self.weak.upgrade_in_event_loop(move |ui| {
+            if home_ui.loads.is_latest(ticket) {
+                write(&ui);
+            }
+        });
+    }
+}
+
+fn write_cards(ui: &AppWindow, row: HomeRow, cards: Vec<UiEntityStripRow>) {
+    let shown = cards_of(ui, ui_row(row));
+    if let Some(model) = installed::<VecModel<_>, _>(&shown, "Home.strips") {
+        apply_rows_keyed(model, cards, |card| card.id);
+    }
+}
+
+fn to_slint_cards(cards: HomeCards) -> Vec<UiEntityStripRow> {
+    match cards {
+        HomeCards::Albums(albums) => albums
+            .iter()
+            .map(|album| {
+                to_slint_album_strip_row(album, SharedString::from(album.artist_name.as_str()))
+            })
+            .collect(),
+        HomeCards::Tracks(tracks) => tracks.iter().map(to_slint_most_played_row).collect(),
+    }
+}

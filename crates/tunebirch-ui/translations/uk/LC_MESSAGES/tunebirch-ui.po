@@ -49,6 +49,11 @@ msgstr "Налаштування"
 msgid "Radio"
 msgstr "Радіо"
 
+#: ui/app-window.slint ui/layout/sidebar.slint
+#: ui/views/settings/home-section.slint
+msgid "Home"
+msgstr "Головна"
+
 #. Translators: on the copy that is the current track, playing or paused.
 #: ui/app-window.slint ui/components/dialog/duplicate-row.slint
 #: ui/globals/shortcut-text.slint ui/layout/now-playing-bar.slint
@@ -2820,6 +2825,23 @@ msgstr[2] "{n} дисків"
 msgid "Compilation"
 msgstr "Збірка"
 
+#. Translators: heads the albums played last
+#: ui/globals/home.slint
+msgid "Jump back in"
+msgstr "Продовжити слухати"
+
+#: ui/globals/home.slint
+msgid "Recently added"
+msgstr "Нещодавно додане"
+
+#: ui/globals/home.slint
+msgid "Most played"
+msgstr "Часто прослуховуване"
+
+#: ui/globals/home.slint
+msgid "Favorites you haven't played lately"
+msgstr "Обране, яке ви давно не слухали"
+
 #: ui/globals/player.slint
 msgid "No track playing"
 msgstr "Нічого не грає"
@@ -3014,6 +3036,7 @@ msgstr "Ins"
 
 #. Translators: the Home key, as a keyboard labels it
 #: ui/globals/shortcut-text.slint
+msgctxt "keyboard key"
 msgid "Home"
 msgstr "Home"
 
@@ -3591,7 +3614,7 @@ msgstr "Теки медіатеки не задано"
 msgid "Open Settings to add a folder"
 msgstr "Відкрийте налаштування, щоб додати теку"
 
-#: ui/views/browse-view.slint
+#: ui/views/browse-view.slint ui/views/home-view.slint
 msgid "Open Settings"
 msgstr "Відкрити налаштування"
 
@@ -3637,14 +3660,27 @@ msgstr "Обраних виконавців поки немає"
 msgid "Favorite a song and its artist appears here."
 msgstr "Додайте пісню в обране, і її виконавець зʼявиться тут."
 
-#: ui/views/favorites/most-played-tab.slint ui/views/radio-view.slint
-#: ui/views/recently-played/most-played-tab.slint
+#: ui/views/favorites/most-played-tab.slint ui/views/home-view.slint
+#: ui/views/radio-view.slint ui/views/recently-played/most-played-tab.slint
 msgid "Nothing played yet"
 msgstr "Поки нічого не прослухано"
 
 #: ui/views/favorites/most-played-tab.slint
 msgid "Play one of your favorites and it will show up here."
 msgstr "Увімкніть щось з обраного, і воно зʼявиться тут."
+
+#: ui/views/home-view.slint ui/views/my-library/playlist-detail.slint
+msgid "No tracks yet"
+msgstr "Треків поки немає"
+
+#: ui/views/home-view.slint ui/views/my-library/albums-tab.slint
+#: ui/views/my-library/artists-tab.slint ui/views/my-library/genres-tab.slint
+msgid "Add a music folder in Settings to start building your library."
+msgstr "Додайте теку з музикою в налаштуваннях, щоб почати збирати медіатеку."
+
+#: ui/views/home-view.slint ui/views/recently-played/most-played-tab.slint
+msgid "Play something and it will show up here."
+msgstr "Увімкніть щось, і воно зʼявиться тут."
 
 #: ui/views/my-library-view.slint
 msgid "{n} song"
@@ -3684,11 +3720,6 @@ msgstr "Фільтр плейлистів…"
 msgid "No albums yet"
 msgstr "Альбомів поки немає"
 
-#: ui/views/my-library/albums-tab.slint ui/views/my-library/artists-tab.slint
-#: ui/views/my-library/genres-tab.slint
-msgid "Add a music folder in Settings to start building your library."
-msgstr "Додайте теку з музикою в налаштуваннях, щоб почати збирати медіатеку."
-
 #: ui/views/my-library/artists-tab.slint
 msgid "No artists yet"
 msgstr "Виконавців поки немає"
@@ -3708,10 +3739,6 @@ msgstr[2] "Додати {n} треків до цього плейлиста"
 #: ui/views/my-library/playlist-detail.slint
 msgid "No matching tracks"
 msgstr "Немає відповідних треків"
-
-#: ui/views/my-library/playlist-detail.slint
-msgid "No tracks yet"
-msgstr "Треків поки немає"
 
 #: ui/views/my-library/playlist-detail.slint
 msgid "No tracks match these rules."
@@ -3942,10 +3969,6 @@ msgstr "Фільтр нещодавно прослуханого…"
 #: ui/views/recently-played-view.slint
 msgid "No recently played tracks"
 msgstr "Нещодавно прослуханих треків немає"
-
-#: ui/views/recently-played/most-played-tab.slint
-msgid "Play something and it will show up here."
-msgstr "Увімкніть щось, і воно зʼявиться тут."
 
 #: ui/views/search-view.slint
 msgid "Search your library…"
@@ -4282,6 +4305,14 @@ msgstr "Знайдіть свої навушники"
 #: ui/views/settings/headphones-section.slint
 msgid "AutoEq's corrections, one measurement for each model."
 msgstr "Корекції AutoEq, по одному вимірюванню на модель."
+
+#: ui/views/settings/home-section.slint
+msgid "Show Home in the sidebar"
+msgstr "Показувати «Головну» на бічній панелі"
+
+#: ui/views/settings/home-section.slint
+msgid "A page with the albums you played and added last, your most played songs, and favorites you haven't played lately."
+msgstr "Сторінка з альбомами, які ви слухали й додали останніми, піснями, які ви слухаєте найчастіше, і обраним, яке ви давно не слухали."
 
 #: ui/views/settings/keyboard-section.slint
 msgid "Change a shortcut"

@@ -1,0 +1,119 @@
+//! The Home page: rows of albums and songs picked out of the library's own dates and plays.
+//!
+//! It keeps nothing while off screen, every leave handing its cards and covers back and every enter
+//! reading them again. A song ending is no reason to read: the plays since show on the next enter,
+//! so no card moves under the pointer on its own.
+
+mod callbacks;
+mod load;
+
+use std::num::NonZeroUsize;
+use std::rc::Rc;
+use std::sync::Arc;
+use std::sync::atomic::{AtomicBool, Ordering};
+
+use slint::{ComponentHandle, Image, Model, ModelRc, VecModel};
+
+use crate::ui::albums::AlbumsUi;
+use crate::ui::grid_prewarm::nonempty_artwork_path;
+use crate::ui::paged_rows::tickets::KeysetTickets;
+use crate::ui::view_ctx::ViewCtx;
+use tunebirch_app::library::home::CARDS_PER_ROW;
+use tunebirch_core::config::Paths;
+use tunebirch_core::entities::home::HomeRow;
+use tunebirch_thumbnails::cover_thumbs::{CoverThumbs, draws_hidpi};
+use tunebirch_ui::{
+    AppWindow, EntityStripRow as UiEntityStripRow, Home, HomeRow as UiHomeRow, HomeStrip,
+};
+
+/// This page's `Nav.selected-index`, and the single definition of it.
+pub const NAV_HOME: i32 = 11;
+
+const COVER_SIZE: u32 = 180;
+
+const COVER_SIZE_HIDPI: u32 = 256;
+
+const MAX_CARDS: usize = CARDS_PER_ROW as usize * HomeRow::ALL.len();
+
+/// Every card the page can show, so no row's covers evict another's.
+const COVER_CAP: NonZeroUsize = match NonZeroUsize::new(MAX_CARDS) {
+    Some(n) => n,
+    None => panic!("COVER_CAP > 0"),
+};
+
+/// Wires every `Home.*` callback but the switch's. `albums_ui` is what a clicked album opens in.
+pub fn install(cx: ViewCtx<'_>, albums_ui: &Arc<AlbumsUi>) {
+    install_strips(cx.app);
+    let home_ui = Arc::new(HomeUi::new(Arc::clone(&cx.state.paths)));
+    callbacks::wire(cx.app, cx.state, &home_ui, albums_ui);
+}
+
+/// The page's handle, shared by its callbacks and its off-thread loads.
+pub(crate) struct HomeUi {
+    /// The page's own, the grids' tier holding fewer covers in a small window than the rows show.
+    covers: CoverThumbs,
+    /// Which load may still write. A leave revokes it, so nothing lands on a page already emptied.
+    loads: KeysetTickets,
+    section_active: AtomicBool,
+}
+
+impl HomeUi {
+    fn new(paths: Arc<Paths>) -> Self {
+        Self {
+            covers: CoverThumbs::with_config(paths, COVER_SIZE, COVER_CAP),
+            loads: KeysetTickets::default(),
+            section_active: AtomicBool::new(false),
+        }
+    }
+
+    fn set_section_active(&self, active: bool) {
+        self.section_active.store(active, Ordering::Relaxed);
+    }
+
+    fn section_active(&self) -> bool {
+        self.section_active.load(Ordering::Relaxed)
+    }
+
+    /// Decodes on a miss, which only a cover missing from the row's prewarm reaches.
+    fn cover(&self, artwork_path: &str) -> Image {
+        self.covers.get_or_load_opt(nonempty_artwork_path(artwork_path))
+    }
+}
+
+fn cover_size(scale: f64) -> u32 {
+    if draws_hidpi(scale) { COVER_SIZE_HIDPI } else { COVER_SIZE }
+}
+
+/// Hands the global a strip per row, each on a `VecModel` that every later write downcasts back to.
+fn install_strips(ui: &AppWindow) {
+    let strips: Vec<HomeStrip> = HomeRow::ALL
+        .into_iter()
+        .map(|row| {
+            let cards: Rc<VecModel<UiEntityStripRow>> = Rc::new(VecModel::default());
+            HomeStrip { row: ui_row(row), cards: ModelRc::from(cards) }
+        })
+        .collect();
+    ui.global::<Home>().set_strips(ModelRc::from(Rc::new(VecModel::from(strips))));
+}
+
+fn cards_of(ui: &AppWindow, row: UiHomeRow) -> ModelRc<UiEntityStripRow> {
+    ui.global::<Home>()
+        .get_strips()
+        .iter()
+        .find(|strip| strip.row == row)
+        .map_or_default(|strip| strip.cards)
+}
+
+fn ui_row(row: HomeRow) -> UiHomeRow {
+    match row {
+        HomeRow::JumpBackIn => UiHomeRow::JumpBackIn,
+        HomeRow::RecentlyAdded => UiHomeRow::RecentlyAdded,
+        HomeRow::MostPlayed => UiHomeRow::MostPlayed,
+        HomeRow::ForgottenFavorites => UiHomeRow::ForgottenFavorites,
+    }
+}
+
+const _: fn() = || {
+    fn check<T: Send + Sync>() {}
+    check::<HomeUi>();
+};

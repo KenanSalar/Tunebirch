@@ -1,6 +1,7 @@
 import { ScrollView } from "std-widgets.slint";
 import { Theme } from "../theme.slint";
 import { Settings } from "../settings.slint";
+import { Home } from "../globals/home.slint";
 import { Nav, NavEnterFrom } from "../globals/nav.slint";
 import { WindowChrome } from "../globals/shell.slint";
 import { ShortcutAction } from "../globals/shortcuts.slint";
@@ -14,14 +15,18 @@ import { EdgeResizeHandle, GrowEdge } from "../components/edge-resize-handle.sli
 
 // The entries as they stand down the sidebar, one Tab stop between them (`GroupFocus`).
 global SidebarOrder {
-    out property <int> count: Settings.radio-enabled ? 7 : 6;
+    out property <int> count: 6 + root.home-count + (Settings.radio-enabled ? 1 : 0);
     in-out property <GroupPlace> last;
+    // What Home adds above Favorites, moving every entry from there down.
+    property <int> home-count: Home.enabled ? 1 : 0;
 
     // Where the entry of a nav index stands, as `Sidebar` mounts them.
     public pure function place-of(index: int) -> int {
-        return index == 8 ? 3
-            : index == 3 ? 4
-            : index == 10 ? 5
+        return index == 11 ? 2
+            : index == 2 ? 2 + root.home-count
+            : index == 8 ? 3 + root.home-count
+            : index == 3 ? 4 + root.home-count
+            : index == 10 ? 5 + root.home-count
             : index == 9 ? root.count - 1
             : index;
     }
@@ -87,6 +92,13 @@ export component Sidebar inherits Rectangle {
     animate width { duration: Theme.dur-med; easing: ease-in-out; enabled: !Nav.sidebar-dragging; }
 
     background: WindowChrome.mantle;
+
+    // Home moves the entries below it, so the place the keyboard was left at is another entry's by
+    // then. No entry stands at -1, which sends the next Tab to the selected one.
+    property <bool> home-shown: Home.enabled;
+    changed home-shown => {
+        SidebarOrder.last = { at: 0, selected: -1, holds: false };
+    }
 
     accessible-role: navigation;
     // Translators: the area with the sidebar, for screen readers
@@ -211,6 +223,7 @@ export component Sidebar inherits Rectangle {
 
                 Divider {}
 
+                if Home.enabled: SidebarItem { index: 11; label: @tr("Home"); icon: "home"; }
                 // **Recently Played keeps index 8 and renders here**: the order follows the
                 // source, so no persisted index moves.
                 SidebarItem { index: 2; label: @tr("Favorites");       icon: "favorite";      }

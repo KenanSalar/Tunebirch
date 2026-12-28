@@ -21,8 +21,8 @@ fn origin_stamp_records_a_section_and_never_a_sibling_tab() {
         "a drill between two tabs of one page records no origin, so its back arrow \
          closes into the grid the tab bar has been naming all along"
     );
-    // Search, Browse, Favorites, Recently Played, Settings.
-    for nav in [0, 1, 2, 8, 9] {
+    // Search, Browse, Favorites, Recently Played, Settings, Radio, Home.
+    for nav in [0, 1, 2, 8, 9, 10, 11] {
         assert_eq!(origin_stamp(nav), nav, "section {nav} must record itself");
     }
 }

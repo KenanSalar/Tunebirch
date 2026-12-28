@@ -49,6 +49,11 @@ msgstr "Cài đặt"
 msgid "Radio"
 msgstr "Radio"
 
+#: ui/app-window.slint ui/layout/sidebar.slint
+#: ui/views/settings/home-section.slint
+msgid "Home"
+msgstr "Trang chủ"
+
 #. Translators: on the copy that is the current track, playing or paused.
 #: ui/app-window.slint ui/components/dialog/duplicate-row.slint
 #: ui/globals/shortcut-text.slint ui/layout/now-playing-bar.slint
@@ -2752,6 +2757,23 @@ msgstr[0] "{n} đĩa"
 msgid "Compilation"
 msgstr "Tuyển tập"
 
+#. Translators: heads the albums played last
+#: ui/globals/home.slint
+msgid "Jump back in"
+msgstr "Nghe tiếp"
+
+#: ui/globals/home.slint
+msgid "Recently added"
+msgstr "Đã thêm gần đây"
+
+#: ui/globals/home.slint
+msgid "Most played"
+msgstr "Phát nhiều nhất"
+
+#: ui/globals/home.slint
+msgid "Favorites you haven't played lately"
+msgstr "Mục yêu thích lâu rồi chưa nghe"
+
 #: ui/globals/player.slint
 msgid "No track playing"
 msgstr "Không có bản nhạc nào đang phát"
@@ -2946,6 +2968,7 @@ msgstr "Ins"
 
 #. Translators: the Home key, as a keyboard labels it
 #: ui/globals/shortcut-text.slint
+msgctxt "keyboard key"
 msgid "Home"
 msgstr "Home"
 
@@ -3489,7 +3512,7 @@ msgstr "Chưa thiết lập thư mục thư viện nào"
 msgid "Open Settings to add a folder"
 msgstr "Mở Cài đặt để thêm thư mục"
 
-#: ui/views/browse-view.slint
+#: ui/views/browse-view.slint ui/views/home-view.slint
 msgid "Open Settings"
 msgstr "Mở Cài đặt"
 
@@ -3535,14 +3558,27 @@ msgstr "Chưa có nghệ sĩ yêu thích nào"
 msgid "Favorite a song and its artist appears here."
 msgstr "Hãy yêu thích một bài hát và nghệ sĩ của bài đó sẽ hiện ở đây."
 
-#: ui/views/favorites/most-played-tab.slint ui/views/radio-view.slint
-#: ui/views/recently-played/most-played-tab.slint
+#: ui/views/favorites/most-played-tab.slint ui/views/home-view.slint
+#: ui/views/radio-view.slint ui/views/recently-played/most-played-tab.slint
 msgid "Nothing played yet"
 msgstr "Chưa phát gì"
 
 #: ui/views/favorites/most-played-tab.slint
 msgid "Play one of your favorites and it will show up here."
 msgstr "Hãy phát một mục yêu thích và nó sẽ hiện ở đây."
+
+#: ui/views/home-view.slint ui/views/my-library/playlist-detail.slint
+msgid "No tracks yet"
+msgstr "Chưa có bản nhạc nào"
+
+#: ui/views/home-view.slint ui/views/my-library/albums-tab.slint
+#: ui/views/my-library/artists-tab.slint ui/views/my-library/genres-tab.slint
+msgid "Add a music folder in Settings to start building your library."
+msgstr "Thêm thư mục nhạc trong Cài đặt để bắt đầu xây dựng thư viện."
+
+#: ui/views/home-view.slint ui/views/recently-played/most-played-tab.slint
+msgid "Play something and it will show up here."
+msgstr "Hãy phát một bài và nó sẽ hiện ở đây."
 
 #: ui/views/my-library-view.slint
 msgid "{n} song"
@@ -3578,11 +3614,6 @@ msgstr "Lọc danh sách phát…"
 msgid "No albums yet"
 msgstr "Chưa có album nào"
 
-#: ui/views/my-library/albums-tab.slint ui/views/my-library/artists-tab.slint
-#: ui/views/my-library/genres-tab.slint
-msgid "Add a music folder in Settings to start building your library."
-msgstr "Thêm thư mục nhạc trong Cài đặt để bắt đầu xây dựng thư viện."
-
 #: ui/views/my-library/artists-tab.slint
 msgid "No artists yet"
 msgstr "Chưa có nghệ sĩ nào"
@@ -3600,10 +3631,6 @@ msgstr[0] "Thêm {n} bản nhạc vào danh sách phát này"
 #: ui/views/my-library/playlist-detail.slint
 msgid "No matching tracks"
 msgstr "Không có bản nhạc phù hợp"
-
-#: ui/views/my-library/playlist-detail.slint
-msgid "No tracks yet"
-msgstr "Chưa có bản nhạc nào"
 
 #: ui/views/my-library/playlist-detail.slint
 msgid "No tracks match these rules."
@@ -3822,10 +3849,6 @@ msgstr "Lọc mục đã phát gần đây…"
 #: ui/views/recently-played-view.slint
 msgid "No recently played tracks"
 msgstr "Chưa có bản nhạc nào phát gần đây"
-
-#: ui/views/recently-played/most-played-tab.slint
-msgid "Play something and it will show up here."
-msgstr "Hãy phát một bài và nó sẽ hiện ở đây."
 
 #: ui/views/search-view.slint
 msgid "Search your library…"
@@ -4160,6 +4183,14 @@ msgstr "Tìm tai nghe của bạn"
 #: ui/views/settings/headphones-section.slint
 msgid "AutoEq's corrections, one measurement for each model."
 msgstr "Các hiệu chỉnh của AutoEq, mỗi mẫu một phép đo."
+
+#: ui/views/settings/home-section.slint
+msgid "Show Home in the sidebar"
+msgstr "Hiện Trang chủ trên thanh bên"
+
+#: ui/views/settings/home-section.slint
+msgid "A page with the albums you played and added last, your most played songs, and favorites you haven't played lately."
+msgstr "Trang hiển thị các album bạn phát và thêm gần đây nhất, những bài hát bạn phát nhiều nhất và các mục yêu thích lâu rồi chưa nghe."
 
 #: ui/views/settings/keyboard-section.slint
 msgid "Change a shortcut"

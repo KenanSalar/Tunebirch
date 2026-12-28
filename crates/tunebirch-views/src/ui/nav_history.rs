@@ -93,7 +93,7 @@ impl NavHistory {
         self.entries.get(self.cursor).copied()
     }
 
-    /// Drops every entry for a section the user can no longer reach. Switching Radio off is
+    /// Drops every entry for a section the user can no longer reach. Switching a page off is
     /// the caller: the walk would otherwise land on a panel with nothing mounted in it.
     pub fn forget_section(&mut self, section: i32) {
         let dropped_before_cursor =

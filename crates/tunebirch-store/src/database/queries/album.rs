@@ -1,7 +1,9 @@
 use std::collections::HashMap;
+use std::sync::LazyLock;
 
 use rusqlite::Transaction;
 
+use crate::database::collation::UNICODE_LOWER;
 use crate::database::rows::by_name;
 use crate::database::sql::{self, Sql};
 use crate::database::{
@@ -84,6 +86,22 @@ pub async fn get_albums_by_artist(
         )
     })
     .await
+}
+
+static LAST_PLAYED: LazyLock<String> = LazyLock::new(|| {
+    format!(
+        "SELECT al.id FROM tracks t JOIN albums al ON al.id = t.album_id \
+         WHERE t.last_played IS NOT NULL \
+         GROUP BY al.id \
+         ORDER BY MAX(t.last_played) DESC, al.name COLLATE {UNICODE_LOWER}, al.id \
+         LIMIT ?"
+    )
+});
+
+/// The `limit` albums played last, by the latest play of any of their songs. One play-count flush
+/// stamps every play in it alike, so the name settles a tie.
+pub async fn last_played_album_ids(db: &DbPool, limit: i64) -> Result<Vec<i64>, AppError> {
+    db.read(move |conn| sql::fetch_all(conn, LAST_PLAYED.as_str(), (limit,))).await
 }
 
 /// Overwrites the albums' `artwork_path` inside the tag edit's transaction, where

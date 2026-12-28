@@ -122,6 +122,8 @@ pub struct AppState {
     /// Discord Rich Presence, whose blocking IPC worker is spawned lazily;
     /// `tasks::discord_presence` drives it.
     pub discord: Arc<DiscordPresenceService>,
+    /// Whether the Home page is on, which `boot::ui_setup` asks before the window shows.
+    pub home_enabled: SharedFlag,
     /// The Radio master switch, mirrored off `settings.json` at boot because no reader may read a
     /// file: `library::radio`'s guard runs per directory call on a worker, and `boot::ui_setup`
     /// asks before the window shows.
@@ -267,6 +269,7 @@ impl AppState {
             search_history,
             scrobble,
             discord,
+            home_enabled: SharedFlag::new(settings.home.home_enabled),
             radio_enabled: OnlineSwitch::new(settings.radio.radio_enabled),
             radio_hide_segmented: SharedFlag::new(settings.radio.radio_hide_segmented),
             radio_send_clicks: SharedFlag::new(settings.radio.radio_send_clicks),

@@ -33,10 +33,11 @@ use std::sync::Arc;
 
 use slint::{ComponentHandle, ModelRc, VecModel};
 
+use crate::ui::optional_pages::{self, OptionalPage};
 use crate::ui::view_ctx::ViewCtx;
 use tunebirch_app::state::AppState;
 use tunebirch_core::error::describe;
-use tunebirch_ui::{AppWindow, Nav, Radio, RadioFacetRow, RadioStationGridRow, RadioSuggestionRow};
+use tunebirch_ui::{AppWindow, Radio, RadioFacetRow, RadioStationGridRow, RadioSuggestionRow};
 
 use tabs::section_is_up;
 
@@ -54,22 +55,13 @@ pub use tabs::{RadioTab, mounted_tab, seed_tab, tab_from_index};
 /// This page's `Nav.selected-index`, and the single definition of it.
 pub const NAV_RADIO: i32 = 10;
 
-/// Maps a persisted nav index onto a live one while Radio is off, so a boot doesn't select a
-/// router branch that is gated away. A sibling of
-/// [`crate::ui::my_library::fold_retired_nav_index`] rather than an arm in it: a retired index is
-/// a fact about the file, where this one flips with a setting.
-pub fn fold_disabled_nav_index(idx: i32, radio_enabled: bool) -> i32 {
-    if idx == NAV_RADIO && !radio_enabled { crate::ui::my_library::NAV_MY_LIBRARY } else { idx }
-}
-
 /// Everything switching Radio off has to undo past the row and the router branch, here so the
-/// page owns its teardown: a history walk onto a page that no longer routes, a selected index with
-/// no branch, and a tooltip naming a row that is gone.
+/// page owns its teardown: the station playing, the station pages left open, and then what
+/// [`optional_pages::leave_behind`] clears for any page.
 pub fn disable(ui: &AppWindow, state: &AppState) {
     if let Err(e) = tunebirch_app::library::playback::player_stop_station(&state.playback_ctx()) {
         log::warn!("radio: stop station on disable: {}", describe(&e));
     }
-    crate::ui::nav_history::nav().history().forget_section(NAV_RADIO);
 
     // Through the callback, so the persisted id and the hero's images go their usual way; a
     // station left in `views.json` would reopen when the switch went back on.
@@ -86,21 +78,7 @@ pub fn disable(ui: &AppWindow, state: &AppState) {
         });
     }
 
-    let nav = ui.global::<Nav>();
-    // Through the boot path's own fold, so the two can't disagree about where 10 goes. The
-    // placeholder fall-through excludes 10, so anything landing there paints an empty panel.
-    let selected = nav.get_selected_index();
-    let landed = fold_disabled_nav_index(selected, false);
-    if landed != selected {
-        nav.set_selected_index(landed);
-        nav.invoke_persist_selected_index(landed);
-    }
-
-    // A row unmounted under the pointer leaves its tooltip up with nothing to retract it, the
-    // backstop `changed watched-mini-render` owes the rail too.
-    if nav.get_sidebar_tip_idx() == NAV_RADIO {
-        nav.set_sidebar_tip_idx(-1);
-    }
+    optional_pages::leave_behind(ui, OptionalPage::Radio);
 }
 
 /// Drops the cached facet lists so the chips rebuild against a setting that just changed; parking

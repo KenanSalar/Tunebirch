@@ -49,6 +49,11 @@ msgstr "Instellingen"
 msgid "Radio"
 msgstr "Radio"
 
+#: ui/app-window.slint ui/layout/sidebar.slint
+#: ui/views/settings/home-section.slint
+msgid "Home"
+msgstr "Home"
+
 #. Translators: on the copy that is the current track, playing or paused.
 #: ui/app-window.slint ui/components/dialog/duplicate-row.slint
 #: ui/globals/shortcut-text.slint ui/layout/now-playing-bar.slint
@@ -2786,6 +2791,23 @@ msgstr[1] "{n} schijven"
 msgid "Compilation"
 msgstr "Verzamelalbum"
 
+#. Translators: heads the albums played last
+#: ui/globals/home.slint
+msgid "Jump back in"
+msgstr "Verder luisteren"
+
+#: ui/globals/home.slint
+msgid "Recently added"
+msgstr "Recent toegevoegd"
+
+#: ui/globals/home.slint
+msgid "Most played"
+msgstr "Meest afgespeeld"
+
+#: ui/globals/home.slint
+msgid "Favorites you haven't played lately"
+msgstr "Favorieten die je al een tijd niet hebt gespeeld"
+
 #: ui/globals/player.slint
 msgid "No track playing"
 msgstr "Er wordt geen nummer afgespeeld"
@@ -2980,6 +3002,7 @@ msgstr "Ins"
 
 #. Translators: the Home key, as a keyboard labels it
 #: ui/globals/shortcut-text.slint
+msgctxt "keyboard key"
 msgid "Home"
 msgstr "Home"
 
@@ -3540,7 +3563,7 @@ msgstr "Geen bibliotheekmappen ingesteld"
 msgid "Open Settings to add a folder"
 msgstr "Open Instellingen om een map toe te voegen"
 
-#: ui/views/browse-view.slint
+#: ui/views/browse-view.slint ui/views/home-view.slint
 msgid "Open Settings"
 msgstr "Instellingen openen"
 
@@ -3586,14 +3609,27 @@ msgstr "Nog geen favoriete artiesten"
 msgid "Favorite a song and its artist appears here."
 msgstr "Markeer een nummer als favoriet en de artiest verschijnt hier."
 
-#: ui/views/favorites/most-played-tab.slint ui/views/radio-view.slint
-#: ui/views/recently-played/most-played-tab.slint
+#: ui/views/favorites/most-played-tab.slint ui/views/home-view.slint
+#: ui/views/radio-view.slint ui/views/recently-played/most-played-tab.slint
 msgid "Nothing played yet"
 msgstr "Nog niets afgespeeld"
 
 #: ui/views/favorites/most-played-tab.slint
 msgid "Play one of your favorites and it will show up here."
 msgstr "Speel een van je favorieten af en het verschijnt hier."
+
+#: ui/views/home-view.slint ui/views/my-library/playlist-detail.slint
+msgid "No tracks yet"
+msgstr "Nog geen nummers"
+
+#: ui/views/home-view.slint ui/views/my-library/albums-tab.slint
+#: ui/views/my-library/artists-tab.slint ui/views/my-library/genres-tab.slint
+msgid "Add a music folder in Settings to start building your library."
+msgstr "Voeg in Instellingen een muziekmap toe om je bibliotheek op te bouwen."
+
+#: ui/views/home-view.slint ui/views/recently-played/most-played-tab.slint
+msgid "Play something and it will show up here."
+msgstr "Speel iets af en het verschijnt hier."
 
 #: ui/views/my-library-view.slint
 msgid "{n} song"
@@ -3631,11 +3667,6 @@ msgstr "Afspeellijsten filteren…"
 msgid "No albums yet"
 msgstr "Nog geen albums"
 
-#: ui/views/my-library/albums-tab.slint ui/views/my-library/artists-tab.slint
-#: ui/views/my-library/genres-tab.slint
-msgid "Add a music folder in Settings to start building your library."
-msgstr "Voeg in Instellingen een muziekmap toe om je bibliotheek op te bouwen."
-
 #: ui/views/my-library/artists-tab.slint
 msgid "No artists yet"
 msgstr "Nog geen artiesten"
@@ -3654,10 +3685,6 @@ msgstr[1] "{n} nummers toevoegen aan deze afspeellijst"
 #: ui/views/my-library/playlist-detail.slint
 msgid "No matching tracks"
 msgstr "Geen overeenkomende nummers"
-
-#: ui/views/my-library/playlist-detail.slint
-msgid "No tracks yet"
-msgstr "Nog geen nummers"
 
 #: ui/views/my-library/playlist-detail.slint
 msgid "No tracks match these rules."
@@ -3882,10 +3909,6 @@ msgstr "Recent afgespeeld filteren…"
 #: ui/views/recently-played-view.slint
 msgid "No recently played tracks"
 msgstr "Geen recent afgespeelde nummers"
-
-#: ui/views/recently-played/most-played-tab.slint
-msgid "Play something and it will show up here."
-msgstr "Speel iets af en het verschijnt hier."
 
 #: ui/views/search-view.slint
 msgid "Search your library…"
@@ -4221,6 +4244,14 @@ msgstr "Vind je hoofdtelefoon"
 #: ui/views/settings/headphones-section.slint
 msgid "AutoEq's corrections, one measurement for each model."
 msgstr "De correcties van AutoEq, één meting per model."
+
+#: ui/views/settings/home-section.slint
+msgid "Show Home in the sidebar"
+msgstr "Home in de zijbalk tonen"
+
+#: ui/views/settings/home-section.slint
+msgid "A page with the albums you played and added last, your most played songs, and favorites you haven't played lately."
+msgstr "Een pagina met de albums die je het laatst hebt gespeeld en toegevoegd, je meest afgespeelde nummers en favorieten die je al een tijd niet hebt gespeeld."
 
 #: ui/views/settings/keyboard-section.slint
 msgid "Change a shortcut"

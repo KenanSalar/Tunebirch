@@ -13,6 +13,7 @@ pub mod artist_images;
 pub mod diagnostics;
 pub mod discord_settings;
 pub mod file_watching;
+pub mod home_settings;
 pub mod library_settings;
 pub mod locale;
 pub mod lyrics_settings;

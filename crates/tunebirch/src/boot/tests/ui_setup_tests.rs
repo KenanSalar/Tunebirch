@@ -10,7 +10,7 @@ const HYDRATE: &str = include_str!("../ui_setup/hydrate.rs");
 /// The persisted nav index has to reach `Nav.selected-index` before any
 /// `wire_*` runs.
 ///
-/// Each of the ten section handles seeds its synchronous `section_active`
+/// Each section's handle seeds its synchronous `section_active`
 /// shadow by reading that property at wire time, and `SectionActiveGate` only
 /// fires `active-changed` on a real *transition*. Its `ChangeTracker` is
 /// evaluated inside `AppWindow::new()` and adopts that first value **silently**

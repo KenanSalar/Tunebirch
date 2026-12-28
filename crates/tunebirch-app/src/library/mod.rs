@@ -26,6 +26,7 @@ mod export_tag;
 pub mod favorites;
 pub mod genres;
 pub mod heard_device;
+pub mod home;
 pub mod import;
 pub mod keyset;
 pub mod lyrics;

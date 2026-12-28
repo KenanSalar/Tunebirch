@@ -47,12 +47,20 @@ const MIN_TEXT_FACES: usize = 3;
 
 const RUN_THE_SCRIPT: &str = "run scripts/update-translations.py";
 
-/// msgid → `msgid_plural`, the plural being there for the `@tr("one" | "many" % n)` form.
-type Msgids = BTreeMap<String, Option<String>>;
+/// What gettext and Slint look an entry up by: its msgid, and the context that tells it from
+/// another entry of the same words.
+#[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord)]
+struct MsgKey {
+    context: Option<String>,
+    msgid: String,
+}
 
-/// msgid → its translator notes. A set because the same note can sit above a msgid in more than
+/// Each entry's `msgid_plural`, there for the `@tr("one" | "many" % n)` form.
+type Msgids = BTreeMap<MsgKey, Option<String>>;
+
+/// Each entry's translator notes. A set because the same note can sit above a msgid in more than
 /// one file, and the template carries it once.
-type Notes = BTreeMap<String, BTreeSet<String>>;
+type Notes = BTreeMap<MsgKey, BTreeSet<String>>;
 
 /// One entry of the template or a catalogue, its strings still escaped as the file spells them.
 #[derive(Default)]
@@ -60,6 +68,7 @@ struct Entry {
     /// The `#.` lines, which the script lets through only as translator notes.
     notes: Vec<String>,
     fuzzy: bool,
+    context: Option<String>,
     msgid: String,
     msgid_plural: Option<String>,
     /// The one `msgstr`, or a plural's `msgstr[n]` in order.
@@ -73,6 +82,10 @@ impl Entry {
     fn is_unfinished(&self) -> bool {
         self.fuzzy || self.msgstrs.is_empty() || self.msgstrs.iter().any(String::is_empty)
     }
+
+    fn key(&self) -> MsgKey {
+        MsgKey { context: self.context.clone(), msgid: self.msgid.clone() }
+    }
 }
 
 /// Reads the double-quoted literal at or after `from`, skipping leading
@@ -82,10 +95,7 @@ impl Entry {
 /// compare without either being unescaped.
 fn read_literal(src: &str, from: usize) -> Option<(&str, usize)> {
     let bytes = src.as_bytes();
-    let mut i = from;
-    while bytes.get(i).is_some_and(u8::is_ascii_whitespace) {
-        i += 1;
-    }
+    let mut i = skip_whitespace(src, from);
     if bytes.get(i) != Some(&b'"') {
         return None;
     }
@@ -103,23 +113,50 @@ fn read_literal(src: &str, from: usize) -> Option<(&str, usize)> {
     None
 }
 
+fn skip_whitespace(src: &str, from: usize) -> usize {
+    let blank = src.bytes().skip(from).take_while(u8::is_ascii_whitespace).count();
+    from + blank
+}
+
+/// What an `@tr(` opens with, up to the index past its msgid.
+struct TrCall<'a> {
+    context: Option<&'a str>,
+    msgid: &'a str,
+    end: usize,
+}
+
+impl TrCall<'_> {
+    fn key(&self) -> MsgKey {
+        MsgKey { context: self.context.map(str::to_owned), msgid: self.msgid.to_owned() }
+    }
+}
+
+/// Reads the `@tr(` whose arguments start at `from`, a first literal followed by `=>` being the
+/// context of the one after it.
+fn read_tr_call(src: &str, from: usize) -> Option<TrCall<'_>> {
+    const ARROW: &str = "=>";
+    let (first, end) = read_literal(src, from)?;
+    let next = skip_whitespace(src, end);
+    if !src.get(next..)?.starts_with(ARROW) {
+        return Some(TrCall { context: None, msgid: first, end });
+    }
+    let (msgid, end) = read_literal(src, next + ARROW.len())?;
+    Some(TrCall { context: Some(first), msgid, end })
+}
+
 /// Collects the msgids a comment-stripped `.slint` source registers.
 fn collect_from_slint(src: &str, into: &mut Msgids) {
-    let bytes = src.as_bytes();
     let mut at = 0;
     while let Some(offset) = src.get(at..).and_then(|rest| rest.find("@tr(")) {
         at += offset + "@tr(".len();
-        let Some((one, after)) = read_literal(src, at) else {
+        let Some(call) = read_tr_call(src, at) else {
             continue;
         };
-        let plural = into.entry(one.to_owned()).or_default();
+        let plural = into.entry(call.key()).or_default();
 
-        let mut i = after;
-        while bytes.get(i).is_some_and(u8::is_ascii_whitespace) {
-            i += 1;
-        }
-        if bytes.get(i) == Some(&b'|')
-            && let Some((many, _)) = read_literal(src, i + 1)
+        let next = skip_whitespace(src, call.end);
+        if src.as_bytes().get(next) == Some(&b'|')
+            && let Some((many, _)) = read_literal(src, next + 1)
         {
             *plural = Some(many.to_owned());
         }
@@ -164,6 +201,7 @@ fn parse_entry(block: &str) -> Option<Entry> {
             entry.fuzzy |= flags.split(',').any(|flag| flag.trim() == "fuzzy");
         } else if let Some((keyword, _)) = line.split_once(' ') {
             match keyword {
+                "msgctxt" => entry.context = Some(read_po_value(&lines, at, keyword)?),
                 "msgid" => entry.msgid = read_po_value(&lines, at, keyword)?,
                 "msgid_plural" => entry.msgid_plural = read_po_value(&lines, at, keyword),
                 _ if keyword.starts_with("msgstr") => {
@@ -240,25 +278,25 @@ fn forms_off_arguments(entries: &[Entry]) -> Vec<(&str, usize)> {
 }
 
 fn msgids(entries: &[Entry]) -> Msgids {
-    entries.iter().map(|entry| (entry.msgid.clone(), entry.msgid_plural.clone())).collect()
+    entries.iter().map(|entry| (entry.key(), entry.msgid_plural.clone())).collect()
 }
 
 fn template_notes(entries: &[Entry]) -> Notes {
     entries
         .iter()
         .filter(|entry| !entry.notes.is_empty())
-        .map(|entry| (entry.msgid.clone(), entry.notes.iter().cloned().collect()))
+        .map(|entry| (entry.key(), entry.notes.iter().cloned().collect()))
         .collect()
 }
 
 /// What `left` holds that `right` doesn't hold the same way, for a failure message.
 fn unmatched<V: PartialEq + Debug>(
-    left: &BTreeMap<String, V>,
-    right: &BTreeMap<String, V>,
+    left: &BTreeMap<MsgKey, V>,
+    right: &BTreeMap<MsgKey, V>,
 ) -> Vec<String> {
     left.iter()
         .filter(|(key, value)| right.get(*key) != Some(*value))
-        .map(|(key, value)| format!("\"{key}\" {value:?}"))
+        .map(|(key, value)| format!("{key:?} {value:?}"))
         .collect()
 }
 
@@ -466,16 +504,16 @@ fn translator_note(line: &str) -> Option<&str> {
     comment.starts_with("Translators:").then_some(comment)
 }
 
-/// The msgid of the `@tr(` on `line`, which starts at `start` in `src`, or `None` unless the
-/// line holds exactly one: the extractor hands the comment above to every call on the line.
-fn sole_tr_call<'a>(src: &'a str, start: usize, line: &str) -> Option<&'a str> {
+/// The `@tr(` on `line`, which starts at `start` in `src`, or `None` unless the line holds
+/// exactly one: the extractor hands the comment above to every call on the line.
+fn sole_tr_call<'a>(src: &'a str, start: usize, line: &str) -> Option<TrCall<'a>> {
     let code = strip_line_comments(line);
     let mut calls = code.match_indices("@tr(");
     let (at, _) = calls.next()?;
     if calls.next().is_some() {
         return None;
     }
-    read_literal(src, start + at + "@tr(".len()).map(|(msgid, _)| msgid)
+    read_tr_call(src, start + at + "@tr(".len())
 }
 
 /// Every translator note in the Slint tree by the msgid below it, and as `path:line` the notes
@@ -492,8 +530,8 @@ fn slint_tree_notes() -> (Notes, Vec<String>) {
             };
             let below = lines.get(index + 1);
             match below.and_then(|&(start, next)| sole_tr_call(&src, start, next)) {
-                Some(msgid) => {
-                    notes.entry(msgid.to_owned()).or_default().insert(note.to_owned());
+                Some(call) => {
+                    notes.entry(call.key()).or_default().insert(note.to_owned());
                 }
                 None => misplaced.push(format!("{path}:{}: {note}", index + 1)),
             }
@@ -766,7 +804,7 @@ fn no_locale_gives_two_shortcut_actions_one_name() {
     let mut shared = Vec::new();
     for (code, entries) in catalogues() {
         let mut actions_named: BTreeMap<&str, Vec<&str>> = BTreeMap::new();
-        for entry in entries.iter().filter(|entry| names.contains_key(&entry.msgid)) {
+        for entry in entries.iter().filter(|entry| names.contains_key(&entry.key())) {
             for name in &entry.msgstrs {
                 actions_named.entry(name).or_default().push(&entry.msgid);
             }
@@ -809,14 +847,15 @@ fn every_translator_note_reaches_the_template() {
 /// the same whether a shared line is still refused or not; only hand-written lines can tell.
 #[test]
 fn a_note_belongs_only_to_a_line_holding_exactly_one_tr_call() {
-    const LINES: [(&str, Option<&str>); 4] = [
+    const LINES: [(&str, Option<&str>); 5] = [
         (r#"text: @tr("Key");"#, Some("Key")),
+        (r#"text: @tr("musical key" => "Key");"#, Some("Key")),
         (r#"model: [@tr("Key"), @tr("Mode")];"#, None),
         ("text: root.key-label;", None),
         (r#"text: @tr("Key"); // was @tr("Mode")"#, Some("Key")),
     ];
 
-    let found = LINES.map(|(line, _)| (line, sole_tr_call(line, 0, line)));
+    let found = LINES.map(|(line, _)| (line, sole_tr_call(line, 0, line).map(|call| call.msgid)));
 
     assert_eq!(
         found, LINES,

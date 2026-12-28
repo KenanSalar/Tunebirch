@@ -243,7 +243,8 @@ Paths are under `crates/tunebirch-ui/ui/components/` unless stated.
 ## The three tabbed pages
 
 Favorites (nav 2), Recently Played (nav 8) and My Library (nav 3) share one contract. Each page's
-tests pin its own copy, so a fourth tabbed page owes the same tests.
+tests pin its own copy, so a fourth tabbed page owes the same tests. Home (nav 11) has no tabs and
+stands outside it: it keeps nothing off screen, so it has no dirty flag to mark (`ui/home/mod.rs`).
 
 - **`<Page>.tab-count` is the sole tab count**, which `clamp_tab` reads.
 - **Load only the mounted tab**; a tick reaching the page under another tab marks that tab dirty.

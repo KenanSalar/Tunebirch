@@ -1,10 +1,10 @@
 # Plan: a Home page (#235, from #233)
 
-Status: approved, Phase 1 built. Each phase waits for its own go and is ticked here in its own
+Status: approved, Phases 1 and 2 built. Each phase waits for its own go and is ticked here in its own
 change. The files and lines below hold at `8c45ab28`. They were read, and the queries were timed.
 
 - [x] Phase 1: albums by date added
-- [ ] Phase 2: the page, its switch and the four rows
+- [x] Phase 2: the page, its switch and the four rows
 - [ ] Phase 3: menus, picking and headings
 - [ ] Phase 4: hiding rows, and the measurements
 - [ ] Phase 5: Tests
@@ -82,7 +82,9 @@ The first five are product choices. Say so if you want another.
 - **Within one date, names run A to Z in both directions.** `order_by` turns every key round with the
   direction, which would open a freshly scanned library on Z.
 - **An open Home doesn't move when a song ends.** It catches up each time you come back to it, from Now
-  Playing too, so no card moves under the pointer. A change to the library shows at once.
+  Playing too, so no card moves under the pointer. A change to the library shows at once, a heart, a
+  rating and a fetched artist picture counting as one, and brings the plays since along. A play is
+  written up to 2 s after its song ends, so coming back sooner than that misses it until the next time.
 - **Recently added's heading is the same as clicking the sort**, so Albums stays sorted that way.
 - **The house is Home's.** Browse's button takes `folder`, the icon Browse has in the sidebar. Both are
   in the font already.
@@ -92,7 +94,7 @@ The first five are product choices. Say so if you want another.
 - **Songs get no date added sort.** It needs a new column in the track lists, and a smart playlist
   already does it.
 - **A cover tier of Home's own**, as Search has: 60 covers, 180 px, or 256 px above the 1.25 scale
-  where the row covers switch. That is 5.8 MB or 11.8 MB while Home is open. The grids' shared tier
+  where the row covers switch. Each load reads the scale, so nothing retunes the tier in between. That is 5.8 MB or 11.8 MB while Home is open. The grids' shared tier
   holds as few as 32 covers in a small window, so 60 cards would push each other out of it.
 - **No shortcut to open it.** Only Search and Settings have one.
 - **Its settings are a card on the Library page**, not a 15th category.
@@ -165,9 +167,10 @@ widths.
 
 ## Phase 2: the page, its switch and the four rows
 
-1. **Reproduce the Back bug first**: with Radio open, open the playing artist from the player bar,
-   switch Radio off in Settings, return to My Library and press the artist's Back. The panel should be
-   empty. If it isn't, the origin reset below still goes in for Home, and this table row goes.
+1. **The Back bug**, confirmed by reading: with Radio open, open the playing artist from the player bar,
+   switch Radio off in Settings, return to My Library and press the artist's Back. `radio::disable`
+   leaves the detail's origin at 10 and `return_to_section` selects it, so the panel is empty. Alt+←
+   gets there too, closing the detail through `apply_same_view`.
 2. `optional_pages.rs`: the saved index folded once at boot for both pages; leaving a page behind
    clears its history entries, the three details' `origin-nav-index` naming it, the selected index and
    a stranded tooltip. `radio::disable` keeps only what is about stations.
@@ -183,21 +186,22 @@ widths.
 6. Loading, off the event loop and only while Home is on screen: row by row from the top, each row's
    covers decoded before its cards are written, so the first row shows early and nothing above it moves
    later. A newer load or a leave drops the older one's result.
-7. Enter and leave as Recently Played does it (`recently_played/callbacks/lifecycle.rs`): every leave
-   clears the rows, the picks and the covers and marks the page stale; every enter reads it again. It
-   follows `library_changed` only, plays being picked up on the next enter.
+7. Every leave clears the rows and the covers and every enter reads them again, so there is no stale
+   mark to keep. It follows `library_changed` only, plays being picked up on the next enter.
 8. Rows are written with `apply_rows_keyed`, never `splice_rows`, which hands a card another row's data
    under an open menu.
 9. An album opens through `open_album_cross_tab`, so its Back returns to Home. A song plays through
    `player_play_tracks`, found in the row by id, as Most Played does.
 10. With no row to show: an empty library says how to add a folder, with a button to Settings, and one
-    with nothing played yet says to play something. Both strings exist. Neither shows while loading.
+    with nothing played yet says to play something. The strings exist. Neither shows while loading. Any
+    album fills Recently added, so the second needs songs without one, until Phase 4 hides rows.
 11. "Home" as the page's name, the key's context, and `translations.rs` reading contexts from `@tr` and
-    `msgctxt`. The key's 15 translations move to the new entry.
+    `msgctxt`. `msgmerge` leaves the key's old translation on the page's entry and doesn't mark it, so
+    both are set by hand in all 15 catalogs.
 12. Browse's Library Folders button takes `folder`.
 13. Tests this breaks, fixed here: `cross_tier.rs` pins the last index to Radio's, `cover_generation.rs`
-    lists the cover tiers and `card_selection.rs` the leaves that clear picks. Three more list the live
-    nav indexes (My Library's, Radio's, `cross_tab_nav_tests.rs`): they'd still pass, and gain 11.
+    lists the cover tiers, and Radio's fold test moves with the fold, now covering both pages. Two more
+    list the live nav indexes (My Library's, `cross_tab_nav_tests.rs`) and gain 11.
 14. Docs: `ui-patterns.md` says Home stands outside the contract the three library pages share.
     `radio.md`'s "a new way onto nav 10" names `optional_pages.rs`.
 
@@ -213,7 +217,9 @@ combinations), the narrow rail, the Keyboard page and the sidebar in German.
    right-click does nothing, so Search's and an artist's rows stay as they are.
 2. `ListFocus` in the strip gains the menu key, picking and Select all, as `EntityCardGrid` has them.
 3. Four scopes in `card_selection.rs`, with one arm reading a row's cards. Two rows can't share one, an
-   album and a song having the same id.
+   album and a song having the same id. `crates/tunebirch/tests/card_selection.rs` finds a scope only as a
+   literal in a `scope:` binding, so the page's one mount picks among the four by its row. Home's leave
+   clears the picks from here on, and joins that test's list of leaves.
 4. `EntityStripRow` gains the album's artist for Go to Artist. Song cards don't offer it on Most Played
    either.
 5. Most played shows its play counts. No hearts on the cards: the menu has the favorite entry, and it

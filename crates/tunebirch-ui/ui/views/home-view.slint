@@ -1,0 +1,69 @@
+import { ScrollView } from "std-widgets.slint";
+import { Theme } from "../theme.slint";
+import { Home, HomeRow, HomeStatus, HomeText } from "../globals/home.slint";
+import { SettingsPage } from "../globals/settings-page.slint";
+import { GridEmptyState } from "../components/grid/grid-empty-state.slint";
+import { HorizontalCardStrip } from "../components/grid/horizontal-card-strip.slint";
+import { OverlayScrollbar } from "../components/overlay-scrollbar.slint";
+
+// A row of albums or songs per `Home.strips` entry, an empty one mounting nothing.
+export component HomeView inherits Rectangle {
+    pure function holds-albums(row: HomeRow) -> bool {
+        return row == HomeRow.jump-back-in || row == HomeRow.recently-added;
+    }
+
+    sv := ScrollView {
+        width: 100%;
+        height: 100%;
+        horizontal-scrollbar-policy: always-off;
+        vertical-scrollbar-policy: always-off;
+        content-width: self.width;
+
+        VerticalLayout {
+            alignment: start;
+            padding-top: Theme.pad-lg;
+            padding-left: Theme.pad-lg;
+            padding-right: Theme.pad-lg;
+
+            // The gap is each row's own, a `spacing` here being claimed by the empty ones too.
+            for strip in Home.strips: VerticalLayout {
+                padding-bottom: strip.cards.length > 0 ? Theme.pad-lg : 0px;
+
+                if strip.cards.length > 0: HorizontalCardStrip {
+                    heading: HomeText.heading(strip.row);
+                    rows: strip.cards;
+                    fallback-icon: root.holds-albums(strip.row) ? "album" : "music-note";
+                    request-cover(path) => { return Home.request-cover(path); }
+                    row-clicked(id) => { Home.card-clicked(strip.row, id); }
+                }
+            }
+        }
+    }
+
+    if Home.status == HomeStatus.no-library: GridEmptyState {
+        icon: "library_music";
+        title: @tr("No tracks yet");
+        body: @tr("Add a music folder in Settings to start building your library.");
+        action-icon: "settings";
+        action-label: @tr("Open Settings");
+        action-clicked => { SettingsPage.open-category(SettingsPage.category-library); }
+    }
+
+    if Home.status == HomeStatus.nothing-played: GridEmptyState {
+        icon: "bar_chart";
+        title: @tr("Nothing played yet");
+        body: @tr("Play something and it will show up here.");
+    }
+
+    OverlayScrollbar {
+        horizontal: false;
+        x: parent.width - self.width;
+        y: 0;
+        width: Theme.scrollbar-slot;
+        height: parent.height;
+        visible-size: sv.visible-height;
+        content-size: sv.content-height;
+        offset: -sv.content-y;
+        scroll-to(o) => { sv.content-y = -o; }
+    }
+}

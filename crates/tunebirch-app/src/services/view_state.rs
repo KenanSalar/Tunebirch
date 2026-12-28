@@ -78,7 +78,7 @@ fn default_last_nav_index() -> i32 {
 /// The highest index `nav.slint` routes, shared by the write's clamp in
 /// `library::settings::set_last_nav_index` and the read's guard in
 /// `boot::ui_setup::views::install_views`, which must agree or a boot silently lands elsewhere.
-pub const MAX_NAV_INDEX: i32 = 10;
+pub const MAX_NAV_INDEX: i32 = 11;
 
 pub fn read_view_state(paths: &Paths) -> AppResult<ViewStateData> {
     tunebirch_core::utils::atomic_file::load_json_or_default_sync(&paths.view_state_path)

@@ -7,7 +7,7 @@ import { Theme } from "../theme.slint";
 export enum NavEnterFrom { above, right, left }
 
 // Which content view the shell shows:
-//   0=search, 1=browse, 2=favorites, 3=my-library, 8=recently-played, 9=settings, 10=radio
+//   0=search, 1=browse, 2=favorites, 3=my-library, 8=recently-played, 9=settings, 10=radio, 11=home
 // **4–7 are retired** My Library tabs, which `boot::ui_setup` folds onto 3. 8 and 9 kept their
 // numbers, being in `views.json` on every install. **Sidebar order is source order.**
 // `services::view_state::MAX_NAV_INDEX` bounds the persisted value both ways.

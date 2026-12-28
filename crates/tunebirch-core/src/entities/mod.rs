@@ -12,6 +12,7 @@ pub mod equalizer;
 pub mod folder;
 pub mod genre;
 pub mod grid_order;
+pub mod home;
 pub mod integrations;
 pub mod locale;
 pub mod loudness;

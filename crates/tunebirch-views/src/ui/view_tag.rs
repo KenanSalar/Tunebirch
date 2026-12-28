@@ -9,6 +9,7 @@
 use slint::{ComponentHandle, SharedString};
 
 use crate::ui::favorites::tab_from_index as favorites_tab;
+use crate::ui::home::NAV_HOME;
 use crate::ui::my_library::{MyLibraryTab, NAV_MY_LIBRARY, tab_from_index};
 use crate::ui::radio::{NAV_RADIO, tab_from_index as radio_tab};
 use crate::ui::recently_played::tab_from_index as recently_played_tab;
@@ -104,6 +105,7 @@ pub fn format_view(ui: &AppWindow) -> String {
             format!("Settings/{:?}", settings_category(&g, g.get_category_idx()))
         }
         NAV_RADIO => radio_tag(ui),
+        NAV_HOME => "Home".to_owned(),
         n => format!("Nav({n})"),
     };
 

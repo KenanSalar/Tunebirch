@@ -49,6 +49,11 @@ msgstr "Paramètres"
 msgid "Radio"
 msgstr "Radio"
 
+#: ui/app-window.slint ui/layout/sidebar.slint
+#: ui/views/settings/home-section.slint
+msgid "Home"
+msgstr "Accueil"
+
 #. Translators: on the copy that is the current track, playing or paused.
 #: ui/app-window.slint ui/components/dialog/duplicate-row.slint
 #: ui/globals/shortcut-text.slint ui/layout/now-playing-bar.slint
@@ -2786,6 +2791,23 @@ msgstr[1] "{n} disques"
 msgid "Compilation"
 msgstr "Compilation"
 
+#. Translators: heads the albums played last
+#: ui/globals/home.slint
+msgid "Jump back in"
+msgstr "Reprendre l'écoute"
+
+#: ui/globals/home.slint
+msgid "Recently added"
+msgstr "Ajoutés récemment"
+
+#: ui/globals/home.slint
+msgid "Most played"
+msgstr "Les plus écoutés"
+
+#: ui/globals/home.slint
+msgid "Favorites you haven't played lately"
+msgstr "Favoris que vous n'avez pas écoutés récemment"
+
 #: ui/globals/player.slint
 msgid "No track playing"
 msgstr "Aucune piste en cours de lecture"
@@ -2980,6 +3002,7 @@ msgstr "Inser"
 
 #. Translators: the Home key, as a keyboard labels it
 #: ui/globals/shortcut-text.slint
+msgctxt "keyboard key"
 msgid "Home"
 msgstr "Début"
 
@@ -3540,7 +3563,7 @@ msgstr "Aucun dossier de bibliothèque configuré"
 msgid "Open Settings to add a folder"
 msgstr "Ouvre les paramètres pour ajouter un dossier"
 
-#: ui/views/browse-view.slint
+#: ui/views/browse-view.slint ui/views/home-view.slint
 msgid "Open Settings"
 msgstr "Ouvrir les paramètres"
 
@@ -3586,14 +3609,27 @@ msgstr "Aucun artiste favori"
 msgid "Favorite a song and its artist appears here."
 msgstr "Ajoutez un titre aux favoris et son artiste apparaîtra ici."
 
-#: ui/views/favorites/most-played-tab.slint ui/views/radio-view.slint
-#: ui/views/recently-played/most-played-tab.slint
+#: ui/views/favorites/most-played-tab.slint ui/views/home-view.slint
+#: ui/views/radio-view.slint ui/views/recently-played/most-played-tab.slint
 msgid "Nothing played yet"
 msgstr "Rien d'écouté pour l'instant"
 
 #: ui/views/favorites/most-played-tab.slint
 msgid "Play one of your favorites and it will show up here."
 msgstr "Écoutez l'un de vos favoris et il apparaîtra ici."
+
+#: ui/views/home-view.slint ui/views/my-library/playlist-detail.slint
+msgid "No tracks yet"
+msgstr "Aucune piste pour le moment"
+
+#: ui/views/home-view.slint ui/views/my-library/albums-tab.slint
+#: ui/views/my-library/artists-tab.slint ui/views/my-library/genres-tab.slint
+msgid "Add a music folder in Settings to start building your library."
+msgstr "Ajoutez un dossier de musique dans les Paramètres pour commencer à constituer votre bibliothèque."
+
+#: ui/views/home-view.slint ui/views/recently-played/most-played-tab.slint
+msgid "Play something and it will show up here."
+msgstr "Écoutez quelque chose et cela apparaîtra ici."
 
 #: ui/views/my-library-view.slint
 msgid "{n} song"
@@ -3631,11 +3667,6 @@ msgstr "Filtrer les listes…"
 msgid "No albums yet"
 msgstr "Aucun album pour l'instant"
 
-#: ui/views/my-library/albums-tab.slint ui/views/my-library/artists-tab.slint
-#: ui/views/my-library/genres-tab.slint
-msgid "Add a music folder in Settings to start building your library."
-msgstr "Ajoutez un dossier de musique dans les Paramètres pour commencer à constituer votre bibliothèque."
-
 #: ui/views/my-library/artists-tab.slint
 msgid "No artists yet"
 msgstr "Aucun artiste pour l'instant"
@@ -3654,10 +3685,6 @@ msgstr[1] "Ajouter {n} pistes à cette liste"
 #: ui/views/my-library/playlist-detail.slint
 msgid "No matching tracks"
 msgstr "Aucun titre correspondant"
-
-#: ui/views/my-library/playlist-detail.slint
-msgid "No tracks yet"
-msgstr "Aucune piste pour le moment"
 
 #: ui/views/my-library/playlist-detail.slint
 msgid "No tracks match these rules."
@@ -3882,10 +3909,6 @@ msgstr "Filtrer les écoutes récentes…"
 #: ui/views/recently-played-view.slint
 msgid "No recently played tracks"
 msgstr "Aucune piste écoutée récemment"
-
-#: ui/views/recently-played/most-played-tab.slint
-msgid "Play something and it will show up here."
-msgstr "Écoutez quelque chose et cela apparaîtra ici."
 
 #: ui/views/search-view.slint
 msgid "Search your library…"
@@ -4221,6 +4244,14 @@ msgstr "Trouvez votre casque"
 #: ui/views/settings/headphones-section.slint
 msgid "AutoEq's corrections, one measurement for each model."
 msgstr "Les corrections d'AutoEq, une mesure par modèle."
+
+#: ui/views/settings/home-section.slint
+msgid "Show Home in the sidebar"
+msgstr "Afficher l'accueil dans la barre latérale"
+
+#: ui/views/settings/home-section.slint
+msgid "A page with the albums you played and added last, your most played songs, and favorites you haven't played lately."
+msgstr "Une page avec les derniers albums écoutés et ajoutés, vos morceaux les plus écoutés et les favoris que vous n'avez pas écoutés récemment."
 
 #: ui/views/settings/keyboard-section.slint
 msgid "Change a shortcut"

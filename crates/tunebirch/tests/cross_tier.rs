@@ -65,8 +65,8 @@ fn every_cover_tier_decodes_within_the_store_cap() {
 fn the_nav_bound_reaches_the_highest_section_that_routes() {
     assert_eq!(
         tunebirch_app::services::view_state::MAX_NAV_INDEX,
-        tunebirch_views::ui::radio::NAV_RADIO,
-        "Radio is the highest index `nav.slint` routes, so the bound is its index — a section \
+        tunebirch_views::ui::home::NAV_HOME,
+        "Home is the highest index `nav.slint` routes, so the bound is its index, and a section \
          added above it moves both"
     );
 }

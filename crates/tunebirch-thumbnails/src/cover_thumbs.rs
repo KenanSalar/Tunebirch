@@ -32,10 +32,15 @@ const ROW_THUMB_SIZE: u32 = 48;
 
 const ROW_THUMB_SIZE_HIDPI: u32 = 72;
 
-/// Split rather than fixed at the `HiDPI` size so the common 1× display doesn't pay for pixels it
-/// never draws. Below 1.5 so a fractional scale rounds up, softness being the worse failure.
+/// Whether a tier with two decode sizes takes its larger one at `scale`. Split rather than fixed at
+/// the larger so the common 1× display doesn't pay for pixels it never draws. Below 1.5 so a
+/// fractional scale rounds up, softness being the worse failure.
+pub fn draws_hidpi(scale: f64) -> bool {
+    scale > 1.25
+}
+
 pub fn row_cover_size(scale: f64) -> u32 {
-    if scale > 1.25 { ROW_THUMB_SIZE_HIDPI } else { ROW_THUMB_SIZE }
+    if draws_hidpi(scale) { ROW_THUMB_SIZE_HIDPI } else { ROW_THUMB_SIZE }
 }
 
 const CACHE_CAP: NonZeroUsize = match NonZeroUsize::new(512) {

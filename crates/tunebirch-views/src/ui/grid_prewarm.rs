@@ -2,8 +2,9 @@
 //!
 //! One tier rather than one per grid, every grid drawing the same card at the same size; a leave
 //! hands back the bytes and keeps the picture ([`hand_back_covers`]). Search's strips decode at
-//! sizes of their own, the queue panel's tier lives only while the panel shows, and Radio's logo
-//! card reads the decoded extent (`ui::radio::covers`), so those three stay private.
+//! sizes of their own, Home's rows show more covers than this holds in a small window, the queue
+//! panel's tier lives only while the panel shows, and Radio's logo card reads the decoded extent
+//! (`ui::radio::covers`), so those four stay private.
 
 use std::collections::HashSet;
 use std::num::NonZeroUsize;

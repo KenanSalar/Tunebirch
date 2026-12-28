@@ -49,6 +49,11 @@ msgstr "Ayarlar"
 msgid "Radio"
 msgstr "Radyo"
 
+#: ui/app-window.slint ui/layout/sidebar.slint
+#: ui/views/settings/home-section.slint
+msgid "Home"
+msgstr "Ana Sayfa"
+
 #. Translators: on the copy that is the current track, playing or paused.
 #: ui/app-window.slint ui/components/dialog/duplicate-row.slint
 #: ui/globals/shortcut-text.slint ui/layout/now-playing-bar.slint
@@ -2798,6 +2803,23 @@ msgstr[1] "{n} disk"
 msgid "Compilation"
 msgstr "Derleme"
 
+#. Translators: heads the albums played last
+#: ui/globals/home.slint
+msgid "Jump back in"
+msgstr "Dinlemeye devam et"
+
+#: ui/globals/home.slint
+msgid "Recently added"
+msgstr "Son eklenenler"
+
+#: ui/globals/home.slint
+msgid "Most played"
+msgstr "En çok çalınanlar"
+
+#: ui/globals/home.slint
+msgid "Favorites you haven't played lately"
+msgstr "Son zamanlarda dinlemediğin favoriler"
+
 #: ui/globals/player.slint
 msgid "No track playing"
 msgstr "Çalan parça yok"
@@ -2992,6 +3014,7 @@ msgstr "Ins"
 
 #. Translators: the Home key, as a keyboard labels it
 #: ui/globals/shortcut-text.slint
+msgctxt "keyboard key"
 msgid "Home"
 msgstr "Home"
 
@@ -3553,7 +3576,7 @@ msgstr "Yapılandırılmış kütüphane klasörü yok"
 msgid "Open Settings to add a folder"
 msgstr "Klasör eklemek için Ayarlar'ı açın"
 
-#: ui/views/browse-view.slint
+#: ui/views/browse-view.slint ui/views/home-view.slint
 msgid "Open Settings"
 msgstr "Ayarları Aç"
 
@@ -3599,14 +3622,27 @@ msgstr "Henüz favori sanatçı yok"
 msgid "Favorite a song and its artist appears here."
 msgstr "Bir şarkıyı favorilere ekle, sanatçısı burada görünsün."
 
-#: ui/views/favorites/most-played-tab.slint ui/views/radio-view.slint
-#: ui/views/recently-played/most-played-tab.slint
+#: ui/views/favorites/most-played-tab.slint ui/views/home-view.slint
+#: ui/views/radio-view.slint ui/views/recently-played/most-played-tab.slint
 msgid "Nothing played yet"
 msgstr "Henüz hiçbir şey çalınmadı"
 
 #: ui/views/favorites/most-played-tab.slint
 msgid "Play one of your favorites and it will show up here."
 msgstr "Favorilerinden birini çal, burada görünsün."
+
+#: ui/views/home-view.slint ui/views/my-library/playlist-detail.slint
+msgid "No tracks yet"
+msgstr "Henüz parça yok"
+
+#: ui/views/home-view.slint ui/views/my-library/albums-tab.slint
+#: ui/views/my-library/artists-tab.slint ui/views/my-library/genres-tab.slint
+msgid "Add a music folder in Settings to start building your library."
+msgstr "Kitaplığınızı oluşturmaya başlamak için Ayarlar'dan bir müzik klasörü ekleyin."
+
+#: ui/views/home-view.slint ui/views/recently-played/most-played-tab.slint
+msgid "Play something and it will show up here."
+msgstr "Bir şey çal, burada görünsün."
 
 #: ui/views/my-library-view.slint
 msgid "{n} song"
@@ -3644,11 +3680,6 @@ msgstr "Çalma listelerini filtrele…"
 msgid "No albums yet"
 msgstr "Henüz albüm yok"
 
-#: ui/views/my-library/albums-tab.slint ui/views/my-library/artists-tab.slint
-#: ui/views/my-library/genres-tab.slint
-msgid "Add a music folder in Settings to start building your library."
-msgstr "Kitaplığınızı oluşturmaya başlamak için Ayarlar'dan bir müzik klasörü ekleyin."
-
 #: ui/views/my-library/artists-tab.slint
 msgid "No artists yet"
 msgstr "Henüz sanatçı yok"
@@ -3667,10 +3698,6 @@ msgstr[1] "{n} parçayı bu çalma listesine ekle"
 #: ui/views/my-library/playlist-detail.slint
 msgid "No matching tracks"
 msgstr "Eşleşen parça yok"
-
-#: ui/views/my-library/playlist-detail.slint
-msgid "No tracks yet"
-msgstr "Henüz parça yok"
 
 #: ui/views/my-library/playlist-detail.slint
 msgid "No tracks match these rules."
@@ -3896,10 +3923,6 @@ msgstr "Son çalınanları filtrele…"
 #: ui/views/recently-played-view.slint
 msgid "No recently played tracks"
 msgstr "Son çalınan parça yok"
-
-#: ui/views/recently-played/most-played-tab.slint
-msgid "Play something and it will show up here."
-msgstr "Bir şey çal, burada görünsün."
 
 #: ui/views/search-view.slint
 msgid "Search your library…"
@@ -4235,6 +4258,14 @@ msgstr "Kulaklığını Bul"
 #: ui/views/settings/headphones-section.slint
 msgid "AutoEq's corrections, one measurement for each model."
 msgstr "AutoEq'in düzeltmeleri, her model için bir ölçüm."
+
+#: ui/views/settings/home-section.slint
+msgid "Show Home in the sidebar"
+msgstr "Ana Sayfa'yı kenar çubuğunda göster"
+
+#: ui/views/settings/home-section.slint
+msgid "A page with the albums you played and added last, your most played songs, and favorites you haven't played lately."
+msgstr "Son çaldığın ve eklediğin albümleri, en çok çaldığın şarkıları ve son zamanlarda dinlemediğin favorileri gösteren bir sayfa."
 
 #: ui/views/settings/keyboard-section.slint
 msgid "Change a shortcut"

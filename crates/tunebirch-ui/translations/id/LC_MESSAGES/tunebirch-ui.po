@@ -49,6 +49,11 @@ msgstr "Pengaturan"
 msgid "Radio"
 msgstr "Radio"
 
+#: ui/app-window.slint ui/layout/sidebar.slint
+#: ui/views/settings/home-section.slint
+msgid "Home"
+msgstr "Beranda"
+
 #. Translators: on the copy that is the current track, playing or paused.
 #: ui/app-window.slint ui/components/dialog/duplicate-row.slint
 #: ui/globals/shortcut-text.slint ui/layout/now-playing-bar.slint
@@ -2752,6 +2757,23 @@ msgstr[0] "{n} disk"
 msgid "Compilation"
 msgstr "Kompilasi"
 
+#. Translators: heads the albums played last
+#: ui/globals/home.slint
+msgid "Jump back in"
+msgstr "Lanjutkan mendengarkan"
+
+#: ui/globals/home.slint
+msgid "Recently added"
+msgstr "Baru ditambahkan"
+
+#: ui/globals/home.slint
+msgid "Most played"
+msgstr "Paling sering diputar"
+
+#: ui/globals/home.slint
+msgid "Favorites you haven't played lately"
+msgstr "Favorit yang sudah lama tidak Anda putar"
+
 #: ui/globals/player.slint
 msgid "No track playing"
 msgstr "Tidak ada lagu yang diputar"
@@ -2946,6 +2968,7 @@ msgstr "Ins"
 
 #. Translators: the Home key, as a keyboard labels it
 #: ui/globals/shortcut-text.slint
+msgctxt "keyboard key"
 msgid "Home"
 msgstr "Home"
 
@@ -3489,7 +3512,7 @@ msgstr "Belum ada folder pustaka yang diatur"
 msgid "Open Settings to add a folder"
 msgstr "Buka Pengaturan untuk menambahkan folder"
 
-#: ui/views/browse-view.slint
+#: ui/views/browse-view.slint ui/views/home-view.slint
 msgid "Open Settings"
 msgstr "Buka Pengaturan"
 
@@ -3535,14 +3558,27 @@ msgstr "Belum ada artis favorit"
 msgid "Favorite a song and its artist appears here."
 msgstr "Jadikan lagu sebagai favorit, dan artisnya akan muncul di sini."
 
-#: ui/views/favorites/most-played-tab.slint ui/views/radio-view.slint
-#: ui/views/recently-played/most-played-tab.slint
+#: ui/views/favorites/most-played-tab.slint ui/views/home-view.slint
+#: ui/views/radio-view.slint ui/views/recently-played/most-played-tab.slint
 msgid "Nothing played yet"
 msgstr "Belum ada yang diputar"
 
 #: ui/views/favorites/most-played-tab.slint
 msgid "Play one of your favorites and it will show up here."
 msgstr "Putar salah satu favorit Anda dan lagu itu akan muncul di sini."
+
+#: ui/views/home-view.slint ui/views/my-library/playlist-detail.slint
+msgid "No tracks yet"
+msgstr "Belum ada lagu"
+
+#: ui/views/home-view.slint ui/views/my-library/albums-tab.slint
+#: ui/views/my-library/artists-tab.slint ui/views/my-library/genres-tab.slint
+msgid "Add a music folder in Settings to start building your library."
+msgstr "Tambahkan folder musik di Pengaturan untuk mulai membangun pustaka Anda."
+
+#: ui/views/home-view.slint ui/views/recently-played/most-played-tab.slint
+msgid "Play something and it will show up here."
+msgstr "Putar sesuatu dan akan muncul di sini."
 
 #: ui/views/my-library-view.slint
 msgid "{n} song"
@@ -3578,11 +3614,6 @@ msgstr "Saring playlist…"
 msgid "No albums yet"
 msgstr "Belum ada album"
 
-#: ui/views/my-library/albums-tab.slint ui/views/my-library/artists-tab.slint
-#: ui/views/my-library/genres-tab.slint
-msgid "Add a music folder in Settings to start building your library."
-msgstr "Tambahkan folder musik di Pengaturan untuk mulai membangun pustaka Anda."
-
 #: ui/views/my-library/artists-tab.slint
 msgid "No artists yet"
 msgstr "Belum ada artis"
@@ -3600,10 +3631,6 @@ msgstr[0] "Tambahkan {n} lagu ke playlist ini"
 #: ui/views/my-library/playlist-detail.slint
 msgid "No matching tracks"
 msgstr "Tidak ada lagu yang cocok"
-
-#: ui/views/my-library/playlist-detail.slint
-msgid "No tracks yet"
-msgstr "Belum ada lagu"
 
 #: ui/views/my-library/playlist-detail.slint
 msgid "No tracks match these rules."
@@ -3822,10 +3849,6 @@ msgstr "Saring yang terakhir diputar…"
 #: ui/views/recently-played-view.slint
 msgid "No recently played tracks"
 msgstr "Belum ada lagu yang terakhir diputar"
-
-#: ui/views/recently-played/most-played-tab.slint
-msgid "Play something and it will show up here."
-msgstr "Putar sesuatu dan akan muncul di sini."
 
 #: ui/views/search-view.slint
 msgid "Search your library…"
@@ -4160,6 +4183,14 @@ msgstr "Temukan headphone Anda"
 #: ui/views/settings/headphones-section.slint
 msgid "AutoEq's corrections, one measurement for each model."
 msgstr "Koreksi dari AutoEq, satu pengukuran untuk tiap model."
+
+#: ui/views/settings/home-section.slint
+msgid "Show Home in the sidebar"
+msgstr "Tampilkan Beranda di bilah sisi"
+
+#: ui/views/settings/home-section.slint
+msgid "A page with the albums you played and added last, your most played songs, and favorites you haven't played lately."
+msgstr "Halaman berisi album yang terakhir Anda putar dan tambahkan, lagu yang paling sering Anda putar, dan favorit yang sudah lama tidak Anda putar."
 
 #: ui/views/settings/keyboard-section.slint
 msgid "Change a shortcut"

@@ -1,0 +1,48 @@
+import { EntityStripRow } from "../models.slint";
+
+export enum HomeRow {
+    jump-back-in,
+    recently-added,
+    most-played,
+    forgotten-favorites,
+}
+
+export struct HomeStrip {
+    row: HomeRow,
+    cards: [EntityStripRow],
+}
+
+export enum HomeStatus {
+    loading,
+    // At least one row has cards.
+    filled,
+    no-library,
+    nothing-played,
+}
+
+export global Home {
+    in-out property <bool> enabled: false;
+    callback enabled-changed(bool);
+
+    // Every row in order, empty ones too, each keeping its own model: one that fills or empties
+    // leaves the others' cards alone.
+    in-out property <[HomeStrip]> strips;
+    in-out property <HomeStatus> status: HomeStatus.loading;
+
+    pure callback request-cover(string /*artwork_path*/) -> image;
+    callback card-clicked(HomeRow, int /*album_id, or track_id in a row of songs*/);
+
+    callback section-active-changed(bool);
+}
+
+export global HomeText {
+    public pure function heading(row: HomeRow) -> string {
+        if (row == HomeRow.jump-back-in) {
+            // Translators: heads the albums played last
+            return @tr("Jump back in");
+        }
+        if (row == HomeRow.recently-added) { return @tr("Recently added"); }
+        if (row == HomeRow.most-played) { return @tr("Most played"); }
+        return @tr("Favorites you haven't played lately");
+    }
+}
