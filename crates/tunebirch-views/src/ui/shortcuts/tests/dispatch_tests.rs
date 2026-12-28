@@ -1,5 +1,4 @@
 use super::*;
-use tunebirch_core::shortcuts::sequence::Sequence;
 
 fn waiting_for_the_field(presses: impl IntoIterator<Item = Press>) -> Vec<String> {
     presses
@@ -14,6 +13,8 @@ fn waiting_for_the_field(presses: impl IntoIterator<Item = Press>) -> Vec<String
 #[cfg(target_os = "linux")]
 #[test]
 fn back_and_forward_run_over_a_focused_field_on_linux() {
+    use tunebirch_core::shortcuts::sequence::Sequence;
+
     let defaults = [ShortcutAction::Back, ShortcutAction::Forward]
         .into_iter()
         .flat_map(ShortcutAction::default_shortcuts)
