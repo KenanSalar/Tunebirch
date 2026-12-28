@@ -3,7 +3,7 @@
 
 use tunebirch_testkit::{MIN_SLINT_SOURCES, UI_DIR, stripped_sources};
 
-/// **A dialog raised from two places is opened, never populated twice.**
+/// A dialog raised from two places is opened, never populated twice.
 ///
 /// Create, Rename and Delete each have more than one entry point — Create has three (the
 /// Playlists tab's New pill, its shortcut, and a track row's "New Playlist…"), Rename and
@@ -25,7 +25,7 @@ use tunebirch_testkit::{MIN_SLINT_SOURCES, UI_DIR, stripped_sources};
 /// dialog, two headings, and two msgids translated separately in every catalogue,
 /// with nothing failing.
 ///
-/// **Nor is a second caller the only trigger.** Both delete confirmations are raised from Rust,
+/// Nor is a second caller the only trigger. Both delete confirmations are raised from Rust,
 /// once it has counted the tracks a delete would take and found too many to undo. Two openers
 /// rather than a count-ternary inside one, because the singular copy speaks of one playlist and
 /// the plural of a set, so each heading and message is stated where it is written. The station
@@ -88,7 +88,7 @@ fn every_multi_caller_dialog_opens_through_its_own_function() {
         })
         .collect();
 
-    // **Every needle held to still matching the owner.** A prohibition walk finds nothing when it
+    // Every needle held to still matching the owner. A prohibition walk finds nothing when it
     // is holding and nothing when its needle has gone stale, and the two read identically from
     // here: rename a kind in `dialog.slint` and the searches above go on finding no offenders
     // while a re-inlined populate block under the new name is free to drift.
