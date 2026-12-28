@@ -3,8 +3,8 @@ import { ControlFocus } from "control-focus.slint";
 import { FocusRing } from "focus-ring.slint";
 import { MaterialIcon } from "material-icon.slint";
 
-// A section's heading as a button. The hit area is the label and glyph alone, so a caller keeps it at
-// its natural width in a start-aligned layout.
+// A section's heading as a button. The hit area is the label and glyph alone, so a caller puts it in
+// a start-aligned layout, which keeps it at its natural width and elides the label short of that.
 export component HeadingPill inherits Rectangle {
     in property <string> label;
     in property <string> glyph;
@@ -14,7 +14,6 @@ export component HeadingPill inherits Rectangle {
 
     callback clicked();
 
-    width: row.preferred-width;
     height: 28px;
     border-radius: self.height / 2;
     background: touch.has-hover ? Theme.card-control : transparent;
@@ -41,6 +40,7 @@ export component HeadingPill inherits Rectangle {
             font-size: root.label-size;
             font-weight: root.label-weight;
             letter-spacing: root.label-spacing;
+            overflow: elide;
             accessible-role: none;
         }
         MaterialIcon {

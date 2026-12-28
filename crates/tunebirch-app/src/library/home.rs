@@ -42,8 +42,12 @@ pub async fn cards(db: &DbPool, row: HomeRow) -> Result<HomeCards, AppError> {
         }
         HomeRow::RecentlyAdded => albums(db, recently_added_album_ids(db).await?).await,
         HomeRow::Rediscover => {
-            let due = queries::album::album_ids_unplayed_since(db, cutoff(REDISCOVER_AFTER_DAYS));
-            albums(db, pick_of_day(due.await?, ZonedDateTime::now().date())).await
+            let now = ZonedDateTime::now();
+            // From the day's start: an album coming due mid-day could push another out of the row.
+            let today = now.start_of_day().unwrap_or(now);
+            let cutoff = cutoff(today.timestamp(), REDISCOVER_AFTER_DAYS);
+            let due = queries::album::album_ids_unplayed_since(db, cutoff).await?;
+            albums(db, pick_of_day(due, today.date())).await
         }
         HomeRow::MostPlayed => {
             let limit = i64::from(SONGS_PER_ROW);
@@ -52,7 +56,7 @@ pub async fn cards(db: &DbPool, row: HomeRow) -> Result<HomeCards, AppError> {
         }
         HomeRow::ForgottenFavorites => {
             let limit = i64::from(SONGS_PER_ROW);
-            let cutoff = cutoff(FORGOTTEN_AFTER_DAYS);
+            let cutoff = cutoff(Timestamp::now(), FORGOTTEN_AFTER_DAYS);
             tracks(db, queries::track::forgotten_favorite_ids(db, cutoff, limit).await?).await
         }
     }
@@ -69,9 +73,9 @@ pub async fn anything_played(db: &DbPool) -> Result<bool, AppError> {
     queries::track::anything_played(db).await
 }
 
-/// `days` ago, in the spelling `last_played` is compared in.
-fn cutoff(days: i64) -> String {
-    rfc3339(days_before(Timestamp::now(), days))
+/// `days` before `at`, in the spelling `last_played` is compared in.
+fn cutoff(at: Timestamp, days: i64) -> String {
+    rfc3339(days_before(at, days))
 }
 
 /// The head of the Albums tab sorted by date added, newest first, so row and tab can't disagree.
@@ -84,7 +88,7 @@ async fn recently_added_album_ids(db: &DbPool) -> Result<Vec<i64>, AppError> {
 }
 
 /// The albums of `due` a row shows on `day`. Each one's place hangs on itself and the day alone, so
-/// one that gets played leaves without moving the others, as reseeding a shuffle would.
+/// one played leaves the rest in order, where a shuffle seeded by the day would move them.
 fn pick_of_day(mut due: Vec<i64>, day: civil::Date) -> Vec<i64> {
     due.sort_by_cached_key(|&album_id| place_on(day, album_id));
     due.truncate(usize::from(ALBUMS_PER_ROW));

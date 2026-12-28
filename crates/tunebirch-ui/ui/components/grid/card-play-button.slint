@@ -2,7 +2,7 @@ import { Theme } from "../../theme.slint";
 import { IconButton } from "../icon-button.slint";
 
 // Play over a card's cover, in `EntityCard`'s overlay slot. Centred, the top left being the selection
-// box's and the bottom right the play count's. The host owes the card
+// box's and the bottom right the play count's. The host owes the card `show-overlay-actions` and
 // `overlay-hovered: <this>.has-hover`, and this the card's `overlay-fade`.
 export component CardPlayButton inherits IconButton {
     // The card's published square: in that slot `parent` is the whole card.

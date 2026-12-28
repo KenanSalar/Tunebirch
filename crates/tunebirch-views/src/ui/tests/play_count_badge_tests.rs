@@ -1,12 +1,11 @@
 //! Source pins for the play-count badge and the cards that carry it.
 //!
 //! Every way it goes wrong is a way that reviews clean: a host re-rolling the pill looks like
-//! ordinary markup, a mount opting every card into it looks like a simplification, and the corner
-//! it shares on a station card only collides on a row almost nobody has.
+//! ordinary markup, a mount opting every card into it looks like a simplification, and a second
+//! badge in its corner collides only once a card has plays.
 //!
-//! The badge has **one** mount now that a station card is an `EntityCard` host, so what a station
-//! card owes is the count rather than the markup — and a dropped `play-count:` line is silent,
-//! which is what the second assertion below is for.
+//! The badge has **one** mount, a station card being an `EntityCard` host, so what a station card
+//! owes is the count rather than the markup.
 
 use tunebirch_testkit::strip_line_comments;
 
@@ -83,8 +82,8 @@ fn only_recently_played_turns_the_station_badge_on() {
     );
 }
 
-/// The count now has the tile's top-left to itself: segmented stations play, so the warning badge
-/// that used to share the corner is gone along with the gate behind it.
+/// Segmented stations play, so a station card has no unplayable badge to draw over the count, which
+/// has the tile's bottom right to itself.
 #[test]
 fn nothing_else_claims_the_count_badge_corner() {
     let code = strip_line_comments(STATION_CARD);

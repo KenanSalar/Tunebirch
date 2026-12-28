@@ -45,7 +45,6 @@ export component HorizontalCardStrip inherits Rectangle {
     // those reach. Few enough that Artist Detail's fit the grids' cover tier in a small window.
     private property <int> cards-per-step: 6;
     private property <bool> has-menu: root.card-kind != "";
-    // What the header and the scroller tell each other, the second being behind an `if`.
     private property <length> scrolled;
     private property <length> page-start;
     private property <int> page-asks;
@@ -128,7 +127,7 @@ export component HorizontalCardStrip inherits Rectangle {
 
                 // What an arrow brings into view: the edge of the page asked for that is still outside.
                 // A point, since one as wide as the view stays put at an offset where rounding makes
-                // it wider, and one with a height would move the page for a row it shows in part.
+                // it wider, and one with a height would scroll the host for a row it shows in part.
                 page := Rectangle {
                     x: root.page-start < view.offset
                         ? root.page-start

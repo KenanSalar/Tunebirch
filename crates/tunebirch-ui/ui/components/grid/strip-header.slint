@@ -11,10 +11,10 @@ component PlainHeading inherits Text {
     font-size: Theme.font-size-md;
     font-weight: 700;
     letter-spacing: 0.4px;
+    overflow: elide;
 }
 
 component ArrowButton inherits IconButton {
-    diameter: 28px;
     icon-size: 20px;
     // The default is the colour of the panel this sits on.
     hover-bg: Theme.card-control;
@@ -72,10 +72,14 @@ export component StripHeader inherits Rectangle {
         triggered => { root.gliding = false; }
     }
 
+    private property <length> arrow-size: 28px;
+
     vertical-stretch: 0;
 
     HorizontalLayout {
         alignment: start;
+        // Reserved even with no arrow up: bound to `pages`, it would read the width it helps set.
+        padding-right: 2 * (root.arrow-size + Theme.pad-xs);
 
         if root.kind == StripHeading.collapsible: CollapsibleSectionHeader {
             label: root.heading;
@@ -105,6 +109,7 @@ export component StripHeader inherits Rectangle {
     if root.pages: ArrowButton {
         x: root.width - 2 * self.width - Theme.pad-xs;
         y: (root.height - self.height) / 2;
+        diameter: root.arrow-size;
         icon: "chevron_left";
         accessible-label: @tr("Scroll left");
         button-enabled: root.scrolled > 1px;
@@ -115,6 +120,7 @@ export component StripHeader inherits Rectangle {
     if root.pages: ArrowButton {
         x: root.width - self.width;
         y: (root.height - self.height) / 2;
+        diameter: root.arrow-size;
         icon: "chevron_right";
         accessible-label: @tr("Scroll right");
         button-enabled: root.scrolled < root.last-start - 1px;

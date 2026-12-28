@@ -1,4 +1,4 @@
-//! What a card's right-click menu does, for every grid.
+//! What a card's right-click menu and its cover's play button do, for every entity kind.
 //!
 //! Each handler is the same three steps — parse the kind, resolve the selection to track ids off
 //! the event loop, act — so the resolve lives in [`spawn_with_track_ids`] and the handlers are the
