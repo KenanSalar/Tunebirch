@@ -1,0 +1,10 @@
+import { Theme } from "../theme.slint";
+import { HeadingPill } from "heading-pill.slint";
+
+// A heading that opens the page its section is taken from, in the type of the strip's plain heading.
+export component SectionLink inherits HeadingPill {
+    glyph: "chevron_right";
+    label-size: Theme.font-size-md;
+    label-weight: 700;
+    label-spacing: 0.4px;
+}

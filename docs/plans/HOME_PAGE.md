@@ -1,11 +1,11 @@
 # Plan: a Home page (#235, from #233)
 
-Status: approved, Phases 1 and 2 built. Each phase waits for its own go and is ticked here in its own
+Status: approved, Phases 1 to 3 built. Each phase waits for its own go and is ticked here in its own
 change. The files and lines below hold at `8c45ab28`. They were read, and the queries were timed.
 
 - [x] Phase 1: albums by date added
 - [x] Phase 2: the page, its switch and the four rows
-- [ ] Phase 3: menus, picking and headings
+- [x] Phase 3: menus, picking and headings
 - [ ] Phase 4: hiding rows, and the measurements
 - [ ] Phase 5: Tests
 
@@ -222,14 +222,17 @@ combinations), the narrow rail, the Keyboard page and the sidebar in German.
 3. Four scopes in `card_selection.rs`, with one arm reading a row's cards. Two rows can't share one, an
    album and a song having the same id. `crates/tunebirch/tests/card_selection.rs` finds a scope only as a
    literal in a `scope:` binding, so the page's one mount picks among the four by its row. Home's leave
-   clears the picks from here on, and joins that test's list of leaves.
+   clears the picks from here on, and joins that test's list of leaves. A row that loses a
+   picked card clears them too, or favorites removed from the menu would leave picks nobody can see.
 4. `EntityStripRow` gains the album's artist for Go to Artist. Song cards don't offer it on Most Played
    either.
 5. Most played shows its play counts. No hearts on the cards: the menu has the favorite entry, and it
    knows the song's state.
-6. `SectionLink` as the heading. Recently Played, Favorites and Albums are opened on the tab the table
-   names. Albums also closes an open album first, or its page would show in place of the grid.
-7. Docs: `ui-patterns.md`'s catalogue gains `SectionLink` and the strip's new inputs.
+6. `SectionLink` as the heading, over a `HeadingPill` it shares with `CollapsibleSectionHeader`.
+   Recently Played, Favorites and Albums are opened on the tab the table names, without the filter they
+   were left with. Albums also closes an open album first, or its page would show in place of the grid,
+   and so would one the launch keeps for the tab's first enter.
+7. Docs: `ui-patterns.md`'s catalogue gains `SectionLink`, `HeadingPill` and the strip's new inputs.
 
 Check by hand: each menu entry on an album and on a song, Select all and Ctrl+click in one row then
 another, Esc, Menu and Shift+F10 on a card, Tab and Enter on a heading, each heading with that page last

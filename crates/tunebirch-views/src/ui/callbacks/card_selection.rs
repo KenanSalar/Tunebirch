@@ -1,4 +1,4 @@
-//! Multi-selection for the ten card grids: one `(scope, set)` pair rather than a copy per view.
+//! Multi-selection for every card grid and Home's rows: one `(scope, set)` pair, not a copy each.
 //! Every callback carries the asking grid's scope, so a grid that doesn't hold the set reads back
 //! an empty selection and replaces it on its first pick, which keeps a stale set from bleeding
 //! onto another grid whatever a mount forgets. The section leaves still hand it back, for the
@@ -13,6 +13,7 @@ use std::rc::Rc;
 
 use slint::{ComponentHandle, Model, ModelRc, SharedString, VecModel};
 
+use crate::ui::home;
 use crate::ui::list_selection::{NO_ANCHOR, compute_click_selection};
 use crate::ui::paged_rows::grid::{GridRow, PagedGrid};
 use tunebirch_ui::{
@@ -34,6 +35,10 @@ pub mod scope {
     pub const RADIO_BROWSE: &str = "radio-browse";
     pub const RADIO_FAVORITES: &str = "radio-favorites";
     pub const RADIO_RECENT: &str = "radio-recent";
+    pub const HOME_JUMP_BACK_IN: &str = "home-jump-back-in";
+    pub const HOME_RECENTLY_ADDED: &str = "home-recently-added";
+    pub const HOME_MOST_PLAYED: &str = "home-most-played";
+    pub const HOME_FORGOTTEN_FAVORITES: &str = "home-forgotten-favorites";
 }
 
 /// Whether the asking grid named no scope at all, which no selection may be seated under.
@@ -214,7 +219,24 @@ fn visible_ids(ui: &AppWindow, asking_scope: &str) -> Vec<i32> {
         scope::RADIO_RECENT => {
             flatten(&ui.global::<Radio>().get_recent_rows(), |r| r.stations, |c| c.select_key)
         }
+        scope::HOME_JUMP_BACK_IN
+        | scope::HOME_RECENTLY_ADDED
+        | scope::HOME_MOST_PLAYED
+        | scope::HOME_FORGOTTEN_FAVORITES => home::card_ids_in(ui, asking_scope),
         _ => Vec::new(),
+    }
+}
+
+/// Drops `asking_scope`'s picks once the card of one is gone: it can't be unticked, and every click
+/// picks while a set is held. Not for a grid with a filter, which only hides its cards.
+pub fn drop_orphaned(ui: &AppWindow, asking_scope: &str) {
+    let global = ui.global::<CardSelection>();
+    if global.get_scope() != asking_scope {
+        return;
+    }
+    let shown = visible_ids(ui, asking_scope);
+    if global.get_selected_ids().iter().any(|id| !shown.contains(&id)) {
+        global.invoke_clear();
     }
 }
 

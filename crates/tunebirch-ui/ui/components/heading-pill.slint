@@ -1,0 +1,62 @@
+import { Theme } from "../theme.slint";
+import { ControlFocus } from "control-focus.slint";
+import { FocusRing } from "focus-ring.slint";
+import { MaterialIcon } from "material-icon.slint";
+
+// A section's heading as a button. The hit area is the label and glyph alone, so a caller keeps it at
+// its natural width in a start-aligned layout.
+export component HeadingPill inherits Rectangle {
+    in property <string> label;
+    in property <string> glyph;
+    in property <length> label-size: Theme.font-size-lg;
+    in property <int> label-weight: 600;
+    in property <length> label-spacing: 0px;
+
+    callback clicked();
+
+    width: row.preferred-width;
+    height: 28px;
+    border-radius: self.height / 2;
+    background: touch.has-hover ? Theme.card-control : transparent;
+    animate background { duration: Theme.dur-fast; easing: ease-in-out; enabled: !Theme.recoloring; }
+
+    accessible-role: button;
+    accessible-label: root.label;
+    accessible-action-default => { root.clicked(); }
+
+    focus := ControlFocus {
+        pressed => { root.clicked(); }
+    }
+
+    row := HorizontalLayout {
+        padding-left: 10px;
+        padding-right: 10px;
+        spacing: 2px;
+        alignment: start;
+        cross-axis-alignment: center;
+
+        Text {
+            text: root.label;
+            color: Theme.text;
+            font-size: root.label-size;
+            font-weight: root.label-weight;
+            letter-spacing: root.label-spacing;
+            accessible-role: none;
+        }
+        MaterialIcon {
+            name: root.glyph;
+            icon-size: 20px;
+            icon-color: Theme.subtext0;
+        }
+    }
+
+    touch := TouchArea {
+        mouse-cursor: pointer;
+        clicked => { root.clicked(); }
+    }
+
+    FocusRing {
+        shown: focus.ring-shown;
+        radius: root.border-radius;
+    }
+}

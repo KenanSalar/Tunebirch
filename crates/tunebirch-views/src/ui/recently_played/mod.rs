@@ -38,7 +38,7 @@ pub(super) use songs::{
     current_filter, refresh_tracks, set_filter,
 };
 pub use tabs::RecentlyPlayedTab;
-pub(super) use tabs::{seed_tab, tab_from_index};
+pub(super) use tabs::{go_to_tab, seed_tab, tab_from_index};
 
 /// Wires every `RecentlyPlayed.*` callback and seeds the persisted tab, here for [`seed_tab`]'s
 /// reason.

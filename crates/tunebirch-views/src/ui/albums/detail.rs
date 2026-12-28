@@ -3,7 +3,7 @@
 
 use std::sync::Arc;
 
-use slint::{ComponentHandle, Weak};
+use slint::{ComponentHandle, SharedString, Weak};
 
 use super::{AlbumsUi, to_slint_album_row};
 use crate::ui::detail_artwork::decode_detail_pair;
@@ -21,7 +21,7 @@ use tunebirch_core::entities::album::AlbumStats;
 use tunebirch_core::entities::track_list::TrackListScope;
 use tunebirch_core::error::{AppResult, describe};
 use tunebirch_thumbnails::cover_thumbs::CoverThumbs;
-use tunebirch_ui::{AlbumDetail, AppWindow, NavEnterFrom};
+use tunebirch_ui::{AlbumDetail, Albums, AppWindow, NavEnterFrom};
 
 impl TrackDetail for AlbumsUi {
     type Global = AlbumDetail<'static>;
@@ -152,6 +152,21 @@ pub async fn refresh_detail(
         apply_detail_artwork(&ui, &g, pair, /* animate */ false, on_screen);
     });
     Ok(())
+}
+
+/// Readies the tab to open on its whole grid, for a move there from another section. An album left
+/// open, or kept by the launch for the tab's first enter, would come up over it. The page's filter
+/// box is the caller's to reseat, once the tab has moved.
+pub fn reset_to_grid(ui: &AppWindow, albums_ui: &AlbumsUi) {
+    ui.global::<Albums>().set_filter(SharedString::default());
+
+    let g = ui.global::<AlbumDetail>();
+    let kept_by_launch = albums_ui.section.take_deferred_restore(|| false).is_some();
+    if kept_by_launch || g.get_album_id() >= 0 {
+        // Or the close returns to the section the album was opened from.
+        g.set_origin_nav_index(-1);
+        g.invoke_close_detail();
+    }
 }
 
 /// Reopens the album on screen at the last shutdown: now if the launch shows the Albums tab,

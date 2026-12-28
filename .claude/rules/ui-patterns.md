@@ -41,7 +41,8 @@ Paths are under `crates/tunebirch-ui/ui/components/` unless stated.
   is always mounted), `EdgeResizeHandle` for a resizable edge.
 - **Grids.** `EntityCard` inside `grid/card-cell.slint`'s `CardCell`, in a chunked `ListView` sized
   by `GridGeometry` and `GridColumnsSync`. `HorizontalCardStrip`, panel included, for every
-  short set, `EntityCardGrid` otherwise. `CardFavoriteButton` is a card's heart,
+  short set, its cards with a menu and picks once it has a `card-kind` and a `selection-scope`, and
+  `EntityCardGrid` otherwise. `CardFavoriteButton` is a card's heart,
   `grid/play-count-badge.slint` its count, `GridEmptyState` the empty block for grids and lists
   alike.
 - **Lists.** `list-view.slint`'s `ListView`, never std's; `TrackList` with `TrackListScrollbars`;
@@ -55,7 +56,8 @@ Paths are under `crates/tunebirch-ui/ui/components/` unless stated.
   `MosaicHeroTile`, `HeroChipStrip`, and `HeroBackdropStack` (bands) / `NpBackdropStack` (Now
   Playing, miniplayer) over `HeroBlurBackdrop` and `AuroraBackdrop`.
 - **Navigation.** `ViewTransition` around every page's mount, `SectionActiveGate` for a section's
-  visibility, mounted in `SectionGates` in nav-index order.
+  visibility, mounted in `SectionGates` in nav-index order. `SectionLink` is a heading that opens the
+  page its section is taken from, `CollapsibleSectionHeader` one that folds it, both a `HeadingPill`.
 - **Rounded edges.** `EdgeOutline` strokes inside a rounded clip; `RoundedFrame` rounds a panel
   without one, only over an opaque fill of exactly its `ground`; `TuckedFill` fills under a host's
   own rounded stroke.

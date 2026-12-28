@@ -4,8 +4,9 @@ use std::sync::Arc;
 
 use slint::{ComponentHandle, SharedString, VecModel, Weak};
 
-use super::{HomeUi, cards_of, cover_size, ui_row};
+use super::{HomeUi, cards_of, cover_size, scope_of, ui_row};
 use crate::ui::albums::to_slint_album_strip_row;
+use crate::ui::callbacks::card_selection;
 use crate::ui::grid_prewarm::unique_artwork_paths;
 use crate::ui::model_diff::apply_rows_keyed;
 use crate::ui::most_played::to_slint_most_played_row;
@@ -115,6 +116,7 @@ fn write_cards(ui: &AppWindow, row: HomeRow, cards: Vec<UiEntityStripRow>) {
     let shown = cards_of(ui, ui_row(row));
     if let Some(model) = installed::<VecModel<_>, _>(&shown, "Home.strips") {
         apply_rows_keyed(model, cards, |card| card.id);
+        card_selection::drop_orphaned(ui, scope_of(row));
     }
 }
 

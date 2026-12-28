@@ -42,7 +42,7 @@ pub(super) use songs::{
     current_filter, displayed_ids, release_tracks, requery_tracks, set_filter, set_sort,
 };
 pub use tabs::FavoritesTab;
-pub(super) use tabs::{seed_tab, tab_from_index};
+pub(super) use tabs::{go_to_tab, seed_tab, tab_from_index};
 
 /// Wires every `Favorites.*` callback and seeds the persisted tab, here for [`seed_tab`]'s reason.
 /// `artists_ui` is the open-artist hand-off, a parameter so the install order is a compile error.

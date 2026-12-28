@@ -185,6 +185,7 @@ pub fn to_slint_artist_strip_row(a: &ArtistStats, subtitle: SharedString) -> UiE
         artwork_path: opt_shared(a.image_path.as_deref()),
         play_count: 0,
         is_favorite: false,
+        artist_id: 0,
         pending: false,
     }
 }

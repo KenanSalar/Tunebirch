@@ -31,6 +31,7 @@ export global Home {
 
     pure callback request-cover(string /*artwork_path*/) -> image;
     callback card-clicked(HomeRow, int /*album_id, or track_id in a row of songs*/);
+    callback heading-clicked(HomeRow);
 
     callback section-active-changed(bool);
 }

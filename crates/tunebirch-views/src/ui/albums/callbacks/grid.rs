@@ -7,7 +7,7 @@ use slint::{ComponentHandle, SharedString};
 use crate::ui::albums::grid::AlbumsGrid;
 use crate::ui::albums::{self as albums_ui_mod, AlbumsUi};
 use crate::ui::callbacks::macros::spawn_logged;
-use crate::ui::callbacks::{next_sort, persist_view_sort, persisted_sort};
+use crate::ui::callbacks::{next_sort, persisted_sort};
 use crate::ui::card_grid;
 use crate::ui::track_list_view::view_id;
 use tunebirch_app::library;
@@ -65,12 +65,7 @@ pub(super) fn wire(
             let g = ui.global::<Albums>();
             let (new_field, new_dir) =
                 next_sort(g.get_sort_field().as_str(), g.get_sort_dir().as_str(), &field);
-            g.set_sort_field(SharedString::from(new_field.as_str()));
-            g.set_sort_dir(SharedString::from(new_dir.as_str()));
-            if au.section_active() {
-                card_grid::requery::<AlbumsGrid>(&ui, &s, &au);
-            }
-            persist_view_sort(&s, view_id::ALBUMS, new_field, new_dir);
+            albums_ui_mod::sort_by(&ui, &s, &au, new_field, new_dir);
         });
     }
 

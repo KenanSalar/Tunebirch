@@ -1,10 +1,15 @@
 import { ScrollView } from "std-widgets.slint";
 import { Theme } from "../../theme.slint";
 import { EntityStripRow } from "../../models.slint";
+import { CardCell } from "card-cell.slint";
+import { CardPicks } from "card-picks.slint";
 import { EntityCard } from "entity-card.slint";
 import { ListFocus } from "../list-focus.slint";
 import { OverlayScrollbar } from "../overlay-scrollbar.slint";
 import { CollapsibleSectionHeader } from "../collapsible-section-header.slint";
+import { SectionLink } from "../section-link.slint";
+
+export enum StripHeading { plain, collapsible, link }
 
 // A horizontally scrolling row of `EntityCard`s under a heading. Every card is built and every
 // cover requested, which is affordable only for a short set; a library-sized one takes
@@ -17,28 +22,37 @@ export component HorizontalCardStrip inherits Rectangle {
     in property <length>             card-height: 206px;
     in property <bool>               circular: false;
     in property <string>             fallback-icon: "music-note";
-    in property <bool>               collapsible: false;
+    in property <StripHeading>       heading-kind: StripHeading.plain;
     in property <bool>               collapsed: false;
+    in property <bool>               show-play-count: false;
+    // `CardCell`'s two. Without a kind the cards have no menu and can't be picked.
+    in property <string>             card-kind;
+    in property <string>             selection-scope;
 
     pure callback request-cover(string) -> image;
     callback row-clicked(int);
+    // A collapsible heading's press, and a link's.
     callback toggled();
+    callback heading-clicked();
 
     // `ListView`'s.
     in property <length> head-room: 0px;
 
     private property <length> strip-height: root.card-height + 18px;
     private property <length> card-gap: Theme.pad-md;
+    private property <bool> has-menu: root.card-kind != "";
 
     background: Theme.surface0;
     border-radius: Theme.radius-lg;
+
+    picks := CardPicks { scope: root.selection-scope; }
 
     VerticalLayout {
         // The panel's own radius, so the strip's square clip stays inside the curve.
         padding: root.border-radius;
         spacing: Theme.pad-sm;
 
-        if root.collapsible: HorizontalLayout {
+        if root.heading-kind == StripHeading.collapsible: HorizontalLayout {
             alignment: start;
 
             CollapsibleSectionHeader {
@@ -47,7 +61,15 @@ export component HorizontalCardStrip inherits Rectangle {
                 toggled => { root.toggled(); }
             }
         }
-        if !root.collapsible: Text {
+        if root.heading-kind == StripHeading.link: HorizontalLayout {
+            alignment: start;
+
+            SectionLink {
+                label: root.heading;
+                clicked => { root.heading-clicked(); }
+            }
+        }
+        if root.heading-kind == StripHeading.plain: Text {
             text: root.heading;
             color: Theme.text;
             font-size: Theme.font-size-md;
@@ -82,28 +104,56 @@ export component HorizontalCardStrip inherits Rectangle {
                     height: root.card-height + root.head-room;
                     count: root.rows.length;
                     columns: root.rows.length;
+                    pickable: root.has-menu;
+                    has-picks: picks.live;
                     moved(index) => { self.ensure-visible(ScrollBehavior.instant); }
                     entered(index) => { root.row-clicked(root.rows[index].id); }
+                    picked(index, shift, ctrl) => { picks.pick(root.rows[index].id, shift, ctrl); }
+                    pick-all => { picks.pick-all(); }
+                    clear-picks => { picks.clear(); }
                 }
 
                 HorizontalLayout {
                     spacing: root.card-gap;
                     alignment: start;
 
-                    for row[i] in root.rows: EntityCard {
-                        focused: focus.has-focus && focus.current == i;
-                        focus-asked => { focus.take-keyboard(i); }
-                        column-index: i;
-                        artwork-path: row.artwork_path;
-                        cover: root.request-cover(row.artwork_path);
-                        title: row.title;
-                        subtitle: row.subtitle;
+                    for row[i] in root.rows: cell := CardCell {
                         card-width: root.card-width;
                         card-height: root.card-height;
-                        circular: root.circular;
-                        fallback-icon: root.fallback-icon;
-                        on-card: true;
-                        clicked => { root.row-clicked(row.id); }
+                        scope: root.selection-scope;
+                        card-kind: root.card-kind;
+                        card-id: row.id;
+                        card-artist-id: row.artist_id;
+                        favorite-known: root.card-kind == "track";
+                        card-is-favorite: row.is_favorite;
+                        play-single => { root.row-clicked(row.id); }
+
+                        EntityCard {
+                            focused: focus.has-focus && focus.current == i;
+                            menu-asked: focus.menu-at == i;
+                            focus-asked => { focus.take-keyboard(i); }
+                            column-index: i;
+                            artwork-path: row.artwork_path;
+                            cover: root.request-cover(row.artwork_path);
+                            title: row.title;
+                            subtitle: row.subtitle;
+                            play-count: root.show-play-count ? row.play_count : 0;
+                            card-width: root.card-width;
+                            card-height: root.card-height;
+                            circular: root.circular;
+                            fallback-icon: root.fallback-icon;
+                            on-card: true;
+                            clicked => { root.row-clicked(row.id); }
+
+                            selectable: root.has-menu;
+                            selected: cell.selected;
+                            selection-live: cell.selection-live;
+                            select-clicked(shift, ctrl) => { cell.pick(shift, ctrl); }
+                            context-requested(x, y) => {
+                                if (root.has-menu) { cell.open-menu(x, y); }
+                            }
+                            menu-open: cell.menu-open;
+                        }
                     }
                 }
             }

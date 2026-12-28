@@ -15,6 +15,7 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use slint::{ComponentHandle, Image, Model, ModelRc, VecModel};
 
 use crate::ui::albums::AlbumsUi;
+use crate::ui::callbacks::card_selection::scope;
 use crate::ui::grid_prewarm::nonempty_artwork_path;
 use crate::ui::paged_rows::tickets::KeysetTickets;
 use crate::ui::view_ctx::ViewCtx;
@@ -102,6 +103,27 @@ fn cards_of(ui: &AppWindow, row: UiHomeRow) -> ModelRc<UiEntityStripRow> {
         .iter()
         .find(|strip| strip.row == row)
         .map_or_default(|strip| strip.cards)
+}
+
+fn card_ids(ui: &AppWindow, row: UiHomeRow) -> Vec<i32> {
+    cards_of(ui, row).iter().map(|card| card.id).collect()
+}
+
+/// The cards of the row whose picks are held under `pick_scope`, in the order it shows them.
+pub(super) fn card_ids_in(ui: &AppWindow, pick_scope: &str) -> Vec<i32> {
+    HomeRow::ALL
+        .into_iter()
+        .find(|&row| scope_of(row) == pick_scope)
+        .map_or_default(|row| card_ids(ui, ui_row(row)))
+}
+
+fn scope_of(row: HomeRow) -> &'static str {
+    match row {
+        HomeRow::JumpBackIn => scope::HOME_JUMP_BACK_IN,
+        HomeRow::RecentlyAdded => scope::HOME_RECENTLY_ADDED,
+        HomeRow::MostPlayed => scope::HOME_MOST_PLAYED,
+        HomeRow::ForgottenFavorites => scope::HOME_FORGOTTEN_FAVORITES,
+    }
 }
 
 fn ui_row(row: HomeRow) -> UiHomeRow {

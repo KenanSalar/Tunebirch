@@ -1,62 +1,15 @@
-import { Theme } from "../theme.slint";
-import { ControlFocus } from "control-focus.slint";
-import { FocusRing } from "focus-ring.slint";
-import { MaterialIcon } from "material-icon.slint";
+import { HeadingPill } from "heading-pill.slint";
 
-// A collapsible section's header pill. The hit area is the label and chevron alone, so a caller
-// keeps it at its natural width in a start-aligned layout. The chevron points the way the content
-// will move.
-export component CollapsibleSectionHeader inherits Rectangle {
-    in property <string> label;
+// A collapsible section's heading. The chevron points the way the content will move.
+export component CollapsibleSectionHeader inherits HeadingPill {
     in property <bool> collapsed;
 
     callback toggled();
 
-    width: row.preferred-width;
-    height: 28px;
-    border-radius: self.height / 2;
-    background: touch.has-hover ? Theme.card-control : transparent;
-    animate background { duration: Theme.dur-fast; easing: ease-in-out; enabled: !Theme.recoloring; }
+    glyph: root.collapsed ? "expand_more" : "expand_less";
+    clicked => { root.toggled(); }
 
-    accessible-role: button;
-    accessible-label: root.label;
     // Not `accessible-expanded`, which AccessKit drops on Linux and Windows can't collapse.
     accessible-checkable: true;
     accessible-checked: !root.collapsed;
-    accessible-action-default => { root.toggled(); }
-
-    focus := ControlFocus {
-        pressed => { root.toggled(); }
-    }
-
-    row := HorizontalLayout {
-        padding-left: 10px;
-        padding-right: 10px;
-        spacing: 2px;
-        alignment: start;
-        cross-axis-alignment: center;
-
-        Text {
-            text: root.label;
-            color: Theme.text;
-            font-size: Theme.font-size-lg;
-            font-weight: 600;
-            accessible-role: none;
-        }
-        MaterialIcon {
-            name: root.collapsed ? "expand_more" : "expand_less";
-            icon-size: 20px;
-            icon-color: Theme.subtext0;
-        }
-    }
-
-    touch := TouchArea {
-        mouse-cursor: pointer;
-        clicked => { root.toggled(); }
-    }
-
-    FocusRing {
-        shown: focus.ring-shown;
-        radius: root.border-radius;
-    }
 }

@@ -4,7 +4,7 @@ import { ArtistDetail } from "../../globals/artists.slint";
 import { MyLibrary } from "../../globals/my-library.slint";
 import { Player } from "../../globals/player.slint";
 import { CompositeScroll } from "../../globals/shell.slint";
-import { HorizontalCardStrip } from "../../components/grid/horizontal-card-strip.slint";
+import { HorizontalCardStrip, StripHeading } from "../../components/grid/horizontal-card-strip.slint";
 import { TrackList } from "../../components/track-list/track-list.slint";
 import { CompositeScrollbars } from "../../components/composite-scrollbars.slint";
 
@@ -57,7 +57,7 @@ export component ArtistDetailBody inherits Rectangle {
                             card-width: root.album-card-w;
                             card-height: root.album-card-h;
                             fallback-icon: "album";
-                            collapsible: true;
+                            heading-kind: StripHeading.collapsible;
                             collapsed: ArtistDetail.albums-collapsed;
                             toggled => { ArtistDetail.toggle-albums-collapsed(); }
                             request-cover(p) => {

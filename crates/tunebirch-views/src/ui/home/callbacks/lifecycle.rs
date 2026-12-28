@@ -12,7 +12,7 @@ use crate::ui::window_chrome::once_built;
 use tunebirch_app::state::AppState;
 use tunebirch_core::error::describe;
 use tunebirch_platform::services::platform::allocator;
-use tunebirch_ui::{AppWindow, Home, HomeStatus, Nav};
+use tunebirch_ui::{AppWindow, CardSelection, Home, HomeStatus, Nav};
 
 pub(super) fn wire(ui: &AppWindow, state: &AppState, home_ui: &Arc<HomeUi>) {
     wire_section(ui, state, home_ui);
@@ -30,6 +30,7 @@ fn wire_section(ui: &AppWindow, state: &AppState, home_ui: &Arc<HomeUi>) {
         if active {
             load_once_built(&ui, &s, &hu);
         } else {
+            ui.global::<CardSelection>().invoke_clear();
             leave(&ui, &s, &hu);
         }
     });

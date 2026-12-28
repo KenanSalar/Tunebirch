@@ -34,7 +34,8 @@ use grid::AlbumsGrid;
 pub use detail::{open_album_with, seed_detail_from_settings};
 pub use grid::reload_grid;
 
-pub(super) use detail::{open_album, refresh_detail, restore_detail};
+pub(super) use detail::{open_album, refresh_detail, reset_to_grid, restore_detail};
+pub(super) use grid::sort_by;
 
 /// Installs the grid and detail models and wires every `Albums.*` / `AlbumDetail.*` callback.
 ///
@@ -157,6 +158,7 @@ pub fn to_slint_album_strip_row(a: &AlbumStats, subtitle: SharedString) -> UiEnt
         artwork_path: opt_shared(a.artwork_path.as_deref()),
         play_count: 0,
         is_favorite: false,
+        artist_id: clamp_i64_to_i32(a.artist_id),
         pending: false,
     }
 }
