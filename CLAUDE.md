@@ -63,7 +63,7 @@ cargo llvm-cov --workspace --html          # coverage → target/llvm-cov/html/
   takes it from its caller, and one that reads a thumbnail lives in `tunebirch-views`.
 - **An engine or cover cache that raises a toast, counts a play or reports a missing file** goes
   through `tunebirch-core`'s `utils` bridges (`toast`, `play_counts`, `missing_artwork`).
-- **No Rust or `.slint` file under `crates/` runs past 800 lines** (`tests/` excepted): split by
+- **No Rust or `.slint` file under `crates/` runs past 700 lines** (`tests/` excepted): split by
   cohesion where logic dominates, compress comments where prose does; a plan counts each grown file.
 
 ### Facades and primitives
@@ -134,7 +134,7 @@ Three rules share the UI globs: `slint.md` general, `slint-pitfalls.md` what bui
 
 - **No `slint::slint!`** (`clippy.toml`): `.slint` files compile through `tunebirch-ui`'s `build.rs`.
 - **Scrollbars only through `OverlayScrollbar`**, both stock scrollbar policies `always-off` on
-  every scroller (`scrollbars.rs`).
+  every `ScrollView`, and lists only through `list-view.slint`'s `ListView` (`scrollbars.rs`).
 - **An `animate` that can read a palette brush carries `enabled: !Theme.recoloring`**, a Material
   You change writing a blend every frame (`palette_fade.rs`).
 - **`opacity` only on a childless element**: one with children is a texture below 1, 0 included,

@@ -1,0 +1,67 @@
+import { GroupPlace, KeyboardFocus } from "../globals/keyboard-focus.slint";
+import { ControlFocus } from "control-focus.slint";
+
+// `ControlFocus` for one of a set that is a single Tab stop, the arrows moving between its members.
+// On its own, with `count` left at 1, it is a plain stop.
+//
+// The keyboard moves by a Tab sent to Slint, which scrolls the member it lands on into view. No
+// `changed` handler: the welcome card mounts these in a branch a tracker would outlive.
+export component GroupFocus inherits ControlFocus {
+    in property <int> place;
+    in property <int> count: 1;
+    // As many as `count` for a single row, 1 for a single column.
+    in property <int> columns: 1;
+    // Where Tab comes in, -1 for the first member.
+    in property <int> selected: -1;
+    // The whole set's, bound both ways to one property of its host.
+    in-out property <GroupPlace> last;
+
+    property <int> current: min(root.count - 1,
+        root.last.selected == root.selected ? root.last.at : max(0, root.selected));
+
+    focus-on-tab-navigation: root.control-enabled
+        && KeyboardFocus.takes-tab(root.tab-stop && root.place == root.current, root.lost-to);
+
+    focus-gained(reason) => {
+        root.last = { at: root.place, selected: root.selected, holds: true };
+    }
+    // A move has already written where it goes.
+    focus-lost(reason) => {
+        if (root.last.at == root.place) {
+            root.last = { at: root.place, selected: root.last.selected, holds: false };
+        }
+    }
+
+    // For a host to call when `place` changes, or Tab would come in where the member was.
+    public function follow-place() {
+        if (root.has-focus) {
+            root.last = { at: root.place, selected: root.selected, holds: true };
+        }
+    }
+
+    // From this member, which has the keyboard, to another.
+    public function move-to(target: int) {
+        if (target == root.place) {
+            return;
+        }
+        // Ahead of the step, the Tab being the current member's alone.
+        root.last = { at: target, selected: root.selected, holds: false };
+        if (target > root.place) {
+            KeyboardFocus.step-forward();
+        } else {
+            KeyboardFocus.step-back();
+        }
+    }
+
+    other-key(event) => {
+        if (!KeyboardFocus.is-plain(event)) {
+            return reject;
+        }
+        let target = KeyboardFocus.landing(event.text, root.place, root.count, root.columns);
+        if (target < 0) {
+            return reject;
+        }
+        root.move-to(target);
+        return accept;
+    }
+}

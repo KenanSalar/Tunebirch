@@ -1,8 +1,11 @@
 import { Theme } from "../theme.slint";
+import { KeyboardFocus } from "../globals/keyboard-focus.slint";
+import { ShortcutAction } from "../globals/shortcuts.slint";
 import { MaterialIcon } from "material-icon.slint";
 import { Tooltip, TooltipSide } from "tooltip.slint";
 import { HoldTouchArea } from "hold-touch-area.slint";
-import { ScreenReaderFocus } from "screen-reader-focus.slint";
+import { ControlFocus } from "control-focus.slint";
+import { FocusRing } from "focus-ring.slint";
 
 export component IconButton inherits Rectangle {
     in property <string> icon;
@@ -12,6 +15,11 @@ export component IconButton inherits Rectangle {
     // The FILL=1 variant, so a toggled button reads as a solid glyph.
     in property <bool> filled: false;
     in property <bool> button-enabled: true;
+    // Off for a button in a row, or one a card shows only under the pointer.
+    in property <bool> tab-stop: true;
+    // For a press that removes the button's own row: the keyboard moves on first, or it would go
+    // with the button.
+    in property <bool> removes-itself: false;
     // A host whose neighbour already says why this one is inert draws it at rest instead, so it
     // doesn't read as broken.
     in property <brush> disabled-fg: Theme.overlay0;
@@ -33,6 +41,7 @@ export component IconButton inherits Rectangle {
     // easing through a palette fade where the `Theme` defaults stand down.
     in property <bool> on-backdrop: false;
     in property <string> tooltip-text: "";
+    in property <ShortcutAction> tooltip-action;
     // For a button against the edge of something that clips, which would cut a pill centred on it.
     in property <TooltipSide> tooltip-side: TooltipSide.above;
     // For a button at the panel's right edge, which cuts a centred pill off.
@@ -76,6 +85,11 @@ export component IconButton inherits Rectangle {
         if (root.button-enabled) { root.clicked(); }
     }
 
+    // Not `focus`, the built-in element's.
+    public function take-keyboard() {
+        focus.focus();
+    }
+
     // **Only the factor is animated**: the sizes derived from it also move when the diameter
     // re-clamps on a resize, and easing them wobbles the button on every tick.
     property <float> press-scale: root.press-shrink && touch.pressed ? 0.9 : 1.0;
@@ -91,7 +105,14 @@ export component IconButton inherits Rectangle {
         : 1.0;
     animate lit-level { duration: root.recolor-duration; easing: ease-in-out; }
 
-    ScreenReaderFocus {}
+    focus := ControlFocus {
+        tab-stop: root.tab-stop;
+        control-enabled: root.button-enabled;
+        pressed => {
+            if (root.removes-itself) { KeyboardFocus.step-forward(); }
+            root.click();
+        }
+    }
 
     // **The glyph is the disc's sibling, not its child**, so the disc stays childless and `fade`
     // costs no layer (`need_layer`'s second bail).
@@ -134,7 +155,8 @@ export component IconButton inherits Rectangle {
 
     Tooltip {
         text: root.tooltip-text;
-        hovered: touch.has-hover;
+        action: root.tooltip-action;
+        hovered: touch.has-hover || focus.ring-shown;
         host-width: root.width;
         host-height: root.height;
         side: root.tooltip-side;
@@ -151,5 +173,11 @@ export component IconButton inherits Rectangle {
         clicked => { root.click(); }
         held(step) => { root.held(step); }
         scroll-event(event) => { return root.scroll-event(event); }
+    }
+
+    FocusRing {
+        shown: focus.ring-shown;
+        radius: root.diameter / 2;
+        ink: root.on-backdrop ? root.idle-fg : Theme.accent;
     }
 }

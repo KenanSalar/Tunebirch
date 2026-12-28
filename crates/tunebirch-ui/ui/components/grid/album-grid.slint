@@ -1,9 +1,10 @@
-import { ListView } from "std-widgets.slint";
-import { AlbumGridRow } from "../../models.slint";
+import { AlbumGridRow, AlbumRow } from "../../models.slint";
 import { EntityCard } from "entity-card.slint";
 import { CardCell } from "card-cell.slint";
+import { CardPicks } from "card-picks.slint";
 import { DragSource } from "../drag-source.slint";
 import { GridPlaces } from "../grid-geometry.slint";
+import { ListView } from "../list-view.slint";
 
 // The virtualized album grid; only a mounted card evaluates its cover binding, so nothing decodes
 // for an album nobody scrolled to.
@@ -30,6 +31,13 @@ export component AlbumGrid inherits Rectangle {
     callback set-v-offset(length);
     set-v-offset(o) => { list.content-y = -o; }
 
+    picks := CardPicks { scope: "albums"; }
+
+    pure function card-at(place: int) -> AlbumRow {
+        return root.rows[GridPlaces.row-of(place, root.columns)]
+            .albums[GridPlaces.column-of(place, root.columns)];
+    }
+
     src := DragSource {
         width: 100%;
         height: 100%;
@@ -39,14 +47,20 @@ export component AlbumGrid inherits Rectangle {
         list := ListView {
             width: 100%;
             height: 100%;
-            vertical-scrollbar-policy: always-off;
-            horizontal-scrollbar-policy: always-off;
-            // The style's default too, pinned: a drag-pan takes any press that drifts.
-            mouse-drag-pan-enabled: false;
-
             accessible-label: @tr("Albums");
-            accessible-item-count: GridPlaces.card-count(root.rows.length, root.columns,
+
+            item-count: GridPlaces.card-count(root.rows.length, root.columns,
                 root.rows[root.rows.length - 1].albums.length);
+            columns: root.columns;
+            pickable: true;
+            has-picks: picks.live;
+            entered(place) => {
+                let album = root.card-at(place);
+                if (!album.pending) { root.open-album(album.id); }
+            }
+            picked(place, shift, ctrl) => { picks.pick(root.card-at(place).id, shift, ctrl); }
+            pick-all => { picks.pick-all(); }
+            clear-picks => { picks.clear(); }
 
             for grid-row[row-idx] in root.rows: Rectangle {
                 min-height: root.row-height;
@@ -61,7 +75,7 @@ export component AlbumGrid inherits Rectangle {
                     for album[col-idx] in grid-row.albums: cell := CardCell {
                         card-width: root.card-width;
                         card-height: root.card-height;
-                        scope: "albums";
+                        scope: picks.scope;
                         card-kind: "album";
                         card-id: album.id;
                         card-artist-id: album.artist_id;
@@ -82,6 +96,9 @@ export component AlbumGrid inherits Rectangle {
                             row-index: row-idx;
                             column-index: col-idx;
                             columns: root.columns;
+                            focused: list.holds(self.place);
+                            menu-asked: list.menu-at == self.place;
+                            focus-asked => { list.take-keyboard(self.place); }
 
                             selectable: true;
                             selected: cell.selected;

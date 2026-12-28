@@ -1,6 +1,6 @@
 import { ContextMenuMetrics, MenuItem, MenuSeparator } from "context-menu.slint";
+import { PopupFocus } from "popup-focus.slint";
 import { PopupSurface } from "popup-surface.slint";
-import { FocusLossWatcher } from "focus-loss-watcher.slint";
 
 // The menu a text field raises on right-click, drawn with the app's own menu parts. The field owns
 // the input, so every entry is a callback.
@@ -42,36 +42,35 @@ export component TextEditMenu inherits Rectangle {
         y: root.at-y;
         width: ContextMenuMetrics.menu-w(menu-vl.preferred-width);
 
-        // Ungated, as on the row menu: the popup's body exists only while it is shown.
-        FocusLossWatcher {
+        PopupFocus {
             close => { menu.close(); }
-        }
 
-        PopupSurface {
-            menu-vl := VerticalLayout {
-                padding: ContextMenuMetrics.inset;
-                spacing: 0;
+            PopupSurface {
+                menu-vl := VerticalLayout {
+                    padding: ContextMenuMetrics.inset;
+                    spacing: 0;
 
-                if root.has-selection && !root.read-only: MenuItem {
-                    label: @tr("Cut");
-                    icon: "content_cut";
-                    clicked => { root.cut(); menu.close(); }
-                }
-                if root.has-selection: MenuItem {
-                    label: @tr("Copy");
-                    icon: "content_copy";
-                    clicked => { root.copy(); menu.close(); }
-                }
-                if !root.read-only: MenuItem {
-                    label: @tr("Paste");
-                    icon: "content_paste";
-                    clicked => { root.paste(); menu.close(); }
-                }
-                if root.has-text && (root.has-selection || !root.read-only): MenuSeparator {}
-                if root.has-text: MenuItem {
-                    label: @tr("Select all");
-                    icon: "select_all";
-                    clicked => { root.select-all(); menu.close(); }
+                    if root.has-selection && !root.read-only: MenuItem {
+                        label: @tr("Cut");
+                        icon: "content_cut";
+                        clicked => { root.cut(); menu.close(); }
+                    }
+                    if root.has-selection: MenuItem {
+                        label: @tr("Copy");
+                        icon: "content_copy";
+                        clicked => { root.copy(); menu.close(); }
+                    }
+                    if !root.read-only: MenuItem {
+                        label: @tr("Paste");
+                        icon: "content_paste";
+                        clicked => { root.paste(); menu.close(); }
+                    }
+                    if root.has-text && (root.has-selection || !root.read-only): MenuSeparator {}
+                    if root.has-text: MenuItem {
+                        label: @tr("Select all");
+                        icon: "select_all";
+                        clicked => { root.select-all(); menu.close(); }
+                    }
                 }
             }
         }

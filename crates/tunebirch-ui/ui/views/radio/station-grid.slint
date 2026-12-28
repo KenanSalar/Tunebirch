@@ -1,7 +1,8 @@
-import { ListView } from "std-widgets.slint";
 import { RadioStationGridRow, RadioStationRow } from "../../models.slint";
 import { CardCell } from "../../components/grid/card-cell.slint";
+import { CardPicks } from "../../components/grid/card-picks.slint";
 import { GridPlaces } from "../../components/grid-geometry.slint";
+import { ListView } from "../../components/list-view.slint";
 import { StationCard } from "station-card.slint";
 
 // `EntityCardGrid`'s contract over `RadioStationGridRow`, its own component because a station card
@@ -55,17 +56,27 @@ export component StationGrid inherits Rectangle {
     callback set-v-offset(length);
     set-v-offset(o) => { list.content-y = -o; }
 
-    list := ListView {
-        vertical-scrollbar-policy: always-off;
-        horizontal-scrollbar-policy: always-off;
-        // Pinned rather than left to the style, a card click and a drag-pan being one gesture:
-        // where the pan is on it takes a press that drifts, which reads as "sometimes it doesn't
-        // open". The wheel scrolls either way.
-        mouse-drag-pan-enabled: false;
+    picks := CardPicks { scope: root.selection-scope; }
 
+    pure function card-at(place: int) -> RadioStationRow {
+        return root.rows[GridPlaces.row-of(place, root.columns)]
+            .stations[GridPlaces.column-of(place, root.columns)];
+    }
+
+    list := ListView {
         accessible-label: root.spoken-label;
-        accessible-item-count: GridPlaces.card-count(root.rows.length, root.columns,
+
+        item-count: GridPlaces.card-count(root.rows.length, root.columns,
             root.rows[root.rows.length - 1].stations.length);
+        columns: root.columns;
+        pickable: true;
+        has-picks: picks.live;
+        entered(place) => { root.station-clicked(root.card-at(place)); }
+        picked(place, shift, ctrl) => {
+            picks.pick(root.card-at(place).select_key, shift, ctrl);
+        }
+        pick-all => { picks.pick-all(); }
+        clear-picks => { picks.clear(); }
 
         for grid-row[row-idx] in root.rows: Rectangle {
             // A `ListView` delegate needs a fixed height or the virtualization math breaks.
@@ -121,6 +132,9 @@ export component StationGrid inherits Rectangle {
                         row-index: row-idx;
                         column-index: col-idx;
                         columns: root.columns;
+                        focused: list.holds(self.place);
+                        menu-asked: list.menu-at == self.place;
+                        focus-asked => { list.take-keyboard(self.place); }
                         clicked => { root.station-clicked(station); }
                         play-clicked => { root.play-clicked(station); }
                         favorite-clicked => { root.favorite-clicked(station); }

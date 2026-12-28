@@ -1,0 +1,54 @@
+import { KeyboardFocus } from "../globals/keyboard-focus.slint";
+import { Shortcuts } from "../globals/shortcuts.slint";
+
+// Where the keyboard sits while its host has it. **Mount it first**: a screen reader's focus request
+// walks on from the control to the next item that takes it, the control's own children first, and
+// a search field further on otherwise. Keys it leaves bubble on to `ShortcutScope`.
+export component FocusStop inherits FocusScope {
+    // Off where the keyboard isn't meant to come by itself: a row, a button only the pointer shows.
+    in property <bool> tab-stop: true;
+    // A disabled control still takes a screen reader's request, or a field would get it.
+    in property <bool> control-enabled: true;
+    out property <bool> ring-shown: self.has-focus && KeyboardFocus.ring-shown;
+
+    // Pinned, so it stays out of its host's layout info, and without a width no press lands here. The
+    // height is the host's, which Slint scrolls into view by.
+    x: 0px;
+    y: 0px;
+    width: 0px;
+    // A screen reader's request arrives as a pointer click, which a scope with this off turns away.
+    focus-on-click: true;
+    focus-on-tab-navigation: root.control-enabled
+        && KeyboardFocus.takes-tab(root.tab-stop, root.lost-to);
+
+    // The modal that took the keyboard from here, which hands it back as it closes.
+    out property <int> lost-to;
+
+    // Apart from the gain and the loss, which a host may answer itself.
+    focus-changed-event(reason) => {
+        KeyboardFocus.on-control = self.has-focus;
+        root.lost-to = self.has-focus ? 0 : KeyboardFocus.taken-by;
+        // Handed back by a popup the pointer closed, and the arrows are the player's after a click.
+        if (self.has-focus && reason == FocusReason.popup-activation && !KeyboardFocus.ring-shown) {
+            Shortcuts.regrab-tick += 1;
+        }
+    }
+}
+
+// The keyboard for one control: Enter and Space press it.
+export component ControlFocus inherits FocusStop {
+    callback pressed();
+    callback other-key(KeyEvent) -> EventResult;
+
+    key-pressed(event) => {
+        if (!KeyboardFocus.is-press(event)) {
+            return root.other-key(event);
+        }
+        // Repeats are taken and dropped: the first press can move the keyboard to another control,
+        // which a key still held would then press.
+        if (!event.repeat && root.control-enabled) {
+            root.pressed();
+        }
+        return accept;
+    }
+}

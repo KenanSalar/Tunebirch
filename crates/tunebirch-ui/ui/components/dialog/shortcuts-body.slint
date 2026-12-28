@@ -1,0 +1,116 @@
+import { Theme } from "../../theme.slint";
+import { KeyName, ShortcutGroup, ShortcutKeys, Shortcuts } from "../../globals/shortcuts.slint";
+import { ShortcutText } from "../../globals/shortcut-text.slint";
+import { KeyChip, KeyChipFlow, ShortcutName } from "../key-chip.slint";
+import { DialogScrollPane } from "dialog-scroll-pane.slint";
+
+component ShortcutLine inherits HorizontalLayout {
+    in property <string> name;
+    in property <[ShortcutKeys]> shortcuts;
+
+    spacing: Theme.pad-md;
+
+    ShortcutName { name: root.name; }
+    KeyChipFlow {
+        for keys in root.shortcuts: KeyChip { keys: keys; }
+    }
+}
+
+component TitledLines inherits VerticalLayout {
+    in property <string> title;
+
+    spacing: Theme.pad-xs;
+
+    Text {
+        text: root.title;
+        color: Theme.text;
+        font-size: Theme.font-size-md;
+        font-weight: 600;
+        wrap: word-wrap;
+    }
+    @children
+}
+
+component ActionLines inherits TitledLines {
+    in property <ShortcutGroup> group;
+
+    title: ShortcutText.group-title(root.group);
+
+    for entry in Shortcuts.entries(root.group): ShortcutLine {
+        name: ShortcutText.action-name(entry.action);
+        shortcuts: entry.shortcuts;
+    }
+}
+
+// Every action with the keys it has now, and the keys no action can have. The kind is one of
+// `body-scrolls`.
+export component ShortcutsBody inherits VerticalLayout {
+    // The card's, a grid that re-flowed off the body's own width closing a loop through its layout.
+    in property <length> card-width;
+
+    property <bool> beside: root.card-width >= 620px;
+
+    pane := DialogScrollPane {
+        scrolls-by-key: true;
+        min-height: 96px;
+        preferred-height: pane.content-height;
+        vertical-stretch: 1;
+
+        GridLayout {
+            spacing-horizontal: 2 * Theme.pad-lg;
+            spacing-vertical: Theme.pad-lg;
+
+            VerticalLayout {
+                row: 0;
+                col: 0;
+                alignment: start;
+                horizontal-stretch: 1;
+                // Both columns start from nothing, or the longest word in one makes it the wider.
+                min-width: 0px;
+                preferred-width: 0px;
+                spacing: Theme.pad-lg;
+
+                ActionLines { group: ShortcutGroup.playback; }
+                ActionLines { group: ShortcutGroup.seeking; }
+            }
+            VerticalLayout {
+                row: root.beside ? 0 : 1;
+                col: root.beside ? 1 : 0;
+                alignment: start;
+                horizontal-stretch: 1;
+                min-width: 0px;
+                preferred-width: 0px;
+                spacing: Theme.pad-lg;
+
+                ActionLines { group: ShortcutGroup.volume; }
+                ActionLines { group: ShortcutGroup.lists; }
+                ActionLines { group: ShortcutGroup.navigation; }
+                TitledLines {
+                    // Translators: heads the keys whose use can't be changed
+                    title: @tr("Fixed Keys");
+
+                    ShortcutLine {
+                        // Translators: what the Esc key does
+                        name: @tr("Close, or clear the selection");
+                        shortcuts: [{ first: { name: KeyName.escape } }];
+                    }
+                    ShortcutLine {
+                        // Translators: what the Tab key does, moving to the next button or field
+                        name: @tr("Next control");
+                        shortcuts: [{ first: { name: KeyName.tab } }];
+                    }
+                    ShortcutLine {
+                        // Translators: what Shift+Tab does
+                        name: @tr("Previous control");
+                        shortcuts: [{ first: { name: KeyName.tab, shift: true } }];
+                    }
+                    ShortcutLine {
+                        // Translators: what the Enter key does
+                        name: @tr("Press or confirm");
+                        shortcuts: [{ first: { name: KeyName.enter } }];
+                    }
+                }
+            }
+        }
+    }
+}

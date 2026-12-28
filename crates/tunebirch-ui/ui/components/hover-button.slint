@@ -1,4 +1,4 @@
-import { ScreenReaderFocus } from "screen-reader-focus.slint";
+import { ControlFocus } from "control-focus.slint";
 
 // A screen reader's stand-in for a button its host mounts only under the pointer, which until then
 // is no element to find. It paints nothing and takes no press, so the host keeps the drawn button
@@ -7,6 +7,9 @@ import { ScreenReaderFocus } from "screen-reader-focus.slint";
 // can swap their ids, and Orca then climbs from one to the other without end.
 export component HoverButton inherits Rectangle {
     in property <bool> button-enabled: true;
+    // On for a host that is a control of its own, which then draws the ring off `ring-shown`.
+    in property <bool> tab-stop: false;
+    out property <bool> ring-shown: focus.ring-shown;
 
     callback clicked();
 
@@ -16,5 +19,9 @@ export component HoverButton inherits Rectangle {
         if (root.button-enabled) { root.clicked(); }
     }
 
-    ScreenReaderFocus {}
+    focus := ControlFocus {
+        tab-stop: root.tab-stop;
+        control-enabled: root.button-enabled;
+        pressed => { root.clicked(); }
+    }
 }

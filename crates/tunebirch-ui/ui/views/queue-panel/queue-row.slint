@@ -12,7 +12,9 @@ import { SelectionPill } from "../../components/track-list/selection-pill.slint"
 import { TrackTitle } from "../../components/track-list/track-title.slint";
 import { SkeletonBar, SkeletonTile } from "../../components/skeleton.slint";
 import { HoverButton } from "../../components/hover-button.slint";
-import { ScreenReaderFocus } from "../../components/screen-reader-focus.slint";
+import { FocusStop } from "../../components/control-focus.slint";
+import { FocusRing } from "../../components/focus-ring.slint";
+import { KeyboardFocus } from "../../globals/keyboard-focus.slint";
 import { TrackSpeech } from "../../globals/track-speech.slint";
 
 // Favourite and rating are the row menu's, so the title keeps the room a heart and stars would
@@ -26,6 +28,11 @@ export component QueueRowItem inherits Rectangle {
     in property <bool> prev-selected;
     in property <bool> next-selected;
     in property <bool> lifted;
+
+    // The keyboard's three, as `TrackListRowItem` takes them.
+    in property <bool> focused;
+    in property <bool> menu-asked;
+    callback focus-asked();
 
     // A left press on the row body, which is what a drag from it would carry.
     callback pressed();
@@ -44,10 +51,11 @@ export component QueueRowItem inherits Rectangle {
     // What every hover-driven binding reads, so the row stays lit under its own menu.
     property <bool> hovered: touch.has-hover || ctx-menu.is-open;
     // An open menu takes the panel's hover, so the winit filter reads the press on an entry as a
-    // press elsewhere and drops the queue's keys. The menu hands them back as it closes.
+    // press elsewhere and drops the queue's keys. The menu hands them back as it closes, unless the
+    // list has the keyboard, which gaining them would take from it (`FocusMirrors`).
     property <bool> menu-open: ctx-menu.is-open;
     changed menu-open => {
-        if (!self.menu-open) {
+        if (!self.menu-open && !self.focused) {
             Queue.keys-owned = true;
         }
     }
@@ -92,11 +100,20 @@ export component QueueRowItem inherits Rectangle {
     accessible-item-selected: root.selected;
     accessible-action-default => { Queue.skip-to(root.row-index); }
 
-    reader-focus := ScreenReaderFocus {}
+    FocusStop {
+        tab-stop: false;
+        focus-gained(reason) => { root.focus-asked(); }
+    }
 
     changed playing => {
-        if (self.playing && reader-focus.has-focus) {
+        if (self.playing && self.focused) {
             TrackSpeech.said-by-focus = TrackSpeech.label(root.row-data.title, root.row-data.artist);
+        }
+    }
+
+    changed menu-asked => {
+        if (self.menu-asked) {
+            ctx-menu.show-at(root.cover-size, chrome.height / 2);
         }
     }
 
@@ -309,6 +326,11 @@ export component QueueRowItem inherits Rectangle {
                     Queue.remove(root.row-index);
                 }
             }
+        }
+
+        FocusRing {
+            shown: root.focused && KeyboardFocus.ring-shown;
+            radius: Theme.radius-md;
         }
     }
 }

@@ -20,9 +20,8 @@ use slint::{ComponentHandle, ModelRc, Weak};
 
 use crate::ui::grid_prewarm::{self, GRID_PREWARM_AHEAD};
 use crate::ui::paged_rows::grid::{GridRow, PagedGrid};
-use crate::ui::paged_rows::{
-    Keyset, KeysetTickets, Load, ReadStamp, RowRequest, ScrollPoint, spawn_fetch, window,
-};
+use crate::ui::paged_rows::tickets::{KeysetTickets, Load};
+use crate::ui::paged_rows::{Keyset, ReadStamp, RowRequest, ScrollPoint, spawn_fetch, window};
 use tunebirch_app::state::AppState;
 use tunebirch_core::entities::track_list::SortDir;
 use tunebirch_core::error::{AppResult, describe};

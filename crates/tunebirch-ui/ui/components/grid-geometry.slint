@@ -32,8 +32,17 @@ export component GridGeometry {
 }
 
 export global GridPlaces {
-    // A chunked grid's cards, for its list's `accessible-item-count`, every row but the last full.
+    // A chunked grid's cards, for its list's `item-count`, every row but the last full.
     public pure function card-count(rows: int, columns: int, last-row-cards: int) -> int {
         return rows > 0 ? (rows - 1) * columns + last-row-cards : 0;
+    }
+
+    // The chunk row a card is in, by its place in the whole grid, and where in that row.
+    public pure function row-of(place: int, columns: int) -> int {
+        return Math.floor(place / max(1, columns));
+    }
+
+    public pure function column-of(place: int, columns: int) -> int {
+        return Math.mod(place, max(1, columns));
     }
 }

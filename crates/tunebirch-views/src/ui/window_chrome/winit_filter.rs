@@ -1,7 +1,7 @@
 //! The winit `WindowEvent` filter, for what Slint sees too late or not at all: a left press the OS
-//! has to take over as a move or resize, a press a child took first, Mouse-4/5, the vendored fork's
-//! file drags, a wheel a nested `ListView` would swallow, and the tick a Win32 drag parks. Each arm
-//! argues itself at its handler.
+//! has to take over as a move or resize, a press a child took first, Mouse-4/5, the key behind a
+//! character, a key nothing would hear, the vendored fork's file drags, a wheel a nested `ListView`
+//! would swallow, and the tick a Win32 drag parks. Each arm argues itself at its handler.
 
 use std::cell::Cell;
 use std::path::PathBuf;
@@ -11,7 +11,7 @@ use std::time::{Duration, Instant};
 use slint::winit_030::winit::dpi::PhysicalPosition;
 use slint::winit_030::winit::error::ExternalError;
 use slint::winit_030::winit::event::{
-    ElementState, MouseButton, MouseScrollDelta, TouchPhase, WindowEvent,
+    ElementState, KeyEvent, MouseButton, MouseScrollDelta, TouchPhase, WindowEvent,
 };
 use slint::winit_030::winit::window::{ResizeDirection, Window as WinitWindow};
 use slint::winit_030::{EventResult, WinitWindowAccessor};
@@ -21,9 +21,13 @@ use tokio::runtime::Handle;
 use tunebirch_app::state::AppState;
 use tunebirch_core::error::describe;
 use tunebirch_ui::{
-    AppWindow, CompositeScroll, Drag, DragRegion, FileDrag, FileDropTarget, Queue, Theme,
-    WindowChrome,
+    AppWindow, CompositeScroll, Drag, DragRegion, FileDrag, FileDropTarget, Queue, Shortcuts,
+    Theme, WindowChrome,
 };
+
+use crate::ui::keyboard_focus;
+use crate::ui::nav_history::{self, Direction};
+use crate::ui::shortcuts::letter;
 
 use super::drag_region::{DoublePress, PressAction};
 use super::file_drop::{self, DropTargets};
@@ -110,6 +114,9 @@ pub(super) fn install(app: &AppWindow, state: &AppState, targets: PressTargets) 
             _ => {}
         }
         if let WindowEvent::MouseInput { state: ElementState::Pressed, .. } = event {
+            if take_from_keyboard(&weak) {
+                return EventResult::PreventDefault;
+            }
             claim_queue_keys(&weak);
             disarm_drag(&weak, Pointer::Mouse);
         }
@@ -119,6 +126,9 @@ pub(super) fn install(app: &AppWindow, state: &AppState, targets: PressTargets) 
         if let WindowEvent::Touch(touch) = event
             && touch.phase == TouchPhase::Started
         {
+            if take_from_keyboard(&weak) {
+                return EventResult::PreventDefault;
+            }
             disarm_drag(&weak, Pointer::Touch);
             pointer::leave();
         }
@@ -142,11 +152,13 @@ pub(super) fn install(app: &AppWindow, state: &AppState, targets: PressTargets) 
                 let at = pointer::resting().unwrap_or_default();
                 drag_press(w, &weak, &mut double_press, drag_region.get(), at)
             }
-            WindowEvent::MouseInput {
-                state: ElementState::Pressed,
-                button: button @ (MouseButton::Back | MouseButton::Forward),
-                ..
-            } => nav_button(&weak, &state, *button),
+            WindowEvent::MouseInput { state: ElementState::Pressed, button, .. }
+                if let Some(direction) = walked_by(*button) =>
+            {
+                nav_button(&weak, &state, direction)
+            }
+            // A synthetic one is a key already down as the window gains the focus, which Slint drops.
+            WindowEvent::KeyboardInput { event, is_synthetic: false, .. } => on_key(&weak, event),
             WindowEvent::Resized(_) => on_resized(w, &weak),
             // Never on Wayland, so there a press straight after a move drag can still double it.
             WindowEvent::Moved(_) => {
@@ -204,10 +216,10 @@ pub(super) fn install(app: &AppWindow, state: &AppState, targets: PressTargets) 
     });
 }
 
-/// Gives the queue Escape, Ctrl+A and Delete when a press lands on its panel, and takes them back
-/// when one lands anywhere else. Read here because no element sees a press a child took first, and
-/// the panel is all children. Only a shown panel claims: `pointer-in` moves with the pointer, not
-/// the panel, so one that eased away under a still pointer would take the next press.
+/// Gives the queue Escape, Select all and Remove when a press lands on its panel, and takes them
+/// back when one lands anywhere else. Read here because no element sees a press a child took first,
+/// and the panel is all children. Only a shown panel claims: `pointer-in` moves with the pointer,
+/// not the panel, so one that eased away under a still pointer would take the next press.
 fn claim_queue_keys(weak: &slint::Weak<AppWindow>) {
     let Some(ui) = weak.upgrade() else { return };
     let queue = ui.global::<Queue>();
@@ -231,6 +243,23 @@ fn disarm_drag(weak: &slint::Weak<AppWindow>, pointer: Pointer) {
     drag.invoke_disarm();
 }
 
+/// Hands over to the pointer: a control lets go of the keyboard, and a wait for a key ends, which
+/// [`stop_key_wait`] answers for.
+fn take_from_keyboard(weak: &slint::Weak<AppWindow>) -> bool {
+    if let Some(ui) = weak.upgrade() {
+        keyboard_focus::on_pointer_press(&ui);
+    }
+    stop_key_wait(weak)
+}
+
+/// Drops the first key of a two-press shortcut once the user has turned to something else, and ends
+/// the recording of one, answering whether there was a recording. A press that ends one goes no
+/// further, as one outside an open popup doesn't: the row recorded for can change height with it,
+/// moving another button under the pointer.
+fn stop_key_wait(weak: &slint::Weak<AppWindow>) -> bool {
+    weak.upgrade().is_some_and(|ui| ui.global::<Shortcuts>().invoke_stop_waiting())
+}
+
 /// A left press over a drag region: a window move, or the titlebar's double press.
 fn drag_press(
     w: &slint::Window,
@@ -250,18 +279,33 @@ fn drag_press(
     EventResult::PreventDefault
 }
 
-/// Mouse-4/5 into the nav history, left to Slint while an overlay is up: Esc and F already close
-/// Now Playing, and the dialog backdrop takes the dismissing click.
-fn nav_button(weak: &slint::Weak<AppWindow>, state: &AppState, button: MouseButton) -> EventResult {
-    let Some(ui) = weak.upgrade() else {
-        return EventResult::Propagate;
-    };
-    if crate::ui::nav_history::overlay_open(&ui) {
-        return EventResult::Propagate;
+/// Mouse-4/5 into the nav history, left to Slint while an overlay is up: Now Playing closes from
+/// the keyboard already, and the dialog backdrop takes the dismissing click.
+fn nav_button(
+    weak: &slint::Weak<AppWindow>,
+    state: &AppState,
+    direction: Direction,
+) -> EventResult {
+    let walked = weak.upgrade().is_some_and(|ui| nav_history::step(state, &ui, direction));
+    if walked { EventResult::PreventDefault } else { EventResult::Propagate }
+}
+
+fn walked_by(button: MouseButton) -> Option<Direction> {
+    match button {
+        MouseButton::Back => Some(Direction::Back),
+        MouseButton::Forward => Some(Direction::Forward),
+        _ => None,
     }
-    let going_back = matches!(button, MouseButton::Back);
-    crate::ui::nav_history::replay(state, &ui, going_back);
-    EventResult::PreventDefault
+}
+
+fn on_key(weak: &slint::Weak<AppWindow>, event: &KeyEvent) -> EventResult {
+    if event.state == ElementState::Pressed {
+        if let Some(ui) = weak.upgrade() {
+            keyboard_focus::ensure_holder(&ui);
+        }
+        letter::note(event);
+    }
+    EventResult::Propagate
 }
 
 fn on_resized(w: &slint::Window, weak: &slint::Weak<AppWindow>) -> EventResult {
@@ -306,6 +350,9 @@ fn on_focus(weak: &slint::Weak<AppWindow>, runtime: &Handle, focused: bool) -> E
     // first, and on X11 the probe is a round trip on the UI thread.
     if !focused && crate::ui::shell::tray_bridge::is_window_visible() {
         schedule_minimize_probe(weak.clone());
+    }
+    if !focused {
+        stop_key_wait(weak);
     }
     let runtime = runtime.clone();
     let _ = weak.upgrade_in_event_loop(move |ui| {
@@ -385,7 +432,7 @@ fn on_mouse_wheel(
     let cs = ui.global::<CompositeScroll>();
     // `hovered` stays true under an overlay opened without a pointer move, Slint clearing
     // `has-hover` only on the next exit.
-    let overlay_open = crate::ui::nav_history::overlay_open(&ui);
+    let overlay_open = nav_history::overlay_open(&ui);
     match route_wheel(cs.get_hovered(), overlay_open, dx, dy) {
         WheelRoute::Composite => {
             // Summed, not overwritten: the `changed wheel-tick` handler runs at most once per loop

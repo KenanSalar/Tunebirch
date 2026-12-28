@@ -11,5 +11,16 @@ export component RatingSlider inherits SpokenSlider {
     minimum: 0;
     maximum: 5;
     accessible-label: @tr("Rating");
+    ring-inset: -3px;
     moved-to(stars) => { root.rated(round(stars)); }
+    // A held key repeats a rating at an end, and until its save is back, so each is saved once per
+    // hold. `rating` can't tell: a menu over a selection has only the clicked row's.
+    property <int> last-stepped: -1;
+    stepped-to(stars) => {
+        if (round(stars) != root.last-stepped) {
+            root.last-stepped = round(stars);
+            root.rated(root.last-stepped);
+        }
+    }
+    steps-ended(stars) => { root.last-stepped = -1; }
 }

@@ -1,4 +1,7 @@
 import { Theme } from "../theme.slint";
+import { DialogConfirm } from "../globals/dialog-confirm.slint";
+import { KeyboardFocus } from "../globals/keyboard-focus.slint";
+import { Shortcuts } from "../globals/shortcuts.slint";
 import { TextEditMenu } from "text-edit-menu.slint";
 import { ContextClick } from "context-menu.slint";
 
@@ -34,12 +37,23 @@ export component SingleLineInput inherits Rectangle {
     callback accepted();
     callback escaped();
 
+    // For a field whose host gives Enter no meaning of its own.
+    accepted => { DialogConfirm.confirm(); }
+
+    // `FocusStop.lost-to` for a `TextInput`, which reports no loss as it happens: `opening-at-gain`
+    // tells a modal that took the keyboard from one the field was in all along.
+    property <int> lost-to;
+    property <int> opening-at-gain;
+
     // Apart from the built-in `focus` and `clear-focus`, which act on this element.
     public function focus-input() {
         ti.focus();
     }
 
     public function clear-input-focus() {
+        if (ti.has-focus) {
+            Shortcuts.regrab-tick += 1;
+        }
         ti.clear-focus();
     }
 
@@ -86,6 +100,18 @@ export component SingleLineInput inherits Rectangle {
             // Where the cursor last pushed the text; the clamp keeps either end from leaving a gap
             // once the text shrinks.
             property <length> scroll-x;
+            property <string> last-key;
+
+            enabled: KeyboardFocus.field-takes-tab(root.lost-to);
+            changed has-focus => {
+                if (self.has-focus) {
+                    self.last-key = "";
+                    root.lost-to = 0;
+                    root.opening-at-gain = KeyboardFocus.modals-opened;
+                } else if (KeyboardFocus.modals-opened > root.opening-at-gain) {
+                    root.lost-to = KeyboardFocus.modals-opened;
+                }
+            }
 
             accessible-label: root.spoken-label;
             accessible-placeholder-text: root.placeholder;
@@ -111,6 +137,14 @@ export component SingleLineInput inherits Rectangle {
             edited => { root.edited(self.text); }
             accepted => { root.accepted(); }
             key-pressed(event) => {
+                // Held on from the press that opened a dialog, it would confirm it.
+                if (event.text == Key.Return && event.repeat) {
+                    return accept;
+                }
+                if (KeyboardFocus.is-held-over(event, self.last-key)) {
+                    return accept;
+                }
+                self.last-key = event.text;
                 if (root.takes-escape && event.text == Key.Escape) {
                     root.escaped();
                     return accept;

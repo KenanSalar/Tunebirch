@@ -16,6 +16,7 @@ mod io;
 mod library;
 mod playback;
 mod services;
+mod shortcuts;
 mod undo;
 
 pub use about::*;
@@ -26,4 +27,5 @@ pub use io::*;
 pub use library::*;
 pub use playback::*;
 pub use services::*;
+pub use shortcuts::*;
 pub use undo::*;

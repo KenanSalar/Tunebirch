@@ -406,6 +406,9 @@ fn the_collapsed_teardown_hands_back_only_what_closed() {
 #[test]
 fn the_page_leave_is_gated_on_the_nav_index_rather_than_on_the_gate() {
     const APP: &str = include_str!("../../../../tunebirch-ui/ui/app-window.slint");
+    const MIRRORS: &str =
+        include_str!("../../../../tunebirch-ui/ui/components/focus-mirrors.slint");
+    const GATES: &str = include_str!("../../../../tunebirch-ui/ui/components/section-gates.slint");
     const GLOBAL: &str = include_str!("../../../../tunebirch-ui/ui/globals/my-library.slint");
     const CALLBACKS: &str = include_str!("../my_library/callbacks.rs");
 
@@ -414,11 +417,11 @@ fn the_page_leave_is_gated_on_the_nav_index_rather_than_on_the_gate() {
         "`MyLibrary` must declare the page's own teardown callback"
     );
 
-    let mirror = APP
+    let mirror = MIRRORS
         .split_once("changed watched-nav-idx => {")
         .and_then(|(_, rest)| rest.split_once("\n    }"))
         .map_or("", |(body, _)| body);
-    assert!(!mirror.is_empty(), "`app-window.slint` no longer mirrors the nav index");
+    assert!(!mirror.is_empty(), "`focus-mirrors.slint` no longer mirrors the nav index");
     assert!(
         mirror.contains("MyLibrary.page-active-changed("),
         "the page teardown must ride the nav-index mirror: a `SectionActiveGate` is already \
@@ -426,7 +429,7 @@ fn the_page_leave_is_gated_on_the_nav_index_rather_than_on_the_gate() {
          `now-playing-open` and moves the index in one handler gives it no edge to deliver"
     );
     assert!(
-        !APP.contains("MyLibrary.page-active-changed(active)"),
+        ![APP, MIRRORS, GATES].concat().contains("MyLibrary.page-active-changed(active)"),
         "the page teardown must not be re-homed onto a `SectionActiveGate` — it reads as the \
          tidier mount and silently stops firing for the one leave that matters",
     );

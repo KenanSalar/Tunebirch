@@ -128,8 +128,20 @@ there, never in the `.slint`.
 - **A component writing its own `in-out property` detaches a one-way `name: source` binding.** Use
   `<=>`, or a `manual: true` that only fires the callback (`ToggleSwitch`, `Dropdown`).
 
+- **A component passes a child's writable property on as `x <=> child.y` on its root, never as
+  `y <=> root.x` at the child.** The compiler learns that a property is written from the left side of
+  a `<=>` alone (`propagate_is_set_on_aliases`, `passes/binding_analysis.rs`), so the second leaves
+  the host property bound to `x` a constant, and the child's first write panics: "Const property
+  marked as dirty". It builds and draws. Tell: the host's property in `CONSTANT_PROPERTIES`
+  (`GroupFocus.last`).
+
 - **`changed` takes no path on a global**: mirror it,
   `property <int> watched-nav-idx: Nav.selected-index; changed watched-nav-idx => {}`.
+
+- **`TextInputInterface.text-input-focused` read in a global is a constant `false`**, and nothing
+  warns: `lower_text_input_interface` runs before `collect_globals` lists the globals it would walk
+  (`passes.rs`), so the read stays an unset property. Read it in a component and hand it on
+  (`ShortcutScope`). Tell: no `text_input_focused ()` in the generated file.
 
 - **A property both toggled and dragged may not ease the drag**, every micro-update taking the full
   curve. Gate it (`enabled: !Nav.sidebar-dragging`); a disabled animation lands at once.
@@ -195,9 +207,10 @@ there, never in the `.slint`.
   `ListView`) pins it `false`, and with no style set `typeloader.rs` picks fluent. `interactive`
   alone decides a touch. Where the pan is on, `handle_mouse_grab` (`input.rs`) intercepts a press
   that moves `DISTANCE_THRESHOLD` (8 px) within `DURATION_THRESHOLD` (500 ms), sending what is
-  below a `Cancel`: a `DragSource`'s 8 px, so the two compete intermittently. A click-to-act or
-  draggable list pins `false` (`playlists_tests.rs`, `scrollbars.rs`). **`!reorder-enabled` is the
-  trap**, enabling the pan on every sort that retires the drag. Verify in the generated file.
+  below a `Cancel`: a `DragSource`'s 8 px, so the two compete intermittently. `list-view.slint` pins
+  `false` for every list, and no mount binds it back (`playlists_tests.rs`, `scrollbars.rs`).
+  **`!reorder-enabled` is the trap**, enabling the pan on every sort that retires the drag. Verify in
+  the generated file.
 
 - **A `<=>` on a `Flickable`'s `content-y` disables Slint's out-of-bounds correction**, which runs
   only when `!y.has_binding()` (`items/flickable.rs`). An imperative write leaves no binding, but
@@ -270,6 +283,46 @@ there, never in the `.slint`.
   falling back to `Default::default()`, and `close()` drops the popup, so the read answers `0` or
   `""` and nothing warns. Act, then close (`TrackContextMenu`'s `dismiss()`). Tell: `fn_dismiss ()`
   ahead of a `parent . upgrade ()` read in the entry's `clicked` handler.
+
+## Keyboard
+
+- **A flag a `focus-lost` clears outlives its item**: a destroyed one reports no loss, so the flag can
+  stay stale until the next key puts the keyboard back (`keyboard_focus.rs`).
+
+- **`focus()` on a disabled `FocusScope` is no no-op**: `move_focus` (`i-slint-core/window.rs`) walks
+  on to the next item that takes a Tab, and leaves the keyboard nowhere if none does
+  (`KeyboardAim`).
+
+- **A `TextInput` takes every Tab while it is `enabled`**, having no `focus-on-tab-navigation`, and
+  has no focus callback (`items/text.rs`), only `changed has-focus`, which runs later.
+
+- **A `ListView` builds no row past its bottom edge** (`update_visible_instances`,
+  `model/repeater.rs`), and Slint eases its scroll to what gains the focus, so a held arrow stepping
+  by Tab outruns the rows and leaves the list. Scroll it from the row's `focus-gained`, at once and
+  with a row to spare (`facet-chip.slint`).
+
+- **What a `ListView` of our own holds beside its `for` takes its `y` against the viewport**, not the
+  content (`create_content_element`, `passes/flickable.rs`). `list-view.slint` argues the name, which
+  is what virtualizes it (`check_list_view_children`, `object_tree.rs`). Tell:
+  `ensure_updated_listview`.
+
+- **Writing `content-y` leaves a scroll Slint is easing running**, which then adds what it had left
+  (`intercept_set`, `properties/properties_animations.rs`). `ensure-row-visible` and `ensure-visible`
+  with `ScrollBehavior.instant` end it. The first moves its own list alone, by a row that needn't be
+  built, the second every scroller round an element.
+
+- **A `changed` handler can run before the `if` its own change mounts is built**: the event loop
+  runs handlers ahead of the frame, where a key or a click builds first. Focusing into a branch from
+  one lands in the old content or nowhere. Go through a `Timer` and `KeyboardFocus.build-due()`
+  (`ModalCard`).
+
+- **A constant `z` moves its element past its siblings in the tree, and Tab with it**
+  (`reorder_static_z`, `passes/z_order.rs`), where one read from a property only repaints in that
+  order. So an element declared first and drawn last takes its `z` from a property.
+
+- **A handler written at a mount replaces the one its component gave the same callback**, so a
+  component that answers a focus change takes `focus-changed-event` and leaves `focus-gained` and
+  `focus-lost` to its hosts (`FocusStop`).
 
 ## Lifecycle: `changed`, `init`, `Timer`
 
@@ -485,9 +538,13 @@ there, never in the `.slint`.
 - **A screen reader can focus a role, not an element.** The winit backend offers focus on every
   button, checkbox, combobox, list item, slider, spin box, tab and text input
   (`build_node_without_children`, `accesskit.rs`), and Narrator sends such a request at each move
-  while it syncs its cursor with the focus. `screen-reader-focus.slint` says what happens to one
+  while it syncs its cursor with the focus. `control-focus.slint` says what happens to one
   nothing takes. On a control already focused it still runs `focus-lost` then `focus-gained`, so
   state a `focus-gained` resets is gone before the action behind it lands (`spoken-slider.slint`).
+
+- **`accessible-delegate-focus` reaches no further than the next element with a role**
+  (`accessible_descendents`, `i-slint-core/accessibility.rs`), so it goes on the list itself, the
+  keyboard's holder inside it. On anything round a `ListView`, itself a `list`, it finds no row.
 
 - **A screen reader's press reaches no `close-policy`**, which answers only the mouse and Escape
   (`WindowInner`, `i-slint-core/window.rs`), so a popup entry leaning on it acts and leaves its menu

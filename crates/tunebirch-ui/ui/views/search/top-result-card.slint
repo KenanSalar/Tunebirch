@@ -2,7 +2,8 @@ import { Theme } from "../../theme.slint";
 import { Search } from "../../globals/search.slint";
 import { SpokenText } from "../../globals/spoken-text.slint";
 import { ArtworkImage } from "../../components/artwork-image.slint";
-import { ScreenReaderFocus } from "../../components/screen-reader-focus.slint";
+import { ControlFocus } from "../../components/control-focus.slint";
+import { FocusRing } from "../../components/focus-ring.slint";
 
 // The single best match over the albums, artists and genres a query reached.
 export component TopResultCard inherits VerticalLayout {
@@ -51,7 +52,9 @@ export component TopResultCard inherits VerticalLayout {
         accessible-description: SpokenText.joined(self.kind-label, Search.top-subtitle);
         accessible-action-default => { self.open(); }
 
-        ScreenReaderFocus {}
+        focus := ControlFocus {
+            pressed => { top-card.open(); }
+        }
 
         VerticalLayout {
             padding: Theme.pad-md;
@@ -110,6 +113,11 @@ export component TopResultCard inherits VerticalLayout {
         top-touch := TouchArea {
             mouse-cursor: pointer;
             clicked => { top-card.open(); }
+        }
+
+        FocusRing {
+            shown: focus.ring-shown;
+            radius: top-card.border-radius;
         }
     }
 }

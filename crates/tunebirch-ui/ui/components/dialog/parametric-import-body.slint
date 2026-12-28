@@ -1,7 +1,10 @@
-import { ListView } from "std-widgets.slint";
 import { Theme } from "../../theme.slint";
+import { KeyboardFocus } from "../../globals/keyboard-focus.slint";
 import { ParametricImport, ImportRefusal, ImportStep } from "../../globals/parametric-import.slint";
 import { SkippedLineRow, SkipWhy } from "../../models.slint";
+import { FocusStop } from "../control-focus.slint";
+import { FocusRing } from "../focus-ring.slint";
+import { ListView } from "../list-view.slint";
 import { MultilineInput } from "../multiline-input.slint";
 import { OverlayScrollbar } from "../overlay-scrollbar.slint";
 import { ToolbarChip } from "toolbar-chip.slint";
@@ -9,8 +12,12 @@ import { ToolbarChip } from "toolbar-chip.slint";
 // A line the import won't use: where it is, why, and the line as written.
 component SkippedLineItem inherits Rectangle {
     in property <SkippedLineRow> row-data;
+    in property <int> row-index;
     in property <length> inset-left;
     in property <length> inset-right;
+    // As `TrackListRowItem` takes them.
+    in property <bool> focused;
+    callback focus-asked();
 
     property <string> reason:
         root.row-data.reason == SkipWhy.off ? @tr("Switched off")
@@ -22,6 +29,16 @@ component SkippedLineItem inherits Rectangle {
 
     height: layout.preferred-height;
 
+    accessible-role: list-item;
+    accessible-label: heading.text;
+    accessible-description: root.row-data.text;
+    accessible-item-index: root.row-index;
+
+    FocusStop {
+        tab-stop: false;
+        focus-gained(reason) => { root.focus-asked(); }
+    }
+
     layout := VerticalLayout {
         padding-left: root.inset-left;
         padding-right: root.inset-right;
@@ -29,19 +46,26 @@ component SkippedLineItem inherits Rectangle {
         padding-bottom: Theme.pad-xs;
         spacing: 2px;
 
-        Text {
+        heading := Text {
             // Translators: {} is the line's number in the file, then why it goes unused.
             text: @tr("Line {}: {}", root.row-data.number, root.reason);
             color: Theme.subtext0;
             font-size: Theme.font-size-sm;
             overflow: elide;
+            accessible-role: none;
         }
         Text {
             text: root.row-data.text;
             color: Theme.text;
             font-size: Theme.font-size-md;
             overflow: elide;
+            accessible-role: none;
         }
+    }
+
+    FocusRing {
+        shown: root.focused && KeyboardFocus.ring-shown;
+        radius: Theme.radius-sm;
     }
 }
 
@@ -134,11 +158,13 @@ export component ParametricImportBody inherits VerticalLayout {
             y: Theme.pad-xs;
             width: parent.width;
             height: parent.height - 2 * Theme.pad-xs;
-            vertical-scrollbar-policy: always-off;
-            horizontal-scrollbar-policy: always-off;
-            mouse-drag-pan-enabled: false;
 
-            for row in ParametricImport.skipped: SkippedLineItem {
+            item-count: ParametricImport.skipped.length;
+
+            for row[idx] in ParametricImport.skipped: SkippedLineItem {
+                focused: list.holds(idx);
+                focus-asked => { list.take-keyboard(idx); }
+                row-index: idx;
                 row-data: row;
                 inset-left: Theme.pad-md;
                 inset-right: root.bar-gutter;

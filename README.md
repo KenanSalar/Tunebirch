@@ -75,7 +75,7 @@ The shots below are a handful of the themes, all on the default aurora backdrop;
 <table>
   <tr>
     <td width="50%"><img src="assets/screenshots/radio-browse.png" alt="Radio browse view"><br><sub><b>Internet Radio</b>: a worldwide directory, narrowed by country, language, genre, codec, or bitrate. Off until you switch it on, under Settings ▸ Radio.</sub></td>
-    <td width="50%"><img src="assets/screenshots/settings.png" alt="Settings on the Appearance category"><br><sub><b>Settings</b>: thirteen categories beside the cards, searched all at once, here on the theme, variant, accent, and color style.</sub></td>
+    <td width="50%"><img src="assets/screenshots/settings.png" alt="Settings on the Appearance category"><br><sub><b>Settings</b>: fourteen categories beside the cards, searched all at once, here on the theme, variant, accent, and color style.</sub></td>
   </tr>
 </table>
 
@@ -214,7 +214,7 @@ Sixteen locales (English, German, French, Spanish, Turkish, Greek, Italian, Braz
 - Scrobbling to **Last.fm** and **ListenBrainz**, each independently, with loved-track sync that catches your existing favorites up on connect, and a durable offline queue. A ListenBrainz love needs the track's MusicBrainz recording ID in its tags
 - **Discord Rich Presence** (off by default): title, artist, album, and optionally a cover looked up on Deezer, or on iTunes when Deezer has none, sent to your running Discord client. Nothing leaves the machine while it is off
 - OS media controls (MPRIS2 on Linux, SMTC on Windows) and media keys
-- Screen reader support for Orca on Linux and Narrator on Windows: controls, lists, menus and dialogs are read by name and can be pressed from the screen reader, and the next track, notices and the end of a scan you started are announced. Not everything can be reached with `Tab` yet, a list offers only the rows on screen, and a dialog doesn't keep the screen reader inside it
+- Screen reader support for Orca on Linux and Narrator on Windows: controls, lists, menus and dialogs are read by name and can be pressed from the screen reader, and the next track, notices and the end of a scan you started are announced. A screen reader is offered only the rows of a list that are on screen, though the arrow keys move on past them, and a dialog doesn't keep the screen reader inside it
 - A system-tray icon with playback controls, on by default, and an optional close-to-tray; both under Settings ▸ Window
 - Start at Login (off by default, under Settings ▸ Window and on the first-run card, on Linux and Windows) starts Tunebirch hidden in the tray or with its window open, and where there is no tray the window opens either way; `tunebirch --hidden` starts it hidden by hand
 - A daily update check, named on first run and switchable under Settings ▸ Updates. It asks GitHub for a signed manifest and nothing else; package-managed installs skip it entirely
@@ -357,10 +357,16 @@ Windows keeps no PSS, so **Commit** is the figure to compare: the private memory
 
 ## Keyboard Shortcuts
 
-`Space`, the arrow keys and single letters cover playback, the queue and navigation, and the OS media keys (play/pause, next, previous, stop) are handled too. Stop takes the track back to its start, as holding the Play/Pause button does.
+`Space`, the arrow keys and single letters cover playback, the queue and navigation, and the OS media keys (play/pause, next, previous, stop) are handled too. Stop takes the track back to its start, as holding the Play/Pause button does. `?` lists every shortcut as it is set now, and a button's tooltip shows its own.
+
+`Tab` moves from control to control and a ring shows where it is. While it shows, `Enter` or `Space` presses that control, and the arrow keys move inside the sidebar, a row of tabs or chips, a menu, or a slider. In a menu `→` opens a submenu and `←` leaves it. A dialog keeps `Tab` inside it and `Enter` confirms it. A click hides the ring and gives those keys back to the player.
+
+A list or a grid is one stop for `Tab`. The arrow keys, `Home`, `End`, `Page Up` and `Page Down` move inside it, and with `Shift` held they select what they pass, where rows or cards can be selected. `Enter` plays or opens, `Menu` or `Shift+F10` opens the right-click menu, and `Space` still plays and pauses.
+
+Settings ▸ Keyboard lists every action and changes its keys. An action takes any number of shortcuts or none, each a single key, a key with modifiers, or two keys pressed in a row. If another action already has the keys, the page says which and asks before moving them. One action or all of them can go back to the defaults below.
 
 <details>
-<summary>All shortcuts</summary>
+<summary>All default shortcuts</summary>
 
 | Action | Shortcut |
 |--------|----------|
@@ -376,16 +382,23 @@ Windows keeps no PSS, so **Commit** is the figure to compare: the private memory
 | Shuffle | `S` |
 | Repeat mode | `R` |
 | Queue panel | `Q` |
-| Select all in the queue, after clicking it | `Ctrl+A` |
-| Remove the queue's selected tracks, after clicking it | `Delete` or `Backspace` |
+| Select or deselect the row or card with the ring | `Ctrl+Space` (`⌃Space` on macOS) |
+| Select all in the list with the ring, or in the queue after clicking it | `Ctrl+A` |
+| Remove the selected tracks, or the one with the ring, from the queue or a playlist | `Delete` or `Backspace` |
 | Undo a removal, while its notice is up | `Ctrl+Z` |
 | Now Playing view | `F` |
 | Maximize | `F11` |
 | Toggle sidebar | `Ctrl+B` |
+| Search | `Ctrl+F` |
 | Settings | `Ctrl+,` |
 | New playlist | `Ctrl+N` |
+| List of shortcuts | `?` |
 | Close dialog / close Now Playing or the queue overlay / clear selection | `Esc` |
-| Navigate back / forward through history | `Mouse-4` / `Mouse-5` |
+| Next / previous control | `Tab` / `Shift+Tab` |
+| Press the control with the ring | `Enter` or `Space` |
+| Open the menu of the row or card with the ring | `Menu` or `Shift+F10` |
+| Confirm a dialog | `Enter` |
+| Navigate back / forward through history | `Alt+←` / `Alt+→` (`⌘[` / `⌘]` on macOS), or `Mouse-4` / `Mouse-5` |
 
 </details>
 

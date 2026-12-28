@@ -11,6 +11,7 @@ import { LibrarySettings } from "library-settings.slint";
 import { Playlists } from "playlists.slint";
 import { Queue } from "queue.slint";
 import { WindowChrome } from "shell.slint";
+import { Shortcuts } from "shortcuts.slint";
 import { Settings } from "../settings.slint";
 import { Theme } from "../theme.slint";
 
@@ -47,6 +48,8 @@ export enum DialogKind {
     parametric-import,
     lyrics-finder,
     drop-lyrics-timing,
+    reset-shortcuts,
+    shortcuts,
 }
 
 // Why a removal asks first where an undo would otherwise follow, each with its own message.
@@ -139,6 +142,8 @@ export global Dialog {
             Queue.clear-queue();
         } else if (root.kind == DialogKind.drop-lyrics-timing) {
             LyricsTiming.close();
+        } else if (root.kind == DialogKind.reset-shortcuts) {
+            Shortcuts.reset-all();
         } else if (root.kind == DialogKind.bit-perfect-exclusive) {
             // One Rust handler, which moves the chip too, rather than the chip's pick beside the
             // button's: the reset reads off the claim whether the device carries the volume, and
@@ -264,9 +269,9 @@ export global Dialog {
     }
 
     // Openers state what a dialog says, as `accepted` routes where it goes. **A kind earns one on
-    // either of two counts**: two callers share it, or its raise is deferred past a fetch and so
-    // has to take a claim. `crates/tunebirch/tests/dialog_openers.rs` walks the tree for a populate
-    // block spelled again, which opens the right dialog and is free to drift.
+    // any of three counts**: two callers share it, its raise waits on a fetch, or a key raises it,
+    // maybe over one still fetching. `crates/tunebirch/tests/dialog_openers.rs` walks the tree for
+    // a populate block spelled again, which opens the right dialog and is free to drift.
 
     // Retires whatever a slower intent was still resolving. Every opener opens with it.
     function claim-request() {
@@ -513,6 +518,18 @@ export global Dialog {
         root.kind = DialogKind.parametric-import;
         ParametricImport.destination = destination;
         ParametricImport.step = ImportStep.paste;
+        root.open = true;
+    }
+
+    // One caller, here for the claim: its key works while another raise is still fetching.
+    public function open-shortcut-list() {
+        root.claim-request();
+        root.title = @tr("Keyboard Shortcuts");
+        root.message = "";
+        root.confirm-label = @tr("Close");
+        root.cancel-label = "";
+        root.destructive = false;
+        root.kind = DialogKind.shortcuts;
         root.open = true;
     }
 }

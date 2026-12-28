@@ -22,12 +22,14 @@ export component VisualizerFlyout inherits PopupSurface {
         spacing: 0;
 
         FlyoutOption {
+            in-flyout: false;
             label: @tr("Off");
             active: !root.viz-enabled;
             clicked => { root.pick(-1); }
         }
 
         for name[i] in VizStylePresets.viz-style-names: FlyoutOption {
+            in-flyout: false;
             label: name;
             active: root.viz-enabled && i == root.current-index;
             clicked => { root.pick(i); }

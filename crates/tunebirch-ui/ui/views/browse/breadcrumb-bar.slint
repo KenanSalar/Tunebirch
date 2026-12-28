@@ -1,7 +1,8 @@
 import { Theme } from "../../theme.slint";
 import { BreadcrumbRow } from "../../models.slint";
+import { ControlFocus } from "../../components/control-focus.slint";
+import { FocusRing } from "../../components/focus-ring.slint";
 import { MaterialIcon } from "../../components/material-icon.slint";
-import { ScreenReaderFocus } from "../../components/screen-reader-focus.slint";
 
 component BreadcrumbPill inherits Rectangle {
     in property <string> label;
@@ -18,7 +19,11 @@ component BreadcrumbPill inherits Rectangle {
     accessible-label: root.label;
     accessible-action-default => { root.clicked(); }
 
-    ScreenReaderFocus {}
+    // Each a stop of its own rather than a `GroupFocus`: Tab passes over the segments the bar cuts
+    // off, where an arrow would aim at one.
+    focus := ControlFocus {
+        pressed => { root.clicked(); }
+    }
 
     layout := HorizontalLayout {
         padding-left: 8px;
@@ -40,6 +45,11 @@ component BreadcrumbPill inherits Rectangle {
     touch := TouchArea {
         mouse-cursor: pointer;
         clicked => { root.clicked(); }
+    }
+
+    FocusRing {
+        shown: focus.ring-shown;
+        radius: root.border-radius;
     }
 }
 

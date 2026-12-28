@@ -2,6 +2,7 @@ import { Theme } from "../../theme.slint";
 import { Player } from "../../globals/player.slint";
 import { Lyrics } from "../../globals/lyrics.slint";
 import { MiniPlayer, WindowChrome } from "../../globals/shell.slint";
+import { ShortcutAction } from "../../globals/shortcuts.slint";
 import { TooltipSide } from "../tooltip.slint";
 import { CaptionButton, CaptionGlyph, CaptionStyle, MinimizeCaption, CloseCaption } from "../caption-buttons.slint";
 import { MacOsTitleBarCluster } from "../macos-titlebar-cluster.slint";
@@ -41,6 +42,7 @@ export component MiniCaptions inherits HorizontalLayout {
         captions-left: false;
         cell-height: root.cell-height;
         maximize-tooltip: @tr("Full Player");
+        maximize-action: ShortcutAction.none;
         fade: root.fade;
         maximize => { WindowChrome.restore-full-player(); }
     }

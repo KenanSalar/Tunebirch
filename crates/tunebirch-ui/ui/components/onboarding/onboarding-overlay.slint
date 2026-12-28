@@ -1,4 +1,6 @@
 import { Theme } from "../../theme.slint";
+import { Dialog } from "../../globals/dialog.slint";
+import { KeyboardFocus } from "../../globals/keyboard-focus.slint";
 import { Onboarding } from "../../globals/onboarding.slint";
 import { SectionButton } from "../settings/section-button.slint";
 import { DialogHeader } from "../dialog/dialog-header.slint";
@@ -14,7 +16,7 @@ import { OnboardingStartupPanel } from "startup-panel.slint";
 //
 // No `changed` handler watching anything outside the branch: the branch drops on close, so such a
 // tracker survives the first open and panics on the second. That rules out `TabBar`, `SearchBar`,
-// `GridColumnsSync`, `FilterThrottle` and `FocusLossWatcher` here.
+// `GridColumnsSync`, `FilterThrottle` and `PopupFocus` here.
 // A `Tooltip`, the accent dots', tracks only its own hover, so it may stay.
 export component OnboardingOverlay inherits Rectangle {
     width: 100%;
@@ -30,6 +32,16 @@ export component OnboardingOverlay inherits Rectangle {
         interval: 2s;
         running: !root.title-spoken;
         triggered => { root.title-spoken = true; }
+    }
+
+    init => { frame.begin(); }
+
+    function next-step() {
+        if (Onboarding.step < Onboarding.step-count - 1) {
+            Onboarding.advance(1);
+        } else {
+            Onboarding.dismiss();
+        }
     }
 
     // `DialogOverlay`'s eased step height, floor and transition, for its reasons. Rust resets the
@@ -66,11 +78,22 @@ export component OnboardingOverlay inherits Rectangle {
         t: root.t;
         // Translators: Tunebirch is the product name and stays as is
         title: @tr("Welcome to Tunebirch");
-        interactive: Onboarding.open;
+        // A dialog raised from here has the keyboard until it closes.
+        interactive: Onboarding.open && !Dialog.open;
         // So the feature rows' copy doesn't wrap at every locale.
         max-card-width: 560px;
         card-height: min(max(root.eased-height, layout.min-height), self.height-cap);
         backdrop-clicked => { Onboarding.dismiss(); }
+        confirmed => { root.next-step(); }
+        // `DialogOverlay`'s, for its reasons.
+        place-keyboard => {
+            if (KeyboardFocus.ring-shown) {
+                next-button.take-keyboard();
+            } else {
+                frame.hold-keyboard();
+            }
+        }
+        opening <=> KeyboardFocus.welcome-opening;
 
         layout := VerticalLayout {
             x: 0px;
@@ -152,18 +175,12 @@ export component OnboardingOverlay inherits Rectangle {
                     button-enabled: Onboarding.open;
                     clicked => { Onboarding.advance(-1); }
                 }
-                SectionButton {
+                next-button := SectionButton {
                     label: Onboarding.step < Onboarding.step-count - 1 ? @tr("Continue") : @tr("Done");
                     icon: "";
                     primary: true;
                     button-enabled: Onboarding.open;
-                    clicked => {
-                        if (Onboarding.step < Onboarding.step-count - 1) {
-                            Onboarding.advance(1);
-                        } else {
-                            Onboarding.dismiss();
-                        }
-                    }
+                    clicked => { root.next-step(); }
                 }
             }
         }

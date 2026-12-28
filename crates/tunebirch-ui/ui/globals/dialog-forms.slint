@@ -278,14 +278,6 @@ export global RadioForm {
 
     callback submit();
 
-    // What Enter means in any of the six fields. A directory-owned station draws no URL field, so
-    // it asks for none.
-    public function submit-if-ready() {
-        if (!root.busy && (root.directory-owned || root.url != "")) {
-            root.submit();
-        }
-    }
-
     // The edit dialog's chrome, here because a string Rust pushed would render untranslated. The
     // add dialog's sits inline in `views/radio/tab-pills.slint`.
     pure callback edit-title() -> string;

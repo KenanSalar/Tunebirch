@@ -1,5 +1,6 @@
 import { Theme } from "../../theme.slint";
 import { DuplicatesUi } from "../../globals/duplicates.slint";
+import { KeyboardFocus } from "../../globals/keyboard-focus.slint";
 import { Player } from "../../globals/player.slint";
 import { SpokenText } from "../../globals/spoken-text.slint";
 import { TrackSpeech } from "../../globals/track-speech.slint";
@@ -9,7 +10,8 @@ import { ContextClick } from "../context-menu.slint";
 import { IconButton } from "../icon-button.slint";
 import { MaterialIcon } from "../material-icon.slint";
 import { MetaChip } from "../meta-chip.slint";
-import { ScreenReaderFocus } from "../screen-reader-focus.slint";
+import { FocusStop } from "../control-focus.slint";
+import { FocusRing } from "../focus-ring.slint";
 import { SkeletonLines } from "../skeleton.slint";
 import { TooltipSide } from "../tooltip.slint";
 import { DuplicateRowMenu } from "duplicates-menus.slint";
@@ -64,6 +66,8 @@ component GroupHeaderRow inherits Rectangle {
     in property <DuplicateRow> row-data;
     in property <int> row-index;
     in property <length> trailing-room;
+    in property <bool> focused;
+    callback focus-asked();
 
     property <bool> pending: root.row-data.pending;
     // A pending header has no chips beside its text.
@@ -80,7 +84,6 @@ component GroupHeaderRow inherits Rectangle {
     property <string> dismissed-label: root.row-data.dismissed ? @tr("Dismissed") : "";
     property <string> count-label: @tr("{n} copy" | "{n} copies" % root.row-data.copy_count);
 
-    // No `accessible-item-index`: the list's rows are headers and copies alike.
     accessible-role: list-item;
     accessible-label: root.pending
         ? @tr("Loading…")
@@ -89,8 +92,12 @@ component GroupHeaderRow inherits Rectangle {
         ? ""
         : SpokenText.joined(root.match-label,
             SpokenText.joined(root.dismissed-label, root.count-label));
+    accessible-item-index: root.row-index;
 
-    ScreenReaderFocus {}
+    FocusStop {
+        tab-stop: false;
+        focus-gained(reason) => { root.focus-asked(); }
+    }
 
     background: Theme.surface0;
     border-top-left-radius: Theme.radius-md;
@@ -157,12 +164,19 @@ component GroupHeaderRow inherits Rectangle {
         height: 1px;
         background: Theme.surface2;
     }
+
+    FocusRing {
+        shown: root.focused && KeyboardFocus.ring-shown;
+        radius: Theme.radius-md;
+    }
 }
 
 // One copy, a slice of its group's card.
 component CopyRow inherits Rectangle {
     in property <DuplicateRow> row-data;
     in property <bool> hovered;
+    in property <bool> focused;
+    callback focus-asked();
     in property <bool> first-copy;
     in property <bool> last-copy;
     in property <int> row-index;
@@ -213,13 +227,17 @@ component CopyRow inherits Rectangle {
     accessible-enabled: root.can-pick;
     accessible-checkable: true;
     accessible-checked: root.row-data.selected;
+    accessible-item-index: root.row-index;
     accessible-action-default => {
         if (root.can-pick) {
             DuplicatesUi.toggle(root.row-data.id);
         }
     }
 
-    ScreenReaderFocus {}
+    FocusStop {
+        tab-stop: false;
+        focus-gained(reason) => { root.focus-asked(); }
+    }
 
     background: Theme.surface0;
     border-bottom-left-radius: root.last-copy ? Theme.radius-md : 0px;
@@ -235,6 +253,11 @@ component CopyRow inherits Rectangle {
             ? Theme.accent.with-alpha(0.16)
             : (root.hovered && !root.row-data.dismissed ? Theme.surface1 : transparent);
         animate background { duration: Theme.dur-fast; easing: ease-in-out; enabled: !Theme.recoloring; }
+
+        FocusRing {
+            shown: root.focused && KeyboardFocus.ring-shown;
+            radius: Theme.radius-md;
+        }
     }
 
     if !root.first-copy: Rectangle {
@@ -378,6 +401,16 @@ export component DuplicateRowItem inherits Rectangle {
     // The card's margins inside the list, the right one holding the list's scrollbar.
     in property <length> inset-left;
     in property <length> inset-right;
+    // The keyboard's three, as `TrackListRowItem` takes them.
+    in property <bool> focused;
+    in property <bool> menu-asked;
+    callback focus-asked();
+
+    changed menu-asked => {
+        if (self.menu-asked) {
+            menu.show-at(root.inset-left + Theme.pad-md, root.card-y + root.card-h / 2);
+        }
+    }
 
     property <length> header-h: 52px;
     property <length> copy-h: 72px;
@@ -401,6 +434,8 @@ export component DuplicateRowItem inherits Rectangle {
         row-data: root.row-data;
         row-index: root.row-index;
         trailing-room: root.trailing-room;
+        focused: root.focused;
+        focus-asked => { root.focus-asked(); }
     }
 
     if !root.row-data.is_header: CopyRow {
@@ -414,6 +449,8 @@ export component DuplicateRowItem inherits Rectangle {
         last-copy: root.last-copy;
         row-index: root.row-index;
         trailing-room: root.trailing-room;
+        focused: root.focused;
+        focus-asked => { root.focus-asked(); }
     }
 
     menu := DuplicateRowMenu {
@@ -455,6 +492,7 @@ export component DuplicateRowItem inherits Rectangle {
         hover-fg: Theme.text;
         hover-bg: Theme.card-control;
         force-bg: menu.is-open;
+        tab-stop: false;
         tooltip-text: @tr("More");
         // A pill above the first row would fall outside the list's viewport.
         tooltip-side: TooltipSide.left;

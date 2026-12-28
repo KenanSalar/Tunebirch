@@ -1,7 +1,8 @@
 import { Theme } from "../theme.slint";
 import { WindowChrome } from "../globals/shell.slint";
+import { ShortcutAction } from "../globals/shortcuts.slint";
 import { Tooltip, TooltipSide } from "tooltip.slint";
-import { ScreenReaderFocus } from "screen-reader-focus.slint";
+import { ControlFocus } from "control-focus.slint";
 
 export enum CaptionGlyph { minimize, maximize, restore, close }
 
@@ -20,6 +21,7 @@ export component CaptionButton inherits Rectangle {
     in property <CaptionGlyph> glyph;
     in property <CaptionStyle> style: CaptionStyle.standard;
     in property <string> tooltip-text;
+    in property <ShortcutAction> tooltip-action;
     // Dimmed on an unfocused window, as an OS draws its own caption.
     in property <brush> idle-fg: Theme.window-focused ? Theme.text : Theme.overlay1;
     // Breeze fills the disc with the caption's ink and draws the glyph in the titlebar's colour.
@@ -61,7 +63,11 @@ export component CaptionButton inherits Rectangle {
     property <float> hover-t: touch.has-hover ? 1.0 : 0.0;
     animate hover-t { duration: Theme.dur-fast; easing: ease-in-out; }
 
-    ScreenReaderFocus {}
+    ControlFocus {
+        // The OS has keys of its own for the window.
+        tab-stop: false;
+        pressed => { root.clicked(); }
+    }
 
     // A standard fill is the whole cell, square, as Windows paints: close runs into the window's
     // corner, where the shell's clip rounds it.
@@ -129,6 +135,7 @@ export component CaptionButton inherits Rectangle {
     // Below, a caption always sitting on the window's top edge.
     Tooltip {
         text: root.tooltip-text;
+        action: root.tooltip-action;
         hovered: touch.has-hover;
         host-width: root.width;
         host-height: root.height;
@@ -152,6 +159,7 @@ export component MinimizeCaption inherits CaptionButton {
 export component MaximizeCaption inherits CaptionButton {
     glyph: WindowChrome.is-maximized ? CaptionGlyph.restore : CaptionGlyph.maximize;
     tooltip-text: WindowChrome.is-maximized ? @tr("Restore") : @tr("Maximize");
+    tooltip-action: ShortcutAction.maximize;
     clicked => { WindowChrome.toggle-maximize(); }
 }
 

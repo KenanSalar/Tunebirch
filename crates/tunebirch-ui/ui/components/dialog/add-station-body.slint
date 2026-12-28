@@ -7,8 +7,6 @@ import { DialogScrollPane } from "./dialog-scroll-pane.slint";
 //
 // A directory-owned row drops its name and stream URL, which the next play rewrites, so an edit
 // would silently revert. It keeps whatever the directory left blank, into a `local_*` column.
-//
-// No auto-focus on init: `focus()` during the open trips Slint's recursion guard.
 export component AddStationBody inherits VerticalLayout {
     spacing: Theme.pad-md;
 
@@ -24,14 +22,12 @@ export component AddStationBody inherits VerticalLayout {
             // Untranslated: a catalogue entry for a URL invites localizing a hostname.
             placeholder: "https://example.com/stream";
             text <=> RadioForm.url;
-            accepted => { RadioForm.submit-if-ready(); }
         }
 
         if !RadioForm.directory-owned: LabeledInput {
             label: @tr("Name (optional)");
             placeholder: @tr("Leave blank to use the station's own name");
             text <=> RadioForm.name;
-            accepted => { RadioForm.submit-if-ready(); }
         }
 
         // Each on its own flag rather than `directory-owned`, the directory leaving them blank
@@ -40,14 +36,12 @@ export component AddStationBody inherits VerticalLayout {
             label: @tr("Website");
             placeholder: "https://example.com";
             text <=> RadioForm.website;
-            accepted => { RadioForm.submit-if-ready(); }
         }
 
         if RadioForm.can-edit-logo: LabeledInput {
             label: @tr("Logo URL");
             placeholder: "https://example.com/logo.png";
             text <=> RadioForm.logo-url;
-            accepted => { RadioForm.submit-if-ready(); }
         }
 
         // Most stations take this path, so the field is the fallback rather than the ask.
@@ -62,14 +56,12 @@ export component AddStationBody inherits VerticalLayout {
             label: @tr("Genre");
             placeholder: @tr("Jazz, Blues");
             text <=> RadioForm.genre;
-            accepted => { RadioForm.submit-if-ready(); }
         }
 
         if RadioForm.can-edit-country: LabeledInput {
             label: @tr("Country");
             placeholder: @tr("Tunisia");
             text <=> RadioForm.country;
-            accepted => { RadioForm.submit-if-ready(); }
         }
 
         // Without it, the missing name and URL read as a broken dialog.

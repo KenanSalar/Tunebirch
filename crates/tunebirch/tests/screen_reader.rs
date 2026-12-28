@@ -31,6 +31,9 @@ const CONTROLS: [&str; 9] = [
 const FOCUSABLE: [&str; 7] =
     ["button", "checkbox", "combobox", "list-item", "slider", "spinbox", "tab"];
 
+/// What takes that focus for its host.
+const FOCUS_HOLDERS: [&str; 4] = ["FocusStop", "ControlFocus", "GroupFocus", "MenuFocus"];
+
 /// The controls a press does something to. A slider takes steps instead.
 const PRESSABLE: [&str; 7] =
     ["button", "checkbox", "combobox", "list-item", "radio-button", "switch", "tab"];
@@ -202,7 +205,7 @@ fn every_control_offered_focus_takes_it_before_anything_inside_it() {
         .copied()
         .filter(|control| {
             !tree.blocks(control).any(|body| {
-                own_mounts(body).next().is_some_and(|(_, kind)| kind == "ScreenReaderFocus")
+                own_mounts(body).next().is_some_and(|(_, kind)| FOCUS_HOLDERS.contains(&kind))
             })
         })
         .collect();
@@ -212,7 +215,7 @@ fn every_control_offered_focus_takes_it_before_anything_inside_it() {
         &astray,
         // The box and the value inside it, which share one holder placed after the value.
         &[(DROPDOWN, 2)],
-        "a control Slint offers focus on mounts a `ScreenReaderFocus` as its first child",
+        "a control Slint offers focus on mounts one of `FOCUS_HOLDERS` as its first child",
     );
 }
 
@@ -234,9 +237,11 @@ fn every_control_answers_a_screen_readers_press() {
     assert_only_exempt(
         &dead,
         &[
-            // A group's header and a kept-out file, neither of which a click does anything to.
+            // A group's header, a kept-out file and a skipped line, none of which a click does
+            // anything to.
             ("components/dialog/duplicate-row.slint", 1),
             ("components/dialog/kept-out-body.slint", 1),
+            ("components/dialog/parametric-import-body.slint", 1),
             // The value, whose press is the box's.
             (DROPDOWN, 1),
         ],

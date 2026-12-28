@@ -139,7 +139,7 @@ paths:
 
 - Create a component (e.g. `IconButton`) by composing `Rectangle` + `TouchArea` + `Image` +
   `Text`. Expose `in property` for inputs, `callback clicked` for events.
-- Reach for `std-widgets.slint` (`Button`, `Slider`, `LineEdit`, `ScrollView`, `ListView`,
+- Reach for `std-widgets.slint` (`Button`, `Slider`, `LineEdit`, `ScrollView`,
   `StandardTableView`) when their look fits; replace with custom components when the design
   demands it.
 - A custom slider that needs precise styling: `Rectangle { TouchArea { moved => { … } } }` reading

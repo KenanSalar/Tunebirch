@@ -1,7 +1,11 @@
 import { Theme } from "../theme.slint";
+import { DialogConfirm } from "../globals/dialog-confirm.slint";
+import { KeyboardFocus } from "../globals/keyboard-focus.slint";
 import { MaterialIcon } from "material-icon.slint";
+import { ControlFocus } from "control-focus.slint";
+import { FocusRing } from "focus-ring.slint";
+import { HoverButton } from "hover-button.slint";
 import { SingleLineInput } from "single-line-input.slint";
-import { ScreenReaderFocus } from "screen-reader-focus.slint";
 
 // The compact filter input. Its fill **solidifies once the bar is engaged**: half its mounts sit
 // over a detail hero, so at rest it lets some blur through like the `ActionPill` beside it.
@@ -56,6 +60,8 @@ export component SearchBar inherits Rectangle {
     // **The Search view wires it** to commit without the debounce, so the same query can be run
     // again after a leave released its results.
     callback accepted();
+    // `SingleLineInput`'s own answer, this one standing in front of it.
+    accepted => { DialogConfirm.confirm(); }
 
     // Arms on the raw `has-hover` and releases on a latch, the flag blinking off for a frame over
     // the Search results this floats on.
@@ -93,6 +99,8 @@ export component SearchBar inherits Rectangle {
     }
 
     function clear() {
+        // First, as clearing the text removes the ✕, and the keyboard with it.
+        if (KeyboardFocus.on-control) { input.focus-input(); }
         root.text = "";
         root.edited("");
         root.cleared();
@@ -191,7 +199,10 @@ export component SearchBar inherits Rectangle {
                 accessible-role: button;
                 accessible-label: @tr("Clear");
                 accessible-action-default => { root.clear(); }
-                ScreenReaderFocus {}
+                clear-stop := ControlFocus {
+                    tab-stop: !KeyboardFocus.by-arrow;
+                    pressed => { root.clear(); }
+                }
                 MaterialIcon {
                     x: (parent.width - self.width) / 2;
                     y: (parent.height - self.height) / 2;
@@ -203,8 +214,25 @@ export component SearchBar inherits Rectangle {
                     mouse-cursor: pointer;
                     clicked => { root.clear(); }
                 }
+                FocusRing {
+                    shown: clear-stop.ring-shown;
+                    radius: parent.border-radius;
+                }
             }
         }
         }
+
+        FocusRing {
+            shown: folded-stop.ring-shown;
+            radius: chrome.border-radius;
+        }
+    }
+
+    // Folded, the input is nothing wide and Tab passes it over. The glyph's square stands in for it.
+    folded-stop := HoverButton {
+        visible: root.fold-t == 1.0;
+        tab-stop: true;
+        accessible-label: @tr("Search");
+        clicked => { input.focus-input(); }
     }
 }

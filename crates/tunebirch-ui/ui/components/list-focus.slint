@@ -1,0 +1,169 @@
+import { KeyboardFocus } from "../globals/keyboard-focus.slint";
+import { FocusStop } from "control-focus.slint";
+
+// The keyboard for a whole list: one Tab stop, which has it for whichever item is current. The items
+// can't, a `ListView` destroying one that scrolls away.
+//
+// **Mount it inside the element with the list's role**, that element's `accessible-delegate-focus`
+// bound to `current`, or a screen reader stays on the list. The host scrolls to an item on `moved`,
+// draws the ring on it, and gives this the item's box, which the scrollers round the list go by.
+export component ListFocus inherits FocusStop {
+    in property <int> count;
+    // As many as `count` for a single row, 1 for a single column.
+    in property <int> columns: 1;
+    in property <int> page-rows: 1;
+    // The items on screen, for Tab to come in at one of them.
+    in property <int> first-shown: 0;
+    in property <int> last-shown: root.count - 1;
+    // Where Tab comes in once this has changed since the last time, -1 for a list with no such item.
+    in property <int> selected: -1;
+    // The items can be picked, by Shift with a move and by the shortcuts.
+    in property <bool> pickable;
+    in property <bool> has-picks;
+    // Space does what Enter does, rather than staying the player's.
+    in property <bool> takes-space;
+
+    // An index the list no longer reaches stands for its last item.
+    out property <int> current: min(root.place, root.count - 1);
+    // The item whose menu was asked for, -1 for none. Its row opens it.
+    out property <int> menu-at: -1;
+
+    callback moved(int /*index*/);
+    callback entered(int /*index*/);
+    // As a click with those modifiers. With neither, the item replaces the picks.
+    callback picked(int /*index*/, bool /*shift*/, bool /*ctrl*/);
+    callback pick-all();
+    callback clear-picks();
+    callback removed(int /*index*/);
+
+    property <int> place;
+    property <int> selected-before: -1;
+    // The next Shift move goes on from the anchor the last pick set, while a pick is left.
+    property <bool> in-run;
+
+    tab-stop: root.count > 0;
+    // It can lie under an item with that item's size. A screen reader asks the item instead.
+    focus-on-click: false;
+
+    // Ahead of Slint's own scroll to what gains the keyboard, which is eased and then finds the item
+    // already in view.
+    focus-gained(reason) => {
+        // Back in the window, the list is where it was left, scrolled away from the item or not.
+        if (reason == FocusReason.window-activation) {
+            return;
+        }
+        root.menu-at = -1;
+        root.in-run = false;
+        if (reason == FocusReason.tab-navigation) {
+            root.come-in();
+        }
+        root.moved(root.current);
+    }
+
+    key-pressed(event) => {
+        // Emptied with the keyboard in it. Enter stays taken, or in a dialog it would confirm.
+        if (root.count == 0) {
+            return KeyboardFocus.is-for-list(event.text)
+                || (KeyboardFocus.is-plain(event) && event.text == Key.Return) ? accept : reject;
+        }
+        return root.take-request(event.text) || root.take-key(event) ? accept : reject;
+    }
+
+    // For an item a screen reader focused, or a list that starts over with the keyboard in it.
+    public function take-keyboard(index: int) {
+        root.place = index;
+        if (root.has-focus) {
+            root.moved(root.current);
+        } else {
+            root.focus();
+        }
+    }
+
+    public function open-menu() {
+        root.moved(root.current);
+        // The row hears only a change, so it has to be there first.
+        KeyboardFocus.build-due();
+        root.menu-at = root.current;
+    }
+
+    function come-in() {
+        if (root.selected >= 0 && root.selected != root.selected-before) {
+            root.place = root.selected;
+        } else if (root.current < root.first-shown || root.current > root.last-shown) {
+            root.place = max(0, root.first-shown);
+        }
+        root.selected-before = root.selected;
+    }
+
+    // Each of these answers whether the key was the list's.
+    function take-request(key: string) -> bool {
+        if (key == KeyboardFocus.pick-key && root.pickable) {
+            root.moved(root.current);
+            root.picked(root.current, false, true);
+            root.in-run = true;
+        } else if (key == KeyboardFocus.select-all-key && root.pickable) {
+            root.pick-all();
+            root.in-run = false;
+        } else if (key == KeyboardFocus.remove-key) {
+            root.moved(root.current);
+            root.removed(root.current);
+        }
+        return KeyboardFocus.is-for-list(key);
+    }
+
+    function take-key(event: KeyEvent) -> bool {
+        if (KeyboardFocus.opens-menu(event)) {
+            root.open-menu();
+            return true;
+        }
+        let plain = KeyboardFocus.is-plain(event);
+        if (plain && (event.text == Key.Return || (root.takes-space && event.text == Key.Space))) {
+            // Repeats are dropped for `ControlFocus`'s reason.
+            if (!event.repeat) {
+                root.moved(root.current);
+                root.entered(root.current);
+            }
+            return true;
+        }
+        if (plain && event.text == Key.Escape && root.has-picks) {
+            root.clear-picks();
+            root.in-run = false;
+            return true;
+        }
+
+        let extends = root.pickable && KeyboardFocus.is-shifted(event);
+        if (!plain && !extends) {
+            return false;
+        }
+        let target = KeyboardFocus.list-landing(event.text, root.current, root.count,
+            root.columns, root.page-rows);
+        if (target < 0) {
+            return false;
+        }
+        if (extends) {
+            root.extend-to(target);
+        } else {
+            root.in-run = false;
+            root.go-to(target);
+        }
+        return true;
+    }
+
+    function go-to(target: int) {
+        root.place = target;
+        root.menu-at = -1;
+        root.moved(target);
+    }
+
+    // The first move of a run picks the item it leaves, which is the run's other end. Cleared first,
+    // or one that can't be picked would leave an older pick as that end.
+    function extend-to(target: int) {
+        if (!root.in-run || !root.has-picks) {
+            root.in-run = true;
+            root.clear-picks();
+            root.picked(root.current, false, false);
+        }
+        root.go-to(target);
+        root.picked(target, true, false);
+    }
+}

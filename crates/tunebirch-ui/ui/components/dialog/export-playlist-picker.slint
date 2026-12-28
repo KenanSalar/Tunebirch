@@ -46,9 +46,12 @@ export component ExportPlaylistPicker inherits Rectangle {
             }
         }
 
-        if Dialog.export-pick-rows.length > 0: PickerListCard {
+        if Dialog.export-pick-rows.length > 0: card := PickerListCard {
             row-count: Dialog.export-pick-rows.length;
-            for r in Dialog.export-pick-rows: SelectableRow {
+            for r[i] in Dialog.export-pick-rows: SelectableRow {
+                place: i;
+                count: card.row-count;
+                group-last <=> card.group-last;
                 name: r.name;
                 subtitle: @tr("{n} track" | "{n} tracks" % r.track-count);
                 cover: Playlists.request-row-cover(r.artwork_path);

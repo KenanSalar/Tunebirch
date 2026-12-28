@@ -5,11 +5,12 @@ use std::sync::Arc;
 use std::sync::atomic::Ordering;
 use std::time::Duration;
 
-use slint::{ComponentHandle, SharedString, Weak};
+use slint::{ComponentHandle, SharedString, VecModel, Weak};
 
 use super::SearchUi;
 use super::apply::{apply_results_to_slint, clear_results_on_ui, set_loading_on_ui};
-use crate::ui::model_diff::replace_rows;
+use crate::ui::model_diff::splice_rows;
+use crate::ui::util::installed;
 use tunebirch_app::library;
 use tunebirch_app::state::AppState;
 use tunebirch_core::entities::search::SearchResults;
@@ -144,6 +145,10 @@ pub fn push_recent_rows_to_slint(weak: &Weak<AppWindow>, rows: Vec<String>) {
     let _ = slint::invoke_from_event_loop(move || {
         let Some(ui) = weak.upgrade() else { return };
         let rows = rows.into_iter().map(SharedString::from).collect();
-        replace_rows(&ui.global::<Search>().get_recent_rows(), rows, "Search.recent-rows");
+        let shown = ui.global::<Search>().get_recent_rows();
+        // Spliced, so removing a term leaves the chip beside it, which has the keyboard by then.
+        if let Some(model) = installed::<VecModel<_>, _>(&shown, "Search.recent-rows") {
+            splice_rows(model, rows);
+        }
     });
 }

@@ -26,6 +26,9 @@ export global Queue {
     // Written by the winit filter ahead of any element, and handed back by a row's menu as it
     // closes, its popup having hidden that press from `pointer-in`.
     in-out property <bool> keys-owned;
+    // Whether Escape, Select all and Remove are the queue's: the docked panel's only while it was
+    // the last thing pressed, the overlay's for as long as it is up.
+    out property <bool> keys-live: self.shown && (self.keys-owned || self.floating);
 
     // Against the panel's own tier, so hiding the panel frees only its buffers, backed by the row
     // tier so a cover both draw is one allocation.
@@ -66,6 +69,13 @@ export global Queue {
         self.overlay-open = false;
         self.keys-owned = false;
         self.clear-selection();
+    }
+    // For a move to another page, which the overlay would cover. By `overlay-open`, not `floating`:
+    // stepped aside under Now Playing it isn't floating, and comes back as that closes.
+    public function close-overlay() {
+        if (self.overlay-open) {
+            self.close();
+        }
     }
     // Plain replaces, ctrl toggles, shift extends; the anchor lives in Rust.
     callback toggle-select(int /*idx*/, bool /*ctrl*/, bool /*shift*/);

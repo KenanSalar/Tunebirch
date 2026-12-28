@@ -5,7 +5,9 @@ import { MaterialIcon } from "../material-icon.slint";
 import { PlayCountBadge } from "play-count-badge.slint";
 import { ContextClick } from "../context-menu.slint";
 import { SkeletonBar, SkeletonTile } from "../skeleton.slint";
-import { ScreenReaderFocus } from "../screen-reader-focus.slint";
+import { FocusStop } from "../control-focus.slint";
+import { FocusRing } from "../focus-ring.slint";
+import { KeyboardFocus } from "../../globals/keyboard-focus.slint";
 import { SpokenText } from "../../globals/spoken-text.slint";
 
 // The card every grid and strip draws. Its slot is a fixed size the host derives from the
@@ -60,6 +62,12 @@ export component EntityCard inherits Rectangle {
     in property <int> column-index;
     // The cards in a full row, not in this one.
     in property <int> columns;
+    out property <int> place: root.row-index * root.columns + root.column-index;
+
+    // The keyboard's three, as `TrackListRowItem` takes them, the menu raised as a right-click's is.
+    in property <bool> focused;
+    in property <bool> menu-asked;
+    callback focus-asked();
 
     callback clicked();
     callback select-clicked(bool /*shift*/, bool /*ctrl*/);
@@ -118,7 +126,7 @@ export component EntityCard inherits Rectangle {
         : SpokenText.joined(SpokenText.joined(root.subtitle, root.subtitle2),
             root.play-count > 0 ? @tr("{n} play" | "{n} plays" % root.play-count) : "");
     accessible-enabled: root.enabled;
-    accessible-item-index: root.row-index * root.columns + root.column-index;
+    accessible-item-index: root.place;
     // Only while picked, or each unpicked card is read as "not selected".
     accessible-item-selectable: root.selected;
     accessible-item-selected: root.selected;
@@ -134,7 +142,16 @@ export component EntityCard inherits Rectangle {
         }
     }
 
-    ScreenReaderFocus {}
+    FocusStop {
+        tab-stop: false;
+        focus-gained(reason) => { root.focus-asked(); }
+    }
+
+    changed menu-asked => {
+        if (self.menu-asked && root.enabled) {
+            root.context-requested(root.width / 2, root.tile-size / 2);
+        }
+    }
 
     inner := Rectangle {
         width: 100%;
@@ -228,6 +245,13 @@ export component EntityCard inherits Rectangle {
 
             // Top-pins the block whatever height the host computes.
             Rectangle { vertical-stretch: 1; }
+        }
+
+        FocusRing {
+            shown: root.focused && KeyboardFocus.ring-shown;
+            radius: Theme.radius-md;
+            // Clear of the pick's ring, which is the accent too.
+            inset: root.selected ? 4px : 0px;
         }
     }
 

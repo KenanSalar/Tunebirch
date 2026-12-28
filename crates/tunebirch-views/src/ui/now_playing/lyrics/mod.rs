@@ -439,6 +439,14 @@ fn wire_panel_input(ui: &AppWindow, ly: &Rc<LyricsUi>) {
             follow::seek_to_row(&ui, &ly, index);
         });
     }
+
+    let ly = ly.clone();
+    global.on_row_span(move |index| {
+        usize::try_from(index)
+            .ok()
+            .and_then(|index| follow::span_of(&ly, index))
+            .unwrap_or_default()
+    });
 }
 
 /// The menu's timing stepper.

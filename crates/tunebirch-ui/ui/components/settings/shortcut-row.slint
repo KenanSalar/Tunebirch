@@ -1,0 +1,143 @@
+import { Theme } from "../../theme.slint";
+import { KeyboardFocus } from "../../globals/keyboard-focus.slint";
+import { ShortcutEditStage, ShortcutEntry, Shortcuts } from "../../globals/shortcuts.slint";
+import { ShortcutText } from "../../globals/shortcut-text.slint";
+import { SpokenText } from "../../globals/spoken-text.slint";
+import { RemoveRowButton } from "../dialog/remove-row-button.slint";
+import { IconButton } from "../icon-button.slint";
+import { KeyChip, KeyChipFlow, ShortcutName } from "../key-chip.slint";
+import { KeyRecorder } from "key-recorder.slint";
+import { SectionButton } from "section-button.slint";
+
+component RemovableKeyChip inherits KeyChip {
+    callback remove-clicked();
+
+    trailing-padding: 2px;
+
+    RemoveRowButton {
+        diameter: 24px;
+        icon-size: 14px;
+        idle-bg: transparent;
+        hover-bg: Theme.card-control-hover;
+        accessible-label: SpokenText.joined(@tr("Remove"), ShortcutText.shortcut-name(root.keys));
+        clicked => { root.remove-clicked(); }
+    }
+}
+
+// One action on the Keyboard page.
+export component ShortcutRow inherits VerticalLayout {
+    in property <ShortcutEntry> entry;
+    in property <bool> shown: true;
+
+    property <string> name: ShortcutText.action-name(root.entry.action);
+    property <ShortcutEditStage> stage: Shortcuts.edit.action == root.entry.action
+        ? Shortcuts.edit.stage
+        : ShortcutEditStage.none;
+    property <bool> taken: root.stage == ShortcutEditStage.taken;
+    property <bool> recording: root.stage != ShortcutEditStage.none && !root.taken;
+    property <string> edit-note: root.stage == ShortcutEditStage.none
+        ? ""
+        : ShortcutText.edit-note(Shortcuts.edit);
+    property <string> note: root.edit-note != "" || !root.entry.has-delayed
+        ? root.edit-note
+        : ShortcutText.delayed-note(root.entry.delayed-key, root.entry.delayed-action);
+
+    if root.shown: row := VerticalLayout {
+        // Ahead of a press that takes its own button away, and the keyboard with it.
+        function keep-keyboard() {
+            if (KeyboardFocus.on-control) { add.take-keyboard(); }
+        }
+
+        padding-left: Theme.pad-lg;
+        padding-right: Theme.pad-lg;
+        padding-top: Theme.pad-sm;
+        padding-bottom: Theme.pad-sm;
+        spacing: Theme.pad-xs;
+
+        HorizontalLayout {
+            spacing: Theme.pad-md;
+
+            ShortcutName { name: root.name; }
+            KeyChipFlow {
+                for keys[i] in root.entry.shortcuts: RemovableKeyChip {
+                    keys: keys;
+                    remove-clicked => {
+                        row.keep-keyboard();
+                        Shortcuts.remove(root.entry.action, i);
+                    }
+                }
+                if root.recording: KeyRecorder {
+                    edit: Shortcuts.edit;
+                }
+            }
+
+            VerticalLayout {
+                alignment: center;
+
+                HorizontalLayout {
+                    spacing: Theme.pad-xs;
+
+                    add := IconButton {
+                        icon: "add";
+                        diameter: 28px;
+                        icon-size: 18px;
+                        idle-bg: Theme.card-control;
+                        hover-bg: Theme.card-control-hover;
+                        active-bg: Theme.card-control;
+                        active: root.recording;
+                        tooltip-text: @tr("Add a Shortcut");
+                        tooltip-align-end: true;
+                        accessible-label: SpokenText.joined(self.tooltip-text, root.name);
+                        clicked => { Shortcuts.record(root.entry.action); }
+                    }
+                    IconButton {
+                        // Keeps its place, so the one beside it doesn't move.
+                        visible: root.entry.changed;
+                        icon: "restart_alt";
+                        diameter: 28px;
+                        icon-size: 18px;
+                        hover-bg: Theme.card-control;
+                        tooltip-text: @tr("Reset");
+                        tooltip-align-end: true;
+                        accessible-label: SpokenText.joined(self.tooltip-text, root.name);
+                        clicked => {
+                            row.keep-keyboard();
+                            Shortcuts.reset(root.entry.action);
+                        }
+                    }
+                }
+            }
+        }
+
+        if root.note != "": HorizontalLayout {
+            spacing: Theme.pad-sm;
+
+            VerticalLayout {
+                alignment: center;
+                horizontal-stretch: 1;
+
+                Text {
+                    text: root.note;
+                    color: Theme.text-muted;
+                    font-size: Theme.font-size-sm;
+                    wrap: word-wrap;
+                }
+            }
+            if root.taken: SectionButton {
+                label: @tr("Cancel");
+                primary: false;
+                clicked => {
+                    row.keep-keyboard();
+                    Shortcuts.cancel-edit();
+                }
+            }
+            if root.taken: SectionButton {
+                label: @tr("Move Here");
+                clicked => {
+                    row.keep-keyboard();
+                    Shortcuts.move-here();
+                }
+            }
+        }
+    }
+}

@@ -10,7 +10,6 @@ export component LabeledInput inherits VerticalLayout {
     // `number` for a field the commit parses as an integer, so a letter can't be typed into it.
     in property <InputType> input-type: InputType.text;
     in property <bool> read-only;
-    callback accepted();
 
     spacing: 4px;
 
@@ -33,7 +32,6 @@ export component LabeledInput inherits VerticalLayout {
                 spoken-label: root.label;
                 input-type: root.input-type;
                 read-only: root.read-only;
-                accepted => { root.accepted(); }
             }
         }
     }

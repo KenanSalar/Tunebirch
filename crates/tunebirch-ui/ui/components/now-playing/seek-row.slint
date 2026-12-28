@@ -49,7 +49,11 @@ export component SeekRow inherits HorizontalLayout {
         holds-while-focused: true;
         held-reading <=> Player.spoken-secs;
         is-disabled: !Player.vm.has_track || Player.duration-ms <= 0;
+        ring-ink: root.fill-color;
         moved-to(seconds) => { Player.seek-to(round(seconds * 1000)); }
+        // Both as the seek keys do, so a held one doesn't reopen the track at every repeat.
+        stepped-by(seconds) => { Player.bump-seek(round(seconds * 1000)); }
+        stepped-to(seconds) => { Player.run-seek-to(round(seconds * 1000)); }
 
         slider := SliderTrack {
             value: Player.duration-ms > 0 ? clamp(root.settled-ms / Player.duration-ms, 0, 1) : 0;

@@ -3,8 +3,11 @@ add
 album
 animation
 arrow_back
+arrow_downward
 arrow_drop_down
 arrow_drop_up
+arrow_forward
+arrow_upward
 artist
 auto_awesome
 balance
@@ -51,6 +54,10 @@ history
 home
 image
 info
+keyboard
+keyboard_command_key
+keyboard_control_key
+keyboard_option_key
 library_add
 library_music
 link
@@ -88,6 +95,7 @@ search_off
 select_all
 settings
 shield
+shift
 show_chart
 shuffle
 sort

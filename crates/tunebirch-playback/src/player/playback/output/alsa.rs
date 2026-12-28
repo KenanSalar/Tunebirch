@@ -17,6 +17,7 @@ use alsa::ctl::{Ctl, DeviceIter};
 use alsa::pcm::{Access, Format, HwParams, IO, PCM};
 use alsa::{Direction, ValueOr};
 use parking_lot::{Condvar, Mutex};
+use rustix::io::Errno;
 
 use tunebirch_audio::player::source::audio::{
     ChannelCount, Sample, SampleRate, Shape, SourceFormat, frames_in, frames_to_duration,
@@ -283,17 +284,20 @@ fn open_pcm(id: &str) -> Result<PCM, ClaimError> {
 }
 
 fn is_busy(e: &alsa::Error) -> bool {
-    rustix::io::Errno::from_raw_os_error(e.errno()) == rustix::io::Errno::BUSY
+    os_errno(e) == Some(Errno::BUSY)
 }
 
 fn open_error(id: &str, e: alsa::Error) -> ClaimError {
-    match rustix::io::Errno::from_raw_os_error(e.errno()) {
-        rustix::io::Errno::BUSY => ClaimError::Busy(e.into()),
-        rustix::io::Errno::NOENT | rustix::io::Errno::NODEV => {
-            ClaimError::NotConnected { id: id.to_owned() }
-        }
+    match os_errno(&e) {
+        Some(Errno::BUSY) => ClaimError::Busy(e.into()),
+        Some(Errno::NOENT | Errno::NODEV) => ClaimError::NotConnected { id: id.to_owned() },
         _ => ClaimError::io("Failed to open the sound card", e),
     }
+}
+
+/// `None` for one of ALSA's own codes, which lie past the range an [`Errno`] can hold.
+fn os_errno(e: &alsa::Error) -> Option<Errno> {
+    Errno::try_from_raw_os_error(e.errno())
 }
 
 /// What the card agreed to.

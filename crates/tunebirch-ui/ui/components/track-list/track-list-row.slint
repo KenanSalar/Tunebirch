@@ -1,6 +1,7 @@
 import { Theme } from "../../theme.slint";
 import { TrackListRow, TrackColumns, TrackColumnLayout } from "../../models.slint";
 import { RowCovers } from "../../globals/tracks.slint";
+import { KeyboardFocus } from "../../globals/keyboard-focus.slint";
 import { Selection } from "../../globals/selection.slint";
 import { DragItems } from "../../globals/drag.slint";
 import { MaterialIcon } from "../material-icon.slint";
@@ -13,7 +14,8 @@ import { Checkbox } from "../checkbox.slint";
 import { SelectionPill } from "selection-pill.slint";
 import { SkeletonBar, SkeletonTile } from "../skeleton.slint";
 import { HoverButton } from "../hover-button.slint";
-import { ScreenReaderFocus } from "../screen-reader-focus.slint";
+import { FocusStop } from "../control-focus.slint";
+import { FocusRing } from "../focus-ring.slint";
 import { SpokenText } from "../../globals/spoken-text.slint";
 import { TrackSpeech } from "../../globals/track-speech.slint";
 
@@ -33,6 +35,12 @@ export component TrackListRowItem inherits Rectangle {
     in property <string> number-mode: "index";
     in property <string> sort-field;
     in property <string> sort-dir;
+
+    // The list has the keyboard, on this row.
+    in property <bool> focused;
+    in property <bool> menu-asked;
+    // A screen reader focused the row, which is the list's to have.
+    callback focus-asked();
 
     // Handed down rather than read off `Player`, so the row stays reusable.
     in property <int> playing-track-id;
@@ -131,11 +139,20 @@ export component TrackListRowItem inherits Rectangle {
         if (root.enabled) { root.double-clicked-row(); }
     }
 
-    reader-focus := ScreenReaderFocus {}
+    FocusStop {
+        tab-stop: false;
+        focus-gained(reason) => { root.focus-asked(); }
+    }
 
     changed playing => {
-        if (self.playing && reader-focus.has-focus) {
+        if (self.playing && self.focused) {
             TrackSpeech.said-by-focus = TrackSpeech.label(root.row-data.title, root.row-data.artist);
+        }
+    }
+
+    changed menu-asked => {
+        if (self.menu-asked && root.enabled) {
+            ctx-menu.show-at(root.layout.title_x, chrome.height / 2);
         }
     }
 
@@ -432,6 +449,11 @@ export component TrackListRowItem inherits Rectangle {
             request-remove(ids) => { root.request-remove-from-playlist(ids); }
             select-all => { root.select-all(); }
             clear-selection => { root.clear-selection(); }
+        }
+
+        FocusRing {
+            shown: root.focused && KeyboardFocus.ring-shown;
+            radius: Theme.radius-md;
         }
     }
     }

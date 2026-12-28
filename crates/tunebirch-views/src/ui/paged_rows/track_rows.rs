@@ -14,10 +14,8 @@ use std::sync::Arc;
 
 use slint::{Model, StrongHandle, Weak};
 
-use super::{
-    Keyset, KeysetTickets, Load, PagedRow, PagedRows, ReadStamp, RowRequest, ScrollPoint, Ticket,
-    spawn_fetch, window,
-};
+use super::tickets::{KeysetTickets, Load, Ticket};
+use super::{Keyset, PagedRow, PagedRows, ReadStamp, RowRequest, ScrollPoint, spawn_fetch, window};
 use crate::ui::callbacks::macros::spawn_logged;
 use crate::ui::grid_prewarm;
 use crate::ui::list_selection::{self, RowSelectionView};

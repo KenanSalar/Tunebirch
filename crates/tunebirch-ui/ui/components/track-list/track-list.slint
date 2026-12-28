@@ -1,4 +1,3 @@
-import { ListView } from "std-widgets.slint";
 import { Theme } from "../../theme.slint";
 import { LiftedRun, TrackListRow, TrackColumns, TrackColumnLayout } from "../../models.slint";
 import { TrackColumnSizing } from "../../globals/track-columns.slint";
@@ -9,6 +8,7 @@ import { TrackListHeader } from "track-list-header.slint";
 import { TrackListRowItem } from "track-list-row.slint";
 import { DragSource } from "../drag-source.slint";
 import { ListDropTarget } from "../list-drop-target.slint";
+import { ListView } from "../list-view.slint";
 import { DropLabel } from "../drop-label.slint";
 
 // The track table every list view embeds, each owning its column state. The columns always fit
@@ -32,6 +32,9 @@ export component TrackList inherits Rectangle {
     // From this element's edges, which on every page but Search's column are the content panel's.
     in property <length> inset-left: Theme.track-list-inset;
     in property <length> inset-right: Theme.scrollbar-slot;
+    // `ListView`'s two, for a page whose own scroller moves the list.
+    in property <length> head-room: 0px;
+    in property <length> page-height: inner-list.visible-height;
 
     // Resolved once for the header and every row, so none can disagree about where a column is.
     property <TrackColumnLayout> layout: TrackColumnSizing.resolve(root.columns,
@@ -116,6 +119,7 @@ export component TrackList inherits Rectangle {
             sort-field: root.sort-field;
             sort-dir: root.sort-dir;
             sortable: root.sortable;
+            tab-stop: root.rows.length > 0;
             sort-clicked(f) => { root.request-sort(f); }
         }
 
@@ -129,15 +133,37 @@ export component TrackList inherits Rectangle {
             inner-list := ListView {
                 width: 100%;
                 height: 100%;
-                vertical-scrollbar-policy: always-off;
-                horizontal-scrollbar-policy: always-off;
-                // A drag and a drag-pan are one gesture.
-                mouse-drag-pan-enabled: false;
-
                 accessible-label: root.spoken-label;
-                accessible-item-count: root.rows.length;
+
+                item-count: root.rows.length;
+                pickable: true;
+                has-picks: root.view-selected-ids.length > 0;
+                head-room: root.head-room;
+                page-height: root.page-height;
+                // Not a row still loading, whose title nobody can see yet.
+                entered(idx) => {
+                    let row = root.rows[idx];
+                    if (row.enabled && !row.pending) {
+                        root.play-row(row.id, idx);
+                    }
+                }
+                picked(idx, shift, ctrl) => {
+                    root.select-row(idx, root.rows[idx].id, shift, ctrl);
+                }
+                pick-all => { root.select-all(); }
+                clear-picks => { root.clear-selection(); }
+                removed(idx) => {
+                    if (root.view-context == "playlist-detail") {
+                        root.remove-from-playlist(root.view-selected-ids.length > 0
+                            ? root.view-selected-ids
+                            : [root.rows[idx].id]);
+                    }
+                }
 
                 for r[idx] in root.rows: TrackListRowItem {
+                    focused: inner-list.holds(idx);
+                    menu-asked: inner-list.menu-at == idx;
+                    focus-asked => { inner-list.take-keyboard(idx); }
                     row-data: r;
                     row-index: idx;
                     prev-selected: idx > 0 && root.rows[idx - 1].selected;

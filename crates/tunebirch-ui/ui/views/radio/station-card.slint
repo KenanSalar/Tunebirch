@@ -30,10 +30,14 @@ export component StationCard inherits Rectangle {
     in property <bool> selected;
     in property <bool> selection-live;
     in property <bool> menu-open;
-    // `EntityCard`'s three.
+    // `EntityCard`'s, as is what the keyboard needs below.
     in property <int> row-index;
     in property <int> column-index;
     in property <int> columns;
+    out property <int> place: card-body.place;
+    in property <bool> focused;
+    in property <bool> menu-asked;
+    callback focus-asked();
 
     in property <length> card-width: 180px;
     // The square tile plus three text lines, where an entity card of the same width carries two.
@@ -75,6 +79,9 @@ export component StationCard inherits Rectangle {
         row-index: root.row-index;
         column-index: root.column-index;
         columns: root.columns;
+        focused: root.focused;
+        menu-asked: root.menu-asked;
+        focus-asked => { root.focus-asked(); }
 
         // A favicon too small to cross the tile floats at a sharp size over the no-logo gradient.
         native-size: root.logo-native-size;
@@ -117,6 +124,7 @@ export component StationCard inherits Rectangle {
             filled: true;
             idle-bg: Theme.floating-chrome-bg;
             fade: card-body.overlay-fade;
+            tab-stop: false;
             accessible-label: @tr("Play");
             clicked => { root.play-clicked(); }
         }
@@ -130,6 +138,7 @@ export component StationCard inherits Rectangle {
             diameter: 30px;
             idle-bg: Theme.floating-chrome-bg;
             fade: card-body.overlay-fade;
+            tab-stop: false;
             accessible-label: @tr("Open Website");
             clicked => { root.homepage-clicked(); }
         }
@@ -145,6 +154,7 @@ export component StationCard inherits Rectangle {
             idle-bg: Theme.floating-chrome-bg;
             hover-fg: Theme.danger;
             fade: card-body.overlay-fade;
+            tab-stop: false;
             accessible-label: @tr("Remove");
             clicked => { root.remove-clicked(); }
         }
@@ -158,6 +168,7 @@ export component StationCard inherits Rectangle {
             diameter: 30px;
             idle-bg: Theme.floating-chrome-bg;
             fade: card-body.overlay-fade;
+            tab-stop: false;
             accessible-label: @tr("Edit");
             clicked => { root.edit-clicked(); }
         }

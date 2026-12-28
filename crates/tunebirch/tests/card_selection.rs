@@ -29,10 +29,12 @@ const CARD_SELECTION_LEAVES: [&str; 4] = [
 const GATE_OPENERS: [&str; 2] = ["on_section_active_changed(", "::bind_section_active_changed("];
 
 /// Every `.slint` file that may name `CardSelection` at all: the global, the one cell that derives
-/// a scope's answers, the Escape dispatcher, and the root's import plus export list.
-const CARD_SELECTION_HOMES: [&str; 4] = [
+/// a scope's answers, the picks a grid's keyboard makes, the Escape dispatcher, and the root's import
+/// plus export list.
+const CARD_SELECTION_HOMES: [&str; 5] = [
     "app-window.slint",
     "components/grid/card-cell.slint",
+    "components/grid/card-picks.slint",
     "globals/card-selection.slint",
     "globals/selection.slint",
 ];
@@ -225,7 +227,7 @@ fn a_selection_press_is_the_last_arm_of_the_escape_chain() {
     let selection = at("Selection.any-live()");
     assert!(selection.is_some(), "the Escape chain no longer reaches a live selection at all");
 
-    for earlier in ["Dialog.open", "Onboarding.open", "queue-keys", "Nav.now-playing-open"] {
+    for earlier in ["Dialog.open", "Onboarding.open", "Queue.keys-live", "Nav.now-playing-open"] {
         let arm = at(earlier);
         assert!(arm.is_some(), "the Escape chain no longer carries an arm for {earlier}");
         assert!(arm < selection, "the selection arm has moved ahead of {earlier}");

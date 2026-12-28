@@ -1,3 +1,4 @@
+import { ShortcutAction } from "../globals/shortcuts.slint";
 import { Tooltip, TooltipSide } from "tooltip.slint";
 
 // The top-layer mount for a tooltip whose host Slint paints *before* what would cover its pill: a
@@ -7,6 +8,7 @@ import { Tooltip, TooltipSide } from "tooltip.slint";
 // outside. A plain `Rectangle`, so it takes no input and the host keeps its hover.
 export component TooltipFrame inherits Rectangle {
     in property <string> label;
+    in property <ShortcutAction> action;
     in property <bool> shown;
     in property <TooltipSide> side: TooltipSide.below;
     // The pill's horizontal arm is the component's own, so an unlabelled host has no other way to
@@ -16,6 +18,7 @@ export component TooltipFrame inherits Rectangle {
 
     Tooltip {
         text: root.label;
+        action: root.action;
         hovered: root.shown;
         host-width: root.width;
         host-height: root.height;

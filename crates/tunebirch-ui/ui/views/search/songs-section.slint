@@ -2,13 +2,17 @@ import { Theme } from "../../theme.slint";
 import { Player } from "../../globals/player.slint";
 import { Search } from "../../globals/search.slint";
 import { ActionPill } from "../../components/action-pill.slint";
-import { ScreenReaderFocus } from "../../components/screen-reader-focus.slint";
+import { ControlFocus } from "../../components/control-focus.slint";
+import { FocusRing } from "../../components/focus-ring.slint";
 import { ColumnTogglePopup } from "../../components/track-list/column-toggle-popup.slint";
 import { TrackList } from "../../components/track-list/track-list.slint";
 
 // The matching tracks: a heading row carrying the column-toggle pill, the list itself,
 // and the show-all toggle under it. No inputs — everything is on `Search`.
 export component SongsSection inherits VerticalLayout {
+    in property <length> head-room;
+    in property <length> page-height;
+
     horizontal-stretch: 1;
     spacing: Theme.pad-sm;
 
@@ -46,6 +50,8 @@ export component SongsSection inherits VerticalLayout {
         // scrollbar rather than one at its own edge.
         inset-left: 0px;
         inset-right: 0px;
+        head-room: root.head-room;
+        page-height: root.page-height;
 
         rows: Search.tracks;
         columns <=> Search.track-columns;
@@ -86,7 +92,9 @@ export component SongsSection inherits VerticalLayout {
             accessible-role: button;
             accessible-label: show-more-label.text;
             accessible-action-default => { show-more-touch.clicked(); }
-            ScreenReaderFocus {}
+            show-more-focus := ControlFocus {
+                pressed => { show-more-touch.clicked(); }
+            }
             show-more-label := Text {
                 x: (parent.width - self.width) / 2;
                 y: (parent.height - self.height) / 2;
@@ -101,6 +109,10 @@ export component SongsSection inherits VerticalLayout {
             show-more-touch := TouchArea {
                 mouse-cursor: pointer;
                 clicked => { Search.toggle-show-all-tracks(); }
+            }
+            FocusRing {
+                shown: show-more-focus.ring-shown;
+                radius: show-more-target.border-radius;
             }
         }
     }

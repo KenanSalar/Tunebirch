@@ -2,6 +2,7 @@
 paths:
   - crates/tunebirch-ui/ui/**/*.slint
   - crates/tunebirch-views/src/ui/**/*.rs
+  - crates/tunebirch-core/src/shortcuts/**/*.rs
 ---
 
 # UI patterns: what already exists
@@ -15,10 +16,10 @@ right, and is wrong* is `slint-pitfalls.md`.
 Paths are under `crates/tunebirch-ui/ui/components/` unless stated.
 
 - **Overlays.** `Tooltip` (an in-tree pill) and `TooltipFrame` (its top-layer mount, for a host
-  Slint paints before its occluder). `PopupSurface` wraps every `PopupWindow` body, `MenuSurface` a
-  Now Playing menu's; `PopupFit` and `PopupColumn` place and scroll one whose rows can outgrow the
-  window. `FocusLossWatcher` goes inside every popup, `PopupDismissCatcher` over a popup's empty
-  regions, never a bare `TouchArea`. `dialog/modal-card.slint` is the backdrop and card under
+  Slint paints before its occluder). `PopupFocus` wraps everything in a `PopupWindow`, and
+  `PopupSurface` the body or each of its columns; `PopupFit` and `PopupColumn` place and scroll one
+  whose rows can outgrow the window. `PopupDismissCatcher` goes over a popup's empty regions, never
+  a bare `TouchArea`. `dialog/modal-card.slint` is the backdrop and card under
   every modal, the Dialog and the welcome card alike, and `dialog/dialog-header.slint` its title.
 - **Menus.** `context-menu.slint` holds every right-click menu's parts (`ContextMenuPopup`,
   `MenuItem`, `FavoriteMenuItem`, `MenuFlyout`, `CopyField`, `ContextClick`,
@@ -42,17 +43,18 @@ Paths are under `crates/tunebirch-ui/ui/components/` unless stated.
   short set, `EntityCardGrid` otherwise. `CardFavoriteButton` is a card's heart,
   `grid/play-count-badge.slint` its count, `GridEmptyState` the empty block for grids and lists
   alike.
-- **Lists.** `TrackList` with `TrackListScrollbars`; `TrackTitle` for any row showing a track's
-  title; `DragSource`, `ListDropTarget` and `DragGhost` for an in-window drag, and `DropLabel` for
-  the header row naming what letting go of another list's drag does; `WindowRectReport`
-  and `FileDropBanner` for a file dragged in from the OS (`window_chrome::file_drop` has the route);
+- **Lists.** `list-view.slint`'s `ListView`, never std's; `TrackList` with `TrackListScrollbars`;
+  `TrackTitle` for any row showing a track's title; `DragSource`, `ListDropTarget` and `DragGhost` for
+  an in-window drag, and `DropLabel` for the header row naming what letting go of another list's drag
+  does; `WindowRectReport` and `FileDropBanner` for a file dragged in from the OS
+  (`window_chrome::file_drop` has the route);
   `SkeletonBar` and `SkeletonTile` for a row or card still loading, `SkeletonLines` for a list
   row's stacked text.
 - **Heroes.** `TabSearchHeader` (the only `TabBar` mount), `MosaicTabHero` and `LibraryTabBand`,
   `MosaicHeroTile`, `HeroChipStrip`, and `HeroBackdropStack` (bands) / `NpBackdropStack` (Now
   Playing, miniplayer) over `HeroBlurBackdrop` and `AuroraBackdrop`.
 - **Navigation.** `ViewTransition` around every page's mount, `SectionActiveGate` for a section's
-  visibility, mounted on the `AppWindow` root in nav-index order.
+  visibility, mounted in `SectionGates` in nav-index order.
 - **Rounded edges.** `EdgeOutline` strokes inside a rounded clip; `RoundedFrame` rounds a panel
   without one, only over an opaque fill of exactly its `ground`; `TuckedFill` fills under a host's
   own rounded stroke.
@@ -64,7 +66,18 @@ Paths are under `crates/tunebirch-ui/ui/components/` unless stated.
   `settings/*-controls.slint` plus a `*Text` global shared by its card and its dialog.
   `ParametricBands` is the equalizer's band list, card and dialog alike, and
   `Dialog.open-parametric-import` the one import of a parametric file, its destination the
-  headphone correction or those bands.
+  headphone correction or those bands. `ShortcutRow` is an action on the Keyboard page, with
+  `KeyRecorder` while its keys are awaited.
+- **Keyboard.** `ControlFocus` for a control Enter and Space press, `GroupFocus` for one of a set
+  that is a single Tab stop, `MenuFocus` for an entry of a menu with a flyout, `ListFocus` for a whole
+  list, `FocusStop` where the keyboard only rests (a slider with keys of its own) or is handed on (a
+  row), and `FocusRing` for all of them. `PopupFocus` has the keyboard while a popup is open and moves
+  it between the entries, `ModalCard` while a modal is. `KeyboardFocus` holds what has the keyboard,
+  who may take it from a Tab, and the arrow arithmetic. `DialogScrollPane.scrolls-by-key` scrolls a
+  body holding nothing to focus.
+- **Shortcuts.** `KeyCaps` draws one wherever it is shown, `KeyChip` in a pill on a card inside a
+  `KeyChipFlow` after its `ShortcutName`, and `ShortcutText` names every action and key, a sentence
+  and a screen reader taking `shortcut-name`. `Shortcuts.entry` answers an action's keys.
 
 ## Contracts
 
@@ -84,17 +97,38 @@ Paths are under `crates/tunebirch-ui/ui/components/` unless stated.
   words a state (Repeat excepted, below) or a hold, takes an `accessible-label`. A `Text` or an
   `Image` inside a named control is `accessible-role: none`, as `MaterialIcon` and `Tooltip` already
   are.
-- **A control a screen reader can focus holds that focus itself**: the element carrying a role
-  Slint offers focus on takes a `ScreenReaderFocus` as its first child
-  (`screen-reader-focus.slint`, `screen_reader.rs`).
+- **A button that runs a `ShortcutAction` hands it to its tooltip**, as `tooltip-action`, or as an
+  `action` beside the label it publishes for a `TooltipFrame`. A button that only looks like one
+  hands none: the miniplayer's Full Player sits where Maximize does.
+- **A control holds the keyboard itself**: its first child is a `ControlFocus`, a `GroupFocus`, a
+  `MenuFocus` or a `FocusStop` (`control-focus.slint`, `screen_reader.rs`), its `pressed` running
+  what the click does, and its last, in the element that draws its shape, a `FocusRing`
+  (`focus_ring.rs`), which says when a host sets its `ink` and `inset`. A tooltip shows on the ring
+  as on the hover.
+- **What can't be seen or belongs to a row is no Tab stop**: `tab-stop: false` on a row, on its
+  buttons, on one only a hover fades in, and on the title bar's. A control in a `SettingRow` that can
+  be `disabled` tests that for its stop too.
+- **A list has the keyboard for its rows** (`ListFocus`, inside every `ListView`): a mount gives it
+  `item-count` and answers `entered`, and `picked`, `pick-all`, `clear-picks` and `removed` where its
+  rows can be picked or taken out. A row takes `focused`, for its ring, `menu-asked`, for its menu, and
+  `focus-asked`, off its own `FocusStop`. `GroupFocus` instead only where nothing destroys a member: a
+  short set, all of it built, in a model that is spliced rather than replaced, the host calling
+  `follow-place` where a splice moves a member.
+- **A list always takes Enter**, or in a dialog it would confirm, so where a click on a row does
+  nothing `entered` opens the row's menu. Space stays the player's, `takes-space` aside. The current
+  item's `rows[i]` is read in the handler that acts, never in a binding: it can be off screen, and
+  reading it moves a paged list's fetch window there.
+- **A button whose press removes it moves the keyboard first where a neighbour can take it**:
+  `IconButton.removes-itself` to the next stop, or the host by the neighbour's `take-keyboard()`. One
+  that takes its surroundings along (Clear all, Back) leaves it to `keyboard_focus.rs`.
 - **A text field is named through `spoken-label`**, on `SingleLineInput`, `MultilineInput` and what
   wraps them, `LabeledInput` passing its caption. So is a `TrackList`, an `EntityCardGrid` and a
   `StationGrid`, by its tab's title or its detail's name.
 - **A row is a `list-item` on its own root and says everything in it**: a label, a description, its
-  `accessible-item-index` and its press, every `Text` inside silent. Its list says the count
-  (`accessible-item-count`), `ListView` being a `list` already and a plain layout taking the role. A
-  list mixing headers with rows gives no places. A track is worded by `TrackSpeech`, any other pair
-  by `SpokenText.joined`.
+  `accessible-item-index` and its press, every `Text` inside silent. The index is what
+  `accessible-delegate-focus` finds the row by, so in a list mixing headers with rows both have one.
+  Its list says the count, `ListView` through `item-count` and anything else by taking the role and
+  `accessible-item-count`. A track is worded by `TrackSpeech`, any other pair by `SpokenText.joined`.
 - **A row is selectable only while it is selected**, a tab always (`slint-pitfalls.md`'s
   Accessibility). A row whose click ticks it is a `checkbox` instead.
 - **A card's place is `EntityCard`'s own**, off the `row-index`, `column-index` and `columns` every
@@ -144,9 +178,9 @@ Paths are under `crates/tunebirch-ui/ui/components/` unless stated.
   moves.
 - **A dialog with two steps is one kind whose step its own global holds**, the Dialog unable to
   open a second over itself. The footer in `components/dialog/dialog.slint` reads the step for its
-  labels and gate, `accepted` advances it, the kind stays open after accept, and the step is reset
-  before the next open (`ScrobbleUi.lastfm-step` by its opener, `DuplicatesUi.confirming` by
-  `closed-teardown`).
+  labels, `DialogConfirm` gates each step and keeps the kind open, `accepted` starts the next one, and
+  the step is reset before the next open (`ScrobbleUi.lastfm-step` by its opener,
+  `DuplicatesUi.confirming` by `closed-teardown`).
 - **A popup host with flyouts closes through one `dismiss()` function**, every path it can reach
   calling it: a function rather than a callback, since a Rust handler would replace its body.
 - **Notifications** route through `ui::shell::notifications::run_action` by kind, and Undo through
@@ -154,9 +188,24 @@ Paths are under `crates/tunebirch-ui/ui/components/` unless stated.
   keeping a confirmation only where undo doesn't cover it.
 - **A leave shrinks the grid tier to proxies** (`hand_back_covers`), and a prewarm is guarded ahead
   of its decode, on `section_active()` or `SectionState::grid_on_screen`.
-- **`ShortcutScope` is the only `FocusScope` that handles keys**; put new keys there. **A `changed`
-  mirror on each view-mounting branch selector regrabs focus**, Slint not handing it back when the
-  focused item is destroyed; one unmounting a composite view also owes `CompositeScroll.reset()`.
+- **`ShortcutScope` hears every key a control leaves**, and answers Escape alone. A control takes only
+  the keys that work it, unmodified, so the rest stay shortcuts, and a list Shift with a move besides.
+  An action for a list reaches the one with the keyboard through `KeyboardFocus.ask-list`. While the
+  Keyboard page records, Rust takes every press first, Escape included. A new shortcut is a
+  `ShortcutAction` in `tunebirch-core`'s `shortcuts/action.rs`, in its `ALL`, the same name in
+  `globals/shortcuts.slint`, its words in `ShortcutText.action-name`, and an arm in `ShortcutActions`
+  saying what it does and where it stands down. One that misses a part still builds
+  (`shortcuts_tests.rs`), and so does a group left off the Keyboard page or the shortcut list.
+- **A `changed` mirror in `FocusMirrors` on each view-mounting branch selector takes the keyboard
+  back**, unless a control or an open modal has it; one unmounting a composite view also owes
+  `CompositeScroll.reset()`.
+- **A dialog is confirmed through `DialogConfirm`**, its button and Enter alike, so a new kind that
+  isn't always ready, or that stays open across its request, says so there. A single-line field
+  confirms by itself: one with an Enter of its own answers `accepted` at its mount.
+- **`DialogOverlay.place-keyboard` decides where a dialog opens**, and no body focuses anything
+  itself. A search box that can come after its dialog joins `search-box-shown` there.
+- **A flyout is mounted after its menu, its entries `in-flyout`**, and its host closes it on
+  `flyout-exited`: the keyboard steps forward into it from the row that opens it.
 - **A new detail view** is a `view_id::*` const, `set_last_detail_id` on open and close, and a seed
   fn.
 

@@ -1,4 +1,5 @@
 import { Theme } from "../theme.slint";
+import { KeyboardFocus } from "../globals/keyboard-focus.slint";
 import { MaterialIcon } from "material-icon.slint";
 import { RatingSlider } from "rating-slider.slint";
 import { StarRating } from "star-rating.slint";
@@ -60,6 +61,7 @@ export component RatingMenuRow inherits Rectangle {
         RatingSlider {
             rating: root.rating;
             is-disabled: !root.enabled;
+            tab-stop: KeyboardFocus.in-menu-part(false, false);
             accessible-label: label.text;
             rated(n) => { root.rated(n); }
 

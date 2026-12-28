@@ -1,12 +1,13 @@
 import { Theme } from "../theme.slint";
 import { WindowChrome } from "../globals/shell.slint";
-import { FocusLossWatcher } from "focus-loss-watcher.slint";
+import { FocusRing } from "focus-ring.slint";
 import { MaterialIcon } from "material-icon.slint";
+import { MenuFocus } from "menu-focus.slint";
 import { PopupColumn } from "popup-column.slint";
 import { PopupDismissCatcher } from "popup-dismiss-catcher.slint";
 import { PopupFit } from "popup-fit.slint";
+import { PopupFocus } from "popup-focus.slint";
 import { PopupSurface } from "popup-surface.slint";
-import { ScreenReaderFocus } from "screen-reader-focus.slint";
 
 // **A menu opens on the right button's release, never its press**: Slint closes an open popup on a
 // press outside it and swallows that press, so a right-click on another row reaches it only as a
@@ -73,6 +74,7 @@ export component MenuItem inherits Rectangle {
     in property <bool> submenu;
     in property <bool> submenu-open;
     in property <bool> submenu-left;
+    in property <bool> in-flyout;
 
     callback clicked();
 
@@ -87,7 +89,12 @@ export component MenuItem inherits Rectangle {
     accessible-checked: root.submenu-open;
     accessible-action-default => { root.clicked(); }
 
-    ScreenReaderFocus {}
+    focus := MenuFocus {
+        in-flyout: root.in-flyout;
+        submenu: root.submenu;
+        submenu-open: root.submenu-open;
+        pressed => { root.clicked(); }
+    }
 
     HorizontalLayout {
         padding-left: Theme.pad-sm;
@@ -130,6 +137,11 @@ export component MenuItem inherits Rectangle {
     touch := TouchArea {
         mouse-cursor: pointer;
         clicked => { root.clicked(); }
+    }
+
+    FocusRing {
+        shown: focus.ring-shown;
+        radius: root.border-radius;
     }
 }
 
@@ -206,6 +218,7 @@ export component ContextMenuPopup inherits PopupWindow {
         && ContextMenuMetrics.opens-left(root.anchor-window-x, root.menu-w);
 
     callback dismiss-requested();
+    callback flyout-exited();
     callback copy-picked(string /*token*/);
 
     property <length> menu-h: min(col.rows-h, PopupFit.max-h);
@@ -221,41 +234,42 @@ export component ContextMenuPopup inherits PopupWindow {
     height: max(root.menu-h, root.copy-open ? root.flyout-h : 0px);
     close-policy: close-on-click-outside;
 
-    // Ungated: the body exists only while the popup is open, however many rows mount one.
-    FocusLossWatcher {
+    PopupFocus {
         close => { root.dismiss-requested(); }
-    }
+        flyout-exited => { root.flyout-exited(); }
 
-    // First, so every row drawn over it wins its click and one beside the column still closes.
-    PopupDismissCatcher {
-        width: parent.width;
-        height: parent.height;
-        close-requested => { root.dismiss-requested(); }
-    }
-
-    PopupSurface {
-        x: root.flyout-left ? root.flyout-room : 0px;
-        y: 0px;
-        width: root.menu-w;
-        height: root.menu-h;
-
-        col := PopupColumn {
-            width: 100%;
-            height: 100%;
-            @children
+        // First, so every row drawn over it wins its click and one beside the column still closes.
+        PopupDismissCatcher {
+            width: parent.width;
+            height: parent.height;
+            close-requested => { root.dismiss-requested(); }
         }
-    }
 
-    // Lined up with the Copy row as drawn, scroll included.
-    if root.copy-open: MenuFlyout {
-        x: ContextMenuMetrics.flyout-x(root.flyout-left, root.menu-w);
-        y: ContextMenuMetrics.flyout-y(root.copy-row-y - col.scroll-y, root.height, root.flyout-h);
-        height: root.flyout-h;
+        PopupSurface {
+            x: root.flyout-left ? root.flyout-room : 0px;
+            y: 0px;
+            width: root.menu-w;
+            height: root.menu-h;
 
-        for field in root.copy-fields: MenuItem {
-            label: field.label;
-            icon: field.icon;
-            clicked => { root.copy-picked(field.token); }
+            col := PopupColumn {
+                width: 100%;
+                height: 100%;
+                @children
+            }
+        }
+
+        // Lined up with the Copy row as drawn, scroll included.
+        if root.copy-open: MenuFlyout {
+            x: ContextMenuMetrics.flyout-x(root.flyout-left, root.menu-w);
+            y: ContextMenuMetrics.flyout-y(root.copy-row-y - col.scroll-y, root.height, root.flyout-h);
+            height: root.flyout-h;
+
+            for field in root.copy-fields: MenuItem {
+                in-flyout: true;
+                label: field.label;
+                icon: field.icon;
+                clicked => { root.copy-picked(field.token); }
+            }
         }
     }
 }

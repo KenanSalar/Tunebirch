@@ -1,9 +1,11 @@
 import { Theme } from "../../theme.slint";
-import { SmartEditor, TagEditor, TagLock, ScrobbleUi, RadioForm } from "../../globals/dialog-forms.slint";
+import { SmartEditor, TagEditor, TagLock, ScrobbleUi } from "../../globals/dialog-forms.slint";
 import { Dialog as DialogGlobal, DialogKind } from "../../globals/dialog.slint";
+import { DialogConfirm } from "../../globals/dialog-confirm.slint";
 import { DuplicatesUi } from "../../globals/duplicates.slint";
 import { HeadphonePicker, PickerPhase } from "../../globals/correction-dialogs.slint";
 import { ParametricImport, ImportStep } from "../../globals/parametric-import.slint";
+import { KeyboardFocus } from "../../globals/keyboard-focus.slint";
 import { LibrarySettings } from "../../globals/library-settings.slint";
 import { LyricsFinder, LyricsSearchPhase } from "../../globals/lyrics-finder.slint";
 import { Lyrics } from "../../globals/lyrics.slint";
@@ -26,6 +28,7 @@ import { KeptOutBody } from "kept-out-body.slint";
 import { HeadphonePickerBody } from "headphone-picker-body.slint";
 import { ParametricImportBody } from "parametric-import-body.slint";
 import { LyricsFinderBody } from "lyrics-finder-body.slint";
+import { ShortcutsBody } from "shortcuts-body.slint";
 import { LabeledInput } from "../labeled-input.slint";
 import { DialogHeader } from "dialog-header.slint";
 import { ModalCard } from "modal-card.slint";
@@ -51,6 +54,57 @@ export component DialogOverlay inherits Rectangle {
         }
     }
 
+    property <bool> watched-open: DialogGlobal.open;
+    changed watched-open => {
+        if (self.watched-open) {
+            frame.begin();
+        } else {
+            frame.stop-placing();
+        }
+    }
+
+    // One dialog replacing another takes the old body away with whatever had the keyboard in it.
+    property <DialogKind> watched-kind: DialogGlobal.kind;
+    changed watched-kind => {
+        if (DialogGlobal.open) {
+            frame.begin-again();
+        }
+    }
+
+    // A box that can come after its dialog: with AutoEq's list, or once the lyrics lookup is on.
+    property <bool> search-box-shown:
+        (DialogGlobal.kind == DialogKind.headphone-picker
+            && HeadphonePicker.phase == PickerPhase.listing)
+        || (DialogGlobal.kind == DialogKind.lyrics-finder && !DialogConfirm.lyrics-lookup-off);
+    changed search-box-shown => {
+        if (DialogGlobal.open) {
+            frame.begin-again();
+        }
+    }
+
+    function place-keyboard() {
+        // Holds nothing but the list, which the keyboard scrolls.
+        if (DialogGlobal.kind == DialogKind.shortcuts) {
+            frame.focus-first();
+            return;
+        }
+        // The equalizer's fields are its bands' numbers, one of many controls rather than a form.
+        if (DialogGlobal.kind != DialogKind.equalizer) {
+            frame.focus-first-field();
+            if (TextInputInterface.text-input-focused) {
+                return;
+            }
+        }
+        if (!KeyboardFocus.ring-shown) {
+            // Opened with the pointer, where a Space meant for the player would press the button.
+            frame.hold-keyboard();
+        } else if (DialogConfirm.ready) {
+            confirm-button.take-keyboard();
+        } else {
+            frame.focus-first();
+        }
+    }
+
     property <length> max-w:
         DialogGlobal.kind == DialogKind.equalizer ? 600px
         : DialogGlobal.kind == DialogKind.replaygain ? 480px
@@ -66,6 +120,7 @@ export component DialogOverlay inherits Rectangle {
         : DialogGlobal.kind == DialogKind.headphone-picker ? 560px
         : DialogGlobal.kind == DialogKind.parametric-import ? 560px
         : DialogGlobal.kind == DialogKind.lyrics-finder ? 560px
+        : DialogGlobal.kind == DialogKind.shortcuts ? 760px
         : 540px;
     // Confirmation kinds only, mapped by kind so a caller sets nothing extra.
     property <string> kind-icon:
@@ -79,7 +134,8 @@ export component DialogOverlay inherits Rectangle {
         DialogGlobal.kind == DialogKind.bit-perfect-exclusive ? "graphic_eq" :
         DialogGlobal.kind == DialogKind.restart-titlebar
             || DialogGlobal.kind == DialogKind.restart-tray
-            || DialogGlobal.kind == DialogKind.restart-backdrop ? "restart_alt" :
+            || DialogGlobal.kind == DialogKind.restart-backdrop
+            || DialogGlobal.kind == DialogKind.reset-shortcuts ? "restart_alt" :
         "";
     // Only a kind whose body scrolls may be capped: nothing here clips, so a squeezed body paints
     // its remainder, buttons included, onto the backdrop. A kind joining this list owes a scroller.
@@ -91,13 +147,14 @@ export component DialogOverlay inherits Rectangle {
         || DialogGlobal.kind == DialogKind.headphone-picker
         || DialogGlobal.kind == DialogKind.parametric-import
         || DialogGlobal.kind == DialogKind.lyrics-finder
+        || DialogGlobal.kind == DialogKind.shortcuts
         || DialogGlobal.kind == DialogKind.equalizer;
     property <length> eased-height: layout.preferred-height;
     // A transition rather than `animate`, which would chase a window resize: its curve ends a
     // fixed time after the step changed, so a later resize snaps. `in` only, each kind's first step
     // being the default, so the card opens at rest and a close's teardown leaves nothing easing.
     states [
-        finder-confirm when root.duplicates-confirming: {
+        finder-confirm when DialogConfirm.duplicates-confirming: {
             eased-height: layout.preferred-height;
             in {
                 animate eased-height { duration: Theme.dur-med; easing: cubic-bezier(0.2, 0, 0, 1); }
@@ -139,16 +196,6 @@ export component DialogOverlay inherits Rectangle {
             }
         }
     ]
-    // The finder's second step, whose footer reads Back and Remove.
-    property <bool> duplicates-confirming:
-        DialogGlobal.kind == DialogKind.duplicates && DuplicatesUi.confirming;
-    // The import's second step, whose footer reads Back and Apply.
-    property <bool> import-reviewing:
-        DialogGlobal.kind == DialogKind.parametric-import && ParametricImport.step == ImportStep.review;
-    // Find Lyrics with the lookup off, whose footer offers to turn it on.
-    property <bool> lyrics-lookup-off:
-        DialogGlobal.kind == DialogKind.lyrics-finder
-        && LyricsFinder.phase == LyricsSearchPhase.lookup-off;
     // Save and Edit Timing needs the playing track's own file, and Now Playing behind the dialog
     // for the editor to open in.
     property <bool> offers-timing:
@@ -163,7 +210,7 @@ export component DialogOverlay inherits Rectangle {
         DialogGlobal.kind == DialogKind.smart-playlist-editor && SmartEditor.match-count >= 0
             ? @tr("{n} track" | "{n} tracks" % SmartEditor.match-count)
         // A scan can retag or add a copy the list shows, so Remove waits it out.
-        : root.duplicates-confirming && LibrarySettings.scanning
+        : DialogConfirm.duplicates-confirming && LibrarySettings.scanning
             ? @tr("Remove waits until the library scan finishes.")
         : DialogGlobal.kind == DialogKind.duplicates && DuplicatesUi.picked-count > 0
             // Translators: {} is the picked copies' total size, as 1.2 GB.
@@ -186,6 +233,9 @@ export component DialogOverlay inherits Rectangle {
             DialogGlobal.open = false;
         }
         card-clicked => { DialogGlobal.blur-tick += 1; }
+        confirmed => { DialogConfirm.confirm(); }
+        place-keyboard => { root.place-keyboard(); }
+        opening <=> KeyboardFocus.dialog-opening;
 
         layout := VerticalLayout {
             x: 0px;
@@ -202,8 +252,8 @@ export component DialogOverlay inherits Rectangle {
                 destructive: DialogGlobal.destructive;
             }
 
-            // No auto-focus on init: `focus()` during the open re-enters Slint's property
-            // evaluator and trips its recursion guard.
+            // No body focuses a field from `init`, which re-enters Slint's property evaluator and
+            // trips its recursion guard: `place-keyboard` does.
             if DialogGlobal.kind == DialogKind.create-playlist
                 || DialogGlobal.kind == DialogKind.rename-playlist: VerticalLayout {
                 spacing: Theme.pad-sm;
@@ -212,24 +262,12 @@ export component DialogOverlay inherits Rectangle {
                     label: @tr("Name");
                     placeholder: @tr("Playlist name");
                     text <=> DialogGlobal.input-text;
-                    accepted => {
-                        if (DialogGlobal.input-text != "") {
-                            DialogGlobal.accepted();
-                            DialogGlobal.open = false;
-                        }
-                    }
                 }
 
                 LabeledInput {
                     label: @tr("Description (optional)");
                     placeholder: @tr("Add a description…");
                     text <=> DialogGlobal.input-text-2;
-                    accepted => {
-                        if (DialogGlobal.input-text != "") {
-                            DialogGlobal.accepted();
-                            DialogGlobal.open = false;
-                        }
-                    }
                 }
             }
 
@@ -264,6 +302,8 @@ export component DialogOverlay inherits Rectangle {
 
             if DialogGlobal.kind == DialogKind.lyrics-finder: LyricsFinderBody { }
 
+            if DialogGlobal.kind == DialogKind.shortcuts: ShortcutsBody { card-width: frame.card-width; }
+
             HorizontalLayout {
                 spacing: Theme.pad-sm;
                 padding-top: Theme.pad-sm;
@@ -281,16 +321,16 @@ export component DialogOverlay inherits Rectangle {
                 // `if` rather than `visible`, so an info-only dialog keeps its primary button
                 // flush right.
                 if DialogGlobal.cancel-label != "": SectionButton {
-                    label: root.duplicates-confirming || root.import-reviewing
+                    label: DialogConfirm.duplicates-confirming || DialogConfirm.import-reviewing
                         ? @tr("Back") : DialogGlobal.cancel-label;
                     icon: "";
                     primary: false;
                     button-enabled: DialogGlobal.open
-                        && !(root.duplicates-confirming && DuplicatesUi.removing);
+                        && !(DialogConfirm.duplicates-confirming && DuplicatesUi.removing);
                     clicked => {
-                        if (root.duplicates-confirming) {
+                        if (DialogConfirm.duplicates-confirming) {
                             DuplicatesUi.confirming = false;
-                        } else if (root.import-reviewing) {
+                        } else if (DialogConfirm.import-reviewing) {
                             ParametricImport.step = ImportStep.paste;
                         } else {
                             DialogGlobal.cancelled();
@@ -314,7 +354,7 @@ export component DialogOverlay inherits Rectangle {
                     }
                 }
 
-                SectionButton {
+                confirm-button := SectionButton {
                     // Picked here rather than in Rust, so the `@tr` literals localize.
                     label: DialogGlobal.kind == DialogKind.scrobble-lastfm-login
                         ? (ScrobbleUi.lastfm-step == 0 ? @tr("Open Last.fm") : @tr("Finish"))
@@ -323,64 +363,15 @@ export component DialogOverlay inherits Rectangle {
                         : DialogGlobal.kind == DialogKind.duplicates
                         ? (DuplicatesUi.confirming ? @tr("Remove") : @tr("Continue"))
                         : DialogGlobal.kind == DialogKind.parametric-import
-                        ? (root.import-reviewing ? @tr("Apply") : @tr("Review"))
-                        : root.lyrics-lookup-off
+                        ? (DialogConfirm.import-reviewing ? @tr("Apply") : @tr("Review"))
+                        : DialogConfirm.lyrics-lookup-off
                         ? @tr("Turn On")
                         : DialogGlobal.confirm-label;
                     icon: "";
                     primary: true;
-                    destructive: DialogGlobal.destructive || root.duplicates-confirming;
-                    // The dispatcher gates each commit on the same condition; disabled, the
-                    // button shows the requirement instead of no-opping.
-                    button-enabled: DialogGlobal.open
-                        && ((DialogGlobal.kind != DialogKind.create-playlist
-                                && DialogGlobal.kind != DialogKind.rename-playlist)
-                            || DialogGlobal.input-text != "")
-                        && (DialogGlobal.kind != DialogKind.export-playlists
-                            || DialogGlobal.export-selected-count > 0)
-                        && (DialogGlobal.kind != DialogKind.add-to-playlist
-                            || DialogGlobal.add-selected-count > 0)
-                        && (DialogGlobal.kind != DialogKind.smart-playlist-editor
-                            || (SmartEditor.name != "" && SmartEditor.rules.length > 0))
-                        // Rust short-circuits a no-op Save.
-                        && (DialogGlobal.kind != DialogKind.edit-tags
-                            || (TagEditor.track-count > 0 && !TagEditor.read-only))
-                        && (DialogGlobal.kind != DialogKind.scrobble-listenbrainz-login
-                            || (ScrobbleUi.lb-token != "" && !ScrobbleUi.busy))
-                        && (DialogGlobal.kind != DialogKind.scrobble-lastfm-login
-                            || !ScrobbleUi.busy)
-                        // A station's name is optional and fills itself in.
-                        && ((DialogGlobal.kind != DialogKind.add-station
-                                && DialogGlobal.kind != DialogKind.edit-station)
-                            || (RadioForm.url != "" && !RadioForm.busy))
-                        && (DialogGlobal.kind != DialogKind.duplicates
-                            || (DuplicatesUi.confirming
-                                ? !LibrarySettings.scanning && !DuplicatesUi.removing
-                                : DuplicatesUi.picked-count > 0))
-                        && (DialogGlobal.kind != DialogKind.headphone-picker
-                            || (HeadphonePicker.phase == PickerPhase.listing
-                                && HeadphonePicker.picked >= 0 && !HeadphonePicker.applying))
-                        && (DialogGlobal.kind != DialogKind.parametric-import
-                            || (!ParametricImport.busy
-                                && (root.import-reviewing || ParametricImport.text != "")))
-                        && (DialogGlobal.kind != DialogKind.lyrics-finder
-                            || root.lyrics-lookup-off
-                            || (LyricsFinder.phase == LyricsSearchPhase.listing
-                                && LyricsFinder.picked >= 0 && !LyricsFinder.applying));
-                    clicked => {
-                        DialogGlobal.accepted();
-                        // A kind making a request stays open across it and Rust closes it.
-                        if (DialogGlobal.kind != DialogKind.scrobble-lastfm-login
-                                && DialogGlobal.kind != DialogKind.scrobble-listenbrainz-login
-                                && DialogGlobal.kind != DialogKind.add-station
-                                && DialogGlobal.kind != DialogKind.edit-station
-                                && DialogGlobal.kind != DialogKind.duplicates
-                                && DialogGlobal.kind != DialogKind.headphone-picker
-                                && DialogGlobal.kind != DialogKind.parametric-import
-                                && DialogGlobal.kind != DialogKind.lyrics-finder) {
-                            DialogGlobal.open = false;
-                        }
-                    }
+                    destructive: DialogGlobal.destructive || DialogConfirm.duplicates-confirming;
+                    button-enabled: DialogConfirm.ready;
+                    clicked => { DialogConfirm.confirm(); }
                 }
             }
         }

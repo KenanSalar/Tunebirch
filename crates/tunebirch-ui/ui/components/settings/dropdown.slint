@@ -1,15 +1,22 @@
 import { Theme } from "../../theme.slint";
+import { GroupPlace } from "../../globals/keyboard-focus.slint";
 import { MaterialIcon } from "../material-icon.slint";
+import { ControlFocus } from "../control-focus.slint";
+import { FocusRing } from "../focus-ring.slint";
+import { GroupFocus } from "../group-focus.slint";
 import { PopupColumn } from "../popup-column.slint";
 import { PopupFit } from "../popup-fit.slint";
+import { PopupFocus } from "../popup-focus.slint";
 import { PopupSurface } from "../popup-surface.slint";
-import { FocusLossWatcher } from "../focus-loss-watcher.slint";
-import { ScreenReaderFocus } from "../screen-reader-focus.slint";
 
 // One option row inside the dropdown popup.
 component DropdownOption inherits Rectangle {
     in property <string> label;
     in property <bool>   active;
+    in property <int> place <=> focus.place;
+    in property <int> group-count <=> focus.count;
+    in property <int> group-selected <=> focus.selected;
+    in-out property <GroupPlace> group-last <=> focus.last;
 
     callback clicked();
 
@@ -23,6 +30,10 @@ component DropdownOption inherits Rectangle {
     accessible-checkable: true;
     accessible-checked: root.active;
     accessible-action-default => { root.clicked(); }
+
+    focus := GroupFocus {
+        pressed => { root.clicked(); }
+    }
 
     HorizontalLayout {
         padding-left: Theme.pad-sm;
@@ -55,6 +66,11 @@ component DropdownOption inherits Rectangle {
     touch := TouchArea {
         mouse-cursor: pointer;
         clicked => { root.clicked(); }
+    }
+
+    FocusRing {
+        shown: focus.ring-shown;
+        radius: root.border-radius;
     }
 }
 
@@ -175,11 +191,18 @@ export component Dropdown inherits Rectangle {
         }
 
         // After the value, whose role takes focus too: a request on either lands here.
-        ScreenReaderFocus {}
+        focus := ControlFocus {
+            pressed => { root.open(); }
+        }
 
         touch := TouchArea {
             mouse-cursor: pointer;
             clicked => { root.open(); }
+        }
+
+        FocusRing {
+            shown: focus.ring-shown;
+            radius: trigger.border-radius;
         }
     }
 
@@ -191,6 +214,8 @@ export component Dropdown inherits Rectangle {
             root.shown-options * root.option-h + 2 * PopupFit.column-inset);
         property <bool> opens-above:
             PopupFit.opens-above(self.above-y, self.below-y, self.wanted-h);
+        // On the popup, so each opening starts from the current choice.
+        property <GroupPlace> last-option;
 
         x: root.popup-align-end ? root.trigger-width - self.width : 0;
         y: self.opens-above ? -root.popup-gap - self.height : trigger.height + root.popup-gap;
@@ -200,33 +225,37 @@ export component Dropdown inherits Rectangle {
         // On `close-on-click` a row's own handler wouldn't run, so the rows close it.
         close-policy: close-on-click-outside;
 
-        FocusLossWatcher {
+        PopupFocus {
             close => { popup.close(); }
-        }
 
-        PopupSurface {
-            width: 100%;
-            height: 100%;
-
-            col := PopupColumn {
+            PopupSurface {
                 width: 100%;
                 height: 100%;
-                // Opens on the current choice, which a long list would otherwise scroll away.
-                reveal-y: PopupFit.column-inset + max(0, root.selected-index) * root.option-h;
-                reveal-h: root.option-h;
 
-                for option[i] in root.options: DropdownOption {
-                    accessible-item-index: i;
-                    height: root.option-h;
-                    label: option;
-                    active: i == root.selected-index;
-                    clicked => {
-                        // `manual` leaves the index to the host's binding.
-                        if !root.manual {
-                            root.selected-index = i;
+                col := PopupColumn {
+                    width: 100%;
+                    height: 100%;
+                    // Opens on the current choice, which a long list would otherwise scroll away.
+                    reveal-y: PopupFit.column-inset + max(0, root.selected-index) * root.option-h;
+                    reveal-h: root.option-h;
+
+                    for option[i] in root.options: DropdownOption {
+                        accessible-item-index: i;
+                        place: i;
+                        group-count: root.options.length;
+                        group-selected: root.selected-index;
+                        group-last <=> popup.last-option;
+                        height: root.option-h;
+                        label: option;
+                        active: i == root.selected-index;
+                        clicked => {
+                            // `manual` leaves the index to the host's binding.
+                            if !root.manual {
+                                root.selected-index = i;
+                            }
+                            root.selected(i);
+                            popup.close();
                         }
-                        root.selected(i);
-                        popup.close();
                     }
                 }
             }

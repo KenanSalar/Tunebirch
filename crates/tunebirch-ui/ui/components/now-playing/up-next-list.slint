@@ -1,5 +1,5 @@
-import { ListView } from "std-widgets.slint";
 import { Theme } from "../../theme.slint";
+import { KeyboardFocus } from "../../globals/keyboard-focus.slint";
 import { Player } from "../../globals/player.slint";
 import { Queue, NowPlaying } from "../../globals/queue.slint";
 import { ListTravel } from "../../globals/list-travel.slint";
@@ -10,7 +10,9 @@ import { ArtworkImage } from "../artwork-image.slint";
 import { ContextClick } from "../context-menu.slint";
 import { DragSource } from "../drag-source.slint";
 import { ListDropTarget } from "../list-drop-target.slint";
-import { ScreenReaderFocus } from "../screen-reader-focus.slint";
+import { ListView } from "../list-view.slint";
+import { FocusStop } from "../control-focus.slint";
+import { FocusRing } from "../focus-ring.slint";
 import { TrackContextMenu } from "../track-list/track-context-menu.slint";
 import { NpOverlayScrollbar } from "np-overlay-scrollbar.slint";
 import { NpEmptyState } from "np-empty-state.slint";
@@ -30,6 +32,10 @@ component UpNextRow inherits Rectangle {
     in property <int> play-index: -1;
     in property <bool> menu-enabled;
     in property <bool> lifted;
+    // The keyboard's three, as `TrackListRowItem` takes them.
+    in property <bool> focused;
+    in property <bool> menu-asked;
+    callback focus-asked();
 
     callback pressed();
 
@@ -41,7 +47,16 @@ component UpNextRow inherits Rectangle {
 
     height: row-height;
 
-    ScreenReaderFocus {}
+    FocusStop {
+        tab-stop: false;
+        focus-gained(reason) => { root.focus-asked(); }
+    }
+
+    changed menu-asked => {
+        if (self.menu-asked && root.menu-enabled) {
+            ctx-menu.show-at(root.height, root.height / 2);
+        }
+    }
 
     property <length> pad-v: compact ? Theme.pad-xs : Theme.pad-sm;
     // Every hover binding reads this, so the row stays lit under its own menu.
@@ -133,6 +148,12 @@ component UpNextRow inherits Rectangle {
             rate(ids, n) => { Queue.set-row-rating(ids, n); }
             request-remove(ids) => { Queue.remove-upcoming(root.play-index, root.data.id); }
         }
+
+        FocusRing {
+            shown: root.focused && KeyboardFocus.ring-shown;
+            radius: Theme.radius-md;
+            ink: root.ink;
+        }
     }
 }
 
@@ -168,6 +189,11 @@ export component UpNextList inherits Rectangle {
     property <float> slide-p:
         1.0 - (1.0 - root.slide-raw) * (1.0 - root.slide-raw) * (1.0 - root.slide-raw);
 
+    // Modulo the queue, the list wrapping past the end under repeat-all.
+    pure function play-index-of(row: int) -> int {
+        return Math.mod(NowPlaying.base-index + row, NowPlaying.queue-length);
+    }
+
     // Rust restarts it by resetting the phase to 0.
     slide-timer := Timer {
         interval: 16ms;
@@ -192,17 +218,20 @@ export component UpNextList inherits Rectangle {
         height: min(parent.height, NowPlaying.up-next-rows.length * root.row-h);
 
         up-next-list := ListView {
-            vertical-scrollbar-policy: always-off;
-            horizontal-scrollbar-policy: always-off;
-            // A row drag and a drag-pan are one gesture; pinned rather than left to the style.
-            mouse-drag-pan-enabled: false;
             width: 100%;
             height: 100%;
-
             accessible-label: @tr("Up Next");
-            accessible-item-count: NowPlaying.up-next-rows.length;
+
+            item-count: NowPlaying.up-next-rows.length;
+            entered(idx) => { Queue.skip-to(root.play-index-of(idx)); }
+            removed(idx) => {
+                Queue.remove-upcoming(root.play-index-of(idx), NowPlaying.up-next-rows[idx].id);
+            }
 
             for row[idx] in NowPlaying.up-next-rows: UpNextRow {
+                focused: up-next-list.holds(idx);
+                menu-asked: up-next-list.menu-at == idx;
+                focus-asked => { up-next-list.take-keyboard(idx); }
                 // Here rather than in the row, where the outgoing one would be read out too: a mount
                 // can't take a component's role off.
                 accessible-role: list-item;
@@ -216,8 +245,7 @@ export component UpNextList inherits Rectangle {
                 ink-muted: root.ink-muted;
                 row-hover: root.row-hover;
                 row-height: root.row-h;
-                // Modulo the queue, the list wrapping past the end under repeat-all.
-                play-index: Math.mod(NowPlaying.base-index + idx, NowPlaying.queue-length);
+                play-index: root.play-index-of(idx);
                 menu-enabled: root.menu-enabled;
                 lifted: src.lifts(idx);
                 pressed => { src.arm(idx); }

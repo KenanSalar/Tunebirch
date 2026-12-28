@@ -1,7 +1,9 @@
 import { Theme } from "../theme.slint";
 import { MaterialIcon } from "material-icon.slint";
 import { Tooltip } from "tooltip.slint";
-import { ScreenReaderFocus } from "screen-reader-focus.slint";
+import { FocusRing } from "focus-ring.slint";
+import { GroupFocus } from "group-focus.slint";
+import { GroupPlace } from "../globals/keyboard-focus.slint";
 import { SortDirection } from "../globals/sort-direction.slint";
 
 // The near-opaque chip hosting a row of `PillButton`s and `PillDivider`s. Each of those is a 32 px
@@ -48,9 +50,14 @@ export component PillButton inherits Rectangle {
     in property <float> compact-t: 0.0;
     // For a host drawing the tooltip on a higher layer, off `hovered`.
     in property <bool> tooltip-overlay: false;
-    out property <bool> hovered: touch.has-hover;
+    out property <bool> hovered: touch.has-hover || focus.ring-shown;
     // For a popup trigger, bound to its popup's `is-open`, the popup taking the hover.
     in property <bool> force-bg: false;
+    // For a pill in a row that shares one Tab stop (`GroupFocus`).
+    in property <int> place <=> focus.place;
+    in property <int> group-count <=> focus.count;
+    in property <int> group-selected <=> focus.selected;
+    in-out property <GroupPlace> group-last <=> focus.last;
     callback clicked();
 
     // `TabBarCell`'s bias: the ink is gone by the time the slot is half closed.
@@ -80,7 +87,10 @@ export component PillButton inherits Rectangle {
     accessible-description: root.text != "" ? root.tooltip-text : "";
     accessible-action-default => { root.clicked(); }
 
-    ScreenReaderFocus {}
+    focus := GroupFocus {
+        columns: self.count;
+        pressed => { root.clicked(); }
+    }
 
     chrome := Rectangle {
         height: 28px;
@@ -140,7 +150,7 @@ export component PillButton inherits Rectangle {
 
         Tooltip {
             text: root.tip-text;
-            hovered: touch.has-hover && !root.tooltip-overlay;
+            hovered: root.hovered && !root.tooltip-overlay;
             host-width: chrome.width;
             host-height: chrome.height;
             // 28 px of chrome leaves a centred label nothing to centre against.
@@ -150,6 +160,11 @@ export component PillButton inherits Rectangle {
         touch := TouchArea {
             mouse-cursor: pointer;
             clicked => { root.clicked(); }
+        }
+
+        FocusRing {
+            shown: focus.ring-shown;
+            radius: chrome.border-radius;
         }
     }
 }

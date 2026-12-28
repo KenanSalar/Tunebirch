@@ -1,0 +1,129 @@
+import { AlbumDetail } from "../globals/albums.slint";
+import { ArtistDetail } from "../globals/artists.slint";
+import { Dialog } from "../globals/dialog.slint";
+import { GenreDetail } from "../globals/genres.slint";
+import { KeyboardFocus } from "../globals/keyboard-focus.slint";
+import { MyLibrary } from "../globals/my-library.slint";
+import { Nav } from "../globals/nav.slint";
+import { Onboarding } from "../globals/onboarding.slint";
+import { PlaylistDetail } from "../globals/playlists.slint";
+import { Queue } from "../globals/queue.slint";
+import { SettingsPage } from "../globals/settings-page.slint";
+import { CompositeScroll, DragRegion, WindowChrome } from "../globals/shell.slint";
+
+// What a view coming or going does to the keyboard and to what the old one left behind. On mirrors
+// because `changed` rejects path expressions on globals, and mounted on the `AppWindow` root, which
+// outlives every view: one inside a view is unmounted before it could see the view leave.
+export component FocusMirrors {
+    // Which layout is mounted, a crossfade behind `MiniPlayer.active`.
+    in property <bool> mini-render-active;
+
+    // Puts the keyboard with `ShortcutScope`, before it returns.
+    callback take-keyboard();
+    // Puts it back where the modal that just closed took it from, by that opening's number.
+    callback return-keyboard(int /*opening*/);
+
+    // An open modal has the keyboard, whatever changes behind it.
+    function take-from-the-page() {
+        if (!KeyboardFocus.modal-open) {
+            root.take-keyboard();
+        }
+    }
+
+    // A control that has the keyboard keeps it, so Enter in the sidebar leaves the user there. One
+    // the change destroys takes the keyboard with it, which the next key puts right.
+    function take-from-the-view() {
+        if (!KeyboardFocus.on-control) {
+            root.take-from-the-page();
+        }
+    }
+
+    property <int> watched-nav-idx: Nav.selected-index;
+    changed watched-nav-idx => {
+        CompositeScroll.reset();
+        if (self.watched-nav-idx != 9) {
+            SettingsPage.clear-search();
+        }
+        // No gate can see this edge: Now Playing already made the predicate false, and the
+        // sidebar moves both in one handler, so the page's own leave goes false to false.
+        MyLibrary.page-active-changed(self.watched-nav-idx == 3);
+        // Synchronous, so SearchView's autofocus wins.
+        root.take-from-the-view();
+    }
+
+    // A tab pick swaps the body without moving the nav index, and Artist Detail is composite.
+    property <int> watched-my-library-tab: MyLibrary.tab-idx;
+    changed watched-my-library-tab => {
+        CompositeScroll.reset();
+        root.take-from-the-view();
+    }
+
+    // Lets Rust gate the Up Next rebuild, `NowPlayingView` being unmounted while closed.
+    property <bool> watched-now-playing-open: Nav.now-playing-open;
+    changed watched-now-playing-open => {
+        CompositeScroll.reset();
+        Nav.now-playing-open-changed(self.watched-now-playing-open);
+        root.take-from-the-view();
+    }
+
+    // Composite, and opens and closes with no nav change.
+    property <int> watched-artist-detail-id: ArtistDetail.artist-id;
+    changed watched-artist-detail-id => {
+        CompositeScroll.reset();
+        root.take-from-the-view();
+    }
+
+    // The other three unmount a grid whose filter may hold focus; none is composite.
+    property <int> watched-album-detail-id: AlbumDetail.album-id;
+    changed watched-album-detail-id => {
+        root.take-from-the-view();
+    }
+
+    property <int> watched-genre-detail-id: GenreDetail.genre-id;
+    changed watched-genre-detail-id => {
+        root.take-from-the-view();
+    }
+
+    property <int> watched-playlist-detail-id: PlaylistDetail.playlist-id;
+    changed watched-playlist-detail-id => {
+        root.take-from-the-view();
+    }
+
+    // The swap unmounts the whole full UI with no nav change, any control with the keyboard too.
+    property <bool> watched-mini-render: root.mini-render-active;
+    changed watched-mini-render => {
+        CompositeScroll.reset();
+        // The rail dies with no leave event, so its last row would read as hovered on return. Any
+        // other path destroying the rail owes the same clear.
+        Nav.sidebar-tip-idx = -1;
+        // So do both drag regions, and one unmounted under a still pointer never reports it gone,
+        // leaving every press a window drag.
+        WindowChrome.drag-region-changed(DragRegion.none);
+        root.take-from-the-page();
+    }
+
+    // Falling edges only: the card takes the keyboard itself as it opens (`ModalCard`).
+    property <bool> watched-dialog-open: Dialog.open;
+    changed watched-dialog-open => {
+        if (!self.watched-dialog-open) {
+            root.return-keyboard(KeyboardFocus.dialog-opening);
+        }
+    }
+
+    property <bool> watched-welcome-open: Onboarding.open;
+    changed watched-welcome-open => {
+        if (!self.watched-welcome-open) {
+            root.return-keyboard(KeyboardFocus.welcome-opening);
+        }
+    }
+
+    // Nothing moves focus onto the scope when the queue's keys go live, so a filter would swallow
+    // the `a`. **Rising edge only**: the press taking the keys away is one Slint is about to hand a
+    // field.
+    property <bool> watched-queue-keys: Queue.keys-owned || Queue.floating;
+    changed watched-queue-keys => {
+        if (self.watched-queue-keys) {
+            root.take-from-the-page();
+        }
+    }
+}

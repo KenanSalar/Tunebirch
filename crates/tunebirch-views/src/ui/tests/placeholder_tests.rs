@@ -252,14 +252,14 @@ fn an_inset_bar_does_not_swell() {
 /// held by the cap, and the wrap is what makes the cap render a label instead of clipping one.
 #[test]
 fn the_tooltip_pill_is_capped() {
-    let src = normalized(TOOLTIP);
+    let src = normalized(&code(TOOLTIP));
     assert!(
-        src.contains("width: min(tip-text.preferred-width + 16px, root.max-pill-width);"),
+        src.contains("width: min(content.preferred-width, root.max-pill-width);"),
         "tooltip.slint's pill is unbounded again"
     );
     assert!(
-        src.contains("width: parent.width - 16px; wrap: word-wrap;"),
-        "tooltip.slint's label is no longer bounded and wrapped, so the cap would clip it"
+        src.contains("vertical-alignment: center; wrap: word-wrap;"),
+        "tooltip.slint's label no longer wraps, so the cap would clip it"
     );
 }
 

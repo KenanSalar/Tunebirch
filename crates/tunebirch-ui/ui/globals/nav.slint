@@ -1,3 +1,4 @@
+import { ShortcutAction } from "shortcuts.slint";
 import { Theme } from "../theme.slint";
 
 // Sidebar nav drops in from `above`, a drill from the `right`, the back button from the `left`.
@@ -24,6 +25,10 @@ export global Nav {
     callback go-to-album(int /*album_id*/);
     callback go-to-artist(int /*artist_id*/);
     callback go-to-genre(int /*genre_id*/);
+    // A step through the history, answering `false` under whatever covers the page
+    // (`ui::nav_history::step`).
+    callback go-back() -> bool;
+    callback go-forward() -> bool;
     // Written **immediately before** the flip that mounts the view (`ui/nav_transition.rs`).
     in-out property <NavEnterFrom> pending-enter-from: NavEnterFrom.above;
     // Handed back by the mount once settled (`view-transition.slint`). Declared raised because
@@ -50,7 +55,10 @@ export global Nav {
     // Outside `selected-index`'s range, the Collapse toggle owning no nav index.
     out property <int> sidebar-collapse-tip-idx: -2;
     in-out property <string> sidebar-tip-label;
-    // Snapshotted on enter: only scrolling the rail moves a row, which re-fires this anyway.
+    in-out property <ShortcutAction> sidebar-tip-action;
+    // Snapshotted on enter. A row that scrolls gives its place in the column (`Sidebar.column-y`),
+    // the ring arriving ahead of the scroll that brings its row into view.
     in-out property <length> sidebar-tip-y;
+    in-out property <bool> sidebar-tip-scrolls;
     in-out property <length> sidebar-tip-h;
 }

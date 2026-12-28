@@ -68,9 +68,8 @@ fn a_rating_flip_patches_the_rating_and_leaves_the_favourite_alone() {
     assert_eq!(cached(&ui), [(true, 4), (false, 0)]);
 }
 
-/// Every list is written through `replace_rows`, the recent searches included, and its downcast
-/// misses on an array left unbound: the list stays empty, and the only report is a log line per
-/// write.
+/// Every list is written through a downcast to its `VecModel`, which misses on an array left unbound:
+/// the list stays empty, and the only report is a log line per write.
 #[test]
 fn every_array_the_search_global_declares_is_handed_a_model() {
     let declared: BTreeSet<String> = strip_line_comments(GLOBAL)

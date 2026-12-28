@@ -1,13 +1,15 @@
-import { ListView } from "std-widgets.slint";
 import { Theme } from "../../theme.slint";
 import { RadioFacetRow } from "../../models.slint";
+import { KeyboardFocus } from "../../globals/keyboard-focus.slint";
+import { ControlFocus } from "../../components/control-focus.slint";
 import { FilledChip } from "../../components/filled-chip.slint";
-import { FocusLossWatcher } from "../../components/focus-loss-watcher.slint";
+import { FocusRing } from "../../components/focus-ring.slint";
+import { ListView } from "../../components/list-view.slint";
 import { MaterialIcon } from "../../components/material-icon.slint";
 import { OverlayScrollbar } from "../../components/overlay-scrollbar.slint";
 import { PopupFit } from "../../components/popup-fit.slint";
+import { PopupFocus } from "../../components/popup-focus.slint";
 import { PopupSurface } from "../../components/popup-surface.slint";
-import { ScreenReaderFocus } from "../../components/screen-reader-focus.slint";
 import { SearchBar } from "../../components/search-bar.slint";
 
 component FacetOption inherits Rectangle {
@@ -16,8 +18,8 @@ component FacetOption inherits Rectangle {
     in property <bool> active;
 
     callback clicked();
+    callback focused();
 
-    height: 34px;
     border-radius: Theme.radius-sm;
     background: touch.has-hover ? Theme.surface1 : transparent;
     animate background { duration: 100ms; easing: ease-in-out; enabled: !Theme.recoloring; }
@@ -29,6 +31,11 @@ component FacetOption inherits Rectangle {
     accessible-checkable: true;
     accessible-checked: root.active;
     accessible-action-default => { root.clicked(); }
+
+    focus := ControlFocus {
+        pressed => { root.clicked(); }
+        focus-gained(reason) => { root.focused(); }
+    }
 
     HorizontalLayout {
         padding-left: Theme.pad-sm;
@@ -60,6 +67,11 @@ component FacetOption inherits Rectangle {
         mouse-cursor: pointer;
         clicked => { root.clicked(); }
     }
+
+    FocusRing {
+        shown: focus.ring-shown;
+        radius: root.border-radius;
+    }
 }
 
 // A filter chip over the Browse grid and the picker behind it. The options are an input, so the
@@ -88,6 +100,7 @@ export component FacetChip inherits Rectangle {
     // The picker's height wherever the window has room for it; the list scrolls inside either way.
     property <length> popup-h: 380px;
     property <length> popup-gap: 4px;
+    property <length> option-h: 34px;
 
     height: 32px;
     // Never a bound `width`, which is reported as both `min` and `max`: five locale-sized labels
@@ -115,8 +128,6 @@ export component FacetChip inherits Rectangle {
         accessible-checkable: true;
         accessible-checked: root.is-set;
         accessible-action-default => { self.clicked(); }
-
-        ScreenReaderFocus {}
 
         HorizontalLayout {
             padding-left: Theme.pad-md;
@@ -156,79 +167,94 @@ export component FacetChip inherits Rectangle {
         // The rows need their own handlers to run before it closes, so they close it themselves.
         close-policy: close-on-click-outside;
 
-        FocusLossWatcher {
+        PopupFocus {
             close => { popup.close(); }
-        }
+            end-asked => { list.show-option(root.options.length - 1); }
 
-        PopupSurface {
-            width: 100%;
-            height: 100%;
+            PopupSurface {
+                width: 100%;
+                height: 100%;
 
-            VerticalLayout {
-                padding: Theme.pad-xs;
-                spacing: Theme.pad-xs;
+                VerticalLayout {
+                    padding: Theme.pad-xs;
+                    spacing: Theme.pad-xs;
 
-                if root.searchable: SearchBar {
-                    inset: true;
-                    input-width: root.popup-w - 2 * Theme.pad-xs;
-                    placeholder: @tr("Filter…");
-                    text <=> root.needle;
-                    edited(t) => {
-                        root.needle-edited(t);
-                    }
-                }
-
-                Rectangle {
-                    vertical-stretch: 1;
-
-                    if root.loading: Text {
-                        x: (parent.width - self.width) / 2;
-                        y: (parent.height - self.height) / 2;
-                        text: @tr("Loading…");
-                        color: Theme.subtext0;
-                        font-size: Theme.font-size-sm;
-                    }
-
-                    if !root.loading && root.options.length == 0: Text {
-                        x: (parent.width - self.width) / 2;
-                        y: (parent.height - self.height) / 2;
-                        text: @tr("Nothing to pick from");
-                        color: Theme.subtext0;
-                        font-size: Theme.font-size-sm;
-                        overflow: elide;
-                        width: parent.width - 2 * Theme.pad-md;
-                        horizontal-alignment: center;
-                    }
-
-                    list := ListView {
-                        width: 100%;
-                        height: 100%;
-                        vertical-scrollbar-policy: always-off;
-                        horizontal-scrollbar-policy: always-off;
-                        // An option click picks the facet, so it answers the way a card
-                        // does; argument on `views/radio/station-grid.slint`.
-                        mouse-drag-pan-enabled: false;
-
-                        for option in root.options: FacetOption {
-                            label: option.name;
-                            count: option.station_count;
-                            active: option.name == root.value;
-                            clicked => {
-                                root.picked(root.kind, option.name, option.code);
-                                popup.close();
+                    if root.searchable: SearchBar {
+                        inset: true;
+                        input-width: root.popup-w - 2 * Theme.pad-xs;
+                        placeholder: @tr("Filter…");
+                        text <=> root.needle;
+                        edited(t) => {
+                            root.needle-edited(t);
+                        }
+                        // ↓ goes on to the first row built, so that has to be the first option.
+                        changed has-focus => {
+                            if (self.has-focus && KeyboardFocus.ring-shown) {
+                                list.show-option(0);
                             }
                         }
                     }
 
-                    OverlayScrollbar {
-                        horizontal: false;
-                        x: parent.width - self.width;
-                        width: Theme.scrollbar-slot;
-                        height: 100%;
-                        visible-size: list.visible-height;
-                        content-size: list.content-height;
-                        offset: -list.content-y;
-                        scroll-to(o) => { list.content-y = -o; }
+                    Rectangle {
+                        vertical-stretch: 1;
+
+                        if root.loading: Text {
+                            x: (parent.width - self.width) / 2;
+                            y: (parent.height - self.height) / 2;
+                            text: @tr("Loading…");
+                            color: Theme.subtext0;
+                            font-size: Theme.font-size-sm;
+                        }
+
+                        if !root.loading && root.options.length == 0: Text {
+                            x: (parent.width - self.width) / 2;
+                            y: (parent.height - self.height) / 2;
+                            text: @tr("Nothing to pick from");
+                            color: Theme.subtext0;
+                            font-size: Theme.font-size-sm;
+                            overflow: elide;
+                            width: parent.width - 2 * Theme.pad-md;
+                            horizontal-alignment: center;
+                        }
+
+                        list := ListView {
+                            width: 100%;
+                            height: 100%;
+                            item-count: root.options.length;
+                            tab-stop: false;
+
+                            // At once and with a row to spare either way: Slint's own scroll is
+                            // eased, and a held arrow would outrun the rows the list has built.
+                            function show-option(index: int) {
+                                let top = max(0, index - 1) * root.option-h;
+                                let bottom = min(root.options.length, index + 2) * root.option-h;
+                                self.content-y = min(0px,
+                                    max(-top, min(self.content-y, self.visible-height - bottom)));
+                            }
+
+                            for option[i] in root.options: FacetOption {
+                                height: root.option-h;
+                                focused => { list.show-option(i); }
+                                label: option.name;
+                                count: option.station_count;
+                                active: option.name == root.value;
+                                clicked => {
+                                    root.picked(root.kind, option.name, option.code);
+                                    popup.close();
+                                }
+                            }
+                        }
+
+                        OverlayScrollbar {
+                            horizontal: false;
+                            x: parent.width - self.width;
+                            width: Theme.scrollbar-slot;
+                            height: 100%;
+                            visible-size: list.visible-height;
+                            content-size: list.content-height;
+                            offset: -list.content-y;
+                            scroll-to(o) => { list.content-y = -o; }
+                        }
                     }
                 }
             }

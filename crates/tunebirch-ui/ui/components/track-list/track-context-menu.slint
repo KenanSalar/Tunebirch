@@ -114,6 +114,7 @@ export component TrackContextMenu inherits Rectangle {
         copy-fields: TrackCopyFields.list;
         copy-row-y: copy-row.y;
         dismiss-requested => { root.dismiss(); }
+        flyout-exited => { root.copy-open = false; }
         copy-picked(token) => {
             CopyActions.copy-tracks(token, pop.effective-ids);
             root.dismiss();

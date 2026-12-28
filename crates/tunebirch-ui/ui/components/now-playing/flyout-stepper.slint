@@ -1,6 +1,7 @@
 import { Theme } from "../../theme.slint";
+import { FocusRing } from "../focus-ring.slint";
 import { MaterialIcon } from "../material-icon.slint";
-import { ScreenReaderFocus } from "../screen-reader-focus.slint";
+import { MenuFocus } from "../menu-focus.slint";
 import { FlyoutMetrics } from "flyout-presets.slint";
 
 // It reports press *and* release rather than a click, so the row can repeat on hold, and stays
@@ -8,6 +9,7 @@ import { FlyoutMetrics } from "flyout-presets.slint";
 component StepperButton inherits Rectangle {
     in property <string> icon;
     in property <bool> at-bound: false;
+    in property <bool> in-flyout;
 
     // `down == true` on press, `false` on release / cancel.
     callback pressed-changed(bool /*down*/);
@@ -26,14 +28,20 @@ component StepperButton inherits Rectangle {
 
     accessible-role: button;
     accessible-enabled: !root.at-bound;
-    accessible-action-default => {
+    accessible-action-default => { root.click(); }
+
+    function click() {
         if (!root.at-bound) {
             root.pressed-changed(true);
             root.pressed-changed(false);
         }
     }
 
-    ScreenReaderFocus {}
+    focus := MenuFocus {
+        in-flyout: root.in-flyout;
+        control-enabled: !root.at-bound;
+        pressed => { root.click(); }
+    }
 
     MaterialIcon {
         name: root.icon;
@@ -54,6 +62,11 @@ component StepperButton inherits Rectangle {
             }
         }
     }
+
+    FocusRing {
+        shown: focus.ring-shown;
+        radius: root.border-radius;
+    }
 }
 
 // A flyout's − value + row. A press steps once and a hold repeats; each step carries how long the
@@ -64,6 +77,8 @@ export component FlyoutStepper inherits Rectangle {
     in property <bool> at-max;
     // Off, a press does nothing; a release still ends a hold that began while it was on.
     in property <bool> enabled: true;
+    // Off for a row of the menu itself.
+    in property <bool> in-flyout: true;
     in property <string> decrease-icon: "remove";
     in property <string> increase-icon: "add";
     // Translators: a stepper's minus button, for the speed or the sleep timer
@@ -117,6 +132,7 @@ export component FlyoutStepper inherits Rectangle {
         cross-axis-alignment: center;
 
         StepperButton {
+            in-flyout: root.in-flyout;
             icon: root.decrease-icon;
             at-bound: root.at-min || !root.enabled;
             accessible-label: root.decrease-label;
@@ -137,6 +153,7 @@ export component FlyoutStepper inherits Rectangle {
                 && root.text != root.text-before-press ? polite : off;
         }
         StepperButton {
+            in-flyout: root.in-flyout;
             icon: root.increase-icon;
             at-bound: root.at-max || !root.enabled;
             accessible-label: root.increase-label;

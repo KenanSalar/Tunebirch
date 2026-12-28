@@ -27,8 +27,11 @@ export component VolumeSlider inherits SpokenSlider {
     maximum: 100;
     step: 5;
     accessible-label: @tr("Volume");
+    ring-radius: min(root.width, root.height) / 2;
     moved-to(level) => {
         Player.set-volume(level);
         Player.commit-volume();
     }
+    stepped-to(level) => { Player.set-volume(level); }
+    steps-ended(level) => { Player.commit-volume(); }
 }

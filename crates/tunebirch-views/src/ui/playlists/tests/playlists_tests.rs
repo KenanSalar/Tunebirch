@@ -4,6 +4,7 @@
 use super::detail::{DetailPage, POSITION_FIELD, is_manual_order};
 use tunebirch_testkit::{block_after, code_tokens};
 
+const LIST_VIEW: &str = include_str!("../../../../../tunebirch-ui/ui/components/list-view.slint");
 const TRACK_LIST: &str =
     include_str!("../../../../../tunebirch-ui/ui/components/track-list/track-list.slint");
 const QUEUE_PANEL: &str =
@@ -47,16 +48,16 @@ fn every_draggable_list_opts_out_of_drag_panning() {
     // The binding rather than the token: the property reads as an *enable*, so
     // `mouse-drag-pan-enabled: true` is the likeliest wrong edit and a bare
     // occurrence count can't fail on it.
-    let list = code_tokens(TRACK_LIST);
-    assert_eq!(
-        list.matches("mouse-drag-pan-enabled: false").count(),
-        1,
-        "`inner-list` must opt out, the only scroller the rows sit in"
-    );
     assert!(
-        code_tokens(QUEUE_PANEL).contains("mouse-drag-pan-enabled: false"),
-        "the queue panel's list drags, so its ListView never gets the gesture"
+        code_tokens(LIST_VIEW).contains("mouse-drag-pan-enabled: false"),
+        "the `ListView` both lists mount must opt out, the only scroller their rows sit in"
     );
+    for (name, list) in [("track-list.slint", TRACK_LIST), ("queue-panel.slint", QUEUE_PANEL)] {
+        assert!(
+            !code_tokens(list).contains("mouse-drag-pan-enabled"),
+            "{name} drags its rows, so it never takes the gesture back"
+        );
+    }
 }
 
 /// All four terms, since each fails differently and only the first is obvious.

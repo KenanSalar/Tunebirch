@@ -1,6 +1,6 @@
 import { Theme } from "../../theme.slint";
 import { Visualizer } from "../../globals/audio.slint";
-import { FocusLossWatcher } from "../focus-loss-watcher.slint";
+import { PopupFocus } from "../popup-focus.slint";
 import { TooltipSide } from "../tooltip.slint";
 import { AccentGlyphButton } from "./accent-glyph-button.slint";
 import { VisualizerFlyout } from "./visualizer-flyout.slint";
@@ -49,31 +49,31 @@ export component VisualizerPicker inherits Rectangle {
         height: root.flyout-h;
         close-policy: close-on-click-outside;
 
-        FocusLossWatcher {
+        PopupFocus {
             close => {
                 pop.close();
             }
-        }
 
-        VisualizerFlyout {
-            width: 100%;
-            height: 100%;
-            viz-enabled: Visualizer.enabled;
-            current-index: Visualizer.style-idx;
-            pick(i) => {
-                if (i < 0) {
-                    // Both halves — the binding lands the value for the Settings toggle and for
-                    // the mirror that disarms the tap, the callback persists it.
-                    Visualizer.enabled = false;
-                    Visualizer.set-enabled(false);
-                } else {
-                    if (!Visualizer.enabled) {
-                        Visualizer.enabled = true;
-                        Visualizer.set-enabled(true);
+            VisualizerFlyout {
+                width: 100%;
+                height: 100%;
+                viz-enabled: Visualizer.enabled;
+                current-index: Visualizer.style-idx;
+                pick(i) => {
+                    if (i < 0) {
+                        // Both halves: the binding lands the value for the Settings toggle and for
+                        // the mirror that disarms the tap, the callback persists it.
+                        Visualizer.enabled = false;
+                        Visualizer.set-enabled(false);
+                    } else {
+                        if (!Visualizer.enabled) {
+                            Visualizer.enabled = true;
+                            Visualizer.set-enabled(true);
+                        }
+                        Visualizer.set-style(i);
                     }
-                    Visualizer.set-style(i);
+                    pop.close();
                 }
-                pop.close();
             }
         }
     }

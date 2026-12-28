@@ -1,0 +1,182 @@
+import { Dialog } from "dialog.slint";
+import { KeyboardFocus } from "keyboard-focus.slint";
+import { Nav, NavEnterFrom } from "nav.slint";
+import { Notifications } from "notifications.slint";
+import { Onboarding } from "onboarding.slint";
+import { Player } from "player.slint";
+import { Queue } from "queue.slint";
+import { Search } from "search.slint";
+import { MiniPlayer, WindowChrome } from "shell.slint";
+import { ShortcutAction } from "shortcuts.slint";
+
+// What each shortcut does, and where it stands down. Rust picks the action and calls `run`.
+export global ShortcutActions {
+    out property <int> seek-step-ms: 5000;
+    out property <int> seek-leap-ms: 30000;
+
+    // Undo and Select all are a focused field's own, though it lets both through on a layout without
+    // Latin letters, Slint matching the letter typed. `ShortcutScope` writes it ahead of each press.
+    in-out property <bool> field-focused;
+
+    // Answers whether the key was used: one that stands down stays free for a focused field.
+    public function run(action: ShortcutAction) -> bool {
+        // Above the modal gate, as the notice's own button works over a dialog, the stack painting
+        // above it.
+        if (action == ShortcutAction.undo) {
+            if (root.field-focused || Notifications.undo-row < 0) { return false; }
+            Notifications.undo(Notifications.undo-row);
+            return true;
+        }
+
+        // A confirm-only dialog has no input to consume Space, and the welcome card none at all.
+        if (Dialog.open || Onboarding.open) { return false; }
+
+        return root.run-playback(action) || root.run-in-list(action) || root.run-queue(action)
+            || root.run-window(action);
+    }
+
+    // Ahead of the queue, which was clicked last but isn't where the ring is.
+    function run-in-list(action: ShortcutAction) -> bool {
+        if (root.field-focused) { return false; }
+        if (action == ShortcutAction.pick) {
+            return KeyboardFocus.ask-list(KeyboardFocus.pick-key);
+        }
+        if (action == ShortcutAction.select-all) {
+            return KeyboardFocus.ask-list(KeyboardFocus.select-all-key);
+        }
+        if (action == ShortcutAction.remove) {
+            return KeyboardFocus.ask-list(KeyboardFocus.remove-key);
+        }
+        return false;
+    }
+
+    function run-playback(action: ShortcutAction) -> bool {
+        if (action == ShortcutAction.play-pause) { Player.play-pause(); return true; }
+        if (action == ShortcutAction.previous) { Player.previous(); return true; }
+        if (action == ShortcutAction.next) { Player.next(); return true; }
+
+        if (action == ShortcutAction.seek-back) {
+            Player.bump-seek(-root.seek-step-ms);
+            return true;
+        }
+        if (action == ShortcutAction.seek-forward) {
+            Player.bump-seek(root.seek-step-ms);
+            return true;
+        }
+        if (action == ShortcutAction.seek-back-far) {
+            Player.bump-seek(-root.seek-leap-ms);
+            return true;
+        }
+        if (action == ShortcutAction.seek-forward-far) {
+            Player.bump-seek(root.seek-leap-ms);
+            return true;
+        }
+
+        if (action == ShortcutAction.seek-to-0) { root.seek-to-percent(0); return true; }
+        if (action == ShortcutAction.seek-to-10) { root.seek-to-percent(10); return true; }
+        if (action == ShortcutAction.seek-to-20) { root.seek-to-percent(20); return true; }
+        if (action == ShortcutAction.seek-to-30) { root.seek-to-percent(30); return true; }
+        if (action == ShortcutAction.seek-to-40) { root.seek-to-percent(40); return true; }
+        if (action == ShortcutAction.seek-to-50) { root.seek-to-percent(50); return true; }
+        if (action == ShortcutAction.seek-to-60) { root.seek-to-percent(60); return true; }
+        if (action == ShortcutAction.seek-to-70) { root.seek-to-percent(70); return true; }
+        if (action == ShortcutAction.seek-to-80) { root.seek-to-percent(80); return true; }
+        if (action == ShortcutAction.seek-to-90) { root.seek-to-percent(90); return true; }
+
+        if (action == ShortcutAction.volume-up) {
+            Player.bump-volume(Player.volume-coarse-step);
+            return true;
+        }
+        if (action == ShortcutAction.volume-down) {
+            Player.bump-volume(-Player.volume-coarse-step);
+            return true;
+        }
+        if (action == ShortcutAction.volume-up-fine) {
+            Player.bump-volume(Player.volume-fine-step);
+            return true;
+        }
+        if (action == ShortcutAction.volume-down-fine) {
+            Player.bump-volume(-Player.volume-fine-step);
+            return true;
+        }
+
+        if (action == ShortcutAction.mute) { Player.toggle-mute(); return true; }
+        if (action == ShortcutAction.favorite) { Player.toggle-favorite(); return true; }
+        if (action == ShortcutAction.shuffle) { Player.toggle-shuffle(); return true; }
+        if (action == ShortcutAction.repeat) { Player.cycle-repeat(); return true; }
+        return false;
+    }
+
+    function run-queue(action: ShortcutAction) -> bool {
+        // The miniplayer has no panel to open. A narrow window opens the overlay.
+        if (action == ShortcutAction.queue && !MiniPlayer.active) {
+            Queue.toggle();
+            return true;
+        }
+        if (action == ShortcutAction.select-all && Queue.keys-live && !root.field-focused) {
+            Queue.select-all();
+            return true;
+        }
+        if (action == ShortcutAction.remove && Queue.keys-live && Queue.selected-count > 0) {
+            Queue.remove-selected();
+            return true;
+        }
+        return false;
+    }
+
+    function run-window(action: ShortcutAction) -> bool {
+        if (action == ShortcutAction.now-playing) {
+            Nav.pending-enter-from = NavEnterFrom.above;
+            Nav.now-playing-open = !Nav.now-playing-open;
+            return true;
+        }
+        if (action == ShortcutAction.settings) {
+            root.open-page(9);
+            return true;
+        }
+        if (action == ShortcutAction.new-playlist) {
+            Dialog.open-create-playlist([]);
+            return true;
+        }
+        // Not under a forced rail, where the sidebar's own toggle stands down too.
+        if (action == ShortcutAction.sidebar && !Nav.sidebar-yields) {
+            Nav.sidebar-collapsed = !Nav.sidebar-collapsed;
+            return true;
+        }
+        if (action == ShortcutAction.maximize) {
+            WindowChrome.toggle-maximize();
+            return true;
+        }
+
+        if (action == ShortcutAction.back) { return Nav.go-back(); }
+        if (action == ShortcutAction.forward) { return Nav.go-forward(); }
+        // The miniplayer hides the page, and the field with it.
+        if (action == ShortcutAction.search && !MiniPlayer.active) {
+            root.open-page(0);
+            Search.focus-asked = true;
+            return true;
+        }
+        // Nor has it room for the list.
+        if (action == ShortcutAction.shortcut-list && !MiniPlayer.active) {
+            Dialog.open-shortcut-list();
+            return true;
+        }
+        return false;
+    }
+
+    function seek-to-percent(pct: int) {
+        if (Player.duration-ms > 0) {
+            Player.seek-to(round(Player.duration-ms * pct / 100));
+        }
+    }
+
+    // Uncovers the page first, or the move shows nothing.
+    function open-page(index: int) {
+        Queue.close-overlay();
+        // Unwritten, the page would inherit the last drill's edge.
+        Nav.pending-enter-from = NavEnterFrom.above;
+        Nav.now-playing-open = false;
+        Nav.selected-index = index;
+        Nav.persist-selected-index(index);
+    }
+}

@@ -8,6 +8,8 @@ export global Search {
     // The view's `Timer` fires `commit-search` once `pending` moves past `applied`.
     in-out property <string> query;
     in-out property <int>    blur-search-tick: 0;
+    // Raised to put the cursor in the field, which the view lowers once it is there.
+    in-out property <bool>   focus-asked: false;
     in-out property <int>    debounce-tick-pending: 0;
     in-out property <int>    debounce-tick-applied: 0;
     in-out property <bool>   loading: false;

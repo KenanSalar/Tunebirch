@@ -1,5 +1,7 @@
 import { Theme } from "../theme.slint";
 import { WindowChrome } from "../globals/shell.slint";
+import { ShortcutAction, ShortcutKeys, Shortcuts } from "../globals/shortcuts.slint";
+import { KeyCaps } from "key-caps.slint";
 
 // Which side the pill clears, flipping where only the opposite has room. `below` for a host near
 // the top of something that clips, which the pill can't see; `right` for the sidebar rail; `left`
@@ -11,6 +13,8 @@ export enum TooltipSide { above, below, left, right }
 // quick pass flashes nothing anywhere.
 export component Tooltip {
     in property <string> text;
+    // What the host's click runs, whose first shortcut follows the text.
+    in property <ShortcutAction> action;
     in property <bool>  hovered;
     // **Both on every mount, whatever the side**: the pill can flip to any of them, and a component
     // root can't reach `parent`.
@@ -30,6 +34,7 @@ export component Tooltip {
     // pill keeps `side`.
     in property <bool> in-popup: false;
 
+    private property <length> font-size: 11px;
     private property <bool> shown;
 
     // **A zero-size anchor at the host's origin**: the pill's own `x` can't read its
@@ -89,9 +94,13 @@ export component Tooltip {
     private property <float> fade: (root.shown || root.force-shown) ? 1.0 : 0.0;
     animate fade { duration: 150ms; easing: ease-out; }
 
+    private property <[ShortcutKeys]> shortcuts: Shortcuts.entry(root.action).shortcuts;
+
     pill := Rectangle {
-        width: min(tip-text.preferred-width + 16px, root.max-pill-width);
-        height: tip-text.preferred-height + 8px;
+        // Off the content's horizontal layout info, which never reads the width it is given, so the
+        // wrap has a width and the two don't cycle.
+        width: min(content.preferred-width, root.max-pill-width);
+        height: content.preferred-height;
         // Each side clears the host on one axis and centres on the other, which then slides inside
         // the window.
         x: root.placed-side == TooltipSide.right ? root.right-x
@@ -110,18 +119,29 @@ export component Tooltip {
         border-radius: 6px;
         visible: root.drawn;
 
-        tip-text := Text {
-            text: root.text;
-            color: Theme.text.transparentize(1.0 - root.fade);
-            font-size: 11px;
-            horizontal-alignment: center;
-            vertical-alignment: center;
-            // Bounded so the wrap has a width. The pill's width comes off the horizontal layout
-            // info, intrinsic to the string, so the two don't cycle.
-            width: parent.width - 16px;
-            wrap: word-wrap;
-            // Or a hovered host reads twice, by its own name and by its pill.
-            accessible-role: none;
+        content := HorizontalLayout {
+            padding-left: 8px;
+            padding-right: 8px;
+            padding-top: 4px;
+            padding-bottom: 4px;
+            spacing: Theme.pad-sm;
+
+            Text {
+                text: root.text;
+                color: Theme.text.transparentize(1.0 - root.fade);
+                font-size: root.font-size;
+                horizontal-alignment: center;
+                vertical-alignment: center;
+                wrap: word-wrap;
+                // Or a hovered host reads twice, by its own name and by its pill.
+                accessible-role: none;
+            }
+            // Mounted with the pill, so an idle tooltip holds no keys.
+            if root.drawn && root.shortcuts.length > 0: KeyCaps {
+                keys: root.shortcuts[0];
+                ink: Theme.subtext0.transparentize(1.0 - root.fade);
+                font-size: root.font-size;
+            }
         }
     }
 }

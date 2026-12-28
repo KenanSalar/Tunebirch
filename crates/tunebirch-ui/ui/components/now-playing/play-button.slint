@@ -1,9 +1,11 @@
 import { Theme } from "../../theme.slint";
+import { ShortcutAction } from "../../globals/shortcuts.slint";
 import { MaterialIcon } from "../material-icon.slint";
 import { Tooltip } from "../tooltip.slint";
 import { HoldTouchArea } from "../hold-touch-area.slint";
 import { ProgressTrace } from "../progress-trace.slint";
-import { ScreenReaderFocus } from "../screen-reader-focus.slint";
+import { ControlFocus } from "../control-focus.slint";
+import { FocusRing } from "../focus-ring.slint";
 
 // The now-playing bar's play / pause button, with the ring a hold fills and the optional
 // Equalizer overlay. The overlay's four bars ride one shared phase counter rather than an
@@ -35,7 +37,9 @@ export component PlayButton inherits Rectangle {
     accessible-label: root.is-playing ? @tr("Pause") : @tr("Play");
     accessible-action-default => { root.clicked(); }
 
-    ScreenReaderFocus {}
+    focus := ControlFocus {
+        pressed => { root.clicked(); }
+    }
 
     // A fired hold lets go of the press shrink at once, so the stop shows while the pointer is down.
     property <bool> held-down: pp-touch.pressed && !pp-touch.hold-fired;
@@ -163,7 +167,8 @@ export component PlayButton inherits Rectangle {
         text: root.hold-delay > 0ms
             ? (root.is-playing ? @tr("Pause (hold to stop)") : @tr("Play (hold to stop)"))
             : (root.is-playing ? @tr("Pause") : @tr("Play"));
-        hovered: pp-touch.has-hover;
+        action: ShortcutAction.play-pause;
+        hovered: pp-touch.has-hover || focus.ring-shown;
         host-width: parent.width;
         host-height: parent.height;
     }
@@ -175,5 +180,12 @@ export component PlayButton inherits Rectangle {
         hold-delay: root.hold-delay;
         clicked => { root.clicked(); }
         held => { root.held(); }
+    }
+
+    FocusRing {
+        shown: focus.ring-shown;
+        radius: root.wrapper-d / 2;
+        ink: root.icon-color;
+        inset: 2px;
     }
 }

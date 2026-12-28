@@ -192,7 +192,7 @@ export global Player {
         root.seek-run-ticks = 0;
     }
 
-    // Every seek naming a position comes through here; only the run's own flush calls `seek` bare.
+    // Every one-off seek comes through here; only the run's own flush calls `seek` bare.
     public function seek-to(ms: int) {
         root.end-seek-run();
         root.seek(ms);
@@ -210,6 +210,11 @@ export global Player {
             }
             root.seek-run-ticks = root.seek-run-window-ticks;
         }
+    }
+
+    // `bump-seek` for a key naming a position, counted from wherever the run has got to.
+    public function run-seek-to(ms: int) {
+        root.bump-seek(ms - root.seek-run-base());
     }
 
     // Unlike a key repeat every step is sent, the scan interval being the rate limit. At either end
@@ -282,10 +287,13 @@ export global Player {
     // `ShortcutScope` debounces the persist. **Slider drags don't bump it**, committing on release.
     in-out property <int> volume-step-tick: 0;
 
+    out property <int> volume-coarse-step: 5;
+    out property <int> volume-fine-step: 1;
+
     // Ctrl (Cmd on macOS) is the fine step. A wheel over an unfocused window always takes the coarse
     // one on Linux: Wayland and winit's X11 backend send modifiers only to the focused window.
-    public pure function volume-step(modifiers: KeyboardModifiers) -> int {
-        return modifiers.control ? 1 : 5;
+    pure function wheel-step(modifiers: KeyboardModifiers) -> int {
+        return modifiers.control ? root.volume-fine-step : root.volume-coarse-step;
     }
 
     public function bump-volume(delta: int) {
@@ -315,7 +323,7 @@ export global Player {
         }
         let direction = root.wheel-carry > 0px ? 1 : -1;
         root.wheel-carry -= direction * notches * root.wheel-notch;
-        root.bump-volume(direction * notches * root.volume-step(event.modifiers));
+        root.bump-volume(direction * notches * root.wheel-step(event.modifiers));
         return accept;
     }
 }

@@ -1,7 +1,7 @@
 import { Theme } from "../theme.slint";
 import { PillButton } from "action-pill.slint";
+import { PopupFocus } from "popup-focus.slint";
 import { PopupSurface } from "popup-surface.slint";
-import { FocusLossWatcher } from "focus-loss-watcher.slint";
 
 // A three-dot pill opening the host's own `MenuItem`s, for actions that stop earning a pill of
 // their own once a row runs out of room.
@@ -49,17 +49,17 @@ export component PillOverflowMenu inherits Rectangle {
         width: max(root.min-menu-width, items.preferred-width + 2px);
         close-policy: close-on-click;
 
-        FocusLossWatcher {
+        PopupFocus {
             close => {
                 pop.close();
             }
-        }
 
-        PopupSurface {
-            items := VerticalLayout {
-                padding: Theme.pad-xs;
-                spacing: 0;
-                @children
+            PopupSurface {
+                items := VerticalLayout {
+                    padding: Theme.pad-xs;
+                    spacing: 0;
+                    @children
+                }
             }
         }
     }

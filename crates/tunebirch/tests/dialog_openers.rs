@@ -3,10 +3,10 @@
 
 use tunebirch_testkit::{MIN_SLINT_SOURCES, UI_DIR, stripped_sources};
 
-/// **A dialog raised from two places is opened, never populated twice.**
+/// A dialog raised from two places is opened, never populated twice.
 ///
 /// Create, Rename and Delete each have more than one entry point — Create has three (the
-/// Playlists tab's New pill, Ctrl+N, and a track row's "New Playlist…"), Rename and
+/// Playlists tab's New pill, its shortcut, and a track row's "New Playlist…"), Rename and
 /// Delete two each — and every one of them used to spell out the same eight-to-eleven
 /// `Dialog.*` assignments. They are `Dialog.open-{create,rename,delete}-playlist()` now.
 /// Edit-Track-Information joined them when the Now-Playing lyrics menu became its second
@@ -25,7 +25,7 @@ use tunebirch_testkit::{MIN_SLINT_SOURCES, UI_DIR, stripped_sources};
 /// dialog, two headings, and two msgids translated separately in every catalogue,
 /// with nothing failing.
 ///
-/// **Nor is a second caller the only trigger.** Both delete confirmations are raised from Rust,
+/// Nor is a second caller the only trigger. Both delete confirmations are raised from Rust,
 /// once it has counted the tracks a delete would take and found too many to undo. Two openers
 /// rather than a count-ternary inside one, because the singular copy speaks of one playlist and
 /// the plural of a set, so each heading and message is stated where it is written. The station
@@ -33,12 +33,15 @@ use tunebirch_testkit::{MIN_SLINT_SOURCES, UI_DIR, stripped_sources};
 /// naming the tab the cards were on. The convert's is too, where Settings turned undo off for
 /// playlists.
 ///
-/// **The other trigger is a deferred raise.** Export and New Smart Playlist have one caller
+/// A deferred raise is a trigger too. Export and New Smart Playlist have one caller
 /// each and are folded anyway: both leave `open` false while Rust fetches or hops a tick, and
 /// a claim is a thing only a function can take — `Dialog.claim-request()` bumps the generation
 /// `ui::callbacks::DialogClaim` re-checks, and an inline populate block bumps nothing, so a
 /// slower flow it should have retired goes on to fill the global underneath it.
 /// `prepare-export-playlists` and `open-new-smart-playlist` are those two.
+///
+/// So is a key that raises one while another is still fetching. The shortcut list has one caller
+/// and raises at once, and without a claim the slower dialog lands on what the list left behind.
 ///
 /// Folding the second retired the reason `smart-playlist-editor` used to be excluded here:
 /// three sites shared that `kind` and only two were the same dialog, so an entry would have
@@ -46,16 +49,16 @@ use tunebirch_testkit::{MIN_SLINT_SOURCES, UI_DIR, stripped_sources};
 /// than one because Edit Rules / Save and New Smart Playlist / Create differ in every string
 /// they carry.
 ///
-/// **Every other `Dialog.kind` write stays inline and stays out of this**, because each has
-/// one caller *and* raises `open` in the same handler, where a populate block is already
-/// stated once and nothing can overtake it.
+/// An inline `Dialog.kind` write stays out of this while it has one caller *and* raises
+/// `open` in the same handler, where a populate block is already stated once and nothing can
+/// overtake it.
 ///
 /// Deliberately no census of the inline kinds here. One was written down once and was
 /// wrong within a release, every feature that raises a dialog moving it.
 #[test]
 fn every_multi_caller_dialog_opens_through_its_own_function() {
     const OWNER: &str = "globals/dialog.slint";
-    const FOLDED_KINDS: [&str; 13] = [
+    const FOLDED_KINDS: [&str; 14] = [
         "create-playlist",
         "rename-playlist",
         "delete-playlist",
@@ -69,6 +72,7 @@ fn every_multi_caller_dialog_opens_through_its_own_function() {
         "remove-from-favorites",
         "remove-from-recent",
         "lyrics-finder",
+        "shortcuts",
     ];
 
     let sources = stripped_sources(UI_DIR, "slint", MIN_SLINT_SOURCES);
@@ -88,7 +92,7 @@ fn every_multi_caller_dialog_opens_through_its_own_function() {
         })
         .collect();
 
-    // **Every needle held to still matching the owner.** A prohibition walk finds nothing when it
+    // Every needle held to still matching the owner. A prohibition walk finds nothing when it
     // is holding and nothing when its needle has gone stale, and the two read identically from
     // here: rename a kind in `dialog.slint` and the searches above go on finding no offenders
     // while a re-inlined populate block under the new name is free to drift.

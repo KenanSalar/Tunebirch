@@ -1,10 +1,11 @@
-import { ListView } from "std-widgets.slint";
-import { EntityGridRow } from "../../models.slint";
+import { EntityGridRow, EntityStripRow } from "../../models.slint";
 import { EntityCard } from "entity-card.slint";
 import { CardCell } from "card-cell.slint";
 import { CardFavoriteButton } from "card-favorite-button.slint";
+import { CardPicks } from "card-picks.slint";
 import { DragSource } from "../drag-source.slint";
 import { GridPlaces } from "../grid-geometry.slint";
+import { ListView } from "../list-view.slint";
 
 // The virtualized counterpart to `HorizontalCardStrip` over the same row struct, a strip's plain
 // `for` building every card of a library-sized page.
@@ -48,6 +49,13 @@ export component EntityCardGrid inherits Rectangle {
     callback set-v-offset(length);
     set-v-offset(o) => { list.content-y = -o; }
 
+    picks := CardPicks { scope: root.selection-scope; }
+
+    pure function card-at(place: int) -> EntityStripRow {
+        return root.rows[GridPlaces.row-of(place, root.columns)]
+            .entities[GridPlaces.column-of(place, root.columns)];
+    }
+
     src := DragSource {
         width: 100%;
         height: 100%;
@@ -57,14 +65,20 @@ export component EntityCardGrid inherits Rectangle {
         list := ListView {
             width: 100%;
             height: 100%;
-            vertical-scrollbar-policy: always-off;
-            horizontal-scrollbar-policy: always-off;
-            // The style's default too, pinned: a drag-pan takes any press that drifts.
-            mouse-drag-pan-enabled: false;
-
             accessible-label: root.spoken-label;
-            accessible-item-count: GridPlaces.card-count(root.rows.length, root.columns,
+
+            item-count: GridPlaces.card-count(root.rows.length, root.columns,
                 root.rows[root.rows.length - 1].entities.length);
+            columns: root.columns;
+            pickable: true;
+            has-picks: picks.live;
+            entered(place) => {
+                let entity = root.card-at(place);
+                if (!entity.pending) { root.row-clicked(entity.id); }
+            }
+            picked(place, shift, ctrl) => { picks.pick(root.card-at(place).id, shift, ctrl); }
+            pick-all => { picks.pick-all(); }
+            clear-picks => { picks.clear(); }
 
             for grid-row[row-idx] in root.rows: Rectangle {
                 min-height: root.row-height;
@@ -102,6 +116,9 @@ export component EntityCardGrid inherits Rectangle {
                             row-index: row-idx;
                             column-index: col-idx;
                             columns: root.columns;
+                            focused: list.holds(self.place);
+                            menu-asked: list.menu-at == self.place;
+                            focus-asked => { list.take-keyboard(self.place); }
 
                             selectable: true;
                             selected: cell.selected;

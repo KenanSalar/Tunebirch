@@ -1,5 +1,6 @@
 import { ScrollView } from "std-widgets.slint";
 import { Theme } from "../theme.slint";
+import { KeyboardFocus } from "../globals/keyboard-focus.slint";
 import { Search } from "../globals/search.slint";
 import { SearchBar } from "../components/search-bar.slint";
 import { HorizontalCardStrip } from "../components/grid/horizontal-card-strip.slint";
@@ -26,13 +27,19 @@ export component SearchView inherits Rectangle {
         }
     }
 
+    property <bool> just-mounted: true;
+
     // A Timer rather than `init`, which keeps `focus()` out of binding evaluation.
     autofocus := Timer {
         interval: 1ms;
-        running: true;
+        running: root.just-mounted || Search.focus-asked;
         triggered() => {
-            self.running = false;
-            search-bar.focus-input();
+            root.just-mounted = false;
+            Search.focus-asked = false;
+            // Leaving the miniplayer mounts this page again, under a dialog still open.
+            if (!KeyboardFocus.modal-open) {
+                search-bar.focus-input();
+            }
         }
     }
 
@@ -43,6 +50,39 @@ export component SearchView inherits Rectangle {
     // The bar's 32 px plus `pad-md` above and below: nothing starts under the pill, and
     // everything scrolls behind it from there.
     private property <length> bar-inset: 56px;
+
+    // Over the results and the scrollbar. A property, since a constant `z` moves its element past
+    // its siblings in the tree, and Tab would reach the bar only after everything it found.
+    private property <int> bar-z: 1;
+
+    // The height is pinned, a layout in a plain `Rectangle` otherwise filling the view; the side
+    // padding keeps it off the scrollbar, the bar compressing toward its `min-w` rather than
+    // overrunning.
+    HorizontalLayout {
+        z: root.bar-z;
+        y: 0;
+        height: root.bar-inset;
+        padding-left: Theme.pad-lg;
+        padding-right: Theme.pad-lg;
+        alignment: center;
+        cross-axis-alignment: center;
+
+        search-bar := SearchBar {
+            text <=> Search.query;
+            placeholder: @tr("Search your library…");
+            blur-trigger: Search.blur-search-tick;
+            input-width: 420px;
+            edited(t) => {
+                Search.debounce-tick-pending += 1;
+                Search.query-changed(t);
+            }
+            // Enter commits at once, the ticks aligned so the pending fire doesn't repeat it.
+            accepted => {
+                Search.debounce-tick-applied = Search.debounce-tick-pending;
+                Search.commit-search(Search.query);
+            }
+        }
+    }
 
     body := Rectangle {
         width: 100%;
@@ -89,11 +129,15 @@ export component SearchView inherits Rectangle {
 
                     if Search.top-kind != "": TopResultCard { }
 
-                    SongsSection { }
+                    SongsSection {
+                        head-room: root.bar-inset;
+                        page-height: below-sv.visible-height - root.bar-inset;
+                    }
                 }
 
                 if Search.album-rows.length > 0: HorizontalCardStrip {
                     heading: @tr("Albums");
+                    head-room: root.bar-inset;
                     rows: Search.album-rows;
                     card-width: 160px;
                     card-height: 206px;
@@ -109,6 +153,7 @@ export component SearchView inherits Rectangle {
 
                 if Search.artist-rows.length > 0: HorizontalCardStrip {
                     heading: @tr("Artists");
+                    head-room: root.bar-inset;
                     rows: Search.artist-rows;
                     card-width: 160px;
                     card-height: 206px;
@@ -140,33 +185,5 @@ export component SearchView inherits Rectangle {
         content-size: below-sv.content-height;
         offset: -below-sv.content-y;
         scroll-to(o) => { below-sv.content-y = -o; }
-    }
-
-    // Last, so it paints over the results and the scrollbar. The height is pinned, a layout in a
-    // plain `Rectangle` otherwise filling the view; the side padding keeps it off the scrollbar,
-    // the bar compressing toward its `min-w` rather than overrunning.
-    HorizontalLayout {
-        y: 0;
-        height: root.bar-inset;
-        padding-left: Theme.pad-lg;
-        padding-right: Theme.pad-lg;
-        alignment: center;
-        cross-axis-alignment: center;
-
-        search-bar := SearchBar {
-            text <=> Search.query;
-            placeholder: @tr("Search your library…");
-            blur-trigger: Search.blur-search-tick;
-            input-width: 420px;
-            edited(t) => {
-                Search.debounce-tick-pending += 1;
-                Search.query-changed(t);
-            }
-            // Enter commits at once, the ticks aligned so the pending fire doesn't repeat it.
-            accepted => {
-                Search.debounce-tick-applied = Search.debounce-tick-pending;
-                Search.commit-search(Search.query);
-            }
-        }
     }
 }

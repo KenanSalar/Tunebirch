@@ -1,0 +1,72 @@
+import { Theme } from "../theme.slint";
+import { ShortcutKeys } from "../globals/shortcuts.slint";
+import { ShortcutText } from "../globals/shortcut-text.slint";
+import { KeyCaps } from "key-caps.slint";
+
+// Shared, or a row would change height as `KeyRecorder` takes a chip's place.
+export global KeyChipMetrics {
+    out property <length> height: 28px;
+}
+
+// One shortcut in a pill on a card, read by a screen reader. Children follow the keys.
+export component KeyChip inherits Rectangle {
+    in property <ShortcutKeys> keys;
+    in property <length> trailing-padding: Theme.pad-md;
+
+    height: KeyChipMetrics.height;
+    border-radius: self.height / 2;
+    background: Theme.card-control;
+
+    HorizontalLayout {
+        padding-left: Theme.pad-md;
+        padding-right: root.trailing-padding;
+        spacing: 2px;
+        cross-axis-alignment: center;
+
+        KeyCaps {
+            keys: root.keys;
+            accessible-role: text;
+            accessible-label: ShortcutText.shortcut-name(root.keys);
+        }
+        @children
+    }
+}
+
+// An action's chips, from the right and wrapping. As wide as the name before it whatever either
+// holds, so the chips keep one edge down the card.
+export component KeyChipFlow inherits VerticalLayout {
+    alignment: center;
+    horizontal-stretch: 1;
+    min-width: 0px;
+    preferred-width: 0px;
+
+    Rectangle {
+        min-width: 0px;
+        // `ChipGroup`'s, for its reason, and a chip's own height where there are none.
+        height: max(KeyChipMetrics.height, flow.preferred-height);
+
+        flow := FlexboxLayout {
+            alignment: end;
+            spacing: Theme.pad-xs;
+
+            @children
+        }
+    }
+}
+
+// The name before a `KeyChipFlow`.
+export component ShortcutName inherits VerticalLayout {
+    in property <string> name;
+
+    alignment: center;
+    horizontal-stretch: 1;
+    min-width: 0px;
+    preferred-width: 0px;
+
+    Text {
+        text: root.name;
+        color: Theme.text;
+        font-size: Theme.font-size-md;
+        wrap: word-wrap;
+    }
+}

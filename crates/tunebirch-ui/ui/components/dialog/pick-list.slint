@@ -1,11 +1,14 @@
-import { ListView } from "std-widgets.slint";
 import { Dialog } from "../../globals/dialog.slint";
+import { DialogConfirm } from "../../globals/dialog-confirm.slint";
+import { KeyboardFocus } from "../../globals/keyboard-focus.slint";
 import { Theme } from "../../theme.slint";
 import { PickRow } from "../../models.slint";
 import { GridEmptyState } from "../grid/grid-empty-state.slint";
 import { MetaChip } from "../meta-chip.slint";
 import { OverlayScrollbar } from "../overlay-scrollbar.slint";
-import { ScreenReaderFocus } from "../screen-reader-focus.slint";
+import { FocusStop } from "../control-focus.slint";
+import { FocusRing } from "../focus-ring.slint";
+import { ListView } from "../list-view.slint";
 import { SearchBar } from "../search-bar.slint";
 import { SpokenText } from "../../globals/spoken-text.slint";
 import { SelectIndicator } from "selectable-picker.slint";
@@ -22,6 +25,9 @@ component PickRowItem inherits Rectangle {
     // The cards' margins inside the list, the right one holding the list's scrollbar.
     in property <length> inset-left;
     in property <length> inset-right;
+    // As `TrackListRowItem` takes them.
+    in property <bool> focused;
+    callback focus-asked();
 
     callback clicked();
 
@@ -40,7 +46,10 @@ component PickRowItem inherits Rectangle {
     accessible-item-selected: root.picked;
     accessible-action-default => { root.clicked(); }
 
-    ScreenReaderFocus {}
+    FocusStop {
+        tab-stop: false;
+        focus-gained(reason) => { root.focus-asked(); }
+    }
 
     Rectangle {
         x: root.inset-left;
@@ -92,6 +101,11 @@ component PickRowItem inherits Rectangle {
                 SelectIndicator { checked: root.picked; }
             }
         }
+
+        FocusRing {
+            shown: root.focused && KeyboardFocus.ring-shown;
+            radius: Theme.radius-md;
+        }
     }
 
     touch := TouchArea {
@@ -124,9 +138,16 @@ export component PickList inherits VerticalLayout {
 
     callback filter-changed(string);
     callback filter-accepted();
+    // `SingleLineInput`'s own answer, this one standing in front of it.
+    filter-accepted => { DialogConfirm.confirm(); }
     callback row-picked(int /*index*/);
     // A row's second line, for a host whose wording wraps the raw `subtitle`.
     pure callback subtitle-for(PickRow) -> string;
+
+    function pick(index: int) {
+        root.picked = index;
+        root.row-picked(index);
+    }
 
     spacing: Theme.pad-md;
 
@@ -167,14 +188,21 @@ export component PickList inherits VerticalLayout {
             y: 0px;
             width: parent.width;
             height: parent.height;
-            vertical-scrollbar-policy: always-off;
-            horizontal-scrollbar-policy: always-off;
-            // A click picks the row, so a drag mustn't pan the list from under it.
-            mouse-drag-pan-enabled: false;
 
-            accessible-item-count: root.rows.length;
+            item-count: root.rows.length;
+            // Picks the row, and on the one already picked goes on to the dialog's main button.
+            entered(idx) => {
+                let index = root.rows[idx].index;
+                if (index == root.picked) {
+                    DialogConfirm.confirm();
+                } else {
+                    root.pick(index);
+                }
+            }
 
             for row[idx] in root.rows: PickRowItem {
+                focused: list.holds(idx);
+                focus-asked => { list.take-keyboard(idx); }
                 row-data: row;
                 row-index: idx;
                 subtitle: root.subtitle-for(row);
@@ -185,10 +213,9 @@ export component PickList inherits VerticalLayout {
                 inset-left: Theme.pad-sm;
                 inset-right: root.bar-gutter;
                 clicked => {
-                    root.picked = row.index;
+                    root.pick(row.index);
                     // The row takes the click, so the card never bumps the tick for it.
                     Dialog.blur-tick += 1;
-                    root.row-picked(row.index);
                 }
             }
         }

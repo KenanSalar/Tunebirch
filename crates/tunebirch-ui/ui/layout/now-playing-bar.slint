@@ -2,12 +2,14 @@ import { Theme } from "../theme.slint";
 import { Nav, NavEnterFrom } from "../globals/nav.slint";
 import { Player } from "../globals/player.slint";
 import { WindowChrome } from "../globals/shell.slint";
+import { ShortcutAction } from "../globals/shortcuts.slint";
 import { TrackSpeech } from "../globals/track-speech.slint";
 import { Settings } from "../settings.slint";
 import { ContextClick } from "../components/context-menu.slint";
 import { IconButton } from "../components/icon-button.slint";
+import { ControlFocus } from "../components/control-focus.slint";
+import { FocusRing } from "../components/focus-ring.slint";
 import { MetaChip } from "../components/meta-chip.slint";
-import { ScreenReaderFocus } from "../components/screen-reader-focus.slint";
 import { TrackContextMenu } from "../components/track-list/track-context-menu.slint";
 import { SourceArtwork } from "../components/now-playing/source-artwork.slint";
 import { SeekRow } from "../components/now-playing/seek-row.slint";
@@ -99,11 +101,14 @@ export component NowPlayingBar inherits Rectangle {
                 if (self.has-source) { self.toggle-now-playing(); }
             }
 
-            reader-focus := ScreenReaderFocus {}
+            focus := ControlFocus {
+                control-enabled: track-info-cell.has-source;
+                pressed => { track-info-cell.toggle-now-playing(); }
+            }
 
             property <string> watched-spoken-source: Player.spoken-source;
             changed watched-spoken-source => {
-                if (reader-focus.has-focus) { TrackSpeech.said-by-focus = self.watched-spoken-source; }
+                if (focus.has-focus) { TrackSpeech.said-by-focus = self.watched-spoken-source; }
             }
 
             // Inset off the bar's edges so it reads as a button, and recentred so it pulses in
@@ -116,6 +121,11 @@ export component NowPlayingBar inherits Rectangle {
                 border-radius: Theme.radius-md;
                 background: track-info-cell.hovered ? Theme.accent.with-alpha(0.12) : transparent;
                 animate background { duration: Theme.dur-fast; easing: ease-in-out; enabled: !Theme.recoloring; }
+
+                FocusRing {
+                    shown: focus.ring-shown;
+                    radius: parent.border-radius;
+                }
             }
 
             // Scaled as one block: per element, each would anchor to its own left edge.
@@ -221,6 +231,7 @@ export component NowPlayingBar inherits Rectangle {
                     hold-delay: Player.scan-hold;
                     repeat-interval: Player.scan-interval;
                     tooltip-text: Player.previous-tooltip;
+                    tooltip-action: ShortcutAction.previous;
                     accessible-label: @tr("Previous");
                     clicked => { Player.previous(); }
                     held(step) => { Player.scan-step(-1, step); }
@@ -248,6 +259,7 @@ export component NowPlayingBar inherits Rectangle {
                     hold-delay: Player.scan-hold;
                     repeat-interval: Player.scan-interval;
                     tooltip-text: Player.next-tooltip;
+                    tooltip-action: ShortcutAction.next;
                     accessible-label: @tr("Next");
                     clicked => { Player.next(); }
                     held(step) => { Player.scan-step(1, step); }
@@ -316,6 +328,7 @@ export component NowPlayingBar inherits Rectangle {
                     icon-size: root.btn-icon-d;
                     active: Player.queue.repeat_mode != "off";
                     tooltip-text: Player.repeat-label;
+                    tooltip-action: ShortcutAction.repeat;
                     accessible-checkable: true;
                     accessible-checked: self.active;
                     clicked => { Player.cycle-repeat(); }
@@ -327,6 +340,7 @@ export component NowPlayingBar inherits Rectangle {
                     icon-size: root.btn-icon-d;
                     active: Player.queue.shuffle;
                     tooltip-text: Player.queue.shuffle ? @tr("Shuffle: on") : @tr("Shuffle: off");
+                    tooltip-action: ShortcutAction.shuffle;
                     accessible-label: @tr("Shuffle");
                     accessible-checkable: true;
                     accessible-checked: self.active;
@@ -341,6 +355,7 @@ export component NowPlayingBar inherits Rectangle {
                     filled: Player.vm.track.is_favorite;
                     button-enabled: Player.vm.has_track;
                     tooltip-text: Player.vm.track.is_favorite ? @tr("Unfavorite") : @tr("Favorite");
+                    tooltip-action: ShortcutAction.favorite;
                     accessible-label: @tr("In Favorites");
                     accessible-checkable: true;
                     accessible-checked: self.active;

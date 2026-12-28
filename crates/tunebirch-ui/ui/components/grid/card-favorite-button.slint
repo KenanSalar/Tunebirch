@@ -19,6 +19,8 @@ export component CardFavoriteButton inherits IconButton {
     icon: root.is-favorite ? "favorite" : "favorite_border";
     icon-size: 18px;
     diameter: 30px;
+    // One of a card's own buttons, and unseen on most.
+    tab-stop: false;
     filled: root.is-favorite;
     idle-bg: Theme.floating-chrome-bg;
     idle-fg: root.is-favorite ? Theme.red : Theme.text;

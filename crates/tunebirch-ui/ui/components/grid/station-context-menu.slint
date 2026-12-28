@@ -81,6 +81,7 @@ export component StationContextMenu inherits Rectangle {
         copy-fields: root.copy-fields;
         copy-row-y: copy-row.y;
         dismiss-requested => { root.dismiss(); }
+        flyout-exited => { root.copy-open = false; }
         copy-picked(token) => {
             Radio.copy-stations(root.list, token, pop.effective-ids);
             root.dismiss();

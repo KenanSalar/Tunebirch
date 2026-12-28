@@ -15,12 +15,13 @@ export global SettingsPage {
     out property <int> category-radio: 7;
     out property <int> category-lyrics: 8;
     out property <int> category-integrations: 9;
-    out property <int> category-updates: 10;
+    out property <int> category-keyboard: 10;
     out property <int> category-accessibility: 11;
-    out property <int> category-about: 12;
+    out property <int> category-updates: 12;
+    out property <int> category-about: 13;
 
     // **The sole definition of how many categories exist**, every list of them pinned to it.
-    out property <int> category-count: 13;
+    out property <int> category-count: 14;
 
     in-out property <int> category-idx: 0;
     callback category-changed(int);
@@ -36,8 +37,7 @@ export global SettingsPage {
 
     in-out property <int> blur-search-tick: 0;
 
-    // Spelled once for its two callers, `app-window.slint`'s nav-away and Rust's category pick. A
-    // `public function` because a callback has one handler slot, which a Rust registration takes.
+    // A `public function`, since a Rust handler on a callback would replace its body.
     public function clear-search() {
         root.search-input = "";
         root.search-query = "";

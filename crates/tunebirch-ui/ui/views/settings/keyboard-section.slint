@@ -1,0 +1,83 @@
+import { Theme } from "../../theme.slint";
+import { Dialog, DialogKind } from "../../globals/dialog.slint";
+import { SettingsPage } from "../../globals/settings-page.slint";
+import { ShortcutGroup, Shortcuts } from "../../globals/shortcuts.slint";
+import { ShortcutText } from "../../globals/shortcut-text.slint";
+import { SectionButton } from "../../components/settings/section-button.slint";
+import { SectionCard } from "../../components/settings/section-card.slint";
+import { SettingRow } from "../../components/settings/setting-row.slint";
+import { ShortcutRow } from "../../components/settings/shortcut-row.slint";
+
+// How to change a shortcut, and the way back from every change.
+export component KeyboardSection inherits Rectangle {
+    horizontal-stretch: 1;
+    vertical-stretch: 0;
+
+    in property <string> category-name;
+
+    property <string> card-title: @tr("Keyboard Shortcuts");
+    property <string> change-label: @tr("Change a shortcut");
+    property <string> change-desc: @tr("Click + beside an action, then press a key, a combination, or two keys in a row. Esc cancels.");
+
+    out property <bool> has-matches: SettingsPage.row-visible(root.category-name, root.card-title,
+        root.change-label + " " + root.change-desc, SettingsPage.search-query);
+
+    if root.has-matches: SectionCard {
+        title: root.card-title;
+
+        SettingRow {
+            icon: "keyboard";
+            label: root.change-label;
+            description: root.change-desc;
+
+            SectionButton {
+                label: @tr("Reset All");
+                icon: "restart_alt";
+                primary: false;
+                button-enabled: Shortcuts.any-changed;
+                clicked => {
+                    Dialog.kind = DialogKind.reset-shortcuts;
+                    Dialog.title = @tr("Reset all shortcuts?");
+                    Dialog.message = @tr("Every action goes back to the keys it came with, and the ones you added are removed.");
+                    Dialog.confirm-label = @tr("Reset");
+                    Dialog.cancel-label = @tr("Cancel");
+                    Dialog.destructive = true;
+                    Dialog.open = true;
+                }
+            }
+        }
+    }
+}
+
+// The actions of one group. Its own words find the whole card, an action's only that row.
+export component ShortcutGroupSection inherits Rectangle {
+    horizontal-stretch: 1;
+    vertical-stretch: 0;
+
+    in property <string> category-name;
+    in property <ShortcutGroup> group;
+
+    property <string> card-title: ShortcutText.group-title(root.group);
+
+    pure function row-visible(name: string) -> bool {
+        return SettingsPage.row-visible(root.category-name, root.card-title, name,
+                                        SettingsPage.search-query);
+    }
+
+    out property <bool> has-matches: root.row-visible("")
+        || Shortcuts.group-matches(root.group, SettingsPage.search-query);
+
+    if root.has-matches: SectionCard {
+        title: root.card-title;
+
+        VerticalLayout {
+            padding-top: Theme.pad-sm;
+            padding-bottom: Theme.pad-sm;
+
+            for entry in Shortcuts.entries(root.group): ShortcutRow {
+                entry: entry;
+                shown: root.row-visible(ShortcutText.action-name(entry.action));
+            }
+        }
+    }
+}

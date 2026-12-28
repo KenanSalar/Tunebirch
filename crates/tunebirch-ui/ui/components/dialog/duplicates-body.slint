@@ -1,7 +1,7 @@
-import { ListView } from "std-widgets.slint";
 import { Theme } from "../../theme.slint";
 import { DuplicatesUi } from "../../globals/duplicates.slint";
 import { GridEmptyState } from "../grid/grid-empty-state.slint";
+import { ListView } from "../list-view.slint";
 import { OverlayScrollbar } from "../overlay-scrollbar.slint";
 import { DuplicateRowItem } from "duplicate-row.slint";
 import { ToolbarChip } from "toolbar-chip.slint";
@@ -118,11 +118,23 @@ export component DuplicatesBody inherits VerticalLayout {
             y: 0px;
             width: parent.width;
             height: parent.height;
-            vertical-scrollbar-policy: always-off;
-            horizontal-scrollbar-policy: always-off;
-            mouse-drag-pan-enabled: false;
+
+            item-count: DuplicatesUi.rows.length;
+            takes-space: true;
+            // Ticks a copy. A click on a header does nothing, so there it goes to all it offers.
+            entered(idx) => {
+                let row = DuplicatesUi.rows[idx];
+                if (row.is_header) {
+                    list.open-menu();
+                } else if (row.removable && !row.dismissed && !row.pending) {
+                    DuplicatesUi.toggle(row.id);
+                }
+            }
 
             for row[idx] in DuplicatesUi.rows: DuplicateRowItem {
+                focused: list.holds(idx);
+                menu-asked: list.menu-at == idx;
+                focus-asked => { list.take-keyboard(idx); }
                 row-data: row;
                 first-copy: idx > 0 && DuplicatesUi.rows[idx - 1].is_header;
                 last-copy: idx == DuplicatesUi.rows.length - 1 || DuplicatesUi.rows[idx + 1].is_header;

@@ -1,6 +1,8 @@
 import { Theme } from "../theme.slint";
+import { GroupPlace } from "../globals/keyboard-focus.slint";
+import { FocusRing } from "focus-ring.slint";
+import { GroupFocus } from "group-focus.slint";
 import { MaterialIcon } from "material-icon.slint";
-import { ScreenReaderFocus } from "screen-reader-focus.slint";
 
 // **No fill marks the selected tab**, per Material 3: the accent label, the FILL=1 icon and the
 // underline carry it. The settings ChipGroups fill because they configure.
@@ -15,6 +17,10 @@ component TabBarCell inherits Rectangle {
     in property <brush>  hover-fill;
     // 0 expanded, 1 compact: a scalar, so the label closes onto its icon rather than vanishing.
     in property <float>  compact-t;
+    // The bar being one Tab stop (`GroupFocus`).
+    in property <int> group-count <=> focus.count;
+    in property <int> group-selected <=> focus.selected;
+    in-out property <GroupPlace> group-last <=> focus.last;
 
     callback clicked();
     callback hover-changed(bool);
@@ -26,7 +32,11 @@ component TabBarCell inherits Rectangle {
     accessible-item-selected: root.selected;
     accessible-action-default => { root.clicked(); }
 
-    ScreenReaderFocus {}
+    focus := GroupFocus {
+        place: root.index;
+        columns: self.count;
+        pressed => { root.clicked(); }
+    }
 
     property <float> open: 1.0 - root.compact-t;
     // A no-wrap Text's width is intrinsic to its string, so this is a derivation, not a cycle.
@@ -134,6 +144,12 @@ component TabBarCell inherits Rectangle {
                 }
             }
         }
+
+        FocusRing {
+            shown: focus.ring-shown;
+            radius: cell.border-radius;
+            ink: root.active-color;
+        }
     }
 
     touch := TouchArea {
@@ -141,7 +157,7 @@ component TabBarCell inherits Rectangle {
         clicked => { root.clicked(); }
     }
 
-    property <bool> is-hovered: touch.has-hover;
+    property <bool> is-hovered: touch.has-hover || focus.ring-shown;
     changed is-hovered => { root.hover-changed(root.is-hovered); }
 }
 
@@ -170,6 +186,8 @@ export component TabBar inherits Rectangle {
     out property <int> previous-index;
 
     callback selected(int);
+
+    property <GroupPlace> last-tab;
 
     // For the host's compact-mode tooltip, drawn on a layer of its own: anything the header owns
     // is painted under the scroll body.
@@ -266,6 +284,9 @@ export component TabBar inherits Rectangle {
             label: tab-label;
             icon: root.icons[i];
             index: i;
+            group-count: root.labels.length;
+            group-selected: root.selected-index;
+            group-last <=> root.last-tab;
             selected: i == root.selected-index;
             compact-t: root.compact-t;
             label-color-idle: root.label-color;

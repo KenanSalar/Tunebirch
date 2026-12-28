@@ -1,6 +1,7 @@
 import { Theme } from "../../theme.slint";
+import { FocusRing } from "../focus-ring.slint";
 import { MaterialIcon } from "../material-icon.slint";
-import { ScreenReaderFocus } from "../screen-reader-focus.slint";
+import { MenuFocus } from "../menu-focus.slint";
 import { FlyoutMetrics } from "flyout-presets.slint";
 
 // One option row inside a flyout — `DropdownOption`'s shape, with the overflow
@@ -11,6 +12,8 @@ export component FlyoutOption inherits Rectangle {
     // Dimmed and inert, but still in the list: a flyout reserves its height from the preset
     // count, so a row that comes and goes moves the popup's geometry under the pointer.
     in property <bool> option-enabled: true;
+    // Off where the list is a popup of its own.
+    in property <bool> in-flyout: true;
 
     callback clicked();
 
@@ -30,7 +33,11 @@ export component FlyoutOption inherits Rectangle {
         if (root.option-enabled) { root.clicked(); }
     }
 
-    ScreenReaderFocus {}
+    focus := MenuFocus {
+        in-flyout: root.in-flyout;
+        control-enabled: root.option-enabled;
+        pressed => { root.clicked(); }
+    }
 
     HorizontalLayout {
         padding-left: Theme.pad-sm;
@@ -63,6 +70,11 @@ export component FlyoutOption inherits Rectangle {
         enabled: root.option-enabled;
         mouse-cursor: root.option-enabled ? pointer : default;
         clicked => { root.clicked(); }
+    }
+
+    FocusRing {
+        shown: focus.ring-shown;
+        radius: root.border-radius;
     }
 }
 

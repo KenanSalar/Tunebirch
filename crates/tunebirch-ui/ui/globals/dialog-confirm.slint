@@ -1,0 +1,95 @@
+import { SmartEditor, TagEditor, ScrobbleUi, RadioForm } from "dialog-forms.slint";
+import { Dialog, DialogKind } from "dialog.slint";
+import { DuplicatesUi } from "duplicates.slint";
+import { HeadphonePicker, PickerPhase } from "correction-dialogs.slint";
+import { ParametricImport, ImportStep } from "parametric-import.slint";
+import { LibrarySettings } from "library-settings.slint";
+import { LyricsFinder, LyricsSearchPhase } from "lyrics-finder.slint";
+
+// Confirming the open dialog, for its main button and for Enter alike.
+export global DialogConfirm {
+    // The finder's second step, whose footer reads Back and Remove.
+    out property <bool> duplicates-confirming:
+        Dialog.kind == DialogKind.duplicates && DuplicatesUi.confirming;
+    // The import's second step, whose footer reads Back and Apply.
+    out property <bool> import-reviewing:
+        Dialog.kind == DialogKind.parametric-import && ParametricImport.step == ImportStep.review;
+    // Find Lyrics with the lookup off, whose footer offers to turn it on.
+    out property <bool> lyrics-lookup-off:
+        Dialog.kind == DialogKind.lyrics-finder
+        && LyricsFinder.phase == LyricsSearchPhase.lookup-off;
+
+    out property <bool> ready: Dialog.open && root.form-ready();
+
+    // Does nothing with no dialog open, a text field outside one calling it too.
+    public function confirm() {
+        if (!root.ready) {
+            return;
+        }
+        Dialog.accepted();
+        if (!root.stays-open()) {
+            Dialog.open = false;
+        }
+    }
+
+    // `Dialog.accepted` checks none of this, so a kind left out here confirms half filled in.
+    pure function form-ready() -> bool {
+        if (Dialog.kind == DialogKind.create-playlist || Dialog.kind == DialogKind.rename-playlist) {
+            return Dialog.input-text != "";
+        }
+        if (Dialog.kind == DialogKind.export-playlists) {
+            return Dialog.export-selected-count > 0;
+        }
+        if (Dialog.kind == DialogKind.add-to-playlist) {
+            return Dialog.add-selected-count > 0;
+        }
+        if (Dialog.kind == DialogKind.smart-playlist-editor) {
+            return SmartEditor.name != "" && SmartEditor.rules.length > 0;
+        }
+        // Rust short-circuits a no-op Save.
+        if (Dialog.kind == DialogKind.edit-tags) {
+            return TagEditor.track-count > 0 && !TagEditor.read-only;
+        }
+        if (Dialog.kind == DialogKind.scrobble-listenbrainz-login) {
+            return ScrobbleUi.lb-token != "" && !ScrobbleUi.busy;
+        }
+        if (Dialog.kind == DialogKind.scrobble-lastfm-login) {
+            return !ScrobbleUi.busy;
+        }
+        // A station's name is optional and fills itself in, and a directory-owned one draws no URL
+        // field.
+        if (Dialog.kind == DialogKind.add-station || Dialog.kind == DialogKind.edit-station) {
+            return !RadioForm.busy && (RadioForm.directory-owned || RadioForm.url != "");
+        }
+        if (Dialog.kind == DialogKind.duplicates) {
+            return root.duplicates-confirming
+                ? !LibrarySettings.scanning && !DuplicatesUi.removing
+                : DuplicatesUi.picked-count > 0;
+        }
+        if (Dialog.kind == DialogKind.headphone-picker) {
+            return HeadphonePicker.phase == PickerPhase.listing
+                && HeadphonePicker.picked >= 0 && !HeadphonePicker.applying;
+        }
+        if (Dialog.kind == DialogKind.parametric-import) {
+            return !ParametricImport.busy && (root.import-reviewing || ParametricImport.text != "");
+        }
+        if (Dialog.kind == DialogKind.lyrics-finder) {
+            return root.lyrics-lookup-off
+                || (LyricsFinder.phase == LyricsSearchPhase.listing
+                    && LyricsFinder.picked >= 0 && !LyricsFinder.applying);
+        }
+        return true;
+    }
+
+    // For a request or a second step. Rust closes each once it is through.
+    pure function stays-open() -> bool {
+        return Dialog.kind == DialogKind.scrobble-lastfm-login
+            || Dialog.kind == DialogKind.scrobble-listenbrainz-login
+            || Dialog.kind == DialogKind.add-station
+            || Dialog.kind == DialogKind.edit-station
+            || Dialog.kind == DialogKind.duplicates
+            || Dialog.kind == DialogKind.headphone-picker
+            || Dialog.kind == DialogKind.parametric-import
+            || Dialog.kind == DialogKind.lyrics-finder;
+    }
+}

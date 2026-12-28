@@ -30,6 +30,7 @@ use tunebirch_core::error::{AppError, AppResult, describe};
 use tunebirch_core::player::events::{MediaControlsSync, PlayerEvent};
 use tunebirch_core::player::levels::{MAX_SPEED, MAX_VOLUME, MIN_SPEED};
 use tunebirch_core::player::view_model::{PlayerViewModel, PositionTick, QueueViewModel};
+use tunebirch_core::shortcuts::keymap::Keymap;
 use tunebirch_core::utils::online_switch::{
     ArtistPictures, AutoEq, LyricsLookup, OnlineSwitch, Radio,
 };
@@ -170,6 +171,8 @@ pub struct AppState {
     /// The output choice as last picked, written by the Output card, Make Bit-Perfect and the
     /// reclaim of a device listed under a new id, each aiming through `library::output_choice`.
     pub output_choice: Arc<Shadowed<OutputChoice>>,
+    /// Which action each shortcut runs, read at every key press and edited by the Keyboard page.
+    pub shortcuts: Arc<Shadowed<Keymap>>,
     pub media_controls: Option<Arc<MediaControlsHandle>>,
     /// One client for every clone, built by the first request.
     http_client: Arc<OnceLock<reqwest::Client>>,
@@ -282,6 +285,7 @@ impl AppState {
             eq_curves: Arc::new(Shadowed::new(eq.curves)),
             device_records: Arc::new(Shadowed::new(eq.devices)),
             output_choice: Arc::new(Shadowed::new(settings.output.output_choice())),
+            shortcuts: Arc::new(Shadowed::new(Keymap::new(settings.shortcuts.read()))),
             media_controls: Some(mc_handle),
             http_client,
             task_tracker: TaskTracker::new(),

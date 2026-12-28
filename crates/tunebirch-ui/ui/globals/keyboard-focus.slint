@@ -1,0 +1,179 @@
+import { Dialog } from "dialog.slint";
+import { Onboarding } from "onboarding.slint";
+
+// Who takes the keyboard from a Tab. `focus()` on a disabled `FocusScope` asks the same question:
+// Slint walks on from it to the next item that would take a Tab, whatever modifiers are held.
+export enum KeyboardAim {
+    stops,
+    // Text fields alone. The modal they are looked for in ends the walk.
+    fields,
+    // What has the keyboard while no control does: a popup, an open modal or `ShortcutScope`.
+    holder,
+    // What lost the keyboard to the modal `waiting-for` names.
+    waiting,
+}
+
+// The part of an open menu a Tab moves in, and the arrows with it.
+export enum MenuPart {
+    menu,
+    flyout,
+    // The one row whose flyout is open, for the way back to it.
+    opener,
+}
+
+// Where a set of controls sharing one Tab stop was left (`GroupFocus`).
+export struct GroupPlace {
+    at: int,
+    // What was selected then. Once the selection moves, the place is no longer worth going back to.
+    selected: int,
+    // Whether the member at `at` has the keyboard.
+    holds: bool,
+}
+
+// What has the keyboard, and whether that shows.
+export global KeyboardFocus {
+    // Off after a mouse press or a touch, until a key brings it back (`show-ring-for`).
+    in-out property <bool> ring-shown: true;
+    // A control has the keyboard, rather than a text field, a popup or `ShortcutScope`. It stays on
+    // when that control is destroyed, which reports no loss.
+    in-out property <bool> on-control;
+    // The key at hand found the keyboard with `ShortcutScope`, no control or field having it. The
+    // sidebar takes no Tab then, so the first one goes to the page.
+    in-out property <bool> from-rest;
+    // Anything but `stops` only for the length of one walk.
+    in-out property <KeyboardAim> aim: KeyboardAim.stops;
+    in-out property <MenuPart> menu-part: MenuPart.menu;
+    // An arrow is moving the keyboard through a popup, past what is no entry of it.
+    in-out property <bool> by-arrow;
+
+    out property <bool> modal-open: Dialog.open || Onboarding.open;
+    // Each opening of a modal is numbered, for what it takes the keyboard from to wait on. 0 is none.
+    in-out property <int> modals-opened;
+    in-out property <int> dialog-opening;
+    in-out property <int> welcome-opening;
+    // The opening taking the keyboard right now.
+    in-out property <int> taken-by;
+    in-out property <int> waiting-for;
+
+    // Two keys no keyboard has, in the range Slint keeps for named keys. Whoever holds the keyboard
+    // for a window or a popup accepts both: the first asks whether anything hears a key at all, the
+    // second takes the keyboard off a control.
+    out property <string> check-key: "\u{f7ff}";
+    out property <string> let-go-key: "\u{f7fe}";
+
+    // Three more, for the list that has the keyboard (`ListFocus`), which accepts each whether or not
+    // it has a use for it.
+    out property <string> pick-key: "\u{f7fd}";
+    out property <string> select-all-key: "\u{f7fc}";
+    out property <string> remove-key: "\u{f7fb}";
+    // Sends one of the three, and answers whether a list had the keyboard. Not while a text field has
+    // it, which would type the key.
+    callback ask-list(string) -> bool;
+
+    public pure function is-for-list(key: string) -> bool {
+        return key == root.pick-key || key == root.select-all-key || key == root.remove-key;
+    }
+
+    // Send Slint a Tab or a Shift+Tab, which moves the keyboard before they return.
+    callback step-forward();
+    callback step-back();
+    // Has Slint build every `if` and `for` it would build with the next frame. Not for a `changed`
+    // handler, which it can run again while that one still runs, a panic.
+    callback build-due();
+
+    // Not for a repeat, Windows repeating a Ctrl or Shift held for a click, unless it is Tab's, which
+    // moves the keyboard each time.
+    public function show-ring-for(event: KeyEvent) {
+        if (!event.repeat || event.text == Key.Tab || event.text == Key.Backtab) {
+            root.ring-shown = true;
+        }
+    }
+
+    public pure function is-plain(event: KeyEvent) -> bool {
+        return !event.modifiers.control && !event.modifiers.alt && !event.modifiers.shift
+            && !event.modifiers.meta;
+    }
+
+    public pure function is-shifted(event: KeyEvent) -> bool {
+        return event.modifiers.shift && !event.modifiers.control && !event.modifiers.alt
+            && !event.modifiers.meta;
+    }
+
+    public pure function opens-menu(event: KeyEvent) -> bool {
+        return (root.is-plain(event) && event.text == Key.Menu)
+            || (root.is-shifted(event) && event.text == Key.F10);
+    }
+
+    public pure function is-press(event: KeyEvent) -> bool {
+        return root.is-plain(event) && (event.text == Key.Return || event.text == Key.Space);
+    }
+
+    // A repeat of the press that brought the keyboard to a field, for the field to drop rather than
+    // type. `last-key` is the key the field heard last.
+    public pure function is-held-over(event: KeyEvent, last-key: string) -> bool {
+        return event.repeat && root.is-press(event) && event.text != last-key;
+    }
+
+    // `lost-to` is the opening the asker lost the keyboard to.
+    public pure function takes-tab(is-stop: bool, lost-to: int) -> bool {
+        if (root.aim == KeyboardAim.waiting) {
+            return lost-to != 0 && lost-to == root.waiting-for;
+        }
+        return root.aim == KeyboardAim.stops && is-stop;
+    }
+
+    // A `TextInput` takes every Tab while it is enabled, so this is what a field binds that to.
+    public pure function field-takes-tab(lost-to: int) -> bool {
+        return root.aim == KeyboardAim.fields || root.takes-tab(true, lost-to);
+    }
+
+    public pure function in-menu-part(in-flyout: bool, submenu-open: bool) -> bool {
+        if (root.menu-part == MenuPart.opener) {
+            return submenu-open;
+        }
+        return in-flyout == (root.menu-part == MenuPart.flyout);
+    }
+
+    // Where `key` leads from `place` among `count` items laid out in `columns`: `place` itself at an
+    // edge, and -1 for a key the layout has no use for, which stays the player's.
+    public pure function landing(key: string, place: int, count: int, columns: int) -> int {
+        if (count < 2) {
+            return -1;
+        }
+        if (key == Key.Home) {
+            return 0;
+        }
+        if (key == Key.End) {
+            return count - 1;
+        }
+        if (columns > 1) {
+            if (key == Key.LeftArrow) {
+                return max(0, place - 1);
+            }
+            if (key == Key.RightArrow) {
+                return min(count - 1, place + 1);
+            }
+        }
+        if (columns < count) {
+            if (key == Key.UpArrow) {
+                return place >= columns ? place - columns : place;
+            }
+            if (key == Key.DownArrow) {
+                return place + columns < count ? place + columns : place;
+            }
+        }
+        return -1;
+    }
+
+    // `landing` for a list, which also moves by `page-rows`, keeping to the column.
+    public pure function list-landing(key: string, place: int, count: int, columns: int,
+            page-rows: int) -> int {
+        if (count > 1 && key == Key.PageUp) {
+            return place - min(page-rows, Math.floor(place / columns)) * columns;
+        }
+        if (count > 1 && key == Key.PageDown) {
+            return place + min(page-rows, Math.floor((count - 1 - place) / columns)) * columns;
+        }
+        return root.landing(key, place, count, columns);
+    }
+}

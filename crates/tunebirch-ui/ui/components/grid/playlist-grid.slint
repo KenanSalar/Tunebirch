@@ -1,11 +1,12 @@
-import { ListView } from "std-widgets.slint";
 import { Theme } from "../../theme.slint";
-import { PlaylistGridRow } from "../../models.slint";
+import { PlaylistGridRow, PlaylistRow } from "../../models.slint";
 import { EntityCard } from "entity-card.slint";
 import { CardCell } from "card-cell.slint";
+import { CardPicks } from "card-picks.slint";
 import { DragSource } from "../drag-source.slint";
 import { GridPlaces } from "../grid-geometry.slint";
 import { IconButton } from "../icon-button.slint";
+import { ListView } from "../list-view.slint";
 
 // The virtualized playlist grid, `AlbumGrid`'s shape.
 export component PlaylistGrid inherits Rectangle {
@@ -35,6 +36,13 @@ export component PlaylistGrid inherits Rectangle {
     callback set-v-offset(length);
     set-v-offset(o) => { list.content-y = -o; }
 
+    picks := CardPicks { scope: "playlists"; }
+
+    pure function card-at(place: int) -> PlaylistRow {
+        return root.rows[GridPlaces.row-of(place, root.columns)]
+            .playlists[GridPlaces.column-of(place, root.columns)];
+    }
+
     src := DragSource {
         width: 100%;
         height: 100%;
@@ -44,14 +52,20 @@ export component PlaylistGrid inherits Rectangle {
         list := ListView {
             width: 100%;
             height: 100%;
-            vertical-scrollbar-policy: always-off;
-            horizontal-scrollbar-policy: always-off;
-            // The style's default too, pinned: a drag-pan takes any press that drifts.
-            mouse-drag-pan-enabled: false;
-
             accessible-label: @tr("Playlists");
-            accessible-item-count: GridPlaces.card-count(root.rows.length, root.columns,
+
+            item-count: GridPlaces.card-count(root.rows.length, root.columns,
                 root.rows[root.rows.length - 1].playlists.length);
+            columns: root.columns;
+            pickable: true;
+            has-picks: picks.live;
+            entered(place) => {
+                let playlist = root.card-at(place);
+                if (!playlist.pending) { root.open-playlist(playlist.id); }
+            }
+            picked(place, shift, ctrl) => { picks.pick(root.card-at(place).id, shift, ctrl); }
+            pick-all => { picks.pick-all(); }
+            clear-picks => { picks.clear(); }
 
             for grid-row[row-idx] in root.rows: Rectangle {
                 min-height: root.row-height;
@@ -66,7 +80,7 @@ export component PlaylistGrid inherits Rectangle {
                     for playlist[col-idx] in grid-row.playlists: cell := CardCell {
                         card-width: root.card-width;
                         card-height: root.card-height;
-                        scope: "playlists";
+                        scope: picks.scope;
                         card-kind: "playlist";
                         card-id: playlist.id;
                         card-is-smart: playlist.is_smart;
@@ -96,6 +110,9 @@ export component PlaylistGrid inherits Rectangle {
                             row-index: row-idx;
                             column-index: col-idx;
                             columns: root.columns;
+                            focused: list.holds(self.place);
+                            menu-asked: list.menu-at == self.place;
+                            focus-asked => { list.take-keyboard(self.place); }
 
                             selectable: true;
                             selected: cell.selected;
@@ -125,6 +142,7 @@ export component PlaylistGrid inherits Rectangle {
                                 idle-bg: Theme.floating-chrome-bg;
                                 hover-fg: Theme.danger;
                                 fade: card.overlay-fade;
+                                tab-stop: false;
                                 accessible-label: @tr("Delete playlist");
                                 clicked => { root.delete-playlists([playlist.id]); }
                             }
@@ -137,6 +155,7 @@ export component PlaylistGrid inherits Rectangle {
                                 diameter: 30px;
                                 idle-bg: Theme.floating-chrome-bg;
                                 fade: card.overlay-fade;
+                                tab-stop: false;
                                 accessible-label: @tr("Edit artwork");
                                 clicked => { root.edit-playlist-artwork(playlist.id); }
                             }
@@ -149,6 +168,7 @@ export component PlaylistGrid inherits Rectangle {
                                 diameter: 30px;
                                 idle-bg: Theme.floating-chrome-bg;
                                 fade: card.overlay-fade;
+                                tab-stop: false;
                                 accessible-label: @tr("Rename");
                                 clicked => { root.rename-playlist(playlist.id); }
                             }
