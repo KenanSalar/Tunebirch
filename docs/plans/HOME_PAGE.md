@@ -1,0 +1,261 @@
+# Plan: a Home page (#235, from #233)
+
+Status: approved, no phase started. Each phase waits for its own go and is ticked here in its own
+change. The files and lines below hold at `8c45ab28`. They were read, and nothing was built. The
+queries were timed.
+
+- [ ] Phase 1: albums by date added
+- [ ] Phase 2: the page, its switch and the four rows
+- [ ] Phase 3: menus, picking and headings
+- [ ] Phase 4: hiding rows, and the measurements
+- [ ] Phase 5: Tests
+
+All of it ships in one PR, which you open once every phase has landed on `feat/home-page`. Phase 1 is
+useful without the rest.
+
+## Context: what changes for the user
+
+Today picking something to play starts with a search or a sort. Recently Played lists songs only,
+nothing shows the albums played or added last, and the Albums tab sorts by name, year or artist.
+
+After Phase 1, the Albums tab also sorts by date added, newest first on the first click.
+
+After Phases 2 to 4:
+- A switch in Settings, off by default, adds **Home** above Favorites in the sidebar.
+- Home shows up to four rows of 15 covers: Jump back in, Recently added, Most played, and Favorites
+  you haven't played lately.
+- An album opens, a song plays with its row queued, and a right-click brings the usual menu.
+- A row's heading opens the full page behind it. Each row can be hidden in Settings.
+
+What keeps working: the other pages and their order, the page Tunebirch opens on, Search's and an
+artist's rows of cards, and Radio's switch. With Home off, two things differ: the new sort, and
+Browse's Library Folders button, which gives up the house icon.
+
+## Does it fit, and is the issue correct?
+
+It fits. Everything comes from the library's own database, so it needs no account, no network and no
+migration, and it runs no query and holds no cover while it is off. The two album rows are what Tunebirch lacks. Most of
+the issue holds up; these points need correcting or adding:
+
+| Issue says | What the source says |
+|---|---|
+| Favorites, "the longest unheard first" | With few favorites that shows a song played an hour ago. With imported ones, the never played come first and the same 15 stay until you play them. It needs a cutoff and an order for the never played (Decisions) |
+| "The right-click menu is the one these cards have everywhere else" | `HorizontalCardStrip` has no menu, no picking and no play count. Only the grids' `CardCell` does. Phase 3 brings it to the strip |
+| Its heading opens "Most Played" | That is a tab of Recently Played, not a page, so the heading has to pick the tab too |
+| "The Albums tab sorted by date added" | A new sort starts ascending (`callbacks/mod.rs`, `next_sort`), so the first click would show the oldest. And `SortPillRow` can only mark three pills as sorted |
+| "The only thing that changes is the new sort", and one of two house icons has to change | Both can't hold. Browse's button changes, switch or not |
+| Try "the switch turned off while Home is open" | It can't happen: Settings is a page itself. What can is going Back to Home afterwards |
+| (missing) | **"Home" is already translated as the keyboard's key**: "Pos1" in German, "Début" in French, "Inizio" in Italian. The page would carry that name |
+| (missing) | **Back can land on a page that is switched off.** An artist opened from Radio remembers Radio, and `radio::disable` doesn't clear it, so Back selects a page nothing draws. Every album opened from Home would do the same |
+| (missing) | **A play counts when a song ends**, not when it starts (`transport.rs:260,310,334`). An album whose first song you stop isn't in Jump back in |
+| (missing) | **After a first scan every album ties.** 4,752 of the large library's 4,847 albums share one date, so the tie-break is the order people see |
+
+"Wants checking on a large library": done, on a copy of the 51,025-track library held in memory, with
+30,629 songs marked played and 5,125 favorites. SQLite's own shell ran it, without the app's collation.
+
+| Row | Time |
+|---|---|
+| Jump back in | 4.8 ms |
+| Recently added | 7.4 ms |
+| Most played | 0.1 ms |
+| Favorites | 1.2 ms |
+| Albums tab, all 4,847 by date added | 7.6 ms |
+
+So no index, no stored column and no cache. The covers are the cost, not the queries.
+
+## What each row holds
+
+| Row | Cards | Order | Its heading opens |
+|---|---|---|---|
+| Jump back in | albums with a finished song | latest play of any of its songs | Recently Played, Songs |
+| Recently added | albums | latest date added of any of its songs, then name | Albums by date added, newest first |
+| Most played | songs with a play | the Most Played tab's own order | Recently Played, Most Played |
+| Favorites you haven't played lately | favorites with no play in 30 days | longest ago first, then those never played | Favorites, Songs |
+
+## Decisions
+
+The first five are product choices. Say so if you want another.
+
+- **"Lately" is 30 days, and favorites never played come last.** The row is for songs you once played
+  and forgot. Never played ones fill what is left of it.
+- **An album counts as new when any song in it is.** A bonus track brings its album back to the front.
+  The other way round, music added to an old album would show nowhere.
+- **Within one date, names run A to Z in both directions.** `order_by` turns every key round with the
+  direction, which would open a freshly scanned library on Z.
+- **An open Home doesn't move when a song ends.** It catches up each time you come back to it, from Now
+  Playing too, so no card moves under the pointer. A change to the library shows at once.
+- **Recently added's heading is the same as clicking the sort**, so Albums stays sorted that way.
+- **The house is Home's.** Browse's button takes `folder`, the icon Browse has in the sidebar. Both are
+  in the font already.
+- **The key gets a translation context, the page doesn't**: `@tr("keyboard key" => "Home")`. The
+  extractor and the compiler both take it (tried, and `translations.rs:155` in
+  `i-slint-compiler-1.19.1`); the catalog test has to learn it.
+- **Songs get no date added sort.** It needs a new column in the track lists, and a smart playlist
+  already does it.
+- **A cover tier of Home's own**, as Search has: 60 covers, 180 px, or 256 px above the 1.25 scale
+  where the row covers switch. That is 5.8 MB or 11.8 MB while Home is open. The grids' shared tier
+  holds as few as 32 covers in a small window, so 60 cards would push each other out of it.
+- **No shortcut to open it.** Only Search and Settings have one.
+- **Its settings are a card on the Library page**, not a 15th category.
+
+## Structure
+
+`UI/` is `crates/tunebirch-ui/ui/`, `V/` is `crates/tunebirch-views/src/ui/`, `A/` is
+`crates/tunebirch-app/src/`, `Q/` is `crates/tunebirch-store/src/database/queries/`.
+
+| File | Owns |
+|---|---|
+| `tunebirch-core/src/entities/home.rs` (new) | `HomeRow`: the four rows in order, and each one's stored key, as `UndoKind` has |
+| `Q/entity_keyset.rs` | `AlbumSort::DateAdded`, and a direction per sort key |
+| `Q/album.rs` | the albums played last |
+| `Q/track/ranking.rs` | the head of Most Played, and the favorites not played lately |
+| `A/library/home.rs` (new) | a row's cards: `AlbumStats` or `MostPlayedFavorite`, both there today |
+| `A/services/settings/home.rs`, `A/library/settings/home.rs` (new) | `HomeFlags`: on or off, and the keys of hidden rows, so a row added later starts shown |
+| `V/optional_pages.rs` (new) | the pages a switch takes away: where a saved index goes without them, and what leaving one behind clears |
+| `V/home/{mod,load}.rs`, `V/home/callbacks/{mod,lifecycle,actions}.rs` (new) | the handle, its covers and models; loading; enter and leave; clicks and headings |
+| `V/settings/home_settings.rs` (new) | the switch and the row switches |
+| `UI/globals/home.slint` (new) | the rows, the switches, the callbacks, and `HomeText`, the headings the page and Settings share |
+| `UI/views/home-view.slint`, `UI/views/settings/home-section.slint` (new) | the page and its Settings card |
+| `UI/components/section-link.slint` (new) | a heading that opens a page: button role, Tab stop, ring, chevron |
+| `UI/components/grid/horizontal-card-strip.slint` | the menu, picking, play count and heading link, each off unless its mount asks |
+
+The page is one loop over the rows Rust hands it, not four mounts, so a fifth row is one more
+`HomeRow` and its query.
+
+Collapsed first, in the phase that needs it:
+- Recently added is the first 15 of `album_ids` by date added, not a query of its own, so Home and the
+  Albums tab can't disagree (Phase 2).
+- `radio::fold_disabled_nav_index` and the half of `radio::disable` that isn't about stations move to
+  `optional_pages.rs`, and Home and Radio share them (Phase 2).
+- The sort a click on Albums sets and saves becomes a function, which the heading calls too (Phase 3).
+
+Line cap (700): `app-window.slint` (644) gains about 12 lines. `settings.slint` (669) isn't touched,
+Home having a global of its own. No other file this plan grows is over 600.
+
+## Prior art
+
+Ideas only: sonora, fooyin and Strawberry are GPL, nori and rox AGPL.
+- **sonora** `crates/state/src/home.rs:386-431`: rows on screen keep their cards, and changes land when
+  you leave. Taken. Not taken: rows shuffled on every load.
+- **nori** `crates/core/src/home.rs:277-321`: an album's last play is the latest of its songs', and
+  albums never played are left out. Taken, and its ties by name (`browse.rs:829-837`).
+- **fooyin** `src/gui/autoplaylist/autoplaylistdialog.cpp:682-698`: "Forgotten Favourites" is loved
+  or highly rated, played before, and not in the last six months. The cutoff is taken, shorter.
+- **rox** `crates/rox-library/src/order.rs:938`: date added per album is the latest too. Not taken:
+  albums grouped by name alone (`listen_reach.rs:70`), which merges two artists' "Greatest Hits".
+- **Strawberry** `src/smartplaylists/smartplaylistsmodel.cpp:66-120`. Not taken: Most played without a
+  "was played" condition, which fills a new library's row with unplayed songs.
+
+## Phase 1: albums by date added
+
+1. `AlbumSort::DateAdded`, token `date_added`: the latest `date_added` of the album's songs, then the
+   name, always ascending. `order_by` takes a direction per key for it, the other sorts unchanged.
+2. `next_sort` starts `date_added` descending and every other field ascending, as today.
+3. A fourth pill in `tab-pills.slint`, under the existing "Date added" string, and a fourth place in
+   `SortPillRow`. The choice is saved as the others are; an older build reads it as Name.
+4. Tests this breaks, fixed here: `my_library_tests.rs` types its sort rows as three.
+5. Docs: the Albums caption in README names the sorts.
+
+Check by hand: first click newest first, second click oldest first, names A to Z within one date both
+ways, a restart, a filter with the sort on, an album added while the tab is open, the four pills at the
+narrowest window and in German.
+
+## Phase 2: the page, its switch and the four rows
+
+1. **Reproduce the Back bug first**: with Radio open, open the playing artist from the player bar,
+   switch Radio off in Settings, return to My Library and press the artist's Back. The panel should be
+   empty. If it isn't, the origin reset below still goes in for Home, and this table row goes.
+2. `optional_pages.rs`: the saved index folded once at boot for both pages; leaving a page behind
+   clears its history entries, the three details' `origin-nav-index` naming it, the selected index and
+   a stranded tooltip. `radio::disable` keeps only what is about stations.
+3. Nav index 11: 4 to 7 are retired and fold to My Library. `MAX_NAV_INDEX`, the router branch, its
+   fall-through and `view-title` in `app-window.slint`, a gate in `SectionGates`, `view_tag.rs`, and
+   `SidebarOrder`, whose places shift by one from Favorites down while Home is on.
+4. `HomeFlags.home_enabled`, off by default, and the card on Settings' Library page. The switch mounts
+   the page with no restart, as Radio's does.
+5. The queries, and `A/library/home.rs` over them. Songs keep to `IN_LIBRARY`; an album has no songs
+   from outside it. The favorites are asked for as `is_favorite = TRUE`, without which SQLite skips
+   their index and reads the whole table, and the cutoff comes from `days_before`, as smart playlists'
+   does.
+6. Loading, off the event loop and only while Home is on screen: row by row from the top, each row's
+   covers decoded before its cards are written, so the first row shows early and nothing above it moves
+   later. A newer load or a leave drops the older one's result.
+7. Enter and leave as Recently Played does it (`recently_played/callbacks/lifecycle.rs`): every leave
+   clears the rows, the picks and the covers and marks the page stale; every enter reads it again. It
+   follows `library_changed` only, plays being picked up on the next enter.
+8. Rows are written with `apply_rows_keyed`, never `splice_rows`, which hands a card another row's data
+   under an open menu.
+9. An album opens through `open_album_cross_tab`, so its Back returns to Home. A song plays through
+   `player_play_tracks`, found in the row by id, as Most Played does.
+10. With no row to show: an empty library says how to add a folder, with a button to Settings, and one
+    with nothing played yet says to play something. Both strings exist. Neither shows while loading.
+11. "Home" as the page's name, the key's context, and `translations.rs` reading contexts from `@tr` and
+    `msgctxt`. The key's 15 translations move to the new entry.
+12. Browse's Library Folders button takes `folder`.
+13. Tests this breaks, fixed here: `cross_tier.rs` pins the last index to Radio's, `cover_generation.rs`
+    lists the cover tiers and `card_selection.rs` the leaves that clear picks. Three more list the live
+    nav indexes (My Library's, Radio's, `cross_tab_nav_tests.rs`): they'd still pass, and gain 11.
+14. Docs: `ui-patterns.md` says Home stands outside the contract the three library pages share.
+    `radio.md`'s "a new way onto nav 10" names `optional_pages.rs`.
+
+Check by hand: a fresh install with nothing played, an empty library, the large library, an album added
+while Home is open, songs with no album, a favorite removed, a song finishing while Home is open (no
+card moves) and after Now Playing closes (it does), a restart on Home, the switch off and then Back and
+Alt+←, step 1's bug again, Home with Radio on and off (arrow keys down the sidebar in all four
+combinations), the narrow rail, the Keyboard page and the sidebar in German.
+
+## Phase 3: menus, picking and headings
+
+1. `HorizontalCardStrip` wraps its cards in `CardCell`, given a kind and a scope. Without a kind a
+   right-click does nothing, so Search's and an artist's rows stay as they are.
+2. `ListFocus` in the strip gains the menu key, picking and Select all, as `EntityCardGrid` has them.
+3. Four scopes in `card_selection.rs`, with one arm reading a row's cards. Two rows can't share one, an
+   album and a song having the same id.
+4. `EntityStripRow` gains the album's artist for Go to Artist. Song cards don't offer it on Most Played
+   either.
+5. Most played shows its play counts. No hearts on the cards: the menu has the favorite entry, and it
+   knows the song's state.
+6. `SectionLink` as the heading. Recently Played, Favorites and Albums are opened on the tab the table
+   names. Albums also closes an open album first, or its page would show in place of the grid.
+7. Docs: `ui-patterns.md`'s catalogue gains `SectionLink` and the strip's new inputs.
+
+Check by hand: each menu entry on an album and on a song, Select all and Ctrl+click in one row then
+another, Esc, Menu and Shift+F10 on a card, Tab and Enter on a heading, each heading with that page last
+left on another tab, Recently added's with an album open in Albums, Back from each, Search's and an
+artist's rows unchanged, Orca on a heading and a card.
+
+## Phase 4: hiding rows, and the measurements
+
+1. `HomeFlags.home_rows_off` and four switches under Home's own, shown only while it is on, as Undo's
+   are (`undo-section.slint`). A hidden row's query doesn't run.
+2. With all four hidden, the page says so, with the button to Settings.
+3. Measured on the large library in a release build: the time from the click to the first row and to the
+   last, cold and warm, and peak RSS with Home off, Home open, and after leaving it. Home off has to
+   match today. Home open has to stay under the 20 MB `CLAUDE.md` allows a feature before `heaptrack`.
+   The dev data folder holds 512 songs now; the large library is its backup
+   `tunebirch-v20261207000000.db`, which needs restoring first.
+4. If the last row takes long enough to notice, the fix is decoding the rows off screen after the ones
+   on it, not a cache.
+5. Docs: README's feature list and settings text.
+
+Check by hand: each row hidden and shown, all four hidden, a restart, a key no build knows edited into
+`settings.json`, Settings search finding the rows' names.
+
+## Phase 5: Tests
+
+## Out of scope
+
+- From the issue: online suggestions, rows about a period (#205), reordering and pinning, a start page
+  setting, radio stations.
+- Dragging a card off Home to the queue or a playlist. The menu does both.
+- The menu on Search's and an artist's rows. After Phase 3 it is one line each, if you want it.
+- Songs without an album in Jump back in. They are in Recently Played.
+- A favorite's own date. The database holds only the flag.
+
+## Gates, every phase
+
+- `cargo fmt --all`, then `cargo clippy --all-targets --locked --workspace -- -D warnings`
+- `cargo test --locked --workspace`, any test the phase broke fixed in it
+- `scripts/update-translations.py` and all 15 catalogs finished, for new text
+- The comment audit in `code-style.md`
+- UI checks in the app through `cargo mcp`, on the dev data folder
