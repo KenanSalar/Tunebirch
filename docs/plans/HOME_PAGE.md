@@ -1,12 +1,14 @@
 # Plan: a Home page (#235, from #233)
 
-Status: approved, Phases 1 to 4 built. Each phase waits for its own go and is ticked here in its own
-change. The files and lines below hold at `8c45ab28`. They were read, and the queries were timed.
+Status: approved, Phases 1 to 4 built, Phase 4.5 waiting for your approval. Each phase waits for its own
+go and is ticked here in its own change. The files and lines below hold at `8c45ab28`, Phase 4.5's at
+`4ddef2eb`. They were read, and the queries were timed.
 
 - [x] Phase 1: albums by date added
 - [x] Phase 2: the page, its switch and the four rows
 - [x] Phase 3: menus, picking and headings
 - [x] Phase 4: hiding rows, and the measurements
+- [ ] Phase 4.5: playing from Home, what its rows hold, and pins
 - [ ] Phase 5: Tests
 
 All of it ships in one PR, which you open once every phase has landed on `feat/home-page`. Phase 1 is
@@ -26,15 +28,21 @@ After Phases 2 to 4:
 - An album opens, a song plays with its row queued, and a right-click brings the usual menu.
 - A row's heading opens the full page behind it. Each row can be hidden in Settings.
 
+After Phase 4.5:
+- An album plays from its cover on hover, and arrows page through a row.
+- Songs are compact lists, so they no longer look like albums and more of them fit.
+- A new row brings back albums you haven't played, other ones each day.
+- Albums, artists and playlists can be pinned to the top of Home.
+
 What keeps working: the other pages and their order, the page Tunebirch opens on, Search's and an
 artist's rows of cards, and Radio's switch. With Home off, two things differ: the new sort, and
 Browse's Library Folders button, which gives up the house icon.
 
 ## Does it fit, and is the issue correct?
 
-It fits. Everything comes from the library's own database, so it needs no account, no network and no
-migration, and it runs no query and holds no cover while it is off. The two album rows are what Tunebirch lacks. Most of
-the issue holds up; these points need correcting or adding:
+It fits. Everything comes from the library's own database, so it needs no account and no network, and it
+runs no query and holds no cover while it is off. Only Phase 4.5's pins need a migration. The two album
+rows are what Tunebirch lacks. Most of the issue holds up; these points need correcting or adding:
 
 | Issue says | What the source says |
 |---|---|
@@ -64,6 +72,8 @@ So no index, no stored column and no cache. The covers are the cost, not the que
 
 ## What each row holds
 
+As built in Phase 2. Phase 4.5 changes the last two and adds a fifth.
+
 | Row | Cards | Order | Its heading opens |
 |---|---|---|---|
 | Jump back in | albums with a finished song | latest play of any of its songs | Recently Played, Songs |
@@ -78,7 +88,7 @@ The first six are product choices. Say so if you want another.
 - **Home is on by default**, for updated installs too, and the switch turns it off. Off by default, it
   would only be found by someone looking through Settings.
 - **"Lately" is 30 days, and favorites never played come last.** The row is for songs you once played
-  and forgot. Never played ones fill what is left of it.
+  and forgot. Never played ones fill what is left of it, until Phase 4.5 takes them out.
 - **An album counts as new when any song in it is.** A bonus track brings its album back to the front.
   The other way round, music added to an old album would show nowhere.
 - **Within one date, names run A to Z in both directions.** `order_by` turns every key round with the
@@ -281,12 +291,167 @@ played with Recently added hidden, Home off and on again, a restart, a key no bu
 `settings.json`, Settings search finding the rows' names with Home on and off, Tab and Space down the
 switches.
 
+## Phase 4.5: playing from Home, what its rows hold, and pins
+
+What the running app showed on the dev library, in a 943 by 694 window:
+- Hovering an album offers its selection box and nothing else, so playing one takes the menu or a
+  second page.
+- "Distant Echoes" is an album in one row and a song in another, with one cover and one title. A click
+  opens the first and plays the second.
+- Jump back in and Most played drew the same three covers, every song having one play.
+- All 15 favorites "you haven't played lately" had never been played.
+- Two rows fit, four whole covers each. A row takes 300 px of height for a 144 px cover, and scrolls
+  sideways only by Shift+wheel or the thin scrollbar.
+
+### What Home holds afterwards
+
+| Row | Drawn as | Holds |
+|---|---|---|
+| Pins (new) | compact tiles, no heading | up to 8 albums, artists and playlists, in the order pinned |
+| Jump back in | covers | as today |
+| Recently added | covers | as today |
+| Rediscover your library (new) | covers | 15 albums with no play in 180 days, or none at all, another 15 each day |
+| Most played | song list | 16 songs with at least two plays |
+| Favorites you haven't played lately | song list | 16 favorites played before but not in 30 days, longest ago first |
+
+### Decisions
+
+All but the last two are product choices. Say so if you want another.
+
+- **Play sits in the middle of the cover**, where a station's card has it. Bottom right, as sonora has
+  it, is where the Most Played tabs draw the count.
+- **Search's and an artist's rows get the arrows too**, since they are the same strip. They get no play
+  button and no menu.
+- **A play count reads "3×" everywhere**, the Most Played tabs and stations included. "3 ▶" reads as a
+  button.
+- **Favorites never played leave their row**, which replaces the decision above. Imported favorites
+  show there once each has been played and then left for 30 days.
+- **Rediscover stands third.** A new library has no Jump back in, so there it lands right under
+  Recently added. Later the two rows in view stay the ones you use. No page lists these albums, so its
+  heading is plain.
+- **The day's albums hold still.** Each album's place comes from a hash of its id and the local date, so
+  one that gets played drops out and the rest keep their places, which a seeded shuffle wouldn't give.
+- **Pinning is in the right-click menu** of an album, an artist or a playlist, one card at a time and
+  only while Home is on. A ninth pin is refused with a toast. Pins have no switch: without one, the
+  tiles are gone.
+- **Pins are a table, not JSON.** SQLite hands a deleted id out again, so a kept id could come to name
+  another album. A foreign key takes the pin with its row.
+- **A pin follows a rename.** An album or artist renamed in its tags is a new row, the old one pruned,
+  by a tag edit, a scan or the watcher alike. A trigger on `tracks` moves the pin when the last song
+  leaves the old row. Tried on a copy of the dev database: an album's pin stays while a song is left,
+  moves with the last one and survives the prune, and an artist's moves the same way.
+
+### Structure
+
+| File | Owns |
+|---|---|
+| `tunebirch-core/src/entities/home.rs` | `HomeRow::Rediscover`, and `HomePin`: an album, an artist or a playlist |
+| `migrations/<date>_home_pins.sql` (new) | the table, one nullable key per kind with exactly one set, and the two triggers |
+| `Q/home_pins.rs` (new) | pin, unpin and list. The limit is checked inside the write |
+| `Q/album.rs`, `Q/track/ranking.rs` | the albums due, the two rows' new conditions, and whether anything was played |
+| `Q/playlist_delete.rs`, `Q/playlist_restore.rs` | a deleted playlist's pin, kept for Undo |
+| `A/library/home.rs` | the day's pick, the two-play minimum, and how many each row holds |
+| `V/home/pins.rs` (new) | the pins on screen, and what the menu asks to tell Pin from Unpin |
+| `V/callbacks/cross_tab_nav.rs` | opening a playlist from another page, beside the album's and the artist's |
+| `UI/components/grid/strip-header.slint` (new) | a strip's heading in its three kinds, and the arrows |
+| `UI/components/grid/card-play-button.slint` (new) | the play button over a cover |
+| `UI/components/grid/song-columns.slint`, `song-cell.slint` (new) | songs in columns of four, and one song |
+| `UI/components/grid/pin-grid.slint`, `pin-tile.slint` (new) | the tiles in up to four columns, and one tile |
+
+Collapsed first:
+- The heading moves out of `HorizontalCardStrip` into `strip-header.slint` before the song list needs
+  one. The scroller can't move with it: Slint rejects `@children` in a conditional element, and a
+  collapsed strip unmounts its cards.
+- The play button moves out of `station-card.slint`, which looks the same afterwards.
+
+Line cap: `playlist.rs` (659) and `app-window.slint` (655) aren't touched. `card-context-menu.slint`
+(361) gains two entries. No other file this phase grows is over 600.
+
+### Steps
+
+1. **Most played** asks for two plays. An empty row then no longer proves that nothing was played, so
+   `why_empty` asks the database, and "Nothing played yet" shows only while Jump back in is on, the one
+   row a first play fills.
+2. **Favorites** drops the never played, and its text in Settings with them.
+3. **Rediscover**: the query groups `tracks` by album and compares each group's `MAX(last_played)`. On
+   51,025 tracks with 30,624 played that takes 6.5 ms. Asking `NOT EXISTS` per album takes 14.5 s, SQLite
+   walking the last-played index for each one. The pick is made in `A/library/home.rs`, which takes the
+   date as an argument.
+4. A fifth `HomeRow` is caught by the compiler in Rust and by nothing in Slint, where each chain ends in
+   the favorites: the scope and icon in `home-view.slint`, `HomeText.heading`, and the icon and text in
+   `home-section.slint`. Each gets its arm, and the new scope one in `card_selection.rs`.
+5. **Play button**: the strip's cards show it on hover, but only where the mount asks, which is Home's
+   album rows. It plays as the menu's Play does, and hides while several cards are picked. A click
+   anywhere else on the card still opens the album.
+6. **Arrows** at the right of the heading, there only when the row overflows, the spent one greyed out.
+   One press moves by the whole cards that fit, the last page ending flush. `ScrollView` has no
+   `scroll-to`, so a marker the width of the view is put at the page and brought in with
+   `ensure-visible(ScrollBehavior.smooth)`, which respects reduced motion. Nothing here scrolls that way
+   yet, so this is tried first, watching that the page doesn't move with it. They are no Tab stop, the
+   arrow keys already walking the row.
+7. **Play count**: `PlayCountBadge` draws "×" for its glyph. The font has it.
+8. **Song list**: 48 px rows, four to a column, columns at least 280 px wide that share the width. A row
+   has the small cover, title over artist, the count on Most played, and the accent on the song playing,
+   as track lists have it. A click plays the row from that song, as now. Its covers come from
+   `RowCovers`, so Home's own tier shrinks to its 45 album covers. At 943 px that is eight songs in view.
+9. Songs run down, then across, or the first ones wouldn't be the ones in view. `ListFocus` counts
+   across, so it learns to turn the four arrow keys. The song's menu and picking come from `CardCell`.
+10. **Pins, stored**: the migration, `Q/home_pins.rs`, ordered by id, a new one always being the
+    highest. `PlaylistSnapshot` keeps the pin, and Undo puts it back unless eight others stand there.
+11. **Pins, read**: at launch and on `library_changed`, whether or not Home is open, the menu needing
+    them on every page. A playlist created, renamed, deleted or brought back moves no signal today, so
+    `refresh_after_write` bumps a new one that pins follow, as pinning itself does. With Home off
+    nothing is read.
+12. **Pins, drawn** above the first row: small cover, name, kind, and Play on hover. A click opens it.
+    The menu is the card's own, a playlist's Rename and Delete included. With a pin on the page it is
+    never "empty".
+13. **Back from a playlist** returns to Home. Only albums, artists and genres remember where they were
+    opened from, so `PlaylistDetail` gains the same `origin-nav-index`, and `optional_pages.rs` clears
+    it with theirs.
+14. **Measured again** as in Phase 4, with five rows and eight pins: memory open and after leaving, and
+    the time to the last row. The 20 MB limit stands.
+
+Tests this breaks, fixed here: `card_selection.rs` (the scopes), `context_click.rs` (who may ask for a
+menu) and `translations.rs`. `entity_card_overlay.rs` and `scrollbars.rs` start checking the new mounts.
+
+Docs: Home's line in README, the catalogue in `ui-patterns.md`, and all 15 catalogs for the new texts.
+
+### Prior art
+
+- **nori** `crates/desktop-ui/ui/app.slint:5163-5167`: an arrow moves by the cards that fit, held at the
+  ends. Taken. `:5074-5080`: songs in columns, three to each. Taken, with four.
+  `crates/core/src/home.rs:303-308`: a draw seeded with the local day. The day is taken, the shuffle
+  isn't.
+- **sonora** `crates/ui/src/card.rs:695-738`: Play on a card stops the click from opening it. Taken. Not
+  taken: it turns into Pause while that album plays. `crates/state/src/pins.rs:98-126`: Undo gives a
+  deleted playlist its pin back. Taken.
+- **rox** `crates/rox/src/panels/navigation/pins.rs:184-226`: a pin by name stays behind, faded, once its
+  album is renamed. Not taken. `crates/rox-library/src/listens.rs:624`: a top list needs two plays. Taken.
+
+### Check by hand
+
+- **Rows:** a new library, one play and then two of the same song, a favorite never played, Rediscover
+  the same after a restart and different the next day, an album from it played, each row hidden, nothing
+  played with only Jump back in on, songs with no album.
+- **Cards and lists:** Play on an album while another plays and with cards picked, a click on the cover
+  beside the button, which opens the album. Arrows in all rows of Home, Search and an artist, at both
+  ends, with a collapsed artist row, with reduced motion, and while the row is half scrolled out of the
+  page. The count on the Most Played tabs and stations. Arrow keys, Shift+arrows, Menu and Select all in
+  a song list, and Orca on one.
+- **Pins:** each kind pinned from its grid and from Home, a ninth, one unpinned, Back from each, an album
+  and an artist renamed in Edit Tags and by another program, a playlist renamed, deleted and brought
+  back, a folder removed, Home off and on, a restart, and an update from the released version.
+
 ## Phase 5: Tests
 
 ## Out of scope
 
-- From the issue: online suggestions, rows about a period (#205), reordering and pinning, a start page
+- From the issue: online suggestions, rows about a period (#205), reordering the rows, a start page
   setting, radio stations.
+- Jump back in showing the playlist or album you picked. The database keeps no trace of what a play was
+  started from, so it is a "maybe" in #205.
+- Reordering pins, and pinning songs, genres or stations, or from an open album, artist or playlist.
+- The play button on the Albums tab's cards. After Phase 4.5 it is a few lines there, if you want it.
 - Dragging a card off Home to the queue or a playlist. The menu does both.
 - The menu on Search's and an artist's rows. After Phase 3 it is one line each, if you want it.
 - Songs without an album in Jump back in. They are in Recently Played.
