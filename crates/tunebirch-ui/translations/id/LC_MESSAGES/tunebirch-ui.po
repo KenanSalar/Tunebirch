@@ -907,6 +907,7 @@ msgid "Skips"
 msgstr "Jumlah dilewati"
 
 #: ui/components/dialog/smart-playlist-editor-body.slint
+#: ui/views/my-library/tab-pills.slint
 msgid "Date added"
 msgstr "Tanggal ditambahkan"
 
@@ -3881,10 +3882,9 @@ msgstr "Jendela"
 msgid "Integrations"
 msgstr "Integrasi"
 
-#: ui/views/settings-view.slint ui/views/settings/pages/updates-page.slint
-#: ui/views/settings/update-section.slint
-msgid "Updates"
-msgstr "Pembaruan"
+#: ui/views/settings-view.slint ui/views/settings/pages/keyboard-page.slint
+msgid "Keyboard"
+msgstr "Keyboard"
 
 #: ui/views/settings-view.slint ui/views/settings/about-section.slint
 #: ui/views/settings/pages/about-page.slint
@@ -3896,9 +3896,10 @@ msgstr "Tentang"
 msgid "Accessibility"
 msgstr "Aksesibilitas"
 
-#: ui/views/settings-view.slint ui/views/settings/pages/keyboard-page.slint
-msgid "Keyboard"
-msgstr "Keyboard"
+#: ui/views/settings-view.slint ui/views/settings/pages/updates-page.slint
+#: ui/views/settings/update-section.slint
+msgid "Updates"
+msgstr "Pembaruan"
 
 #: ui/views/settings-view.slint
 msgid "Search settings…"

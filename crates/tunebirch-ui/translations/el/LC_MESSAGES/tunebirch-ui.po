@@ -923,6 +923,7 @@ msgid "Skips"
 msgstr "Παραλείψεις"
 
 #: ui/components/dialog/smart-playlist-editor-body.slint
+#: ui/views/my-library/tab-pills.slint
 msgid "Date added"
 msgstr "Ημερομηνία προσθήκης"
 
@@ -3943,10 +3944,9 @@ msgstr "Παράθυρο"
 msgid "Integrations"
 msgstr "Ενσωματώσεις"
 
-#: ui/views/settings-view.slint ui/views/settings/pages/updates-page.slint
-#: ui/views/settings/update-section.slint
-msgid "Updates"
-msgstr "Ενημερώσεις"
+#: ui/views/settings-view.slint ui/views/settings/pages/keyboard-page.slint
+msgid "Keyboard"
+msgstr "Πληκτρολόγιο"
 
 #: ui/views/settings-view.slint ui/views/settings/about-section.slint
 #: ui/views/settings/pages/about-page.slint
@@ -3958,9 +3958,10 @@ msgstr "Σχετικά"
 msgid "Accessibility"
 msgstr "Προσβασιμότητα"
 
-#: ui/views/settings-view.slint ui/views/settings/pages/keyboard-page.slint
-msgid "Keyboard"
-msgstr "Πληκτρολόγιο"
+#: ui/views/settings-view.slint ui/views/settings/pages/updates-page.slint
+#: ui/views/settings/update-section.slint
+msgid "Updates"
+msgstr "Ενημερώσεις"
 
 #: ui/views/settings-view.slint
 msgid "Search settings…"

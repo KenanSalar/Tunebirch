@@ -928,6 +928,7 @@ msgid "Skips"
 msgstr "Atlanan"
 
 #: ui/components/dialog/smart-playlist-editor-body.slint
+#: ui/views/my-library/tab-pills.slint
 msgid "Date added"
 msgstr "Eklenme tarihi"
 
@@ -3955,10 +3956,9 @@ msgstr "Pencere"
 msgid "Integrations"
 msgstr "Entegrasyonlar"
 
-#: ui/views/settings-view.slint ui/views/settings/pages/updates-page.slint
-#: ui/views/settings/update-section.slint
-msgid "Updates"
-msgstr "Güncellemeler"
+#: ui/views/settings-view.slint ui/views/settings/pages/keyboard-page.slint
+msgid "Keyboard"
+msgstr "Klavye"
 
 #: ui/views/settings-view.slint ui/views/settings/about-section.slint
 #: ui/views/settings/pages/about-page.slint
@@ -3970,9 +3970,10 @@ msgstr "Hakkında"
 msgid "Accessibility"
 msgstr "Erişilebilirlik"
 
-#: ui/views/settings-view.slint ui/views/settings/pages/keyboard-page.slint
-msgid "Keyboard"
-msgstr "Klavye"
+#: ui/views/settings-view.slint ui/views/settings/pages/updates-page.slint
+#: ui/views/settings/update-section.slint
+msgid "Updates"
+msgstr "Güncellemeler"
 
 #: ui/views/settings-view.slint
 msgid "Search settings…"

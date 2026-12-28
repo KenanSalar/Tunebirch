@@ -3,7 +3,7 @@
 //! A grid keeps only these and fetches the cards near its viewport by id, as the track lists do
 //! (`track::track_ids`). A lowercased name compares through
 //! `UNICODE_LOWER`, a missing album year reads as `0`, and every arm ends in the id, so the order
-//! is total and descending reverses every key.
+//! is total. Descending reverses every key but the name under an album's date added.
 
 use super::track::{push_folded_match, sql_direction};
 use crate::database::DbPool;
@@ -22,6 +22,12 @@ struct Grid {
     search: &'static str,
     year: Option<&'static str>,
     group_by: Option<&'static str>,
+}
+
+/// One term of a grid's order.
+struct SortKey {
+    expr: String,
+    dir: SortDir,
 }
 
 const ALBUMS: Grid = Grid {
@@ -72,6 +78,9 @@ const FAVORITE_ARTISTS: Grid = Grid {
     group_by: Some("ar.id"),
 };
 
+/// When an album last gained a track, in RFC 3339, whose text order is its time order.
+const ALBUM_LAST_ADDED: &str = "(SELECT MAX(t.date_added) FROM tracks t WHERE t.album_id = al.id)";
+
 /// The Albums grid's ids in `sort`, narrowed by `needle` to the albums whose name or artist line
 /// carries it, or whose year does.
 pub async fn album_ids(
@@ -81,11 +90,15 @@ pub async fn album_ids(
     needle: &Needle,
 ) -> Result<Vec<i64>, AppError> {
     let keys = match sort {
-        AlbumSort::Name => vec![lowered("al.name")],
-        AlbumSort::Year => vec!["COALESCE(al.year, 0)".to_owned(), lowered("al.name")],
+        AlbumSort::Name => all_in(dir, [lowered("al.name")]),
+        AlbumSort::Year => all_in(dir, ["COALESCE(al.year, 0)".to_owned(), lowered("al.name")]),
         AlbumSort::Artist => {
-            vec![lowered("COALESCE(al.artist_credit, ar.name)"), lowered("al.name")]
+            all_in(dir, [lowered("COALESCE(al.artist_credit, ar.name)"), lowered("al.name")])
         }
+        AlbumSort::DateAdded => vec![
+            SortKey { expr: ALBUM_LAST_ADDED.to_owned(), dir },
+            SortKey { expr: lowered("al.name"), dir: SortDir::Asc },
+        ],
     };
     ids(db, &ALBUMS, needle, &keys, dir).await
 }
@@ -99,9 +112,9 @@ pub async fn artist_ids(
     needle: &Needle,
 ) -> Result<Vec<i64>, AppError> {
     let keys = match sort {
-        ArtistSort::Name => vec![lowered("ar.name")],
-        ArtistSort::TrackCount => vec!["ar.track_count".to_owned(), lowered("ar.name")],
-        ArtistSort::AlbumCount => vec!["ar.album_count".to_owned(), lowered("ar.name")],
+        ArtistSort::Name => all_in(dir, [lowered("ar.name")]),
+        ArtistSort::TrackCount => all_in(dir, ["ar.track_count".to_owned(), lowered("ar.name")]),
+        ArtistSort::AlbumCount => all_in(dir, ["ar.album_count".to_owned(), lowered("ar.name")]),
     };
     ids(db, &ARTISTS, needle, &keys, dir).await
 }
@@ -114,9 +127,9 @@ pub async fn genre_ids(
     needle: &Needle,
 ) -> Result<Vec<i64>, AppError> {
     let keys = match sort {
-        GenreSort::Name => vec![lowered("g.name")],
-        GenreSort::TrackCount => vec!["g.track_count".to_owned(), lowered("g.name")],
-        GenreSort::Duration => vec!["g.total_duration_ms".to_owned(), lowered("g.name")],
+        GenreSort::Name => all_in(dir, [lowered("g.name")]),
+        GenreSort::TrackCount => all_in(dir, ["g.track_count".to_owned(), lowered("g.name")]),
+        GenreSort::Duration => all_in(dir, ["g.total_duration_ms".to_owned(), lowered("g.name")]),
     };
     ids(db, &GENRES, needle, &keys, dir).await
 }
@@ -124,7 +137,8 @@ pub async fn genre_ids(
 /// The Playlists grid's ids, newest change first, narrowed by `needle`. `updated_at` is
 /// RFC 3339, so its text order is its time order.
 pub async fn playlist_ids(db: &DbPool, needle: &Needle) -> Result<Vec<i64>, AppError> {
-    ids(db, &PLAYLISTS, needle, &["p.updated_at".to_owned()], SortDir::Desc).await
+    let keys = all_in(SortDir::Desc, ["p.updated_at".to_owned()]);
+    ids(db, &PLAYLISTS, needle, &keys, SortDir::Desc).await
 }
 
 /// Favorites' Favorite Artists ids in `sort`, narrowed by `needle` as the Artists grid is.
@@ -136,9 +150,9 @@ pub async fn favorite_artist_ids(
 ) -> Result<Vec<i64>, AppError> {
     let keys = match sort {
         FavoriteArtistSort::FavoriteCount => {
-            vec!["COUNT(DISTINCT t.id)".to_owned(), lowered("ar.name")]
+            all_in(dir, ["COUNT(DISTINCT t.id)".to_owned(), lowered("ar.name")])
         }
-        FavoriteArtistSort::Name => vec![lowered("ar.name")],
+        FavoriteArtistSort::Name => all_in(dir, [lowered("ar.name")]),
     };
     ids(db, &FAVORITE_ARTISTS, needle, &keys, dir).await
 }
@@ -177,12 +191,12 @@ async fn count(db: &DbPool, statement: &'static str) -> Result<i64, AppError> {
     db.read(move |conn| sql::fetch_one(conn, statement, ())).await
 }
 
-/// `grid`'s ids that `needle` matches, ordered by `keys` then the id, every one in `dir`.
+/// `grid`'s ids that `needle` matches, ordered by `keys` then the id in `dir`.
 async fn ids(
     db: &DbPool,
     grid: &Grid,
     needle: &Needle,
-    keys: &[String],
+    keys: &[SortKey],
     dir: SortDir,
 ) -> Result<Vec<i64>, AppError> {
     let mut sql = Sql::new("SELECT ");
@@ -201,14 +215,18 @@ async fn ids(
     db.read(move |conn| sql.fetch_all(conn)).await
 }
 
-fn order_by(keys: &[String], id: &str, dir: SortDir) -> String {
-    let dir = sql_direction(dir);
+fn order_by(keys: &[SortKey], id: &str, dir: SortDir) -> String {
     keys.iter()
-        .map(String::as_str)
-        .chain([id])
-        .map(|key| format!("{key} {dir}"))
+        .map(|key| (key.expr.as_str(), key.dir))
+        .chain([(id, dir)])
+        .map(|(expr, dir)| format!("{expr} {}", sql_direction(dir)))
         .collect::<Vec<_>>()
         .join(", ")
+}
+
+/// Keys that all turn round with the grid.
+fn all_in<const N: usize>(dir: SortDir, exprs: [String; N]) -> Vec<SortKey> {
+    exprs.into_iter().map(|expr| SortKey { expr, dir }).collect()
 }
 
 /// A name compared the way `to_lowercase()` compares it.

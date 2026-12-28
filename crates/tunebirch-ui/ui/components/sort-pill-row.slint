@@ -1,5 +1,6 @@
 import { Theme } from "../theme.slint";
 import { ActionPill, PillButton, PillDivider } from "action-pill.slint";
+import { SortMenuPopup } from "sort-menu-popup.slint";
 import { GroupPlace } from "../globals/keyboard-focus.slint";
 import { SortDirection } from "../globals/sort-direction.slint";
 
@@ -15,18 +16,29 @@ export component SortPillRow inherits ActionPill {
 
     in property <string> sort-field;
     in property <string> sort-dir;
+    // One pill opening the same fields in a popup, for a host too narrow to seat the row.
+    in property <bool> folded: false;
 
     callback request-sort(string);
 
     property <GroupPlace> last-pill;
-    // The sorted pill's place, a row of these being two or three.
+    // The sorted pill's place, a row of these being two to four.
     property <int> sorted-place: root.sort-field == "" ? -1
         : root.sort-field == root.fields[0] ? 0
         : root.sort-field == root.fields[1] ? 1
         : root.sort-field == root.fields[2] ? 2
+        : root.sort-field == root.fields[3] ? 3
         : -1;
 
-    for label[i] in root.labels: HorizontalLayout {
+    if root.folded: SortMenuPopup {
+        labels: root.labels;
+        fields: root.fields;
+        sort-field: root.sort-field;
+        sort-dir: root.sort-dir;
+        request-sort(f) => { root.request-sort(f); }
+    }
+
+    for label[i] in root.folded ? [] : root.labels: HorizontalLayout {
         spacing: Theme.pad-xs;
         alignment: center;
 

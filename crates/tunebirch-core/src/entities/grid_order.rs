@@ -11,14 +11,20 @@ pub enum AlbumSort {
     Year,
     /// The artist line the card shows, then by name.
     Artist,
+    /// The latest any of its tracks was added, then by name, A to Z in either direction: a scan
+    /// stamps every album it finds alike.
+    DateAdded,
 }
 
 impl AlbumSort {
+    pub const DATE_ADDED_TOKEN: &str = "date_added";
+
     #[must_use]
     pub fn from_token(token: &str) -> Self {
         match token {
             "year" => Self::Year,
             "artist" => Self::Artist,
+            Self::DATE_ADDED_TOKEN => Self::DateAdded,
             _ => Self::Name,
         }
     }

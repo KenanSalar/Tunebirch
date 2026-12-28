@@ -907,6 +907,7 @@ msgid "Skips"
 msgstr "Lượt bỏ qua"
 
 #: ui/components/dialog/smart-playlist-editor-body.slint
+#: ui/views/my-library/tab-pills.slint
 msgid "Date added"
 msgstr "Ngày thêm"
 
@@ -3881,10 +3882,9 @@ msgstr "Cửa sổ"
 msgid "Integrations"
 msgstr "Tích hợp"
 
-#: ui/views/settings-view.slint ui/views/settings/pages/updates-page.slint
-#: ui/views/settings/update-section.slint
-msgid "Updates"
-msgstr "Cập nhật"
+#: ui/views/settings-view.slint ui/views/settings/pages/keyboard-page.slint
+msgid "Keyboard"
+msgstr "Bàn phím"
 
 #: ui/views/settings-view.slint ui/views/settings/about-section.slint
 #: ui/views/settings/pages/about-page.slint
@@ -3896,9 +3896,10 @@ msgstr "Giới thiệu"
 msgid "Accessibility"
 msgstr "Trợ năng"
 
-#: ui/views/settings-view.slint ui/views/settings/pages/keyboard-page.slint
-msgid "Keyboard"
-msgstr "Bàn phím"
+#: ui/views/settings-view.slint ui/views/settings/pages/updates-page.slint
+#: ui/views/settings/update-section.slint
+msgid "Updates"
+msgstr "Cập nhật"
 
 #: ui/views/settings-view.slint
 msgid "Search settings…"

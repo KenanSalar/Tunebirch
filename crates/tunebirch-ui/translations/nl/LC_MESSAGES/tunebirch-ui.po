@@ -922,6 +922,7 @@ msgid "Skips"
 msgstr "Keer overgeslagen"
 
 #: ui/components/dialog/smart-playlist-editor-body.slint
+#: ui/views/my-library/tab-pills.slint
 msgid "Date added"
 msgstr "Datum toegevoegd"
 
@@ -3941,10 +3942,9 @@ msgstr "Venster"
 msgid "Integrations"
 msgstr "Integraties"
 
-#: ui/views/settings-view.slint ui/views/settings/pages/updates-page.slint
-#: ui/views/settings/update-section.slint
-msgid "Updates"
-msgstr "Updates"
+#: ui/views/settings-view.slint ui/views/settings/pages/keyboard-page.slint
+msgid "Keyboard"
+msgstr "Toetsenbord"
 
 #: ui/views/settings-view.slint ui/views/settings/about-section.slint
 #: ui/views/settings/pages/about-page.slint
@@ -3956,9 +3956,10 @@ msgstr "Over"
 msgid "Accessibility"
 msgstr "Toegankelijkheid"
 
-#: ui/views/settings-view.slint ui/views/settings/pages/keyboard-page.slint
-msgid "Keyboard"
-msgstr "Toetsenbord"
+#: ui/views/settings-view.slint ui/views/settings/pages/updates-page.slint
+#: ui/views/settings/update-section.slint
+msgid "Updates"
+msgstr "Updates"
 
 #: ui/views/settings-view.slint
 msgid "Search settings…"

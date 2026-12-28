@@ -366,7 +366,7 @@ export component LibraryTabBand inherits Rectangle {
     property <float> count-t: clamp(root.hero-t * 2.0, 0.0, 1.0);
     property <length> count-dy: root.detail-open ? root.count-drop * root.count-t : 0px;
 
-    Text {
+    count := Text {
         x: Theme.pad-lg - (root.detail-open ? 0px : root.count-slide * root.hero-t);
         y: root.compact-h - Theme.pad-lg - root.pill-h + root.count-dy;
         width: root.page-w - 2 * Theme.pad-lg - pills.width - Theme.pad-md;
@@ -391,6 +391,12 @@ export component LibraryTabBand inherits Rectangle {
     property <bool> pill-latched: false;
     property <bool> pills-short:
         root.pill-room < root.pill-natural-w + (root.pill-latched ? root.pill-hysteresis : 0px);
+
+    // For a row that folds sooner than cut the count line short.
+    property <bool> count-latched: false;
+    out property <bool> count-crowded: root.pill-room - count.preferred-width - Theme.pad-md
+        < root.pill-natural-w + (root.count-latched ? root.pill-hysteresis : 0px);
+    changed count-crowded => { root.count-latched = root.count-crowded; }
 
     // `TabBar`'s `compact-t` shape: written, not bound, `pills-short` reading the page's width.
     out property <float> pills-compact-t: root.pills-short ? 1.0 : 0.0;

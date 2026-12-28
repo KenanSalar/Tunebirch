@@ -10,7 +10,7 @@ export global Albums {
     in-out property <int> total-count: -1;      // pre-filter album count
     in-out property <int> columns: 4;           // view-computed; always >= 1
     in-out property <string> filter;
-    in-out property <string> sort-field: "name";   // "name" | "year" | "artist"
+    in-out property <string> sort-field: "name";   // "name" | "year" | "artist" | "date_added"
     in-out property <string> sort-dir: "asc";
 
     callback columns-changed(int);

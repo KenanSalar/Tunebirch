@@ -822,14 +822,14 @@ fn no_close_detail_hands_the_hero_back() {
     );
 }
 
-/// The arms of `{albums,artists,genres}/grid.rs`'s `sort_*_indices`, restated. `"name"`
+/// The tokens `{Album,Artist,Genre}Sort::from_token` answer to, restated. `"name"`
 /// is the default arm rather than an explicit one, and belongs here regardless: a field
 /// added here and missing there falls through to a defined order, where a field asked for
 /// in Slint and unknown to the comparator is the failure this catches.
-const SORT_ROWS: [(&str, [&str; 3]); 3] = [
-    ("Albums", ["name", "year", "artist"]),
-    ("Artists", ["name", "track_count", "album_count"]),
-    ("Genres", ["name", "track_count", "duration"]),
+const SORT_ROWS: [(&str, &[&str]); 3] = [
+    ("Albums", &["name", "year", "artist", "date_added"]),
+    ("Artists", &["name", "track_count", "album_count"]),
+    ("Genres", &["name", "track_count", "duration"]),
 ];
 
 /// Every field a sort pill can ask for has to be one the comparator handles.

@@ -26,6 +26,8 @@ export component MyLibraryTabPills inherits Rectangle {
     in property <bool> playlist-open;
     // For every labelled pill with a glyph to fall back to; the sort rows have none.
     in property <float> compact-t: 0.0;
+    // For Albums' sort row, the one too long for a narrow band.
+    in property <bool> count-crowded: false;
 
     HorizontalLayout {
         alignment: end;
@@ -42,10 +44,11 @@ export component MyLibraryTabPills inherits Rectangle {
 
         // Gated off the detail too: over an open album a sort row sorts a grid nobody can see.
         if MyLibrary.tab-idx == MyLibrary.tab-albums && !root.album-open: SortPillRow {
-            labels: [@tr("Name"), @tr("Year"), @tr("Artist")];
-            fields: ["name", "year", "artist"];
+            labels: [@tr("Name"), @tr("Year"), @tr("Artist"), @tr("Date added")];
+            fields: ["name", "year", "artist", "date_added"];
             sort-field: Albums.sort-field;
             sort-dir: Albums.sort-dir;
+            folded: root.count-crowded;
             request-sort(f) => { Albums.request-sort(f); }
         }
 

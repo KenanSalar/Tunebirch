@@ -922,6 +922,7 @@ msgid "Skips"
 msgstr "Salti"
 
 #: ui/components/dialog/smart-playlist-editor-body.slint
+#: ui/views/my-library/tab-pills.slint
 msgid "Date added"
 msgstr "Data di aggiunta"
 
@@ -3941,10 +3942,9 @@ msgstr "Finestra"
 msgid "Integrations"
 msgstr "Integrazioni"
 
-#: ui/views/settings-view.slint ui/views/settings/pages/updates-page.slint
-#: ui/views/settings/update-section.slint
-msgid "Updates"
-msgstr "Aggiornamenti"
+#: ui/views/settings-view.slint ui/views/settings/pages/keyboard-page.slint
+msgid "Keyboard"
+msgstr "Tastiera"
 
 #: ui/views/settings-view.slint ui/views/settings/about-section.slint
 #: ui/views/settings/pages/about-page.slint
@@ -3956,9 +3956,10 @@ msgstr "Informazioni"
 msgid "Accessibility"
 msgstr "Accessibilità"
 
-#: ui/views/settings-view.slint ui/views/settings/pages/keyboard-page.slint
-msgid "Keyboard"
-msgstr "Tastiera"
+#: ui/views/settings-view.slint ui/views/settings/pages/updates-page.slint
+#: ui/views/settings/update-section.slint
+msgid "Updates"
+msgstr "Aggiornamenti"
 
 #: ui/views/settings-view.slint
 msgid "Search settings…"

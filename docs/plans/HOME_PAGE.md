@@ -1,10 +1,9 @@
 # Plan: a Home page (#235, from #233)
 
-Status: approved, no phase started. Each phase waits for its own go and is ticked here in its own
-change. The files and lines below hold at `8c45ab28`. They were read, and nothing was built. The
-queries were timed.
+Status: approved, Phase 1 built. Each phase waits for its own go and is ticked here in its own
+change. The files and lines below hold at `8c45ab28`. They were read, and the queries were timed.
 
-- [ ] Phase 1: albums by date added
+- [x] Phase 1: albums by date added
 - [ ] Phase 2: the page, its switch and the four rows
 - [ ] Phase 3: menus, picking and headings
 - [ ] Phase 4: hiding rows, and the measurements
@@ -152,13 +151,17 @@ Ideas only: sonora, fooyin and Strawberry are GPL, nori and rox AGPL.
    name, always ascending. `order_by` takes a direction per key for it, the other sorts unchanged.
 2. `next_sort` starts `date_added` descending and every other field ascending, as today.
 3. A fourth pill in `tab-pills.slint`, under the existing "Date added" string, and a fourth place in
-   `SortPillRow`. The choice is saved as the others are; an older build reads it as Name.
+   `SortPillRow`. The choice is saved as the others are; an older build reads it as Name. Four pills
+   don't fit the narrowest band in 13 of the 16 languages, and leave no room for the count line in the
+   rest, so there the row folds into the Sort popup Radio has.
 4. Tests this breaks, fixed here: `my_library_tests.rs` types its sort rows as three.
 5. Docs: the Albums caption in README names the sorts.
 
 Check by hand: first click newest first, second click oldest first, names A to Z within one date both
-ways, a restart, a filter with the sort on, an album added while the tab is open, the four pills at the
-narrowest window and in German.
+ways, a restart, a filter with the sort on, an album added while the tab is open, the pills folding and
+coming back as the window narrows and widens, in English and German, the count line readable
+throughout, a sort picked from the popup, and Artists, Genres and Playlists as they were at those
+widths.
 
 ## Phase 2: the page, its switch and the four rows
 

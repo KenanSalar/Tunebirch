@@ -924,6 +924,7 @@ msgid "Skips"
 msgstr "Átugrások"
 
 #: ui/components/dialog/smart-playlist-editor-body.slint
+#: ui/views/my-library/tab-pills.slint
 msgid "Date added"
 msgstr "Hozzáadás dátuma"
 
@@ -3943,10 +3944,9 @@ msgstr "Ablak"
 msgid "Integrations"
 msgstr "Integrációk"
 
-#: ui/views/settings-view.slint ui/views/settings/pages/updates-page.slint
-#: ui/views/settings/update-section.slint
-msgid "Updates"
-msgstr "Frissítések"
+#: ui/views/settings-view.slint ui/views/settings/pages/keyboard-page.slint
+msgid "Keyboard"
+msgstr "Billentyűzet"
 
 #: ui/views/settings-view.slint ui/views/settings/about-section.slint
 #: ui/views/settings/pages/about-page.slint
@@ -3958,9 +3958,10 @@ msgstr "Névjegy"
 msgid "Accessibility"
 msgstr "Akadálymentesség"
 
-#: ui/views/settings-view.slint ui/views/settings/pages/keyboard-page.slint
-msgid "Keyboard"
-msgstr "Billentyűzet"
+#: ui/views/settings-view.slint ui/views/settings/pages/updates-page.slint
+#: ui/views/settings/update-section.slint
+msgid "Updates"
+msgstr "Frissítések"
 
 #: ui/views/settings-view.slint
 msgid "Search settings…"

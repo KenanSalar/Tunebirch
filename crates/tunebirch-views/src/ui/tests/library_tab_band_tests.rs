@@ -717,13 +717,12 @@ fn the_back_disc_scales_with_the_slot_it_sits_in() {
 fn the_count_line_drops_out_of_a_fixed_anchor_and_returns_from_the_left() {
     let code = code();
     let count = code
-        .split_once("\n    Text {")
+        .split_once("\n    count := Text {")
         .and_then(|(_, rest)| rest.split_once("\n    }"))
         .map_or(String::new(), |(body, _)| body.to_owned());
     assert!(
         count.contains("root.count-text"),
-        "the band's first root-level `Text` must be the count line — the pins below all bound \
-         against it"
+        "the band's root-level `count` must be the count line — the pins below all bound against it"
     );
     assert_eq!(
         code.matches("root.count-text").count(),

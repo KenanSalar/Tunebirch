@@ -937,6 +937,7 @@ msgid "Skips"
 msgstr "Пропуски"
 
 #: ui/components/dialog/smart-playlist-editor-body.slint
+#: ui/views/my-library/tab-pills.slint
 msgid "Date added"
 msgstr "Дата додавання"
 
@@ -4001,10 +4002,9 @@ msgstr "Вікно"
 msgid "Integrations"
 msgstr "Інтеграції"
 
-#: ui/views/settings-view.slint ui/views/settings/pages/updates-page.slint
-#: ui/views/settings/update-section.slint
-msgid "Updates"
-msgstr "Оновлення"
+#: ui/views/settings-view.slint ui/views/settings/pages/keyboard-page.slint
+msgid "Keyboard"
+msgstr "Клавіатура"
 
 #: ui/views/settings-view.slint ui/views/settings/about-section.slint
 #: ui/views/settings/pages/about-page.slint
@@ -4016,9 +4016,10 @@ msgstr "Про програму"
 msgid "Accessibility"
 msgstr "Спеціальні можливості"
 
-#: ui/views/settings-view.slint ui/views/settings/pages/keyboard-page.slint
-msgid "Keyboard"
-msgstr "Клавіатура"
+#: ui/views/settings-view.slint ui/views/settings/pages/updates-page.slint
+#: ui/views/settings/update-section.slint
+msgid "Updates"
+msgstr "Оновлення"
 
 #: ui/views/settings-view.slint
 msgid "Search settings…"
