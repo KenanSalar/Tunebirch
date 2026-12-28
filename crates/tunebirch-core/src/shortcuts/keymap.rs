@@ -141,3 +141,7 @@ fn bind(changes: &Changes) -> Vec<(Sequence, ShortcutAction)> {
 fn same_shortcuts(held: &[Sequence], defaults: &[Sequence]) -> bool {
     held.len() == defaults.len() && held.iter().all(|shortcut| defaults.contains(shortcut))
 }
+
+#[cfg(test)]
+#[path = "tests/keymap_tests.rs"]
+mod tests;

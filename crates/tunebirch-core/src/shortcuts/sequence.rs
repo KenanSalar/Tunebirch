@@ -58,3 +58,7 @@ impl Display for Sequence {
         }
     }
 }
+
+#[cfg(test)]
+#[path = "tests/sequence_tests.rs"]
+mod tests;

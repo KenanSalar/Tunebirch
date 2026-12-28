@@ -9,3 +9,7 @@ use tunebirch_core::shortcuts::keymap::Changes;
 pub fn set_shortcuts(paths: &Paths, changes: &Changes) -> Result<(), AppError> {
     services::settings::mutate_settings(paths, |settings| settings.shortcuts.write(changes))
 }
+
+#[cfg(test)]
+#[path = "tests/shortcuts_tests.rs"]
+mod tests;

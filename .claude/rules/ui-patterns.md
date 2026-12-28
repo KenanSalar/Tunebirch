@@ -102,8 +102,9 @@ Paths are under `crates/tunebirch-ui/ui/components/` unless stated.
   hands none: the miniplayer's Full Player sits where Maximize does.
 - **A control holds the keyboard itself**: its first child is a `ControlFocus`, a `GroupFocus`, a
   `MenuFocus` or a `FocusStop` (`control-focus.slint`, `screen_reader.rs`), its `pressed` running
-  what the click does, and its last, in the element that draws its shape, a `FocusRing`, which says
-  when a host sets its `ink` and `inset`. A tooltip shows on the ring as on the hover.
+  what the click does, and its last, in the element that draws its shape, a `FocusRing`
+  (`focus_ring.rs`), which says when a host sets its `ink` and `inset`. A tooltip shows on the ring
+  as on the hover.
 - **What can't be seen or belongs to a row is no Tab stop**: `tab-stop: false` on a row, on its
   buttons, on one only a hover fades in, and on the title bar's. A control in a `SettingRow` that can
   be `disabled` tests that for its stop too.
@@ -193,8 +194,8 @@ Paths are under `crates/tunebirch-ui/ui/components/` unless stated.
   Keyboard page records, Rust takes every press first, Escape included. A new shortcut is a
   `ShortcutAction` in `tunebirch-core`'s `shortcuts/action.rs`, in its `ALL`, the same name in
   `globals/shortcuts.slint`, its words in `ShortcutText.action-name`, and an arm in `ShortcutActions`
-  saying what it does and where it stands down. One left out of `ALL` has no keys and no row, one with
-  no words a blank row, one with no arm runs nothing, and none of them fails.
+  saying what it does and where it stands down. One that misses a part still builds
+  (`shortcuts_tests.rs`), and so does a group left off the Keyboard page or the shortcut list.
 - **A `changed` mirror in `FocusMirrors` on each view-mounting branch selector takes the keyboard
   back**, unless a control or an open modal has it; one unmounting a composite view also owes
   `CompositeScroll.reset()`.

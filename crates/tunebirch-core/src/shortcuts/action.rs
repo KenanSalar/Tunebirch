@@ -287,3 +287,7 @@ fn meta(key: Key) -> Press {
 fn shift(key: Key) -> Press {
     Press::new(key, Modifiers::SHIFT)
 }
+
+#[cfg(test)]
+#[path = "tests/action_tests.rs"]
+mod tests;

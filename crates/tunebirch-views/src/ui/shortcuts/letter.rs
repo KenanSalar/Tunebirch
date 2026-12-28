@@ -91,3 +91,7 @@ fn us_letter(letter: char, position: PhysicalKey) -> Option<char> {
     };
     Some(us)
 }
+
+#[cfg(test)]
+#[path = "tests/letter_tests.rs"]
+mod tests;

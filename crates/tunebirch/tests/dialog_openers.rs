@@ -40,6 +40,9 @@ use tunebirch_testkit::{MIN_SLINT_SOURCES, UI_DIR, stripped_sources};
 /// slower flow it should have retired goes on to fill the global underneath it.
 /// `prepare-export-playlists` and `open-new-smart-playlist` are those two.
 ///
+/// So is a key that raises one while another is still fetching. The shortcut list has one caller
+/// and raises at once, and without a claim the slower dialog lands on what the list left behind.
+///
 /// Folding the second retired the reason `smart-playlist-editor` used to be excluded here:
 /// three sites shared that `kind` and only two were the same dialog, so an entry would have
 /// read New Smart Playlist as an offender. Both halves are openers now, two functions rather
@@ -55,7 +58,7 @@ use tunebirch_testkit::{MIN_SLINT_SOURCES, UI_DIR, stripped_sources};
 #[test]
 fn every_multi_caller_dialog_opens_through_its_own_function() {
     const OWNER: &str = "globals/dialog.slint";
-    const FOLDED_KINDS: [&str; 13] = [
+    const FOLDED_KINDS: [&str; 14] = [
         "create-playlist",
         "rename-playlist",
         "delete-playlist",
@@ -69,6 +72,7 @@ fn every_multi_caller_dialog_opens_through_its_own_function() {
         "remove-from-favorites",
         "remove-from-recent",
         "lyrics-finder",
+        "shortcuts",
     ];
 
     let sources = stripped_sources(UI_DIR, "slint", MIN_SLINT_SOURCES);

@@ -164,3 +164,7 @@ impl Dispatcher {
 fn runs_over_a_field(press: Press) -> bool {
     !cfg!(target_os = "macos") && press.modifiers().contains(Modifiers::ALT)
 }
+
+#[cfg(test)]
+#[path = "tests/dispatch_tests.rs"]
+mod tests;

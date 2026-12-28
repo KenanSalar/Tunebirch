@@ -750,6 +750,39 @@ msgstr[2] "{n} files left"
     );
 }
 
+/// The Keyboard page and the shortcut list tell actions apart by name alone, and a word that is
+/// right on its own can be another action's, as "Suivant" is French for both Next and Forward.
+#[test]
+fn no_locale_gives_two_shortcut_actions_one_name() {
+    const MIN_NAMES: usize = 20;
+    let sources = stripped_sources(UI_DIR, "slint", MIN_SLINT_SOURCES);
+    let mut names = Msgids::new();
+    for (_, src) in sources.iter().filter(|(path, _)| path == "globals/shortcut-text.slint") {
+        let from = src.find("function action-name(").unwrap_or(src.len());
+        let to = src.find("function key-icon(").unwrap_or(from);
+        collect_from_slint(src.get(from..to).unwrap_or_default(), &mut names);
+    }
+
+    let mut shared = Vec::new();
+    for (code, entries) in catalogues() {
+        let mut actions_named: BTreeMap<&str, Vec<&str>> = BTreeMap::new();
+        for entry in entries.iter().filter(|entry| names.contains_key(&entry.msgid)) {
+            for name in &entry.msgstrs {
+                actions_named.entry(name).or_default().push(&entry.msgid);
+            }
+        }
+        shared.extend(
+            actions_named
+                .into_iter()
+                .filter(|(_, actions)| actions.len() > 1)
+                .map(|(name, actions)| format!("{code}: \"{name}\" for {actions:?}")),
+        );
+    }
+
+    assert!(names.len() >= MIN_NAMES, "only {} names found: the walk is broken", names.len());
+    assert_eq!(shared, [] as [String; 0]);
+}
+
 #[test]
 fn every_translator_note_reaches_the_template() {
     let (tree, misplaced) = slint_tree_notes();

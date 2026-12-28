@@ -41,3 +41,7 @@ pub fn install(app: &AppWindow, state: &AppState) {
         page.finish_recording()
     });
 }
+
+#[cfg(test)]
+#[path = "tests/shortcuts_tests.rs"]
+mod tests;

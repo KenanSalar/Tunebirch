@@ -215,6 +215,11 @@ fn the_resize_arm_writes_the_margins_only_when_they_were_measured() {
     );
 }
 
+const MOUSE_PRESS: &str =
+    "if let WindowEvent::MouseInput { state: ElementState::Pressed, .. } = event {";
+const TOUCH_START: &str =
+    "if let WindowEvent::Touch(touch) = event && touch.phase == TouchPhase::Started {";
+
 /// The body of the hook `guard` opens at the filter closure's own depth, ahead of every arm of its
 /// `match`es, or `""` where it sits anywhere else. `guard` ends on the hook's `{`, a struct pattern
 /// in it having braces of its own.
@@ -236,9 +241,7 @@ fn hook_ahead_of_every_arm(guard: &str) -> String {
 /// recording does neither, going no further than the filter.
 #[test]
 fn every_press_claims_the_queue_keys_and_disarms_as_a_mouse() {
-    let hook = hook_ahead_of_every_arm(
-        "if let WindowEvent::MouseInput { state: ElementState::Pressed, .. } = event {",
-    );
+    let hook = hook_ahead_of_every_arm(MOUSE_PRESS);
 
     assert!(
         hook.contains("claim_queue_keys(&weak);")
@@ -254,14 +257,27 @@ fn every_press_claims_the_queue_keys_and_disarms_as_a_mouse() {
 /// is to hand.
 #[test]
 fn a_touchs_start_disarms_as_a_touch() {
-    let hook = hook_ahead_of_every_arm(
-        "if let WindowEvent::Touch(touch) = event && touch.phase == TouchPhase::Started {",
-    );
+    let hook = hook_ahead_of_every_arm(TOUCH_START);
 
     assert!(
         hook.contains("disarm_drag(&weak, Pointer::Touch);"),
         "a touch's start, ahead of the dispatch, disarms as a touch:\n{hook}"
     );
+}
+
+/// The row recorded for can change height as the recording ends, so a press let through lands on
+/// whichever button moved under the pointer. A touch arrives as an event of its own.
+#[test]
+fn a_press_or_a_touch_that_ends_a_recording_goes_no_further() {
+    const STOPS_FIRST: &str =
+        "if take_from_keyboard(&weak) { return EventResult::PreventDefault; }";
+
+    let going_on: Vec<&str> = [MOUSE_PRESS, TOUCH_START]
+        .into_iter()
+        .filter(|guard| !hook_ahead_of_every_arm(guard).trim_start().starts_with(STOPS_FIRST))
+        .collect();
+
+    assert_eq!(going_on, [] as [&str; 0]);
 }
 
 /// Nothing paints the two properties the arm writes, so without the request no frame is
