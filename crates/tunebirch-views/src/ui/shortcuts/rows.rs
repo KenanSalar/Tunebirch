@@ -65,3 +65,7 @@ fn entry(keymap: &Keymap, action: ShortcutAction) -> ShortcutEntry {
         delayed_action: delayed.map_or_default(|delayed| slint_action(delayed.action)),
     }
 }
+
+#[cfg(test)]
+#[path = "tests/rows_tests.rs"]
+mod tests;

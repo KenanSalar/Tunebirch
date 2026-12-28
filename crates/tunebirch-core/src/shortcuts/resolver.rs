@@ -66,3 +66,7 @@ impl Resolver {
         self.waiting = None;
     }
 }
+
+#[cfg(test)]
+#[path = "tests/resolver_tests.rs"]
+mod tests;

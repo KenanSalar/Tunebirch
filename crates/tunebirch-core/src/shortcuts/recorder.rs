@@ -40,3 +40,7 @@ impl Recorder {
         self.first.map(Sequence::from)
     }
 }
+
+#[cfg(test)]
+#[path = "tests/recorder_tests.rs"]
+mod tests;

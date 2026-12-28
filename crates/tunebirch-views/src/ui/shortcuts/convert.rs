@@ -155,3 +155,7 @@ pub(super) fn slint_action(action: ShortcutAction) -> SlintAction {
         ShortcutAction::ShortcutList => SlintAction::ShortcutList,
     }
 }
+
+#[cfg(test)]
+#[path = "tests/convert_tests.rs"]
+mod tests;
