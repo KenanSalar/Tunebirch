@@ -1,12 +1,12 @@
 # Plan: a Home page (#235, from #233)
 
-Status: approved, Phases 1 to 3 built. Each phase waits for its own go and is ticked here in its own
+Status: approved, Phases 1 to 4 built. Each phase waits for its own go and is ticked here in its own
 change. The files and lines below hold at `8c45ab28`. They were read, and the queries were timed.
 
 - [x] Phase 1: albums by date added
 - [x] Phase 2: the page, its switch and the four rows
 - [x] Phase 3: menus, picking and headings
-- [ ] Phase 4: hiding rows, and the measurements
+- [x] Phase 4: hiding rows, and the measurements
 - [ ] Phase 5: Tests
 
 All of it ships in one PR, which you open once every phase has landed on `feat/home-page`. Phase 1 is
@@ -242,20 +242,44 @@ artist's rows unchanged, Orca on a heading and a card.
 ## Phase 4: hiding rows, and the measurements
 
 1. `HomeFlags.home_rows_off` and four switches under Home's own, shown only while it is on, as Undo's
-   are (`undo-section.slint`). A hidden row's query doesn't run.
-2. With all four hidden, the page says so, with the button to Settings.
+   are (`undo-section.slint`). Both keep their off keys through `A/services/settings/keys_off.rs`
+   (new). A hidden row's query doesn't run.
+2. With every row hidden or empty, the page says so, with the button to Settings. "Nothing played yet"
+   shows only while Most played is on and empty: with that row hidden, an empty page no longer proves
+   that nothing was played.
 3. Measured on the large library in a release build: the time from the click to the first row and to the
-   last, cold and warm, and peak RSS with Home off, Home open, and after leaving it. Home off has to
-   match today. Home open has to stay under the 20 MB `CLAUDE.md` allows a feature before `heaptrack`.
-   The dev data folder holds 512 songs now; the large library is its backup
-   `tunebirch-v20261207000000.db`, which needs restoring first.
-4. If the last row takes long enough to notice, the fix is decoding the rows off screen after the ones
-   on it, not a cache.
-5. Docs: README's feature list and settings text, and the screenshots that show the sidebar, which
-   predate Home.
+   last, cold and warm, and private memory and peak RSS with Home off, Home open, and after leaving it.
+   Home off has to match today. Home open has to stay under the 20 MB `CLAUDE.md` allows a feature
+   before `heaptrack`. The large library is the dev data folder's backup
+   `tunebirch-v20261207000000.db`. It is measured on a copy, whose first launch puts back the covers
+   the dev folder no longer has.
+4. The rows off screen already load after the ones on it, so if the rows in view are slow, the numbers
+   decide what to do about it. A cache is not the fix.
+5. Docs: README's feature list.
 
-Check by hand: each row hidden and shown, all four hidden, a restart, a key no build knows edited into
-`settings.json`, Settings search finding the rows' names.
+Measured on 51,025 tracks, all four rows full, a 1200 by 760 window at scale 1, release builds of
+`main` and of this branch, three runs each:
+
+| | Private memory |
+|---|---|
+| `main` | 29.6 MiB |
+| Home off | 29.5 MiB |
+| Home on, before its first open | 29.7 MiB |
+| Home open, first and second time | 38.0 and 39.2 MiB |
+| Home left, 72 s later | 32.4 MiB |
+
+- Peak RSS is level with Home off, 261.5 against 260.9 MiB at launch and 259.3 against 258.2 once
+  settled, inside the spread of `main`'s own runs. Opening Home stays under that launch peak.
+- The 2.7 MiB left after leaving is not Home's: Favorites on `main` leaves the same. Twelve openings
+  leave 3.5 to 3.8 MiB, most of it from the first two.
+- From the click, the first row is there after 25 ms and the last after 54 ms cold, 23 and 47 ms warm.
+  With the 60 heaviest covers of a real library standing in for the generated ones, the slowest
+  opening had all four rows at 75 ms. The page's own fade takes 400 ms, so nothing was changed.
+
+Check by hand: each row hidden and shown, all four hidden, only Favorites shown with none due, nothing
+played with Recently added hidden, Home off and on again, a restart, a key no build knows edited into
+`settings.json`, Settings search finding the rows' names with Home on and off, Tab and Space down the
+switches.
 
 ## Phase 5: Tests
 

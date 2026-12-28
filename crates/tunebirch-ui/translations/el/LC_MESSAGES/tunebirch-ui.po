@@ -3633,6 +3633,16 @@ msgstr "Προσθέστε έναν φάκελο μουσικής στις Ρυ�
 msgid "Play something and it will show up here."
 msgstr "Παίξε κάτι και θα εμφανιστεί εδώ."
 
+#. Translators: the Home page has no row of covers left to draw
+#: ui/views/home-view.slint
+msgid "No rows to show"
+msgstr "Καμία σειρά για εμφάνιση"
+
+#. Translators: the Home page's rows of covers, each with a switch in Settings
+#: ui/views/home-view.slint
+msgid "Every row is hidden or empty. Choose which ones to show in Settings."
+msgstr "Όλες οι σειρές είναι κρυμμένες ή κενές. Διάλεξε στις Ρυθμίσεις ποιες θα εμφανίζονται."
+
 #: ui/views/my-library-view.slint
 msgid "{n} song"
 msgid_plural "{n} songs"
@@ -4248,6 +4258,23 @@ msgstr "Βρείτε τα ακουστικά σας"
 #: ui/views/settings/headphones-section.slint
 msgid "AutoEq's corrections, one measurement for each model."
 msgstr "Οι διορθώσεις του AutoEq, μία μέτρηση για κάθε μοντέλο."
+
+#. Translators: about favorite songs
+#: ui/views/settings/home-section.slint
+msgid "The ones you played longest ago first, then those you never played."
+msgstr "Πρώτα όσα έχεις να ακούσεις περισσότερο καιρό, μετά όσα δεν έχεις ακούσει ποτέ."
+
+#: ui/views/settings/home-section.slint
+msgid "The albums you played last."
+msgstr "Τα άλμπουμ που άκουσες τελευταία."
+
+#: ui/views/settings/home-section.slint
+msgid "The albums you added last, or added a song to."
+msgstr "Τα άλμπουμ που πρόσθεσες τελευταία ή στα οποία πρόσθεσες κάποιο τραγούδι."
+
+#: ui/views/settings/home-section.slint
+msgid "The songs you played most often."
+msgstr "Τα τραγούδια που άκουσες πιο συχνά."
 
 #: ui/views/settings/home-section.slint
 msgid "Show Home in the sidebar"

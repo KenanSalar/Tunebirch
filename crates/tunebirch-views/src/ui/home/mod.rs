@@ -18,8 +18,10 @@ use crate::ui::albums::AlbumsUi;
 use crate::ui::callbacks::card_selection::scope;
 use crate::ui::grid_prewarm::nonempty_artwork_path;
 use crate::ui::paged_rows::tickets::KeysetTickets;
+use crate::ui::settings_bind::read_or_default;
 use crate::ui::view_ctx::ViewCtx;
 use tunebirch_app::library::home::CARDS_PER_ROW;
+use tunebirch_app::services::settings::HomeFlags;
 use tunebirch_core::config::Paths;
 use tunebirch_core::entities::home::HomeRow;
 use tunebirch_thumbnails::cover_thumbs::{CoverThumbs, draws_hidpi};
@@ -42,9 +44,9 @@ const COVER_CAP: NonZeroUsize = match NonZeroUsize::new(MAX_CARDS) {
     None => panic!("COVER_CAP > 0"),
 };
 
-/// Wires every `Home.*` callback but the switch's. `albums_ui` is what a clicked album opens in.
+/// Wires every `Home.*` callback but the switches'. `albums_ui` is what a clicked album opens in.
 pub fn install(cx: ViewCtx<'_>, albums_ui: &Arc<AlbumsUi>) {
-    install_strips(cx.app);
+    install_strips(cx.app, &read_or_default(cx.state, "home").home);
     let home_ui = Arc::new(HomeUi::new(Arc::clone(&cx.state.paths)));
     callbacks::wire(cx.app, cx.state, &home_ui, albums_ui);
 }
@@ -86,15 +88,21 @@ fn cover_size(scale: f64) -> u32 {
 }
 
 /// Hands the global a strip per row, each on a `VecModel` that every later write downcasts back to.
-fn install_strips(ui: &AppWindow) {
+fn install_strips(ui: &AppWindow, flags: &HomeFlags) {
     let strips: Vec<HomeStrip> = HomeRow::ALL
         .into_iter()
         .map(|row| {
             let cards: Rc<VecModel<UiEntityStripRow>> = Rc::new(VecModel::default());
-            HomeStrip { row: ui_row(row), cards: ModelRc::from(cards) }
+            HomeStrip { row: ui_row(row), shown: flags.row_on(row), cards: ModelRc::from(cards) }
         })
         .collect();
     ui.global::<Home>().set_strips(ModelRc::from(Rc::new(VecModel::from(strips))));
+}
+
+/// The rows Settings leaves on, from the top.
+fn shown_rows(ui: &AppWindow) -> Vec<HomeRow> {
+    let strips = ui.global::<Home>().get_strips();
+    strips.iter().filter(|strip| strip.shown).map(|strip| core_row(strip.row)).collect()
 }
 
 fn cards_of(ui: &AppWindow, row: UiHomeRow) -> ModelRc<UiEntityStripRow> {
@@ -132,6 +140,15 @@ fn ui_row(row: HomeRow) -> UiHomeRow {
         HomeRow::RecentlyAdded => UiHomeRow::RecentlyAdded,
         HomeRow::MostPlayed => UiHomeRow::MostPlayed,
         HomeRow::ForgottenFavorites => UiHomeRow::ForgottenFavorites,
+    }
+}
+
+pub(super) fn core_row(row: UiHomeRow) -> HomeRow {
+    match row {
+        UiHomeRow::JumpBackIn => HomeRow::JumpBackIn,
+        UiHomeRow::RecentlyAdded => HomeRow::RecentlyAdded,
+        UiHomeRow::MostPlayed => HomeRow::MostPlayed,
+        UiHomeRow::ForgottenFavorites => HomeRow::ForgottenFavorites,
     }
 }
 

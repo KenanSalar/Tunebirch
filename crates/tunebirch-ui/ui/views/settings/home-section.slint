@@ -1,10 +1,11 @@
-import { Home } from "../../globals/home.slint";
+import { Home, HomeRow, HomeText } from "../../globals/home.slint";
 import { SettingsPage } from "../../globals/settings-page.slint";
 import { SectionCard } from "../../components/settings/section-card.slint";
+import { SectionDivider } from "../../components/settings/section-divider.slint";
 import { SettingToggleRow } from "../../components/settings/setting-toggle-row.slint";
 
-// The switch that mounts or removes the Home page. Search visibility follows
-// `language-section.slint`.
+// The switch that mounts or removes the Home page, and one per row of it, mounted only while the
+// page is on. The card searches as one unit, so a row's name finds the page's switch too.
 export component HomeSection inherits Rectangle {
     horizontal-stretch: 1;
     vertical-stretch: 0;
@@ -19,22 +20,62 @@ export component HomeSection inherits Rectangle {
                                         SettingsPage.search-query);
     }
 
+    pure function strip-visible(row: HomeRow) -> bool {
+        return root.row-visible(HomeText.heading(row), root.strip-desc(row));
+    }
+
+    pure function strip-desc(row: HomeRow) -> string {
+        if (row == HomeRow.forgotten-favorites) {
+            // Translators: about favorite songs
+            return @tr("The ones you played longest ago first, then those you never played.");
+        }
+        if (row == HomeRow.jump-back-in) { return @tr("The albums you played last."); }
+        if (row == HomeRow.recently-added) { return @tr("The albums you added last, or added a song to."); }
+        return @tr("The songs you played most often.");
+    }
+
+    pure function strip-icon(row: HomeRow) -> string {
+        if (row == HomeRow.jump-back-in) { return "history"; }
+        if (row == HomeRow.recently-added) { return "library_add"; }
+        if (row == HomeRow.most-played) { return "bar_chart"; }
+        return "favorite";
+    }
+
     property <string> enabled-label: @tr("Show Home in the sidebar");
     property <string> enabled-desc: @tr("A page with the albums you played and added last, your most played songs, and favorites you haven't played lately.");
 
-    property <bool> show-enabled: row-visible(enabled-label, enabled-desc);
+    property <bool> show-home: row-visible(enabled-label, enabled-desc)
+        || strip-visible(HomeRow.jump-back-in)
+        || strip-visible(HomeRow.recently-added)
+        || strip-visible(HomeRow.most-played)
+        || strip-visible(HomeRow.forgotten-favorites);
+    property <bool> show-strips: root.show-home && Home.enabled;
 
-    out property <bool> has-matches: show-enabled;
+    out property <bool> has-matches: show-home;
 
     if has-matches: SectionCard {
         title: root.card-title;
 
-        if root.show-enabled: SettingToggleRow {
+        if root.show-home: SettingToggleRow {
             icon: "home";
             label: root.enabled-label;
             description: root.enabled-desc;
             checked <=> Home.enabled;
             toggled(v) => { Home.enabled-changed(v); }
+        }
+
+        if root.show-strips: SectionDivider {}
+
+        for strip in root.show-strips ? Home.strips : []: SettingToggleRow {
+            icon: root.strip-icon(strip.row);
+            label: HomeText.heading(strip.row);
+            description: root.strip-desc(strip.row);
+            checked: strip.shown;
+            manual: true;
+            toggled(v) => {
+                strip.shown = v;
+                Home.row-shown-changed(strip.row, v);
+            }
         }
     }
 }

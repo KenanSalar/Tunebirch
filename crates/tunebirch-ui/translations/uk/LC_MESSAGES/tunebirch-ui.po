@@ -3682,6 +3682,16 @@ msgstr "Додайте теку з музикою в налаштуваннях,
 msgid "Play something and it will show up here."
 msgstr "Увімкніть щось, і воно зʼявиться тут."
 
+#. Translators: the Home page has no row of covers left to draw
+#: ui/views/home-view.slint
+msgid "No rows to show"
+msgstr "Немає рядів для показу"
+
+#. Translators: the Home page's rows of covers, each with a switch in Settings
+#: ui/views/home-view.slint
+msgid "Every row is hidden or empty. Choose which ones to show in Settings."
+msgstr "Усі ряди приховані або порожні. Виберіть у налаштуваннях, які показувати."
+
 #: ui/views/my-library-view.slint
 msgid "{n} song"
 msgid_plural "{n} songs"
@@ -4305,6 +4315,23 @@ msgstr "Знайдіть свої навушники"
 #: ui/views/settings/headphones-section.slint
 msgid "AutoEq's corrections, one measurement for each model."
 msgstr "Корекції AutoEq, по одному вимірюванню на модель."
+
+#. Translators: about favorite songs
+#: ui/views/settings/home-section.slint
+msgid "The ones you played longest ago first, then those you never played."
+msgstr "Спочатку те, що ви не слухали найдовше, потім те, чого не слухали жодного разу."
+
+#: ui/views/settings/home-section.slint
+msgid "The albums you played last."
+msgstr "Альбоми, які ви слухали останніми."
+
+#: ui/views/settings/home-section.slint
+msgid "The albums you added last, or added a song to."
+msgstr "Альбоми, які ви додали останніми або доповнили піснею."
+
+#: ui/views/settings/home-section.slint
+msgid "The songs you played most often."
+msgstr "Пісні, які ви слухали найчастіше."
 
 #: ui/views/settings/home-section.slint
 msgid "Show Home in the sidebar"

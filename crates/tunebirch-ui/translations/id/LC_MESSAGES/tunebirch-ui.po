@@ -3580,6 +3580,16 @@ msgstr "Tambahkan folder musik di Pengaturan untuk mulai membangun pustaka Anda.
 msgid "Play something and it will show up here."
 msgstr "Putar sesuatu dan akan muncul di sini."
 
+#. Translators: the Home page has no row of covers left to draw
+#: ui/views/home-view.slint
+msgid "No rows to show"
+msgstr "Tidak ada baris untuk ditampilkan"
+
+#. Translators: the Home page's rows of covers, each with a switch in Settings
+#: ui/views/home-view.slint
+msgid "Every row is hidden or empty. Choose which ones to show in Settings."
+msgstr "Semua baris disembunyikan atau kosong. Pilih baris yang ingin ditampilkan di Pengaturan."
+
 #: ui/views/my-library-view.slint
 msgid "{n} song"
 msgid_plural "{n} songs"
@@ -4183,6 +4193,23 @@ msgstr "Temukan headphone Anda"
 #: ui/views/settings/headphones-section.slint
 msgid "AutoEq's corrections, one measurement for each model."
 msgstr "Koreksi dari AutoEq, satu pengukuran untuk tiap model."
+
+#. Translators: about favorite songs
+#: ui/views/settings/home-section.slint
+msgid "The ones you played longest ago first, then those you never played."
+msgstr "Yang paling lama tidak Anda putar lebih dulu, lalu yang belum pernah Anda putar."
+
+#: ui/views/settings/home-section.slint
+msgid "The albums you played last."
+msgstr "Album yang terakhir Anda putar."
+
+#: ui/views/settings/home-section.slint
+msgid "The albums you added last, or added a song to."
+msgstr "Album yang terakhir Anda tambahkan atau beri lagu baru."
+
+#: ui/views/settings/home-section.slint
+msgid "The songs you played most often."
+msgstr "Lagu yang paling sering Anda putar."
 
 #: ui/views/settings/home-section.slint
 msgid "Show Home in the sidebar"

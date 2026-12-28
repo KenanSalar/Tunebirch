@@ -9,6 +9,8 @@ export enum HomeRow {
 
 export struct HomeStrip {
     row: HomeRow,
+    // Its switch in Settings, which the page's next load reads.
+    shown: bool,
     cards: [EntityStripRow],
 }
 
@@ -18,14 +20,17 @@ export enum HomeStatus {
     filled,
     no-library,
     nothing-played,
+    // Every row is hidden or empty, and neither of the two above is sure to be why.
+    no-rows,
 }
 
 export global Home {
     in-out property <bool> enabled: true;
     callback enabled-changed(bool);
+    callback row-shown-changed(HomeRow, bool);
 
-    // Every row in order, empty ones too, each keeping its own model: one that fills or empties
-    // leaves the others' cards alone.
+    // Every row in order, empty and hidden ones too, each keeping its own model: one that fills or
+    // empties leaves the others' cards alone.
     in-out property <[HomeStrip]> strips;
     in-out property <HomeStatus> status: HomeStatus.loading;
 

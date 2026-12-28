@@ -3644,6 +3644,16 @@ msgstr "Kitaplığınızı oluşturmaya başlamak için Ayarlar'dan bir müzik k
 msgid "Play something and it will show up here."
 msgstr "Bir şey çal, burada görünsün."
 
+#. Translators: the Home page has no row of covers left to draw
+#: ui/views/home-view.slint
+msgid "No rows to show"
+msgstr "Gösterilecek satır yok"
+
+#. Translators: the Home page's rows of covers, each with a switch in Settings
+#: ui/views/home-view.slint
+msgid "Every row is hidden or empty. Choose which ones to show in Settings."
+msgstr "Tüm satırlar gizli ya da boş. Hangilerinin gösterileceğini Ayarlar'dan seç."
+
 #: ui/views/my-library-view.slint
 msgid "{n} song"
 msgid_plural "{n} songs"
@@ -4258,6 +4268,23 @@ msgstr "Kulaklığını Bul"
 #: ui/views/settings/headphones-section.slint
 msgid "AutoEq's corrections, one measurement for each model."
 msgstr "AutoEq'in düzeltmeleri, her model için bir ölçüm."
+
+#. Translators: about favorite songs
+#: ui/views/settings/home-section.slint
+msgid "The ones you played longest ago first, then those you never played."
+msgstr "Önce en uzun süredir çalmadıkların, sonra hiç çalmadıkların."
+
+#: ui/views/settings/home-section.slint
+msgid "The albums you played last."
+msgstr "En son çaldığın albümler."
+
+#: ui/views/settings/home-section.slint
+msgid "The albums you added last, or added a song to."
+msgstr "En son eklediğin ya da şarkı eklediğin albümler."
+
+#: ui/views/settings/home-section.slint
+msgid "The songs you played most often."
+msgstr "En sık çaldığın şarkılar."
 
 #: ui/views/settings/home-section.slint
 msgid "Show Home in the sidebar"

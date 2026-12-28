@@ -3631,6 +3631,16 @@ msgstr "Voeg in Instellingen een muziekmap toe om je bibliotheek op te bouwen."
 msgid "Play something and it will show up here."
 msgstr "Speel iets af en het verschijnt hier."
 
+#. Translators: the Home page has no row of covers left to draw
+#: ui/views/home-view.slint
+msgid "No rows to show"
+msgstr "Geen rijen om te tonen"
+
+#. Translators: the Home page's rows of covers, each with a switch in Settings
+#: ui/views/home-view.slint
+msgid "Every row is hidden or empty. Choose which ones to show in Settings."
+msgstr "Elke rij is verborgen of leeg. Kies in Instellingen welke je wilt tonen."
+
 #: ui/views/my-library-view.slint
 msgid "{n} song"
 msgid_plural "{n} songs"
@@ -4244,6 +4254,23 @@ msgstr "Vind je hoofdtelefoon"
 #: ui/views/settings/headphones-section.slint
 msgid "AutoEq's corrections, one measurement for each model."
 msgstr "De correcties van AutoEq, één meting per model."
+
+#. Translators: about favorite songs
+#: ui/views/settings/home-section.slint
+msgid "The ones you played longest ago first, then those you never played."
+msgstr "Eerst de favorieten die je het langst niet hebt gespeeld, daarna die je nooit hebt gespeeld."
+
+#: ui/views/settings/home-section.slint
+msgid "The albums you played last."
+msgstr "De albums die je het laatst hebt gespeeld."
+
+#: ui/views/settings/home-section.slint
+msgid "The albums you added last, or added a song to."
+msgstr "De albums die je het laatst hebt toegevoegd of waaraan je een nummer hebt toegevoegd."
+
+#: ui/views/settings/home-section.slint
+msgid "The songs you played most often."
+msgstr "De nummers die je het vaakst hebt gespeeld."
 
 #: ui/views/settings/home-section.slint
 msgid "Show Home in the sidebar"

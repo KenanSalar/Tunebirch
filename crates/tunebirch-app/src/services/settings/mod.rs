@@ -14,6 +14,7 @@ mod eq;
 mod home;
 mod interface;
 mod io;
+mod keys_off;
 mod library;
 mod playback;
 mod services;

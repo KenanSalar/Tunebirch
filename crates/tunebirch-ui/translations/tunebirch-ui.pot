@@ -3631,6 +3631,16 @@ msgstr ""
 msgid "Play something and it will show up here."
 msgstr ""
 
+#. Translators: the Home page has no row of covers left to draw
+#: ui/views/home-view.slint
+msgid "No rows to show"
+msgstr ""
+
+#. Translators: the Home page's rows of covers, each with a switch in Settings
+#: ui/views/home-view.slint
+msgid "Every row is hidden or empty. Choose which ones to show in Settings."
+msgstr ""
+
 #: ui/views/my-library-view.slint
 msgid "{n} song"
 msgid_plural "{n} songs"
@@ -4243,6 +4253,23 @@ msgstr ""
 
 #: ui/views/settings/headphones-section.slint
 msgid "AutoEq's corrections, one measurement for each model."
+msgstr ""
+
+#. Translators: about favorite songs
+#: ui/views/settings/home-section.slint
+msgid "The ones you played longest ago first, then those you never played."
+msgstr ""
+
+#: ui/views/settings/home-section.slint
+msgid "The albums you played last."
+msgstr ""
+
+#: ui/views/settings/home-section.slint
+msgid "The albums you added last, or added a song to."
+msgstr ""
+
+#: ui/views/settings/home-section.slint
+msgid "The songs you played most often."
 msgstr ""
 
 #: ui/views/settings/home-section.slint

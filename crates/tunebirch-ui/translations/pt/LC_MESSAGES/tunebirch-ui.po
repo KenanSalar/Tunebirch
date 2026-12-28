@@ -3631,6 +3631,16 @@ msgstr "Adicione uma pasta de música nas Definições para começar a construir
 msgid "Play something and it will show up here."
 msgstr "Reproduza algo e aparecerá aqui."
 
+#. Translators: the Home page has no row of covers left to draw
+#: ui/views/home-view.slint
+msgid "No rows to show"
+msgstr "Sem linhas para mostrar"
+
+#. Translators: the Home page's rows of covers, each with a switch in Settings
+#: ui/views/home-view.slint
+msgid "Every row is hidden or empty. Choose which ones to show in Settings."
+msgstr "Todas as linhas estão ocultas ou vazias. Escolha nas Definições quais mostrar."
+
 #: ui/views/my-library-view.slint
 msgid "{n} song"
 msgid_plural "{n} songs"
@@ -4244,6 +4254,23 @@ msgstr "Encontre os seus auscultadores"
 #: ui/views/settings/headphones-section.slint
 msgid "AutoEq's corrections, one measurement for each model."
 msgstr "As correções do AutoEq, uma medição por modelo."
+
+#. Translators: about favorite songs
+#: ui/views/settings/home-section.slint
+msgid "The ones you played longest ago first, then those you never played."
+msgstr "Primeiro os que não ouve há mais tempo, depois os que nunca ouviu."
+
+#: ui/views/settings/home-section.slint
+msgid "The albums you played last."
+msgstr "Os últimos álbuns que ouviu."
+
+#: ui/views/settings/home-section.slint
+msgid "The albums you added last, or added a song to."
+msgstr "Os últimos álbuns que adicionou ou aos quais adicionou uma música."
+
+#: ui/views/settings/home-section.slint
+msgid "The songs you played most often."
+msgstr "As músicas que ouviu mais vezes."
 
 #: ui/views/settings/home-section.slint
 msgid "Show Home in the sidebar"

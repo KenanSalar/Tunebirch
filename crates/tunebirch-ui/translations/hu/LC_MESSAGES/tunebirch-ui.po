@@ -3633,6 +3633,16 @@ msgstr "A könyvtárad felépítéséhez adj hozzá egy zenemappát a Beállít�
 msgid "Play something and it will show up here."
 msgstr "Játssz le valamit, és itt fog megjelenni."
 
+#. Translators: the Home page has no row of covers left to draw
+#: ui/views/home-view.slint
+msgid "No rows to show"
+msgstr "Nincs megjeleníthető sor"
+
+#. Translators: the Home page's rows of covers, each with a switch in Settings
+#: ui/views/home-view.slint
+msgid "Every row is hidden or empty. Choose which ones to show in Settings."
+msgstr "Minden sor rejtett vagy üres. A Beállításokban választhatod ki, melyek jelenjenek meg."
+
 #: ui/views/my-library-view.slint
 msgid "{n} song"
 msgid_plural "{n} songs"
@@ -4246,6 +4256,23 @@ msgstr "Keresd meg a fejhallgatódat"
 #: ui/views/settings/headphones-section.slint
 msgid "AutoEq's corrections, one measurement for each model."
 msgstr "Az AutoEq korrekciói, modellenként egy mérés."
+
+#. Translators: about favorite songs
+#: ui/views/settings/home-section.slint
+msgid "The ones you played longest ago first, then those you never played."
+msgstr "Elöl azok, amelyeket a legrégebben hallgattál, utánuk azok, amelyeket még soha."
+
+#: ui/views/settings/home-section.slint
+msgid "The albums you played last."
+msgstr "Az utoljára hallgatott albumaid."
+
+#: ui/views/settings/home-section.slint
+msgid "The albums you added last, or added a song to."
+msgstr "Azok az albumok, amelyeket utoljára adtál hozzá, vagy amelyekhez dalt adtál."
+
+#: ui/views/settings/home-section.slint
+msgid "The songs you played most often."
+msgstr "A dalok, amelyeket a legtöbbször játszottál le."
 
 #: ui/views/settings/home-section.slint
 msgid "Show Home in the sidebar"

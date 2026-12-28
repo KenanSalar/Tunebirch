@@ -3580,6 +3580,16 @@ msgstr "Thêm thư mục nhạc trong Cài đặt để bắt đầu xây dựng
 msgid "Play something and it will show up here."
 msgstr "Hãy phát một bài và nó sẽ hiện ở đây."
 
+#. Translators: the Home page has no row of covers left to draw
+#: ui/views/home-view.slint
+msgid "No rows to show"
+msgstr "Không có hàng nào để hiển thị"
+
+#. Translators: the Home page's rows of covers, each with a switch in Settings
+#: ui/views/home-view.slint
+msgid "Every row is hidden or empty. Choose which ones to show in Settings."
+msgstr "Mọi hàng đều bị ẩn hoặc trống. Hãy chọn hàng muốn hiển thị trong Cài đặt."
+
 #: ui/views/my-library-view.slint
 msgid "{n} song"
 msgid_plural "{n} songs"
@@ -4183,6 +4193,23 @@ msgstr "Tìm tai nghe của bạn"
 #: ui/views/settings/headphones-section.slint
 msgid "AutoEq's corrections, one measurement for each model."
 msgstr "Các hiệu chỉnh của AutoEq, mỗi mẫu một phép đo."
+
+#. Translators: about favorite songs
+#: ui/views/settings/home-section.slint
+msgid "The ones you played longest ago first, then those you never played."
+msgstr "Những bài lâu nhất chưa phát trước, rồi đến những bài chưa từng phát."
+
+#: ui/views/settings/home-section.slint
+msgid "The albums you played last."
+msgstr "Các album bạn phát gần đây nhất."
+
+#: ui/views/settings/home-section.slint
+msgid "The albums you added last, or added a song to."
+msgstr "Các album bạn thêm gần đây nhất hoặc mới thêm bài hát vào."
+
+#: ui/views/settings/home-section.slint
+msgid "The songs you played most often."
+msgstr "Những bài hát bạn phát nhiều nhất."
 
 #: ui/views/settings/home-section.slint
 msgid "Show Home in the sidebar"

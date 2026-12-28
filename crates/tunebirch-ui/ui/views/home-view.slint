@@ -65,6 +65,17 @@ export component HomeView inherits Rectangle {
         body: @tr("Play something and it will show up here.");
     }
 
+    if Home.status == HomeStatus.no-rows: GridEmptyState {
+        icon: "visibility_off";
+        // Translators: the Home page has no row of covers left to draw
+        title: @tr("No rows to show");
+        // Translators: the Home page's rows of covers, each with a switch in Settings
+        body: @tr("Every row is hidden or empty. Choose which ones to show in Settings.");
+        action-icon: "settings";
+        action-label: @tr("Open Settings");
+        action-clicked => { SettingsPage.open-category(SettingsPage.category-library); }
+    }
+
     OverlayScrollbar {
         horizontal: false;
         x: parent.width - self.width;

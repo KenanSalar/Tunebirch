@@ -4,7 +4,7 @@ use std::sync::Arc;
 
 use slint::{ComponentHandle, SharedString, VecModel, Weak};
 
-use super::{HomeUi, cards_of, cover_size, scope_of, ui_row};
+use super::{HomeUi, cards_of, cover_size, scope_of, shown_rows, ui_row};
 use crate::ui::albums::to_slint_album_strip_row;
 use crate::ui::callbacks::card_selection;
 use crate::ui::grid_prewarm::unique_artwork_paths;
@@ -19,27 +19,28 @@ use tunebirch_core::entities::home::HomeRow;
 use tunebirch_core::error::describe;
 use tunebirch_ui::{AppWindow, EntityStripRow as UiEntityStripRow, Home, HomeStatus};
 
-/// Reads every row, superseding a load still running. The scale is read here, a worker having no
-/// window to ask.
+/// Reads every row left on, superseding a load still running. The scale is read here, a worker
+/// having no window to ask.
 pub(super) fn load(ui: &AppWindow, state: &AppState, home_ui: &Arc<HomeUi>) {
     let ticket = home_ui.loads.issue_reload();
     home_ui.covers.set_thumb_size(cover_size(f64::from(ui.window().scale_factor())));
 
     let state = state.clone();
+    let rows = shown_rows(ui);
     let page = Page { home_ui: Arc::clone(home_ui), weak: ui.as_weak(), ticket };
     state.runtime.clone().spawn(async move {
-        if let Some(status) = load_rows(&state, &page).await {
+        if let Some(status) = load_rows(&state, &page, &rows).await {
             page.write(move |ui| ui.global::<Home>().set_status(status));
         }
     });
 }
 
-/// Loads the rows from the top, so the first shows early and one landing later pushes none down. A
+/// Loads `rows` from the top, so the first shows early and one landing later pushes none down. A
 /// row that can't be read keeps what it shows, and leaves no answer to why a page is empty.
-async fn load_rows(state: &AppState, page: &Page) -> Option<HomeStatus> {
+async fn load_rows(state: &AppState, page: &Page, rows: &[HomeRow]) -> Option<HomeStatus> {
     let mut any_cards = false;
     let mut all_read = true;
-    for row in HomeRow::ALL {
+    for &row in rows {
         // The loads a hidden window held back all start together once it shows.
         if !page.is_latest() {
             return None;
@@ -63,9 +64,19 @@ async fn load_rows(state: &AppState, page: &Page) -> Option<HomeStatus> {
     if !all_read {
         return None;
     }
+    why_empty(state, rows).await
+}
+
+/// Why no row of `rows` has a card, or `None` where the library can't be read.
+async fn why_empty(state: &AppState, rows: &[HomeRow]) -> Option<HomeStatus> {
+    if rows.is_empty() {
+        return Some(HomeStatus::NoRows);
+    }
     match library::home::library_is_empty(&state.db).await {
         Ok(true) => Some(HomeStatus::NoLibrary),
-        Ok(false) => Some(HomeStatus::NothingPlayed),
+        // Only this row, empty, says that no song has a play.
+        Ok(false) if rows.contains(&HomeRow::MostPlayed) => Some(HomeStatus::NothingPlayed),
+        Ok(false) => Some(HomeStatus::NoRows),
         Err(e) => {
             log::warn!("home::library_is_empty: {}", describe(&e));
             None
