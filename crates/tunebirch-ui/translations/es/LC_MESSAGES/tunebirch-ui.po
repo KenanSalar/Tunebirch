@@ -3561,11 +3561,11 @@ msgstr "No hay carpetas de biblioteca configuradas"
 
 #: ui/views/browse-view.slint
 msgid "Open Settings to add a folder"
-msgstr "Abre la configuración para añadir una carpeta"
+msgstr "Abre Ajustes para añadir una carpeta"
 
 #: ui/views/browse-view.slint ui/views/home-view.slint
 msgid "Open Settings"
-msgstr "Abrir configuración"
+msgstr "Abrir Ajustes"
 
 #: ui/views/browse-view.slint
 msgid "Could not load folder"
