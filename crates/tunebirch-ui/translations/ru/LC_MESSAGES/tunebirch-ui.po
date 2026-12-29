@@ -843,8 +843,8 @@ msgstr "число"
 #: ui/components/settings/replaygain-controls.slint
 #: ui/components/track-copy-items.slint
 #: ui/components/track-list/column-toggle-popup.slint
-#: ui/components/track-list/track-list-header.slint ui/settings.slint
-#: ui/views/search/top-result-card.slint
+#: ui/components/track-list/track-list-header.slint ui/globals/home.slint
+#: ui/settings.slint ui/views/search/top-result-card.slint
 msgid "Album"
 msgstr "Альбом"
 
@@ -858,8 +858,9 @@ msgstr "Исполнитель альбома"
 #: ui/components/grid/card-context-menu.slint
 #: ui/components/track-copy-items.slint
 #: ui/components/track-list/column-toggle-popup.slint
-#: ui/components/track-list/track-list-header.slint ui/settings.slint
-#: ui/views/my-library/tab-pills.slint ui/views/search/top-result-card.slint
+#: ui/components/track-list/track-list-header.slint ui/globals/home.slint
+#: ui/settings.slint ui/views/my-library/tab-pills.slint
+#: ui/views/search/top-result-card.slint
 msgid "Artist"
 msgstr "Исполнитель"
 
@@ -1435,6 +1436,16 @@ msgstr "Показать в файловом менеджере"
 msgid "Go to Artist"
 msgstr "Перейти к исполнителю"
 
+#. Translators: Home is the page, as in the sidebar
+#: ui/components/grid/card-context-menu.slint
+msgid "Unpin from Home"
+msgstr "Открепить от «Главной»"
+
+#. Translators: Home is the page, as in the sidebar
+#: ui/components/grid/card-context-menu.slint
+msgid "Pin to Home"
+msgstr "Закрепить на «Главной»"
+
 #: ui/components/grid/card-context-menu.slint
 #: ui/components/grid/station-context-menu.slint
 #: ui/components/track-list/track-context-menu.slint
@@ -1468,6 +1479,11 @@ msgstr "Удалить плейлист"
 #: ui/components/grid/genre-grid.slint ui/views/my-library-view.slint
 msgid "Genres"
 msgstr "Жанры"
+
+#. Translators: names the albums, artists and playlists pinned to Home
+#: ui/components/grid/pin-grid.slint
+msgid "Pinned"
+msgstr "Закреплённые"
 
 #: ui/components/grid/playlist-grid.slint ui/views/my-library-view.slint
 #: ui/views/settings/undo-section.slint
@@ -2832,6 +2848,20 @@ msgstr[2] "{n} дисков"
 #: ui/globals/hero-chips.slint ui/settings.slint
 msgid "Compilation"
 msgstr "Сборник"
+
+#: ui/globals/home.slint
+msgid "Playlist"
+msgstr "Плейлист"
+
+#. Translators: an album, artist or playlist is pinned to the top of Home
+#: ui/globals/home.slint
+msgid "No room for another pin"
+msgstr "Больше нет места для закрепления"
+
+#. Translators: Home is the page, as in the sidebar
+#: ui/globals/home.slint
+msgid "Home holds up to {} pins. Unpin one first."
+msgstr "На «Главной» помещается до {} закреплённых элементов. Сначала открепите один."
 
 #. Translators: heads the albums played last
 #: ui/globals/home.slint
@@ -4355,8 +4385,8 @@ msgid "Show Home in the sidebar"
 msgstr "Показывать «Главную» в боковой панели"
 
 #: ui/views/settings/home-section.slint
-msgid "A page with the albums you played and added last, albums to rediscover, your most played songs, and favorites you haven't played lately."
-msgstr "Страница с альбомами, которые вы слушали и добавили последними, альбомами, которые стоит открыть заново, часто прослушиваемыми песнями и избранным, которое вы давно не слушали."
+msgid "A page with the albums you played and added last, albums to rediscover, your most played songs, and favorites you haven't played lately. Right-click an album, an artist or a playlist to pin it to the top."
+msgstr "Страница с альбомами, которые вы слушали и добавили последними, альбомами, которые стоит открыть заново, часто прослушиваемыми песнями и избранным, которое вы давно не слушали. Щёлкните правой кнопкой альбом, исполнителя или плейлист, чтобы закрепить вверху."
 
 #: ui/views/settings/keyboard-section.slint
 msgid "Change a shortcut"

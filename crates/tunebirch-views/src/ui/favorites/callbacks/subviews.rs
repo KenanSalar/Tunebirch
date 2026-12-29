@@ -59,14 +59,8 @@ fn wire_open_artist(ui: &AppWindow, state: &AppState, artists_ui: &Arc<ArtistsUi
     let weak = ui.as_weak();
     ui.global::<Favorites>().on_open_artist(move |artist_id| {
         s.runtime.spawn_blocking(crate::ui::grid_prewarm::hand_back_covers);
-        cross_tab_nav::open_artist_cross_tab(
-            &s,
-            &aru,
-            &weak,
-            i64::from(artist_id),
-            cross_tab_nav::Origin::section(NAV_FAVORITES),
-            "favorites::open_artist",
-        );
+        let origin = cross_tab_nav::Origin::section(NAV_FAVORITES);
+        cross_tab_nav::open_detail_cross_tab(&s, &aru, &weak, i64::from(artist_id), origin);
     });
 }
 

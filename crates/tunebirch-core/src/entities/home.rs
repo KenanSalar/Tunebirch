@@ -1,3 +1,22 @@
+/// The most pins the Home page takes, its rows being what the page is for.
+pub const MAX_HOME_PINS: i64 = 8;
+
+/// What a pin on the Home page opens, by its id.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum HomePin {
+    Album(i64),
+    Artist(i64),
+    Playlist(i64),
+}
+
+/// How a pin went.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum PinOutcome {
+    Pinned,
+    /// [`MAX_HOME_PINS`] others are there already.
+    Full,
+}
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum HomeRow {
     JumpBackIn,

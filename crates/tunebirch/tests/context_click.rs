@@ -40,7 +40,7 @@ const ITEM_MENUS: [&str; 5] = [
 const MENU_REQUEST: &str = "callback context-requested(";
 
 /// The cards that raise one, held for `ITEM_MENUS`' reason.
-const MENU_REQUESTERS: [&str; 3] = ["EntityCard", "SongCell", "StationCard"];
+const MENU_REQUESTERS: [&str; 4] = ["EntityCard", "PinTile", "SongCell", "StationCard"];
 
 /// The binding a card is told its menu is open through.
 const MENU_OPEN: &str = "menu-open:";

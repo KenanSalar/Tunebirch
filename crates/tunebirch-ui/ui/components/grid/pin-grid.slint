@@ -1,0 +1,91 @@
+import { Theme } from "../../theme.slint";
+import { CardActions } from "../../globals/card-actions.slint";
+import { Dialog } from "../../globals/dialog.slint";
+import { HomePin } from "../../globals/home.slint";
+import { Playlists } from "../../globals/playlists.slint";
+import { ListFocus } from "../list-focus.slint";
+import { CardCell } from "card-cell.slint";
+import { PinTile } from "pin-tile.slint";
+
+// Home's pins as compact tiles, in as many equal columns as fit. Every tile is built, there being
+// few, and none can be picked: an album and an artist pinned side by side can share an id.
+export component PinGrid inherits Rectangle {
+    in property <[HomePin]> pins;
+
+    callback pin-clicked(string /*card_kind*/, int /*card_id*/);
+
+    private property <length> tile-height: 56px;
+    // Narrower, and a title has no room beside the cover.
+    private property <length> min-tile-width: 200px;
+    private property <int> max-columns: 4;
+    private property <length> gap: Theme.pad-sm;
+
+    private property <int> columns: clamp(
+        Math.floor((root.width + root.gap) / (root.min-tile-width + root.gap)), 1, root.max-columns);
+    private property <int> rows: Math.ceil(root.pins.length / root.columns);
+    private property <length> tile-width:
+        (root.width - (root.columns - 1) * root.gap) / root.columns;
+
+    pure function column-x(place: int) -> length {
+        return Math.mod(place, root.columns) * (root.tile-width + root.gap);
+    }
+
+    pure function row-y(place: int) -> length {
+        return Math.floor(place / root.columns) * (root.tile-height + root.gap);
+    }
+
+    height: root.rows * (root.tile-height + root.gap) - root.gap;
+
+    Rectangle {
+        // Not on the root, which an `if` can mount, for the reason `HoverButton` gives.
+        accessible-role: list;
+        // Translators: names the albums, artists and playlists pinned to Home
+        accessible-label: @tr("Pinned");
+        accessible-item-count: root.pins.length;
+        accessible-delegate-focus: focus.current;
+
+        focus := ListFocus {
+            x: root.column-x(self.current);
+            y: root.row-y(self.current);
+            width: root.tile-width;
+            height: root.tile-height;
+            count: root.pins.length;
+            columns: root.columns;
+            page-rows: root.rows;
+            moved(index) => { self.ensure-visible(ScrollBehavior.instant); }
+            entered(index) => {
+                root.pin-clicked(root.pins[index].kind, root.pins[index].id);
+            }
+        }
+
+        for pin[i] in root.pins: cell := CardCell {
+            x: root.column-x(i);
+            y: root.row-y(i);
+            card-width: root.tile-width;
+            card-height: root.tile-height;
+            card-kind: pin.kind;
+            card-id: pin.id;
+            card-artist-id: pin.artist_id;
+            card-is-smart: pin.is_smart;
+
+            rename => { Dialog.open-rename-playlist(pin.id, pin.title, pin.description); }
+            edit-artwork => { Playlists.request-edit-artwork-for(pin.id); }
+            edit-rules => { Dialog.open-edit-smart-rules(pin.id); }
+            convert-to-regular => { Playlists.convert-to-regular(pin.id); }
+            delete-cards(ids) => { Playlists.delete-playlists(ids); }
+
+            PinTile {
+                pin: pin;
+                place: i;
+                menu-open: cell.menu-open;
+                clicked => { root.pin-clicked(pin.kind, pin.id); }
+                play-clicked => { CardActions.play(pin.kind, [pin.id]); }
+                context-requested(x, y) => { cell.open-menu(x, y); }
+
+                focused: focus.has-focus && focus.current == i;
+                menu-asked: focus.menu-at == i;
+                focus-asked => { focus.take-keyboard(i); }
+            }
+        }
+    }
+}

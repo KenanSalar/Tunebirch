@@ -9,8 +9,9 @@ use crate::ui::my_library::NAV_MY_LIBRARY;
 use crate::ui::nav_history;
 use crate::ui::nav_transition::go_to_section;
 use crate::ui::radio::NAV_RADIO;
+use crate::ui::track_detail::DetailGlobal;
 use tunebirch_app::state::AppState;
-use tunebirch_ui::{AlbumDetail, AppWindow, ArtistDetail, GenreDetail, Nav};
+use tunebirch_ui::{AlbumDetail, AppWindow, ArtistDetail, GenreDetail, Nav, PlaylistDetail};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum OptionalPage {
@@ -67,15 +68,15 @@ pub fn leave_behind(ui: &AppWindow, page: OptionalPage) {
 
 /// Has a detail opened from the page at `index` close onto its own grid instead of returning there.
 fn forget_origin(ui: &AppWindow, index: i32) {
-    macro_rules! forget {
-        ($($detail:ty),+ $(,)?) => {$({
-            let detail = ui.global::<$detail>();
-            if detail.get_origin_nav_index() == index {
-                detail.set_origin_nav_index(-1);
-            }
-        })+};
+    fn forget(detail: &impl DetailGlobal, index: i32) {
+        if detail.origin() == index {
+            detail.set_origin(-1);
+        }
     }
-    forget!(AlbumDetail, ArtistDetail, GenreDetail);
+    forget(&ui.global::<AlbumDetail>(), index);
+    forget(&ui.global::<ArtistDetail>(), index);
+    forget(&ui.global::<GenreDetail>(), index);
+    forget(&ui.global::<PlaylistDetail>(), index);
 }
 
 #[cfg(test)]

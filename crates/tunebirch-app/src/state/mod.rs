@@ -80,6 +80,9 @@ pub struct AppState {
     /// Bumped after every play-count flush, apart from `library_changed` so a played song wakes
     /// only the views that read play stats.
     pub stats_changed: Signal,
+    /// Bumped where Home's pins are owed a read that no `library_changed` asks for: after a pin, an
+    /// unpin or a playlist write, and once the page is switched on.
+    pub home_pins_changed: Signal,
     /// Bumped after the UI language changes, for the strings Rust renders through a trampoline into
     /// a model, which no `@tr` re-resolves. One subscriber, the notification stack, whose rows
     /// outlive every navigation.
@@ -252,6 +255,7 @@ impl AppState {
             library_changed: Signal::new(),
             playing_lyrics_changed: Signal::new(),
             stats_changed: Signal::new(),
+            home_pins_changed: Signal::new(),
             locale_changed: Signal::new(),
             rescan_notice: Signal::new(),
             requested_scan_finished: Signal::new(),

@@ -287,6 +287,8 @@ fn close_detail_if_among(weak: &Weak<AppWindow>, playlists_ui: &PlaylistsUi, ids
     if let Some(ui) = weak.upgrade() {
         let d = ui.global::<PlaylistDetail>();
         d.set_playlist_id(-1);
+        // The user stays on the grid here, and the next playlist's Back would still read it.
+        d.set_origin_nav_index(-1);
         release_detail_hero_images(&ui, &d);
         playlists_ui.clear_detail();
         // The grid reload after the delete pays whatever the detail left owed.

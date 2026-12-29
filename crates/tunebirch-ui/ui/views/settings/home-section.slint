@@ -44,7 +44,7 @@ export component HomeSection inherits Rectangle {
     }
 
     property <string> enabled-label: @tr("Show Home in the sidebar");
-    property <string> enabled-desc: @tr("A page with the albums you played and added last, albums to rediscover, your most played songs, and favorites you haven't played lately.");
+    property <string> enabled-desc: @tr("A page with the albums you played and added last, albums to rediscover, your most played songs, and favorites you haven't played lately. Right-click an album, an artist or a playlist to pin it to the top.");
 
     property <bool> show-home: row-visible(enabled-label, enabled-desc)
         || strip-visible(HomeRow.jump-back-in)

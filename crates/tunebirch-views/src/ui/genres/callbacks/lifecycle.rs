@@ -34,14 +34,15 @@ impl GridTab for GenresUi {
         release_shared_hero(ui);
     }
 
-    async fn open(
+    async fn open_with(
         state: &AppState,
         view: &Arc<Self>,
         weak: Weak<AppWindow>,
         id: i64,
         enter_from: NavEnterFrom,
+        on_applied: impl FnOnce(&AppWindow) + Send + 'static,
     ) -> AppResult<()> {
-        genres_ui_mod::open_genre(state, view, weak, id, enter_from).await
+        genres_ui_mod::open_genre_with(state, view, weak, id, enter_from, on_applied).await
     }
 
     async fn refresh(

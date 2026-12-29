@@ -41,14 +41,15 @@ impl GridTab for PlaylistsUi {
         self.detail_artwork.clear();
     }
 
-    async fn open(
+    async fn open_with(
         state: &AppState,
         view: &Arc<Self>,
         weak: Weak<AppWindow>,
         id: i64,
         enter_from: NavEnterFrom,
+        on_applied: impl FnOnce(&AppWindow) + Send + 'static,
     ) -> AppResult<()> {
-        playlists_ui_mod::open_playlist(state, view, weak, id, enter_from).await
+        playlists_ui_mod::open_playlist_with(state, view, weak, id, enter_from, on_applied).await
     }
 
     async fn refresh(

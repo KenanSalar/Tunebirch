@@ -17,7 +17,7 @@ use tunebirch_ui::AppWindow;
 
 pub use tabs::{
     MountedSurface, MyLibraryTab, NO_TAB, close_open_detail, detail_id_for, go_to_tab,
-    mounted_surface, persist_tab, return_to_section, seed_tab, tab_from_index, tab_is_mounted,
+    mounted_surface, persist_tab, seed_tab, tab_from_index, tab_index, tab_is_mounted,
     tab_of_section, the_band_is_up,
 };
 

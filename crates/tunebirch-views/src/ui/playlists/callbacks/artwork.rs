@@ -7,7 +7,7 @@ use slint::{ComponentHandle, Image, Model, ModelRc, SharedString, VecModel, Weak
 
 use super::refresh_after_edit;
 use crate::ui::callbacks::DialogClaim;
-use crate::ui::playlists::PlaylistsUi;
+use crate::ui::playlists::{PlaylistsUi, to_slint_playlist_row};
 use tunebirch_app::library;
 use tunebirch_app::state::AppState;
 use tunebirch_core::entities::smart_criteria::Draw;
@@ -25,30 +25,32 @@ pub(super) fn wire(ui: &AppWindow, state: &AppState, playlists_ui: &Arc<Playlist
     wire_clear_artwork(ui, state, playlists_ui);
 }
 
-/// The card's opener, which may have no detail open for this id, so the preview is the card's own
-/// cover off the grid tier, already warm. `slint::Image` isn't `Send`, so only the path crosses
-/// the spawn and the lookup runs in the opener's UI-thread hop.
+/// The opener for a card or a Home pin. Neither needs the playlist open or its grid loaded, so it is
+/// read from the database. `slint::Image` isn't `Send`, so only the path crosses the spawn and the
+/// lookup runs in the opener's UI-thread hop.
 fn wire_request_edit_artwork_for(ui: &AppWindow, state: &AppState) {
     let s = state.clone();
     let weak = ui.as_weak();
     ui.global::<Playlists>().on_request_edit_artwork_for(move |id| {
         let id = i64::from(id);
-        if id < 0 {
-            return;
-        }
         let Some(claim) = DialogClaim::take_from(&weak) else { return };
-        let Some(ui) = weak.upgrade() else { return };
-        // A miss is a card whose row hasn't landed: nothing to preview, and no kind to pick the
-        // empty pool's hint by.
-        let Some(card) = crate::ui::playlists::shown_card(&ui, id) else { return };
-        let artwork_path = card.artwork_path.to_string();
-        // The default draw, the one the card's own cover was filled under.
-        open_edit_artwork(&s, &weak, claim, &card, Draw::default(), move |_| {
-            if artwork_path.is_empty() {
-                Image::default()
-            } else {
+        let (s, weak) = (s.clone(), weak.clone());
+        s.runtime.clone().spawn(async move {
+            let mut playlist = match library::playlists::get_playlist_detail(&s.db, id).await {
+                Ok(playlist) => playlist,
+                Err(e) => {
+                    log::warn!("playlists::edit_artwork({id}) fetch: {}", describe(&e));
+                    return;
+                }
+            };
+            library::smart_playlists::fill_automatic_thumbnail(&s.db, &mut playlist).await;
+
+            let row = to_slint_playlist_row(&playlist);
+            let artwork_path = playlist.thumbnail_path.unwrap_or_default();
+            // The default draw, the one the card's own cover was filled under.
+            open_edit_artwork(&s, &weak, claim, &row, Draw::default(), move |_| {
                 crate::ui::grid_prewarm::grid_cover_blocking(&artwork_path)
-            }
+            });
         });
     });
 }

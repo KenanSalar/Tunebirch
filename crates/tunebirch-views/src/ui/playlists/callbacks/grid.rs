@@ -12,7 +12,7 @@ use crate::ui::playlists::{self as playlists_ui_mod, PlaylistsUi};
 use tunebirch_app::library;
 use tunebirch_app::state::AppState;
 use tunebirch_core::error::describe;
-use tunebirch_ui::{AppWindow, Playlists};
+use tunebirch_ui::{AppWindow, PlaylistDetail, Playlists};
 
 pub(super) fn wire(ui: &AppWindow, state: &AppState, playlists_ui: &Arc<PlaylistsUi>) {
     let playlists = ui.global::<Playlists>();
@@ -47,6 +47,11 @@ pub(super) fn wire(ui: &AppWindow, state: &AppState, playlists_ui: &Arc<Playlist
         let weak = weak.clone();
         playlists.on_open_playlist(move |playlist_id| {
             let id = i64::from(playlist_id);
+
+            // A stale origin, for the reason `albums/callbacks/grid.rs` gives.
+            if let Some(ui) = weak.upgrade() {
+                ui.global::<PlaylistDetail>().set_origin_nav_index(-1);
+            }
 
             let s_fetch = s.clone();
             let pu_fetch = pu.clone();

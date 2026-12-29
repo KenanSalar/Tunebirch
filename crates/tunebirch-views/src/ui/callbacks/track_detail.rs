@@ -1,6 +1,6 @@
 //! The callbacks the four track-list details share, wired once over [`DetailGlobal`] and
-//! [`TrackDetail`]. Each view's own `callbacks/detail.rs` keeps close-detail, whose routing
-//! and release policy differ per view, and whatever only that view has.
+//! [`TrackDetail`]. Each view's own `callbacks/detail.rs` keeps close-detail, whose release policy
+//! differs per view, and whatever only that view has.
 //!
 //! Every closure holds the global's own weak handle, `slint::Global::as_weak`'s `'static` one,
 //! so none of them needs the window.
@@ -16,6 +16,7 @@ use super::track_list::{
 use super::{
     collect_track_ids, next_sort_with_natural, persist_view_sort, spawn_play_then_shuffle,
 };
+use crate::ui::nav_transition;
 use crate::ui::paged_rows::track_rows;
 use crate::ui::track_detail::{self, DetailGlobal, TrackDetail};
 use tunebirch_app::library;
@@ -33,6 +34,21 @@ pub(in crate::ui) fn wire<V: TrackDetail>(state: &AppState, view: &Arc<V>) {
     wire_row_selection(&weak);
     wire_sort_and_columns(&g, state, &weak, view);
     wire_filter(&g, state, &weak, view);
+}
+
+/// Returns a detail another section opened to that section, answering whether it did. Called
+/// before [`forget_closed`] resets the id, in the same tick, so no frame of the grid paints between.
+/// A drill from a sibling tab records no origin (`cross_tab_nav::origin_stamp`).
+pub(in crate::ui) fn return_to_origin(ui: &AppWindow, g: &impl DetailGlobal) -> bool {
+    // Read only where the nav write below mounts a page; a body ignores it.
+    nav_transition::mark_drill_back(ui);
+    let origin = g.origin();
+    if origin < 0 {
+        return false;
+    }
+    nav_transition::go_to_section(ui, origin);
+    g.set_origin(-1);
+    true
 }
 
 /// What every close owes once the view has routed itself: the detail id back to `-1`, the needle

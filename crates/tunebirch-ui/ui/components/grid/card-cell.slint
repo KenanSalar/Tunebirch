@@ -13,8 +13,8 @@ import { StationContextMenu } from "station-context-menu.slint";
 export component CardCell inherits Rectangle {
     in property <length> card-width;
     in property <length> card-height;
-    // No default: an empty scope picks nothing, which reads as a dead grid rather than a missing
-    // property.
+    // Empty, the card can't be picked. In a grid that is a forgotten binding, reading as a dead grid
+    // rather than a missing property.
     in property <string> scope;
     // `EntityKind::from_token`'s token; "station" raises the station menu.
     in property <string> card-kind;
@@ -89,6 +89,7 @@ export component CardCell inherits Rectangle {
         card-is-favorite: root.card-is-favorite;
         select-all => { CardSelection.select-all(root.scope); }
         clear-selection => { CardSelection.clear(); }
+        pickable: root.scope != "";
         card-selected: root.selected;
         effective-selection: root.scope-selection;
         selection-count: root.scope-count;

@@ -1,0 +1,124 @@
+import { Theme } from "../../theme.slint";
+import { HomePin, HomeText } from "../../globals/home.slint";
+import { KeyboardFocus } from "../../globals/keyboard-focus.slint";
+import { RowCovers } from "../../globals/tracks.slint";
+import { ArtworkImage } from "../artwork-image.slint";
+import { ContextClick } from "../context-menu.slint";
+import { FocusStop } from "../control-focus.slint";
+import { FocusRing } from "../focus-ring.slint";
+import { CardPlayButton } from "card-play-button.slint";
+
+// One pin in `PinGrid`: a click opens what it names, and its cover plays it.
+export component PinTile inherits Rectangle {
+    in property <HomePin> pin;
+    in property <int> place;
+    // As `EntityCard` takes it.
+    in property <bool> menu-open;
+
+    // The keyboard's three, as `TrackListRowItem` takes them.
+    in property <bool> focused;
+    in property <bool> menu-asked;
+    callback focus-asked();
+
+    callback clicked();
+    callback play-clicked();
+    // In the tile's own frame.
+    callback context-requested(length /*x*/, length /*y*/);
+
+    private property <length> cover-size: 40px;
+    private property <length> cover-inset: (root.height - root.cover-size) / 2;
+    private property <string> kind-name: HomeText.pin-kind(root.pin.kind);
+    private property <bool> hovered: touch.has-hover || play.has-hover || root.menu-open;
+    private property <float> play-fade: root.hovered ? 1.0 : 0.0;
+    animate play-fade { duration: Theme.dur-fast; easing: ease-in-out; }
+
+    border-radius: Theme.radius-md;
+    background: root.hovered ? Theme.card-control : Theme.surface0;
+    animate background { duration: Theme.dur-fast; easing: ease-in-out; enabled: !Theme.recoloring; }
+
+    accessible-role: list-item;
+    accessible-label: root.pin.title;
+    accessible-description: root.kind-name;
+    accessible-item-index: root.place;
+    accessible-action-default => { root.clicked(); }
+
+    FocusStop {
+        tab-stop: false;
+        focus-gained(reason) => { root.focus-asked(); }
+    }
+
+    changed menu-asked => {
+        if (self.menu-asked) {
+            root.context-requested(root.width / 2, root.height / 2);
+        }
+    }
+
+    HorizontalLayout {
+        padding-left: root.cover-inset;
+        padding-right: Theme.pad-md;
+        spacing: Theme.pad-sm;
+
+        VerticalLayout {
+            alignment: center;
+            ArtworkImage {
+                artwork-path: root.pin.artwork_path;
+                cover: RowCovers.request(root.pin.artwork_path, RowCovers.generation);
+                tile-size: root.cover-size;
+                tile-radius: root.pin.kind == "artist" ? root.cover-size / 2 : Theme.radius-sm;
+                fallback-icon: root.pin.kind == "artist" ? "person" : root.pin.kind;
+            }
+        }
+
+        VerticalLayout {
+            horizontal-stretch: 1;
+            alignment: center;
+            spacing: 2px;
+
+            Text {
+                // `TrackTitle`'s mark, for its reason.
+                text: "‎" + root.pin.title;
+                color: Theme.text;
+                font-size: Theme.font-size-row;
+                font-weight: 600;
+                overflow: elide;
+                accessible-role: none;
+            }
+            Text {
+                text: root.kind-name;
+                color: Theme.subtext0;
+                font-size: Theme.font-size-sm;
+                overflow: elide;
+                accessible-role: none;
+            }
+        }
+    }
+
+    touch := TouchArea {
+        mouse-cursor: pointer;
+        clicked => { root.clicked(); }
+        pointer-event(ev) => {
+            if (ContextClick.raises-menu(ev, self.mouse-x, self.mouse-y, self.width, self.height)) {
+                root.context-requested(self.mouse-x, self.mouse-y);
+            }
+        }
+    }
+
+    // After `touch`, so the button takes its own click.
+    Rectangle {
+        x: root.cover-inset;
+        y: root.cover-inset;
+        width: root.cover-size;
+        height: root.cover-size;
+
+        play := CardPlayButton {
+            tile-size: root.cover-size;
+            fade: root.play-fade;
+            clicked => { root.play-clicked(); }
+        }
+    }
+
+    FocusRing {
+        shown: root.focused && KeyboardFocus.ring-shown;
+        radius: Theme.radius-md;
+    }
+}

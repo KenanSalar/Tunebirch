@@ -168,22 +168,24 @@ fn every_tab_carries_its_own_section_gate() {
 
 const CROSS_TAB: &str = include_str!("../../callbacks/cross_tab_nav.rs");
 
-const ORIGIN_WRITERS: [(&str, &str); 7] = [
-    ("cross_tab_nav", CROSS_TAB),
-    ("albums/grid", include_str!("../../albums/callbacks/grid.rs")),
-    ("artists/grid", include_str!("../../artists/callbacks/grid.rs")),
-    ("genres/grid", include_str!("../../genres/callbacks/grid.rs")),
-    ("albums/detail", include_str!("../../albums/callbacks/detail.rs")),
-    ("artists/detail", include_str!("../../artists/callbacks/detail.rs")),
-    ("genres/detail", include_str!("../../genres/callbacks/detail.rs")),
+/// What writes an origin: the grids through the generated setter, the code the four details share
+/// through `DetailGlobal`'s.
+const ORIGIN_WRITERS: [(&str, &str, &str); 6] = [
+    ("cross_tab_nav", CROSS_TAB, "set_origin("),
+    ("callbacks/track_detail", SHARED_CLOSE, "set_origin("),
+    ("albums/grid", include_str!("../../albums/callbacks/grid.rs"), "set_origin_nav_index("),
+    ("artists/grid", include_str!("../../artists/callbacks/grid.rs"), "set_origin_nav_index("),
+    ("genres/grid", include_str!("../../genres/callbacks/grid.rs"), "set_origin_nav_index("),
+    ("playlists/grid", include_str!("../../playlists/callbacks/grid.rs"), "set_origin_nav_index("),
 ];
 
 const ARTIST_CROSS_TAB: &str = include_str!("../../artists/callbacks/cross_tab.rs");
 
-const DETAIL_GLOBALS: [(&str, &str); 3] = [
+const DETAIL_GLOBALS: [(&str, &str); 4] = [
     ("AlbumDetail", include_str!("../../../../../tunebirch-ui/ui/globals/albums.slint")),
     ("ArtistDetail", include_str!("../../../../../tunebirch-ui/ui/globals/artists.slint")),
     ("GenreDetail", include_str!("../../../../../tunebirch-ui/ui/globals/genres.slint")),
+    ("PlaylistDetail", include_str!("../../../../../tunebirch-ui/ui/globals/playlists.slint")),
 ];
 
 /// **A drill's origin is a section, and a drill inside the page has none.**
@@ -204,34 +206,32 @@ fn a_drill_inside_the_page_records_no_origin() {
              restoring a sibling tab is what made the back arrow jump the tab bar",
         );
     }
-    for (name, source) in ORIGIN_WRITERS {
+    for (name, source, setter) in ORIGIN_WRITERS {
         assert!(
-            source.contains("set_origin_nav_index("),
-            "`{name}` no longer writes `origin-nav-index` — pin is stale",
+            source.contains(setter),
+            "`{name}` no longer writes an origin, so the pin is stale"
         );
         assert!(!source.contains("set_origin_tab("), "`{name}` writes an `origin-tab` again");
     }
 
-    // Every stamp goes through `Origin::stamp`, which is where the `-1` lives. A site
-    // spelling `origin.nav` compiles and is right for the cross-section drills the author
-    // was looking at — and wrong for exactly the one this rule is about.
-    let stamps = CROSS_TAB.matches("set_origin_nav_index(origin.stamp())").count();
+    // The one stamp goes through `Origin::stamp`, which is where the `-1` lives. Spelled
+    // `origin.nav`, it compiles and is right for every drill but the one this rule is about.
     assert_eq!(
-        CROSS_TAB.matches("set_origin_nav_index(").count(),
-        stamps,
-        "every drill in `cross_tab_nav` must stamp through `Origin::stamp` — reading \
+        (
+            CROSS_TAB.matches("set_origin(origin.stamp())").count(),
+            CROSS_TAB.matches("set_origin(").count(),
+        ),
+        (1, 1),
+        "every drill in `cross_tab_nav` must stamp once, through `Origin::stamp`: reading \
          `origin.nav` straight records the page itself as an origin and restores a sibling tab",
     );
-    assert!(stamps >= 3, "only {stamps} origin stamps found — the walk or the pin is stale");
 
-    // Artist Detail → Album Detail is the one drill that used to stamp the origin
-    // itself, with the source tab hardcoded. It goes through the shared hand-off now,
-    // so the stamp and the mid-fetch guard are spelled once; re-inlining it is what
-    // this catches.
+    // Artist Detail's Albums strip starts inside the page, so a stamp spelled there is the one
+    // most easily got wrong.
     assert!(
-        ARTIST_CROSS_TAB.contains("cross_tab_nav::open_album_cross_tab(")
-            && !ARTIST_CROSS_TAB.contains("set_origin_nav_index("),
-        "`artists/cross_tab` must route through `cross_tab_nav::open_album_cross_tab` \
+        ARTIST_CROSS_TAB.contains("cross_tab_nav::open_detail_cross_tab(")
+            && !ARTIST_CROSS_TAB.contains("set_origin"),
+        "`artists/cross_tab` must route through `cross_tab_nav::open_detail_cross_tab` \
          rather than stamping the origin itself",
     );
 }
@@ -240,14 +240,14 @@ fn a_drill_inside_the_page_records_no_origin() {
 ///
 /// A "Go to Album" from Favorites stamps one and only `close-detail` clears it, so
 /// reaching that grid by any path that left the detail open sends the next back press to
-/// Favorites. One of the three carried this line and its two siblings didn't — correct
-/// at the site someone looked at, absent at the two they didn't.
+/// Favorites. The line is each grid's own, so one missing it looks right beside its siblings.
 #[test]
 fn every_grid_open_zeroes_a_stale_origin() {
-    const GRIDS: [(&str, &str, &str); 3] = [
+    const GRIDS: [(&str, &str, &str); 4] = [
         ("albums/grid", include_str!("../../albums/callbacks/grid.rs"), "AlbumDetail"),
         ("artists/grid", include_str!("../../artists/callbacks/grid.rs"), "ArtistDetail"),
         ("genres/grid", include_str!("../../genres/callbacks/grid.rs"), "GenreDetail"),
+        ("playlists/grid", include_str!("../../playlists/callbacks/grid.rs"), "PlaylistDetail"),
     ];
     for (name, source, global) in GRIDS {
         assert!(

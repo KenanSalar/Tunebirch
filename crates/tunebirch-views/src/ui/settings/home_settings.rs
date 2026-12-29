@@ -16,7 +16,9 @@ pub fn install(ui: &AppWindow, state: &AppState) {
     let weak = ui.as_weak();
     home.on_enabled_changed(move |on| {
         s.home_enabled.set(on);
-        if !on && let Some(ui) = weak.upgrade() {
+        if on {
+            s.home_pins_changed.bump();
+        } else if let Some(ui) = weak.upgrade() {
             optional_pages::leave_behind(&ui, OptionalPage::Home);
         }
         s.persist_blocking("set_home_enabled", move |paths| {

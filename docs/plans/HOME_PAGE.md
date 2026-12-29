@@ -9,6 +9,10 @@ Phase 4.5's at `4ddef2eb`. They were read, and the queries were timed.
 - [x] Phase 3: menus, picking and headings
 - [x] Phase 4: hiding rows, and the measurements
 - [ ] Phase 4.5: playing from Home, what its rows hold, and pins
+  - [x] A: what the rows hold, the play button and the arrows (steps 1 to 7)
+  - [x] B: songs as compact lists (steps 8 and 9)
+  - [x] C: pins (steps 10 to 13)
+  - [ ] D: measured again (step 14)
 - [ ] Phase 5: Tests
 
 All of it ships in one PR, which you open once every phase has landed on `feat/home-page`. Phase 1 is
@@ -345,7 +349,9 @@ All but the last two are product choices. Say so if you want another.
 - **A pin follows a rename.** An album or artist renamed in its tags is a new row, the old one pruned,
   by a tag edit, a scan or the watcher alike. A trigger on `tracks` moves the pin when the last song
   leaves the old row. Tried on a copy of the dev database: an album's pin stays while a song is left,
-  moves with the last one and survives the prune, and an artist's moves the same way. An artist credited
+  moves with the last one and survives the prune, and an artist's moves the same way. An artist still
+  credited on another song keeps the pin, a guest's credit included: asked of `tracks.artist_id` alone,
+  retagging their one song of their own would move it. An artist who is only ever a guest, or credited
   only on albums, such as Various Artists, has no song to leave the row, so a rename loses its pin.
 
 ### Structure
@@ -359,7 +365,8 @@ All but the last two are product choices. Say so if you want another.
 | `Q/playlist_delete.rs`, `Q/playlist_restore.rs` | a deleted playlist's pin, kept for Undo |
 | `A/library/home.rs` | the day's pick, the two-play minimum, and how many each row holds |
 | `V/home/pins.rs` (new) | the pins on screen, and what the menu asks to tell Pin from Unpin |
-| `V/callbacks/cross_tab_nav.rs` | opening a playlist from another page, beside the album's and the artist's |
+| `V/callbacks/cross_tab_nav.rs` | opening any of the four details from another page, through one function |
+| `V/callbacks/track_detail.rs` | the return to the page a detail was opened from |
 | `UI/components/grid/strip-header.slint` (new) | a strip's heading in its four kinds, a plain one set in line with links being the fourth, and the arrows |
 | `UI/components/grid/card-play-button.slint` (new) | the play button over a cover |
 | `UI/components/grid/strip-panel.slint` (new) | the panel under a heading, and the sideways scroller with its bar, which the covers and the songs share |
@@ -375,15 +382,15 @@ Collapsed first:
   `cross_tab_nav.rs`. Both become shared functions before playlists need them, the origin moving onto
   `DetailGlobal`.
 
-Line cap: `playlist.rs` (659), `app-window.slint` (655) and `settings.slint` (669) aren't touched, the
-toast's text going in `HomeText`. `card-context-menu.slint` (361) gains two entries. No other file this
-phase grows is over 600.
+Line cap: `playlist.rs` (659) and `settings.slint` (669) aren't touched, the toast's text going in
+`HomeText`, which `app-window.slint` (655) exports on a line it has. `card-context-menu.slint` (361)
+gains one entry. No other file this phase grows is over 600.
 
 ### Steps
 
-Built in four parts, each with its own hand test: A is steps 1 to 7 and B is 8 and 9 (both built and
-checked in the app), C is 10 to 13, D is 14. Not checked: reduced motion in either, and for A Orca and an
-update from the released version.
+Built in four parts, each with its own hand test: A is steps 1 to 7, B is 8 and 9 and C is 10 to 13 (all
+built and checked in the app, with Orca and on a copy of a 0.29.0 database too), D is 14. Not checked:
+reduced motion in A and B.
 
 1. **Most played** asks for two plays. An empty row then no longer proves that nothing was played, so
    `why_empty` asks the database, and "Nothing played yet" shows only while Jump back in is on, the one
@@ -431,8 +438,8 @@ update from the released version.
     The menu is the card's own, a playlist's Rename and Delete included, without Select all: a pin can't
     be picked, an album and an artist sharing ids. With a pin on the page it is never "empty".
     Rename reads the name and description off the Playlists tab's loaded cards, so from Home it would
-    open empty and then clear the description. The pin carries both. Edit Artwork needs that card too,
-    and asks the database where there is none.
+    open empty and then clear the description. The pin carries both. Edit Artwork needed that card too,
+    and now asks the database wherever it is opened from.
 13. **Back from a playlist** returns to Home. Only albums, artists and genres remember where they were
     opened from, so `PlaylistDetail` gains the same `origin-nav-index`, and `optional_pages.rs` clears
     it with theirs. So does deleting the open playlist, which closes its page without Back.

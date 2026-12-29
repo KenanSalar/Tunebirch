@@ -47,16 +47,20 @@ impl MyLibraryTab {
 
 /// Resolves a `MyLibrary.tab-idx` value against the global's own `tab-*` constants.
 pub fn tab_from_index(g: &MyLibrary<'_>, idx: i32) -> MyLibraryTab {
-    if idx == g.get_tab_albums() {
-        MyLibraryTab::Albums
-    } else if idx == g.get_tab_artists() {
-        MyLibraryTab::Artists
-    } else if idx == g.get_tab_genres() {
-        MyLibraryTab::Genres
-    } else if idx == g.get_tab_playlists() {
-        MyLibraryTab::Playlists
-    } else {
-        MyLibraryTab::Songs
+    MyLibraryTab::ALL
+        .into_iter()
+        .find(|&tab| tab_index(g, tab) == idx)
+        .unwrap_or(MyLibraryTab::Songs)
+}
+
+/// The `MyLibrary.tab-idx` value that mounts `tab`.
+pub fn tab_index(g: &MyLibrary<'_>, tab: MyLibraryTab) -> i32 {
+    match tab {
+        MyLibraryTab::Songs => g.get_tab_songs(),
+        MyLibraryTab::Albums => g.get_tab_albums(),
+        MyLibraryTab::Artists => g.get_tab_artists(),
+        MyLibraryTab::Genres => g.get_tab_genres(),
+        MyLibraryTab::Playlists => g.get_tab_playlists(),
     }
 }
 
@@ -148,11 +152,4 @@ pub fn seed_tab(ui: &AppWindow, persisted_tab: i32) {
 pub fn go_to_tab(ui: &AppWindow, tab: i32) {
     persist_tab(ui, tab);
     go_to_section(ui, super::NAV_MY_LIBRARY);
-}
-
-/// Returns to the section a drill started from. Called before the detail clears its own id, so
-/// Slint reroutes in one frame rather than flashing the grid; only a drill from another section
-/// records an origin, the band's back arrow otherwise meaning "close this detail".
-pub fn return_to_section(ui: &AppWindow, origin_nav: i32) {
-    go_to_section(ui, origin_nav);
 }

@@ -1,10 +1,14 @@
-//! What each row of the Home page holds.
+//! What each row of the Home page holds, and the user's pins above them.
 
 use jiff::{Timestamp, ZonedDateTime, civil};
 
+use super::smart_playlists;
+use crate::state::AppState;
 use tunebirch_core::entities::album::AlbumStats;
+use tunebirch_core::entities::artist::ArtistStats;
 use tunebirch_core::entities::grid_order::AlbumSort;
-use tunebirch_core::entities::home::HomeRow;
+use tunebirch_core::entities::home::{HomePin, HomeRow, PinOutcome};
+use tunebirch_core::entities::playlist::PlaylistStats;
 use tunebirch_core::entities::track::MostPlayedFavorite;
 use tunebirch_core::entities::track_list::{SortDir, TrackListScope};
 use tunebirch_core::error::AppError;
@@ -60,6 +64,57 @@ pub async fn cards(db: &DbPool, row: HomeRow) -> Result<HomeCards, AppError> {
             tracks(db, queries::track::forgotten_favorite_ids(db, cutoff, limit).await?).await
         }
     }
+}
+
+/// What a pin names, as its tile shows it.
+pub enum PinnedCard {
+    Album(AlbumStats),
+    Artist(ArtistStats),
+    Playlist(PlaylistStats),
+}
+
+/// The pins in the order they were made, one read each, [`MAX_HOME_PINS`] being few. An album or
+/// artist left with no song is on no page, so its pin shows nowhere either.
+///
+/// [`MAX_HOME_PINS`]: tunebirch_core::entities::home::MAX_HOME_PINS
+pub async fn pins(db: &DbPool) -> Result<Vec<PinnedCard>, AppError> {
+    let mut cards = Vec::new();
+    for pin in queries::home_pins::list(db).await? {
+        cards.extend(pinned_card(db, pin).await?);
+    }
+    Ok(cards)
+}
+
+async fn pinned_card(db: &DbPool, pin: HomePin) -> Result<Option<PinnedCard>, AppError> {
+    Ok(match pin {
+        HomePin::Album(id) => {
+            queries::album::get_albums_by_ids(db, vec![id]).await?.pop().map(PinnedCard::Album)
+        }
+        HomePin::Artist(id) => {
+            queries::artist::get_artists_by_ids(db, vec![id]).await?.pop().map(PinnedCard::Artist)
+        }
+        HomePin::Playlist(id) => {
+            let mut found = queries::playlist::get_playlists_by_ids(db, vec![id]).await?.pop();
+            if let Some(playlist) = &mut found {
+                smart_playlists::fill_automatic_thumbnail(db, playlist).await;
+            }
+            found.map(PinnedCard::Playlist)
+        }
+    })
+}
+
+pub async fn pin(state: &AppState, pin: HomePin) -> Result<PinOutcome, AppError> {
+    let outcome = queries::home_pins::pin(&state.db, pin).await?;
+    if outcome == PinOutcome::Pinned {
+        state.home_pins_changed.bump();
+    }
+    Ok(outcome)
+}
+
+pub async fn unpin(state: &AppState, pin: HomePin) -> Result<(), AppError> {
+    queries::home_pins::unpin(&state.db, pin).await?;
+    state.home_pins_changed.bump();
+    Ok(())
 }
 
 /// Whether the library holds no track at all, for a page with no row to show.

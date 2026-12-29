@@ -120,7 +120,12 @@ pub fn install_views(
     let recently_played_ui = ui::recently_played::install(cx);
     let radio_ui = ui::radio::install(cx);
     let search_ui = ui::search::install(cx, &albums_ui, &artists_ui);
-    ui::home::install(cx, &albums_ui);
+    let home_details = ui::home::DetailViews {
+        albums: albums_ui.clone(),
+        artists: artists_ui.clone(),
+        playlists: playlists_ui.clone(),
+    };
+    ui::home::install(cx, &home_details);
 
     ui::callbacks::wire_cross_tab_nav(app, state, &albums_ui, &artists_ui, &genres_ui);
 

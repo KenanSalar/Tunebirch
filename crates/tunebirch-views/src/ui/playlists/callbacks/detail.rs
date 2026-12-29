@@ -73,21 +73,22 @@ impl PlaylistCutUndo {
     }
 }
 
-/// The header's back button. No `mark_drill_back` where its siblings have one: this detail
-/// records no origin, so its close never moves the nav index and nothing reads the edge.
+/// The header's back button, on `albums/callbacks/detail.rs`'s terms.
 fn wire_close(ui: &AppWindow, state: &AppState, playlists_ui: &Arc<PlaylistsUi>) {
     let s = state.clone();
     let pu = playlists_ui.clone();
     let weak = ui.as_weak();
     ui.global::<PlaylistDetail>().on_close_detail(move || {
         let Some(ui) = weak.upgrade() else { return };
-        track_detail::forget_closed(&ui, &s, &*pu, &ui.global::<PlaylistDetail>());
-        let reloaded = grid_tab::reload_owed_grid(&ui, &s, &pu);
+        let g = ui.global::<PlaylistDetail>();
+        let left_page = track_detail::return_to_origin(&ui, &g);
+        track_detail::forget_closed(&ui, &s, &*pu, &g);
+        let reloaded = !left_page && grid_tab::reload_owed_grid(&ui, &s, &pu);
 
         let pu = pu.clone();
         s.runtime.spawn_blocking(move || {
             pu.release_detail_artwork();
-            if !reloaded {
+            if !left_page && !reloaded {
                 pu.prewarm_visible_covers();
             }
         });

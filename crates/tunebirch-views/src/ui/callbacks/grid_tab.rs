@@ -41,12 +41,14 @@ pub(in crate::ui) trait GridTab: TrackDetail {
     /// while the tab is still off screen; the leave trims after it.
     fn release_section_state(&self) {}
 
-    fn open(
+    /// Opens entity `id` in the detail, on [`crate::ui::albums::open_album_with`]'s contract.
+    fn open_with(
         state: &AppState,
         view: &Arc<Self>,
         weak: Weak<AppWindow>,
         id: i64,
         enter_from: NavEnterFrom,
+        on_applied: impl FnOnce(&AppWindow) + Send + 'static,
     ) -> impl Future<Output = AppResult<()>> + Send;
 
     /// Re-reads an open detail after a library change, keeping its sort, filter and selection.
@@ -141,7 +143,7 @@ fn reenter<V: GridTab>(ui: &AppWindow, s: &AppState, view: &Arc<V>) {
 /// was hidden, the refresher being gated on the section, so the user is handed the grid rather
 /// than an empty detail only the back button leaves.
 async fn reopen<V: GridTab>(s: AppState, view: Arc<V>, weak: Weak<AppWindow>, id: i64) {
-    let reopened = V::open(&s, &view, weak.clone(), id, NavEnterFrom::Right).await;
+    let reopened = V::open_with(&s, &view, weak.clone(), id, NavEnterFrom::Right, |_ui| {}).await;
     let Err(e) = reopened else { return };
     log::warn!("{}::section_enter reopen({id}): {}", V::VIEW_ID, describe(&e));
     view.clear_detail();

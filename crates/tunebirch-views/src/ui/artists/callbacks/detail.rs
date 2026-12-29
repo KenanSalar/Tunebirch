@@ -8,7 +8,6 @@ use slint::ComponentHandle;
 use crate::ui::artists::ArtistsUi;
 use crate::ui::callbacks::macros::spawn_blocking_logged;
 use crate::ui::callbacks::{grid_tab, track_detail};
-use crate::ui::my_library::return_to_section;
 use tunebirch_app::library;
 use tunebirch_app::state::AppState;
 use tunebirch_ui::{AppWindow, ArtistDetail};
@@ -19,8 +18,7 @@ pub(super) fn wire(ui: &AppWindow, state: &AppState, artists_ui: &Arc<ArtistsUi>
     wire_albums_collapse(ui, state);
 }
 
-/// The header's back button, with the cross-section origin pattern `albums/callbacks/detail.rs`
-/// argues.
+/// The header's back button.
 fn wire_close(ui: &AppWindow, state: &AppState, artists_ui: &Arc<ArtistsUi>) {
     let s = state.clone();
     let au = artists_ui.clone();
@@ -28,17 +26,9 @@ fn wire_close(ui: &AppWindow, state: &AppState, artists_ui: &Arc<ArtistsUi>) {
     ui.global::<ArtistDetail>().on_close_detail(move || {
         let Some(ui) = weak.upgrade() else { return };
         let g = ui.global::<ArtistDetail>();
-
-        crate::ui::nav_transition::mark_drill_back(&ui);
-        let origin = g.get_origin_nav_index();
-        let origin_was_cross_section = origin >= 0;
-        if origin_was_cross_section {
-            return_to_section(&ui, origin);
-            g.set_origin_nav_index(-1);
-        }
-
+        let left_page = track_detail::return_to_origin(&ui, &g);
         track_detail::forget_closed(&ui, &s, &*au, &g);
-        let reloaded = !origin_was_cross_section && grid_tab::reload_owed_grid(&ui, &s, &au);
+        let reloaded = !left_page && grid_tab::reload_owed_grid(&ui, &s, &au);
 
         let au = au.clone();
         s.runtime.spawn_blocking(move || {
@@ -46,7 +36,7 @@ fn wire_close(ui: &AppWindow, state: &AppState, artists_ui: &Arc<ArtistsUi>) {
             // One arm or the other: the grid and the strip share a tier, so a hand-back beside the
             // prewarm would shrink the screenful it just decoded. Leaving the page, the pixels
             // are dead weight; back on the grid, an owed reload warms it itself.
-            if origin_was_cross_section {
+            if left_page {
                 crate::ui::grid_prewarm::hand_back_covers();
             } else if !reloaded {
                 au.prewarm_visible_covers();

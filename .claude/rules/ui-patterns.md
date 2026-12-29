@@ -43,7 +43,8 @@ Paths are under `crates/tunebirch-ui/ui/components/` unless stated.
 - **Grids.** `EntityCard` inside `grid/card-cell.slint`'s `CardCell`, in a chunked `ListView` sized
   by `GridGeometry` and `GridColumnsSync`. `HorizontalCardStrip`, panel included, for a short
   set of cards, `EntityCardGrid` for a long one, and `SongColumns` for a short set of songs, a
-  compact list in columns. A new row that scrolls sideways is a `StripPanel` holding a
+  compact list in columns. `PinGrid` is Home's pins, compact tiles that wrap. A `CardCell` without a
+  scope has a menu and no picks. A new row that scrolls sideways is a `StripPanel` holding a
   `StripHeader`, the heading with the arrows that page it, and a `StripScroller`. `CardPlayButton`
   plays a card from its cover, `CardFavoriteButton` is its heart, `grid/play-count-badge.slint` its
   count, on a cover or bare in a list, `GridEmptyState` the empty block for grids and lists alike.
@@ -248,7 +249,7 @@ Paths are under `crates/tunebirch-ui/ui/components/` unless stated.
 
 Favorites (nav 2), Recently Played (nav 8) and My Library (nav 3) share one contract. Each page's
 tests pin its own copy, so a fourth tabbed page owes the same tests. Home (nav 11) has no tabs and
-none of this applies to it: it keeps nothing off screen, so no flag to mark (`ui/home/mod.rs`).
+none of this applies to it: it keeps no row off screen, so no flag to mark (`ui/home/mod.rs`).
 
 - **`<Page>.tab-count` is the sole tab count**, which `clamp_tab` reads.
 - **Load only the mounted tab**; a tick reaching the page under another tab marks that tab dirty.

@@ -5,6 +5,7 @@ use std::collections::HashMap;
 
 use rusqlite::Transaction;
 
+use super::home_pins;
 use crate::database::{DbPool, chunked_in_query};
 use tunebirch_core::entities::playlist::{CutItem, Playlist, PlaylistSnapshot};
 use tunebirch_core::error::AppError;
@@ -66,7 +67,7 @@ pub async fn custom_covers(db: &DbPool, ids: &[i64]) -> Result<Vec<String>, AppE
     .await
 }
 
-/// Every row of `ids` still there, with its items in the playlist's order.
+/// Every row of `ids` still there, with its items in the playlist's order and its Home pin.
 fn snapshots_tx(tx: &Transaction<'_>, ids: &[i64]) -> Result<Vec<PlaylistSnapshot>, AppError> {
     let playlists: Vec<Playlist> = chunked_in_query(tx, ids, |placeholders| {
         format!(
@@ -89,11 +90,13 @@ fn snapshots_tx(tx: &Transaction<'_>, ids: &[i64]) -> Result<Vec<PlaylistSnapsho
         held.push(CutItem { track_id, row: held.len(), added_at });
     }
 
+    let home_pins = home_pins::of_playlists(tx, ids)?;
     Ok(playlists
         .into_iter()
         .map(|playlist| {
             let items = items.remove(&playlist.id).unwrap_or_default();
-            PlaylistSnapshot { playlist, items }
+            let home_pin = home_pins.get(&playlist.id).copied();
+            PlaylistSnapshot { playlist, items, home_pin }
         })
         .collect())
 }

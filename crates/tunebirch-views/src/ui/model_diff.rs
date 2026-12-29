@@ -15,10 +15,14 @@ use crate::ui::util;
 /// Returns whether the model was **reset** — i.e. whether row positions moved. Callers holding
 /// anything keyed on a row index (a shift-range anchor, a drop slot) may keep it on `false`,
 /// where the same ids sit where they did; on `true` those indices name different rows now.
-pub fn apply_rows_keyed<T, F>(vec_model: &VecModel<T>, new_rows: Vec<T>, id_of: F) -> bool
+pub fn apply_rows_keyed<T, K>(
+    vec_model: &VecModel<T>,
+    new_rows: Vec<T>,
+    id_of: impl Fn(&T) -> K,
+) -> bool
 where
     T: Clone + PartialEq + 'static,
-    F: Fn(&T) -> i32,
+    K: PartialEq,
 {
     let cur_count = vec_model.row_count();
     if cur_count == new_rows.len() {

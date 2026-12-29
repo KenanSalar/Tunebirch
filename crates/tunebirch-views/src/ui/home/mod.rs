@@ -1,11 +1,13 @@
-//! The Home page: rows of albums and songs picked out of the library's own dates and plays.
+//! The Home page: rows of albums and songs picked out of the library's own dates and plays, under
+//! what the user pinned ([`pins`]).
 //!
-//! It keeps nothing of its own off screen, every leave handing its cards and album covers back and
-//! every enter reading them again. A song ending is no reason to read: the plays since show on the
-//! next enter, so no card moves under the pointer on its own.
+//! It keeps no row off screen, every leave handing its cards and album covers back and every enter
+//! reading them again. A song ending is no reason to read: the plays since show on the next enter,
+//! so no card moves under the pointer on its own.
 
 mod callbacks;
 mod load;
+mod pins;
 
 use std::num::NonZeroUsize;
 use std::rc::Rc;
@@ -15,9 +17,11 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use slint::{ComponentHandle, Image, Model, ModelRc, VecModel};
 
 use crate::ui::albums::AlbumsUi;
+use crate::ui::artists::ArtistsUi;
 use crate::ui::callbacks::card_selection::scope;
 use crate::ui::grid_prewarm::nonempty_artwork_path;
 use crate::ui::paged_rows::tickets::KeysetTickets;
+use crate::ui::playlists::PlaylistsUi;
 use crate::ui::settings_bind::read_or_default;
 use crate::ui::view_ctx::ViewCtx;
 use tunebirch_app::library::home::ALBUMS_PER_ROW;
@@ -29,6 +33,8 @@ use tunebirch_ui::{
     AppWindow, EntityStripRow as UiEntityStripRow, Home, HomeRow as UiHomeRow, HomeStrip,
 };
 
+pub use pins::install as install_pins;
+
 /// This page's `Nav.selected-index`, and the single definition of it.
 pub const NAV_HOME: i32 = 11;
 
@@ -36,11 +42,19 @@ const COVER_SIZE: u32 = 180;
 
 const COVER_SIZE_HIDPI: u32 = 256;
 
-/// Wires every `Home.*` callback but the switches'. `albums_ui` is what a clicked album opens in.
-pub fn install(cx: ViewCtx<'_>, albums_ui: &Arc<AlbumsUi>) {
+/// The views a card or a pin opens in.
+#[derive(Clone)]
+pub struct DetailViews {
+    pub albums: Arc<AlbumsUi>,
+    pub artists: Arc<ArtistsUi>,
+    pub playlists: Arc<PlaylistsUi>,
+}
+
+/// Wires every `Home.*` callback but the switches' and [`install_pins`]'.
+pub fn install(cx: ViewCtx<'_>, details: &DetailViews) {
     install_strips(cx.app, &read_or_default(cx.state, "home").home);
     let home_ui = Arc::new(HomeUi::new(Arc::clone(&cx.state.paths), Arc::clone(cx.cover_thumbs)));
-    callbacks::wire(cx.app, cx.state, &home_ui, albums_ui);
+    callbacks::wire(cx.app, cx.state, &home_ui, details);
 }
 
 /// The page's handle, shared by its callbacks and its off-thread loads.

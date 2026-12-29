@@ -5,12 +5,16 @@ import { Player } from "../globals/player.slint";
 import { SettingsPage } from "../globals/settings-page.slint";
 import { GridEmptyState } from "../components/grid/grid-empty-state.slint";
 import { HorizontalCardStrip } from "../components/grid/horizontal-card-strip.slint";
+import { PinGrid } from "../components/grid/pin-grid.slint";
 import { SongColumns } from "../components/grid/song-columns.slint";
 import { StripHeading } from "../components/grid/strip-header.slint";
 import { OverlayScrollbar } from "../components/overlay-scrollbar.slint";
 
-// A row of albums or songs per `Home.strips` entry, an empty one mounting nothing.
+// The pins, then a row of albums or songs per `Home.strips` entry, an empty one mounting nothing.
 export component HomeView inherits Rectangle {
+    // `Home.status` speaks for the rows alone, and with a pin up the page isn't empty.
+    private property <bool> has-pins: Home.pins.length > 0;
+
     sv := ScrollView {
         width: 100%;
         height: 100%;
@@ -23,6 +27,15 @@ export component HomeView inherits Rectangle {
             padding-top: Theme.pad-lg;
             padding-left: Theme.pad-lg;
             padding-right: Theme.pad-lg;
+
+            if root.has-pins: VerticalLayout {
+                padding-bottom: Theme.pad-lg;
+
+                PinGrid {
+                    pins: Home.pins;
+                    pin-clicked(kind, id) => { Home.pin-clicked(kind, id); }
+                }
+            }
 
             // The gap is each row's own, a `spacing` here being claimed by the empty ones too.
             for strip in Home.strips: slot := VerticalLayout {
@@ -64,7 +77,7 @@ export component HomeView inherits Rectangle {
         }
     }
 
-    if Home.status == HomeStatus.no-library: GridEmptyState {
+    if !root.has-pins && Home.status == HomeStatus.no-library: GridEmptyState {
         icon: "library_music";
         title: @tr("No tracks yet");
         body: @tr("Add a music folder in Settings to start building your library.");
@@ -73,13 +86,13 @@ export component HomeView inherits Rectangle {
         action-clicked => { SettingsPage.open-category(SettingsPage.category-library); }
     }
 
-    if Home.status == HomeStatus.nothing-played: GridEmptyState {
+    if !root.has-pins && Home.status == HomeStatus.nothing-played: GridEmptyState {
         icon: "bar_chart";
         title: @tr("Nothing played yet");
         body: @tr("Play something and it will show up here.");
     }
 
-    if Home.status == HomeStatus.no-rows: GridEmptyState {
+    if !root.has-pins && Home.status == HomeStatus.no-rows: GridEmptyState {
         icon: "visibility_off";
         // Translators: the Home page has no row of albums or songs left to draw
         title: @tr("No rows to show");

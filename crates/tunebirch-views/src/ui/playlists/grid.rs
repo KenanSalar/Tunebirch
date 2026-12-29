@@ -85,15 +85,16 @@ pub fn reload_grid(ui: &AppWindow, state: &AppState, playlists_ui: &Arc<Playlist
     card_grid::reload::<PlaylistsGrid>(ui, state, playlists_ui);
 }
 
-/// Refresh what a playlist write moves: the count every row menu's Add to Playlist reads, whatever
-/// tab is up, and the grid where it is on screen, or on the close of a detail covering it. Every
-/// write, the smart ones included, comes through here. Any thread.
+/// Refresh what a playlist write moves: the count every row menu's Add to Playlist reads and Home's
+/// pins, whatever tab is up, and the grid where it is on screen, or on the close of a detail
+/// covering it. Every write, the smart ones included, comes through here. Any thread.
 pub fn refresh_after_write(
     state: &AppState,
     playlists_ui: &Arc<PlaylistsUi>,
     weak: &Weak<AppWindow>,
 ) {
     refresh_count(state, weak);
+    state.home_pins_changed.bump();
     if !playlists_ui.section_active() {
         playlists_ui.mark_dirty();
         return;
