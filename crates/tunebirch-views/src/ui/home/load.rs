@@ -13,10 +13,10 @@ use crate::ui::most_played::to_slint_most_played_row;
 use crate::ui::paged_rows::tickets::Ticket;
 use crate::ui::util::installed;
 use tunebirch_app::library;
-use tunebirch_app::library::home::HomeCards;
+use tunebirch_app::library::home::{EmptyReason, HomeCards};
 use tunebirch_app::state::AppState;
 use tunebirch_core::entities::home::HomeRow;
-use tunebirch_core::error::{AppResult, describe};
+use tunebirch_core::error::describe;
 use tunebirch_ui::{AppWindow, EntityStripRow as UiEntityStripRow, Home, HomeStatus};
 
 /// Reads every row left on, superseding a load still running. The scale is read here, a worker
@@ -64,16 +64,8 @@ async fn load_rows(state: &AppState, page: &Page, rows: &[HomeRow]) -> Option<Ho
     if !all_read {
         return None;
     }
-    why_empty(state, rows).await
-}
-
-/// Why no row of `rows` has a card, or `None` where the library can't be read.
-async fn why_empty(state: &AppState, rows: &[HomeRow]) -> Option<HomeStatus> {
-    if rows.is_empty() {
-        return Some(HomeStatus::NoRows);
-    }
-    match empty_status(state, rows).await {
-        Ok(status) => Some(status),
+    match library::home::why_empty(&state.db, rows).await {
+        Ok(reason) => Some(empty_status(reason)),
         Err(e) => {
             log::warn!("home::why_empty: {}", describe(&e));
             None
@@ -81,16 +73,12 @@ async fn why_empty(state: &AppState, rows: &[HomeRow]) -> Option<HomeStatus> {
     }
 }
 
-async fn empty_status(state: &AppState, rows: &[HomeRow]) -> AppResult<HomeStatus> {
-    if library::home::library_is_empty(&state.db).await? {
-        return Ok(HomeStatus::NoLibrary);
+fn empty_status(reason: EmptyReason) -> HomeStatus {
+    match reason {
+        EmptyReason::NoLibrary => HomeStatus::NoLibrary,
+        EmptyReason::NothingPlayed => HomeStatus::NothingPlayed,
+        EmptyReason::NoRows => HomeStatus::NoRows,
     }
-    // The one row a first play fills. Without it, playing something would leave the page as it is.
-    let play_would_show = rows.contains(&HomeRow::JumpBackIn);
-    if play_would_show && !library::home::anything_played(&state.db).await? {
-        return Ok(HomeStatus::NothingPlayed);
-    }
-    Ok(HomeStatus::NoRows)
 }
 
 /// The page as one load sees it: once the load isn't the latest, it reads no further row, starts no

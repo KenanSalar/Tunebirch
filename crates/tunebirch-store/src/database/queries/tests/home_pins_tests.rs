@@ -2,11 +2,15 @@
 //! renamed in the tags or brought back by an undo.
 
 use crate::database::DbPool;
-use crate::database::queries::fixtures::{fetch_one, insert_tagged_track, quoted};
-use crate::database::queries::scan::{Retag, RetaggedFile};
+use crate::database::queries::fixtures::{execute, fetch_one, insert_tagged_track, quoted};
+use crate::database::queries::scan::{
+    CuePlacement, NameCache, Retag, RetaggedFile, TrackFolder, resolve_track_context,
+    update_cue_track,
+};
 use crate::database::queries::{self, home_pins};
 use tunebirch_core::entities::artist::ArtistCredit;
 use tunebirch_core::entities::credits::{CreditRole, RoleCredit, RoleCredits};
+use tunebirch_core::entities::cue::{CueFrames, CueSpan, CueTrack};
 use tunebirch_core::entities::home::{HomePin, PinOutcome};
 use tunebirch_core::entities::scan::ExtractedMetadata;
 use tunebirch_core::error::AppError;
@@ -31,6 +35,13 @@ fn song(title: &str, artist: &str, album: &str) -> ExtractedMetadata {
 
 fn untagged_artist(title: &str, album: &str) -> ExtractedMetadata {
     ExtractedMetadata { artist: ArtistCredit::default(), ..song(title, "", album) }
+}
+
+/// A song of Bob's with Alice as its guest.
+fn alice_guesting(title: &str, album: &str) -> ExtractedMetadata {
+    let credit =
+        ArtistCredit::from_tags("Bob feat. Alice", &["Bob".to_owned(), "Alice".to_owned()]);
+    ExtractedMetadata { artist: credit, ..song(title, "", album) }
 }
 
 fn path_of(meta: &ExtractedMetadata) -> String {
@@ -239,16 +250,55 @@ async fn an_album_keeps_its_pin_until_its_last_song_leaves() -> Result<(), AppEr
 async fn an_artist_credited_on_another_song_keeps_their_pin() -> Result<(), AppError> {
     let db = library().await?;
     let own = add(&db, &song("Own", "Alice", "First")).await?;
-    let mut shared = song("Shared", "Bob", "Second");
-    shared.artist =
-        ArtistCredit::from_tags("Bob feat. Alice", &["Bob".to_owned(), "Alice".to_owned()]);
-    add(&db, &shared).await?;
+    add(&db, &alice_guesting("Shared", "Second")).await?;
     let alice = artist(&db, "Alice").await?;
     pin_all(&db, &[alice]).await?;
 
     retag(&db, own, song("Own", "Carol", "First")).await?;
 
     assert_eq!(home_pins::list(&db).await?, [alice]);
+    Ok(())
+}
+
+#[tokio::test]
+async fn an_artist_made_a_guest_on_their_only_song_keeps_their_pin() -> Result<(), AppError> {
+    let db = library().await?;
+    let only_song = add(&db, &song("One", "Alice", "First")).await?;
+    let alice = artist(&db, "Alice").await?;
+    pin_all(&db, &[alice]).await?;
+
+    retag(&db, only_song, alice_guesting("One", "First")).await?;
+
+    assert_eq!(home_pins::list(&db).await?, [alice]);
+    Ok(())
+}
+
+/// A sheet's track has an update of its own. Run ahead of the credits, it would find them naming the
+/// old artist still, and leave the pin behind.
+#[tokio::test]
+async fn a_rename_of_a_sheets_track_carries_the_pin_along() -> Result<(), AppError> {
+    let db = library().await?;
+    let only_track = add(&db, &song("One", "Alice", "First")).await?;
+    execute(
+        &db,
+        &format!("UPDATE tracks SET cue_track = 1, cue_start = 0 WHERE id = {only_track}"),
+    )
+    .await?;
+    pin_all(&db, &[artist(&db, "Alice").await?]).await?;
+    let track = CueTrack::try_from(1).map_err(|e| AppError::validation("cue track", e))?;
+    let start = CueFrames::try_from(0).map_err(|e| AppError::validation("cue start", e))?;
+    let span = CueSpan::new(start, None).map_err(|e| AppError::validation("cue span", e))?;
+    let placement = CuePlacement { track, span, sheet_id: None };
+    let renamed = song("One", "Alicia", "First");
+
+    db.transaction(move |tx| {
+        let mut names = NameCache::default();
+        let ids = resolve_track_context(tx, TrackFolder::Library(1), &renamed, &mut names)?;
+        update_cue_track(tx, only_track, placement, &renamed, &ids, &mut names)
+    })
+    .await?;
+
+    assert_eq!(home_pins::list(&db).await?, [artist(&db, "Alicia").await?]);
     Ok(())
 }
 

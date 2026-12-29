@@ -117,15 +117,31 @@ pub async fn unpin(state: &AppState, pin: HomePin) -> Result<(), AppError> {
     Ok(())
 }
 
-/// Whether the library holds no track at all, for a page with no row to show.
-pub async fn library_is_empty(db: &DbPool) -> Result<bool, AppError> {
-    let facts = queries::track::scope_facts(db, TrackListScope::Library).await?;
-    Ok(facts.tracks == 0)
+/// Why the page has no card to show.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum EmptyReason {
+    /// The library holds no track at all.
+    NoLibrary,
+    NothingPlayed,
+    /// Every row is hidden or empty, and neither of the others is sure to be why.
+    NoRows,
 }
 
-/// Whether any song has a play, which no row left empty can answer.
-pub async fn anything_played(db: &DbPool) -> Result<bool, AppError> {
-    queries::track::anything_played(db).await
+/// Why none of `rows`, the ones Settings leaves on, has a card.
+pub async fn why_empty(db: &DbPool, rows: &[HomeRow]) -> Result<EmptyReason, AppError> {
+    if rows.is_empty() {
+        return Ok(EmptyReason::NoRows);
+    }
+    let library = queries::track::scope_facts(db, TrackListScope::Library).await?;
+    if library.tracks == 0 {
+        return Ok(EmptyReason::NoLibrary);
+    }
+    // The one row a first play fills. Without it, playing something would leave the page as it is.
+    let play_would_show = rows.contains(&HomeRow::JumpBackIn);
+    if play_would_show && !queries::track::anything_played(db).await? {
+        return Ok(EmptyReason::NothingPlayed);
+    }
+    Ok(EmptyReason::NoRows)
 }
 
 /// `days` before `at`, in the spelling `last_played` is compared in.

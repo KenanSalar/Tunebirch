@@ -350,8 +350,9 @@ All but the last two are product choices. Say so if you want another.
   by a tag edit, a scan or the watcher alike. A trigger on `tracks` moves the pin when the last song
   leaves the old row. Tried on a copy of the dev database: an album's pin stays while a song is left,
   moves with the last one and survives the prune, and an artist's moves the same way. An artist still
-  credited on another song keeps the pin, a guest's credit included: asked of `tracks.artist_id` alone,
-  retagging their one song of their own would move it. An artist who is only ever a guest, or credited
+  credited on any song keeps the pin, as a guest and on the retagged song too: asked of
+  `tracks.artist_id` alone, retagging their one song of their own would move it. A song's credits are
+  written ahead of its row for that. An artist who is only ever a guest, or credited
   only on albums, such as Various Artists, has no song to leave the row, so a rename loses its pin.
   Unknown Artist's pin never moves, since tagging its last song renames nobody.
 
@@ -364,7 +365,7 @@ All but the last two are product choices. Say so if you want another.
 | `Q/home_pins.rs` (new) | pin, unpin and list. The limit is checked inside the write |
 | `Q/album.rs`, `Q/track/ranking.rs` | the albums due, the two rows' new conditions, and whether anything was played |
 | `Q/playlist_delete.rs`, `Q/playlist_restore.rs` | a deleted playlist's pin, kept for Undo |
-| `A/library/home.rs` | the day's pick, the two-play minimum, and how many each row holds |
+| `A/library/home.rs` | the day's pick, the two-play minimum, how many each row holds, and why the page is empty |
 | `V/home/pins.rs` (new) | the pins on screen, and what the menu asks to tell Pin from Unpin |
 | `V/callbacks/cross_tab_nav.rs` | opening any of the four details from another page, through one function |
 | `V/callbacks/track_detail.rs` | the return to the page a detail was opened from |

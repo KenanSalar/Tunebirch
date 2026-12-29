@@ -89,7 +89,9 @@ pub(crate) fn insert_track_joins(
     write_genres(tx, track_id, meta, links.genre_id, names)
 }
 
-/// [`insert_track_joins`] for a track that may already carry rows: a re-ingest or a tag edit.
+/// [`insert_track_joins`] for a track that may already carry rows: a re-ingest or a tag edit. Runs
+/// ahead of the write to the track's own row, whose trigger moves the old artist's Home pin unless a
+/// credit still names them.
 pub(crate) fn replace_track_joins(
     tx: &Transaction<'_>,
     track_id: i64,

@@ -1,5 +1,5 @@
-//! What each row of the Home page holds of one library, the day's pick behind Rediscover, and the
-//! pins that have no tile.
+//! What each row of the Home page holds of one library, the day's pick behind Rediscover, what an
+//! empty page blames, and the pins that have no tile.
 
 use super::*;
 use tunebirch_core::entities::credits::{CreditRole, RoleCredit, RoleCredits};
@@ -131,6 +131,40 @@ async fn rediscover_holds_the_albums_unplayed_for_half_a_year() -> Result<(), Ap
 
     names.sort_unstable();
     assert_eq!((are_albums, names), (true, vec!["Dusty".to_owned(), "Unheard".to_owned()]));
+    Ok(())
+}
+
+// === Why the page is empty ===
+
+/// A library of one song played `plays` times, or of none. The song is on no album, so a play of it
+/// leaves every row as empty as before.
+async fn library_played(plays: Option<i64>) -> Result<DbPool, AppError> {
+    let db = DbPool::test_pool().await?;
+    queries::folder::insert_folder(&db, "/music", true).await?;
+    if let Some(plays) = plays {
+        insert_test_track(&db, "/music/one.mp3", "One", "Artist", "", "Rock").await?;
+        execute(&db, &format!("UPDATE tracks SET play_count = {plays}")).await?;
+    }
+    Ok(db)
+}
+
+/// Playing something is the answer only while Jump back in is on, the one row a first play fills.
+#[tokio::test]
+async fn an_empty_page_blames_only_what_would_fill_it() -> Result<(), AppError> {
+    const WITH_JUMP_BACK_IN: &[HomeRow] = &[HomeRow::JumpBackIn, HomeRow::MostPlayed];
+    const WITHOUT_IT: &[HomeRow] = &[HomeRow::MostPlayed];
+    let cases = [
+        ("no songs", None, WITH_JUMP_BACK_IN, EmptyReason::NoLibrary),
+        ("no songs, every row hidden", None, &[], EmptyReason::NoRows),
+        ("nothing played", Some(0), WITH_JUMP_BACK_IN, EmptyReason::NothingPlayed),
+        ("nothing played, Jump back in hidden", Some(0), WITHOUT_IT, EmptyReason::NoRows),
+        ("something played", Some(1), WITH_JUMP_BACK_IN, EmptyReason::NoRows),
+    ];
+    for (page, plays, rows, expected) in cases {
+        let db = library_played(plays).await?;
+
+        assert_eq!(why_empty(&db, rows).await?, expected, "{page}");
+    }
     Ok(())
 }
 

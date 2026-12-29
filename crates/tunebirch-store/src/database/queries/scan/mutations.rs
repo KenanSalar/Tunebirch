@@ -321,9 +321,11 @@ fn bind_tag_update(sql: &mut Sql, meta: &ExtractedMetadata, ids: &ResolvedIds) {
     sql.bind(tag_rating).bind(tag_rating);
 }
 
-static UPDATE_TRACK_METADATA: LazyLock<String> = LazyLock::new(|| {
-    format!("UPDATE tracks SET {TAG_BACKED_SET} WHERE file_path = ? AND {WHOLE_FILE} RETURNING id")
-});
+static WHOLE_FILE_ID: LazyLock<String> =
+    LazyLock::new(|| format!("SELECT id FROM tracks WHERE file_path = ? AND {WHOLE_FILE}"));
+
+static UPDATE_TRACK_METADATA: LazyLock<String> =
+    LazyLock::new(|| format!("UPDATE tracks SET {TAG_BACKED_SET} WHERE id = ?"));
 
 static UPDATE_CUE_TRACK: LazyLock<String> = LazyLock::new(|| {
     format!(
@@ -347,16 +349,18 @@ pub(crate) fn update_track_metadata(
     ids: &ResolvedIds,
     names: &mut NameCache,
 ) -> Result<bool, AppError> {
-    let mut sql = Sql::new(UPDATE_TRACK_METADATA.as_str());
-    bind_tag_update(&mut sql, meta, ids);
-    sql.bind(file_path);
-    let Some(track_id) = sql.fetch_optional::<i64>(tx)? else {
+    let found: Option<i64> = sql::fetch_optional(tx, WHOLE_FILE_ID.as_str(), (file_path,))?;
+    let Some(track_id) = found else {
         return Ok(false);
     };
 
     // Here rather than at the callers: an artist column refreshed without its credit rows displays
     // one thing and files under another.
     replace_track_joins(tx, track_id, meta, ids, names)?;
+    let mut sql = Sql::new(UPDATE_TRACK_METADATA.as_str());
+    bind_tag_update(&mut sql, meta, ids);
+    sql.bind(track_id);
+    sql.execute(tx)?;
     Ok(true)
 }
 
@@ -370,11 +374,12 @@ pub(crate) fn update_cue_track(
     ids: &ResolvedIds,
     names: &mut NameCache,
 ) -> Result<(), AppError> {
+    replace_track_joins(tx, track_id, meta, ids, names)?;
     let mut sql = Sql::new(UPDATE_CUE_TRACK.as_str());
     bind_tag_update(&mut sql, meta, ids);
     sql.bind(cue.span.start()).bind(cue.span.end()).bind(cue.sheet_id).bind(track_id);
     sql.execute(tx)?;
-    replace_track_joins(tx, track_id, meta, ids, names)
+    Ok(())
 }
 
 /// Gives each album whose cover none of its tracks holds, one with no cover included, the artwork
