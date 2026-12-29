@@ -1,18 +1,18 @@
 # Plan: a Home page (#235, from #233)
 
-Status: approved, Phases 1 to 4 built, Phase 4.5 being built in the four parts it lists. Each phase waits
-for its own go and is ticked here in its own change. The files and lines below hold at `8c45ab28`,
+Status: approved, Phases 1 to 4.5 built, Phase 5 open. Each phase waits for its own go and is ticked here
+in its own change. The files and lines below hold at `8c45ab28`,
 Phase 4.5's at `4ddef2eb`. They were read, and the queries were timed.
 
 - [x] Phase 1: albums by date added
 - [x] Phase 2: the page, its switch and the four rows
 - [x] Phase 3: menus, picking and headings
 - [x] Phase 4: hiding rows, and the measurements
-- [ ] Phase 4.5: playing from Home, what its rows hold, and pins
+- [x] Phase 4.5: playing from Home, what its rows hold, and pins
   - [x] A: what the rows hold, the play button and the arrows (steps 1 to 7)
   - [x] B: songs as compact lists (steps 8 and 9)
   - [x] C: pins (steps 10 to 13)
-  - [ ] D: measured again (step 14)
+  - [x] D: measured again (step 14)
 - [ ] Phase 5: Tests
 
 All of it ships in one PR, which you open once every phase has landed on `feat/home-page`. Phase 1 is
@@ -391,7 +391,8 @@ gains one entry. No other file this phase grows is over 600.
 
 Built in four parts, each with its own hand test: A is steps 1 to 7, B is 8 and 9 and C is 10 to 13 (all
 built and checked in the app, with Orca and on a copy of a 0.29.0 database too), D is 14. Not checked:
-reduced motion in A and B.
+reduced motion in A and B. That needs a Windows machine, Slint 1.19.1 reading the setting nowhere else
+(`windows_settings.rs` in `i-slint-backend-winit`).
 
 1. **Most played** asks for two plays. An empty row then no longer proves that nothing was played, so
    `why_empty` asks the database, and "Nothing played yet" shows only while Jump back in is on, the one
@@ -410,8 +411,8 @@ reduced motion in A and B.
 6. **Arrows** at the right of the heading, there only when the row overflows, the spent one greyed out.
    One press moves by the whole cards that fit, the last page ending flush. `ScrollView` has no
    `scroll-to`, so a marker is put at the page and brought in with
-   `ensure-visible(ScrollBehavior.smooth)`, which respects reduced motion. The marker is a point, at the
-   page's edge that is still outside. One as wide as the view stays put at the offsets where rounding
+   `ensure-visible(ScrollBehavior.smooth)`, which respects reduced motion on Windows. The marker is a
+   point, at the page's edge that is still outside. One as wide as the view stays put where rounding
    makes it wider (`choose_min_move`), which left an arrow dead after a wheel scroll. One with a height
    would move the page too, `ensure-visible` scrolling every scroller round it. Checked in the app: the
    page moves only while the row's cards are all below the window's edge, and then just to them. A press
@@ -448,6 +449,35 @@ reduced motion in A and B.
 14. **Measured again** as in Phase 4, with five rows and eight pins: memory open and after leaving, and
     the time to the last row. The 20 MB limit stands.
 
+Memory, on Phase 4's library and with `scripts/measure-footprint.py`, its prompts answered by clicks: 70 s
+after each switch, then the median of 60 s, one app at a time. What each page adds to the Songs tab:
+
+| | Private | RSS | GPU memory |
+|---|---|---|---|
+| Home open | 8.8 MiB | 9.7 MiB | 8 MiB |
+| Home, every row scrolled through | 11.8 MiB | 14.8 MiB | 31 MiB |
+| The same at scale 1.5, with 256 px covers | 18.3 MiB | 25.4 MiB | 38 MiB |
+| Home left | 6.2 MiB | 9.3 MiB | 7 MiB |
+| `main`'s Albums grid open | 5.4 MiB | 9.7 MiB | 5 MiB |
+| `main`'s Albums grid, scrolled | 7.7 MiB | 14.0 MiB | 11 MiB |
+| `main`'s Albums grid left | 2.8 MiB | 9.3 MiB | 5 MiB |
+
+- Home off costs nothing measurable, and neither does Home on until it is opened, its launch peak below
+  aside: 29.6 and 29.5 MiB private against 29.8 on `main`, GPU memory level.
+- At scale 1.5 the RSS passes 20 MB, so `heaptrack` was taken. Of the 13.4 MB Home holds there 10.3 are
+  covers, and of 8.6 at scale 1, 5.5. The Albums grid holds 6.6 MB, 5.8 of it covers. No leak showed.
+  Accepted, covers costing the grids the same way.
+- Left, Home holds 1.5 MB against the Albums grid's 2.1, so most of the 6.2 MiB is freed memory the
+  allocator keeps. It builds up no faster than Favorites does: from the 12th opening to the 100th Home
+  adds 1.3 to 1.6 MiB, and Favorites 1.0 to 1.6.
+- Music playing with Home open takes 0.40% of a core, and 0.37% with Favorites open on `main`.
+- Peak RSS at launch is about 11 MiB higher with Home on in 8 of 12 launches, and level in the rest. All
+  of it is database file mapped for the pins, private memory being level, and it is gone once settled.
+- From the click, the first row is there after 27 ms and the last after 57 ms cold, 23 and 48 ms warm.
+  The slowest opening took 83 ms, and 72 ms with the heaviest covers, inside the page's 400 ms fade.
+- Reading the pins takes under 1 ms, 4 to 5 ms with a smart playlist whose cover follows its rules, and
+  about 45 ms if those rules match nothing, the whole library being searched. It is off the event loop.
+
 Tests this breaks, fixed here: `card_selection.rs` (the scopes), `context_click.rs` (who may ask for a
 menu), `stray_release.rs` (who picks), `my_library_tests.rs` (who writes an origin) and
 `translations.rs`. `entity_card_overlay.rs` and `scrollbars.rs` start checking the new mounts.
@@ -473,9 +503,9 @@ Docs: Home's line in README, the catalogue in `ui-patterns.md`, and all 15 catal
   played with only Jump back in on, songs with no album.
 - **Cards and lists:** Play on an album while another plays and with cards picked, a click on the cover
   beside the button, which opens the album. Arrows in all rows of Home, Search and an artist, at both
-  ends, with a collapsed artist row, with reduced motion, and while the row is half scrolled out of the
-  page. The count on the Most Played tabs and stations. Arrow keys, Shift+arrows, Menu and Select all in
-  a song list, and Orca on one.
+  ends, with a collapsed artist row, with reduced motion on Windows, and while the row is half scrolled
+  out of the page. The count on the Most Played tabs and stations. Arrow keys, Shift+arrows, Menu and
+  Select all in a song list, and Orca on one.
 - **Pins:** each kind pinned from its grid and from Home, a ninth, one unpinned, Back from each, an album
   and an artist renamed in Edit Tags and by another program, a playlist renamed, deleted and brought
   back, a folder removed, Home off and on, a restart, and an update from the released version. Rename
