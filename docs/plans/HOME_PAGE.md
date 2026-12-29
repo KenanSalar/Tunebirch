@@ -131,7 +131,7 @@ The first six are product choices. Say so if you want another.
 | `UI/globals/home.slint` (new) | the rows, the switches, the callbacks, and `HomeText`, the headings the page and Settings share |
 | `UI/views/home-view.slint`, `UI/views/settings/home-section.slint` (new) | the page and its Settings card |
 | `UI/components/section-link.slint` (new) | a heading that opens a page: button role, Tab stop, ring, chevron |
-| `UI/components/grid/horizontal-card-strip.slint` | the menu, picking, play count and heading link, each off unless its mount asks |
+| `UI/components/grid/horizontal-card-strip.slint` | the menu, picking and heading link, each off unless its mount asks |
 
 The page is one loop over the rows Rust hands it, not four mounts, so a fifth row is one more
 `HomeRow` and its query.

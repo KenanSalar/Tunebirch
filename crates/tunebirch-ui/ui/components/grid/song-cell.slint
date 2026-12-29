@@ -85,7 +85,7 @@ export component SongCell inherits Rectangle {
         on-card: true;
     }
 
-    // Round the cells, so the box is inside it and a pointer moving onto the box leaves it hovered.
+    // Round the layout, so the box is inside it and a pointer moving onto the box keeps it hovered.
     touch := TouchArea {
         mouse-cursor: pointer;
         clicked => {

@@ -590,7 +590,7 @@ there, never in the `.slint`.
 - **The root of an `if` takes no role when the nearest role above it is on the root of a row or of
   another branch**, the same id reuse swapping the two (`hover-button.slint` argues it): hide the
   inner one with `visible`, or silence it. A list behind an `if` puts its role on a child of the
-  branch, its rows being roots too (`horizontal-card-strip.slint`).
+  branch, its rows being roots too (`strip-panel.slint`).
 
 ## Filter boxes
 

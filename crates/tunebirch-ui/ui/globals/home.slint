@@ -10,6 +10,7 @@ export enum HomeRow {
 
 export struct HomeStrip {
     row: HomeRow,
+    holds-albums: bool,
     // Its switch in Settings, which the page's next load reads.
     shown: bool,
     cards: [EntityStripRow],

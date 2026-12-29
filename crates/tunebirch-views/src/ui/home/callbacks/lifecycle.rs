@@ -36,7 +36,7 @@ fn wire_section(ui: &AppWindow, state: &AppState, home_ui: &Arc<HomeUi>) {
     });
 }
 
-/// Hands every card and cover back.
+/// Hands every card and album cover back, the songs' covers being the shared row tier's.
 fn leave(ui: &AppWindow, state: &AppState, home_ui: &HomeUi) {
     home_ui.loads.revoke();
     let home = ui.global::<Home>();

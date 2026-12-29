@@ -1,8 +1,8 @@
 //! The Home page: rows of albums and songs picked out of the library's own dates and plays.
 //!
-//! It keeps nothing while off screen, every leave handing its cards and covers back and every enter
-//! reading them again. A song ending is no reason to read: the plays since show on the next enter,
-//! so no card moves under the pointer on its own.
+//! It keeps nothing of its own off screen, every leave handing its cards and album covers back and
+//! every enter reading them again. A song ending is no reason to read: the plays since show on the
+//! next enter, so no card moves under the pointer on its own.
 
 mod callbacks;
 mod load;
@@ -45,8 +45,7 @@ pub fn install(cx: ViewCtx<'_>, albums_ui: &Arc<AlbumsUi>) {
 
 /// The page's handle, shared by its callbacks and its off-thread loads.
 pub(crate) struct HomeUi {
-    /// The albums' and the page's own, the grids' tier holding fewer covers in a small window than
-    /// the rows show.
+    /// The albums', Home's own, the grids' tier holding too few for its rows in a small window.
     covers: CoverThumbs,
     /// The songs', shared with every track list.
     row_covers: Arc<CoverThumbs>,
@@ -73,7 +72,6 @@ impl HomeUi {
         self.section_active.load(Ordering::Relaxed)
     }
 
-    /// The tier `row` draws its covers from.
     fn tier(&self, row: HomeRow) -> &CoverThumbs {
         if row.holds_albums() { &self.covers } else { &self.row_covers }
     }
@@ -100,7 +98,12 @@ fn install_strips(ui: &AppWindow, flags: &HomeFlags) {
         .into_iter()
         .map(|row| {
             let cards: Rc<VecModel<UiEntityStripRow>> = Rc::new(VecModel::default());
-            HomeStrip { row: ui_row(row), shown: flags.row_on(row), cards: ModelRc::from(cards) }
+            HomeStrip {
+                row: ui_row(row),
+                holds_albums: row.holds_albums(),
+                shown: flags.row_on(row),
+                cards: ModelRc::from(cards),
+            }
         })
         .collect();
     ui.global::<Home>().set_strips(ModelRc::from(Rc::new(VecModel::from(strips))));

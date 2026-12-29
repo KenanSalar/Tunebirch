@@ -40,12 +40,12 @@ Paths are under `crates/tunebirch-ui/ui/components/` unless stated.
   its drag and `SpokenSlider` round it for a screen reader (`RatingSlider` round a `StarRating` that
   is always mounted), `EdgeResizeHandle` for a resizable edge.
 - **Grids.** `EntityCard` inside `grid/card-cell.slint`'s `CardCell`, in a chunked `ListView` sized
-  by `GridGeometry` and `GridColumnsSync`. `HorizontalCardStrip`, panel included, for every
-  short set, `EntityCardGrid` otherwise, and `SongColumns` for a short set of songs, a compact list in
-  columns. A new row that scrolls sideways is a `StripPanel` holding a `StripHeader`, the heading with
-  the arrows that page it, and a `StripScroller`. `CardPlayButton` plays a card from its cover,
-  `CardFavoriteButton` is its heart, `grid/play-count-badge.slint` its count, on a cover or bare in a
-  list, `GridEmptyState` the empty block for grids and lists alike.
+  by `GridGeometry` and `GridColumnsSync`. `HorizontalCardStrip`, panel included, for a short
+  set of cards, `EntityCardGrid` for a long one, and `SongColumns` for a short set of songs, a
+  compact list in columns. A new row that scrolls sideways is a `StripPanel` holding a
+  `StripHeader`, the heading with the arrows that page it, and a `StripScroller`. `CardPlayButton`
+  plays a card from its cover, `CardFavoriteButton` is its heart, `grid/play-count-badge.slint` its
+  count, on a cover or bare in a list, `GridEmptyState` the empty block for grids and lists alike.
 - **Lists.** `list-view.slint`'s `ListView`, never std's; `TrackList` with `TrackListScrollbars`;
   `TrackTitle` for any row showing a track's title; `DragSource`, `ListDropTarget` and `DragGhost` for
   an in-window drag, and `DropLabel` for the header row naming what letting go of another list's drag
@@ -93,8 +93,8 @@ Paths are under `crates/tunebirch-ui/ui/components/` unless stated.
 - **Escape and a section leave drop a selection**, an unseen set being indistinguishable from none.
 - **A floating surface edges with `Theme.surface2`, never `Theme.border`**, and a control resting
   on a card fills with `Theme.card-control` / `card-control-hover`. Card-only controls default to
-  the pair; `FilledChip` and `SliderTrack` take it from a card host, `SearchBar` and `EntityCard`
-  through `on-card`.
+  the pair; `FilledChip` and `SliderTrack` take it from a card host, `SearchBar`, `EntityCard`
+  and `SelectionPill` through `on-card`.
 - **A control states its role, enabled state and press in its component**, and the mount adds what
   the component can't know: the name, and for an `IconButton` whether it toggles. An `IconButton` or
   a `PillButton` without text is named by its `tooltip-text`; one with no tooltip, or whose tooltip

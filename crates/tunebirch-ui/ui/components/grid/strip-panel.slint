@@ -43,8 +43,7 @@ export component StripScroller inherits Rectangle {
     clip: true;
 
     sv := ScrollView {
-        // Not on the root, for the reason a `HoverButton` is never one: a host can mount this in an
-        // `if`.
+        // Not on the root, which an `if` can mount, for the reason `HoverButton` gives.
         accessible-role: list;
         accessible-label: root.spoken-label;
         accessible-item-count: root.item-count;
