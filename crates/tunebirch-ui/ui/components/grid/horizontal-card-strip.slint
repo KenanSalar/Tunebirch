@@ -44,7 +44,7 @@ export component HorizontalCardStrip inherits StripPanel {
     private property <length> page-start;
     private property <int> page-asks;
 
-    StripHeader {
+    header := StripHeader {
         heading: root.heading;
         kind: root.heading-kind;
         collapsed: root.collapsed;
@@ -87,11 +87,14 @@ export component HorizontalCardStrip inherits StripPanel {
 
         focus := ListFocus {
             x: self.current * root.card-pitch;
-            y: -root.head-room;
+            // From the heading's top, or a row reached from below stops with its heading cut off.
+            y: header.y - view.y - root.head-room;
             width: root.card-width;
-            height: root.card-height + root.head-room;
+            height: root.card-height - self.y;
             count: root.rows.length;
             columns: root.rows.length;
+            first-shown: view.first-whole;
+            last-shown: view.last-whole;
             pickable: root.has-menu;
             has-picks: picks.live;
             moved(index) => { self.ensure-visible(ScrollBehavior.instant); }

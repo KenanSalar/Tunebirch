@@ -390,9 +390,10 @@ gains one entry. No other file this phase grows is over 600.
 ### Steps
 
 Built in four parts, each with its own hand test: A is steps 1 to 7, B is 8 and 9 and C is 10 to 13 (all
-built and checked in the app, with Orca and on a copy of a 0.29.0 database too), D is 14. Not checked:
-reduced motion in A and B. That needs a Windows machine, Slint 1.19.1 reading the setting nowhere else
-(`windows_settings.rs` in `i-slint-backend-winit`).
+built and checked in the app, with Orca and on a copy of a 0.29.0 database too), D is 14. On Windows the
+keyboard, Narrator, 125% scale and reduced motion are checked as well: with animations off, the arrows of
+A and B jump. Slint 1.19.1 reads that setting nowhere else (`windows_settings.rs` in
+`i-slint-backend-winit`).
 
 1. **Most played** asks for two plays. An empty row then no longer proves that nothing was played, so
    `why_empty` asks the database, and "Nothing played yet" shows only while Jump back in is on, the one

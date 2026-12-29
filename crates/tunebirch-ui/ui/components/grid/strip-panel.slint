@@ -30,7 +30,12 @@ export component StripScroller inherits Rectangle {
     in property <length> column-height;
 
     out property <length> scrolled: -sv.content-x;
+    // The columns whole in view, a pixel generous as `StripHeader`'s are.
+    out property <int> first-whole: Math.ceil((root.scrolled - 1px) / root.pitch);
+    out property <int> last-whole:
+        Math.floor((root.scrolled + root.width + root.column-gap + 1px) / root.pitch) - 1;
 
+    private property <length> pitch: root.column-width + root.column-gap;
     private property <length> page-start;
 
     public function show-page(start: length) {
@@ -55,7 +60,7 @@ export component StripScroller inherits Rectangle {
         vertical-scrollbar-policy: always-off;
         // The style's default too, pinned: a drag-pan takes any press that drifts.
         mouse-drag-pan-enabled: false;
-        content-width: root.columns * (root.column-width + root.column-gap) - root.column-gap;
+        content-width: root.columns * root.pitch - root.column-gap;
         content-height: self.height;
 
         @children

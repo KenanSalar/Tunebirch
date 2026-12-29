@@ -70,6 +70,8 @@ export component SongColumns inherits StripPanel {
             runs-down: true;
             columns: root.songs-per-column;
             page-rows: root.columns-in-view;
+            first-shown: scroller.first-whole * root.songs-per-column;
+            last-shown: (scroller.last-whole + 1) * root.songs-per-column - 1;
             pickable: true;
             has-picks: picks.live;
             moved(index) => { self.ensure-visible(ScrollBehavior.instant); }

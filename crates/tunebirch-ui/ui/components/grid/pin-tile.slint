@@ -1,6 +1,7 @@
 import { Theme } from "../../theme.slint";
 import { HomePin, HomeText } from "../../globals/home.slint";
 import { KeyboardFocus } from "../../globals/keyboard-focus.slint";
+import { SpokenText } from "../../globals/spoken-text.slint";
 import { RowCovers } from "../../globals/tracks.slint";
 import { ArtworkImage } from "../artwork-image.slint";
 import { ContextClick } from "../context-menu.slint";
@@ -37,8 +38,8 @@ export component PinTile inherits Rectangle {
     animate background { duration: Theme.dur-fast; easing: ease-in-out; enabled: !Theme.recoloring; }
 
     accessible-role: list-item;
-    accessible-label: root.pin.title;
-    accessible-description: root.kind-name;
+    // An album can share its artist's name, and Narrator reads a description only when asked for it.
+    accessible-label: SpokenText.joined(root.pin.title, root.kind-name);
     accessible-item-index: root.place;
     accessible-action-default => { root.clicked(); }
 
