@@ -82,7 +82,7 @@ impl AlbumsUi {
     }
 
     /// Drops the detail's `(cover, blur)` pair on close: nothing asks for it before the next
-    /// `open_album`, and the grid now on screen stays warm.
+    /// open, and the grid now on screen stays warm.
     pub fn release_detail_artwork(&self) {
         self.detail_artwork.clear();
         tunebirch_platform::services::platform::allocator::trim();

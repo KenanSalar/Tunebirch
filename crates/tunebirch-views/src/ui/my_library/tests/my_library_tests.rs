@@ -168,14 +168,14 @@ fn every_tab_carries_its_own_section_gate() {
 
 const CROSS_TAB: &str = include_str!("../../callbacks/cross_tab_nav.rs");
 
-/// What the four grid tabs share, a card's click included.
 const GRID_TAB: &str = include_str!("../../callbacks/grid_tab.rs");
 
 /// What writes an origin for every detail alike, through `DetailGlobal`'s setter.
-const ORIGIN_WRITERS: [(&str, &str); 3] = [
+const ORIGIN_WRITERS: [(&str, &str); 4] = [
     ("cross_tab_nav", CROSS_TAB),
     ("callbacks/track_detail", SHARED_CLOSE),
     ("callbacks/grid_tab", GRID_TAB),
+    ("optional_pages", include_str!("../../optional_pages.rs")),
 ];
 
 const ARTIST_CROSS_TAB: &str = include_str!("../../artists/callbacks/cross_tab.rs");
@@ -237,9 +237,7 @@ fn a_drill_inside_the_page_records_no_origin() {
 
 /// **A same-tab grid open zeroes whatever origin is left over.**
 ///
-/// A "Go to Album" from Favorites stamps one, so reaching that grid by any path that left the
-/// detail open sends the next back press to Favorites. A grid that opens its detail by itself
-/// rather than through `open_from_grid` looks right and lacks only that.
+/// A grid that opens its detail without `open_from_grid` skips the zeroing and still looks right.
 #[test]
 fn every_grid_open_zeroes_a_stale_origin() {
     const GRIDS: [(&str, &str); 4] = [

@@ -1,9 +1,8 @@
-//! The section lifecycle the four My Library grid tabs (Albums, Artists, Genres and Playlists)
-//! share, wired once over [`GridTab`]: a leave hands back the grid and the detail, an enter
-//! reloads what the leave released and reopens the detail it emptied, and a library change
-//! reloads the tab on screen, its grid on the detail's close where one covers it. Each tab's
-//! `callbacks/lifecycle.rs` states what it differs in. A card's click is here too
-//! ([`open_from_grid`]).
+//! What the four My Library grid tabs (Albums, Artists, Genres and Playlists) share over
+//! [`GridTab`]: a card's click ([`open_from_grid`]) and the section lifecycle, wired once. A leave
+//! hands back the grid and the detail, an enter reloads what the leave released and reopens the
+//! detail it emptied, and a library change reloads the tab on screen, its grid on the detail's
+//! close where one covers it. Each tab's `callbacks/lifecycle.rs` states what it differs in.
 
 use std::sync::Arc;
 

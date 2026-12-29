@@ -1,5 +1,5 @@
-//! The Artists page, shaped like [`crate::ui::albums`]: a card grid, and a detail whose
-//! `open_artist` fetches the header, the Albums strip and the artist's tracks as a [`TrackRows`].
+//! The Artists page, shaped like [`crate::ui::albums`]: a card grid, and a detail whose open
+//! fetches the header, the Albums strip and the artist's tracks as a [`TrackRows`].
 
 mod callbacks;
 mod detail;

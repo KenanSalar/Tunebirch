@@ -212,8 +212,9 @@ Paths are under `crates/tunebirch-ui/ui/components/` unless stated.
   itself. A search box that can come after its dialog joins `search-box-shown` there.
 - **A flyout is mounted after its menu, its entries `in-flyout`**, and its host closes it on
   `flyout-exited`: the keyboard steps forward into it from the row that opens it.
-- **A new detail view** is a `view_id::*` const, `set_last_detail_id` on open and close, and a seed
-  fn.
+- **A new detail view** is a `view_id::*` const, a seed fn, and its id saved on open and close
+  through `callbacks::track_detail::persist_open_id`, or `set_last_detail_id` where it is no
+  `TrackDetail`.
 
 ## Where to reach
 
