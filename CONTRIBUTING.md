@@ -56,8 +56,11 @@ Before proposing a different library, a different threading shape or a different
 between crates, read [`docs/adr/`](docs/adr/). Each record is one page and says what was
 chosen, what was not, and what the choice costs, so you can see whether your idea was
 already weighed and on what grounds. If it was and the grounds have changed, that is a good
-issue to open. A change that moves one of those seams should name the ADR it follows, or add
-one.
+issue to open.
+
+Adding or changing a record is the maintainer's call. If your change needs one, say so in
+the issue you're working on, or in a comment there if you can't edit it. If you only find
+out while building, say so in the PR's Notes, and the review will tell you what to do.
 
 ## Pull requests
 
