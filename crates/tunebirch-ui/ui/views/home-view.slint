@@ -1,9 +1,11 @@
 import { ScrollView } from "std-widgets.slint";
 import { Theme } from "../theme.slint";
 import { Home, HomeRow, HomeStatus, HomeText } from "../globals/home.slint";
+import { Player } from "../globals/player.slint";
 import { SettingsPage } from "../globals/settings-page.slint";
 import { GridEmptyState } from "../components/grid/grid-empty-state.slint";
 import { HorizontalCardStrip } from "../components/grid/horizontal-card-strip.slint";
+import { SongColumns } from "../components/grid/song-columns.slint";
 import { StripHeading } from "../components/grid/strip-header.slint";
 import { OverlayScrollbar } from "../components/overlay-scrollbar.slint";
 
@@ -28,29 +30,39 @@ export component HomeView inherits Rectangle {
             padding-right: Theme.pad-lg;
 
             // The gap is each row's own, a `spacing` here being claimed by the empty ones too.
-            for strip in Home.strips: VerticalLayout {
-                padding-bottom: strip.cards.length > 0 ? Theme.pad-lg : 0px;
+            for strip in Home.strips: slot := VerticalLayout {
+                property <bool> filled: strip.cards.length > 0;
 
-                if strip.cards.length > 0: HorizontalCardStrip {
+                padding-bottom: self.filled ? Theme.pad-lg : 0px;
+
+                // A scope for each row, since two can show the same album or song, and an album and a
+                // song the same id.
+                if slot.filled && root.holds-albums(strip.row): HorizontalCardStrip {
                     heading: HomeText.heading(strip.row);
                     // No page lists what this one draws.
                     heading-kind: strip.row == HomeRow.rediscover
                         ? StripHeading.unlinked
                         : StripHeading.link;
                     rows: strip.cards;
-                    cover-plays: root.holds-albums(strip.row);
-                    show-play-count: strip.row == HomeRow.most-played;
-                    fallback-icon: root.holds-albums(strip.row) ? "album" : "music-note";
-                    card-kind: root.holds-albums(strip.row) ? "album" : "track";
-                    // One each, since two rows can show the same album, and an album and a song the
-                    // same id.
+                    cover-plays: true;
+                    fallback-icon: "album";
+                    card-kind: "album";
                     selection-scope: strip.row == HomeRow.jump-back-in ? "home-jump-back-in"
                         : strip.row == HomeRow.recently-added ? "home-recently-added"
-                        : strip.row == HomeRow.rediscover ? "home-rediscover"
-                        : strip.row == HomeRow.most-played ? "home-most-played"
-                        : "home-forgotten-favorites";
+                        : "home-rediscover";
                     request-cover(path) => { return Home.request-cover(path); }
                     row-clicked(id) => { Home.card-clicked(strip.row, id); }
+                    heading-clicked => { Home.heading-clicked(strip.row); }
+                }
+                if slot.filled && !root.holds-albums(strip.row): SongColumns {
+                    heading: HomeText.heading(strip.row);
+                    songs: strip.cards;
+                    show-play-count: strip.row == HomeRow.most-played;
+                    playing-track-id: Player.vm.track.id;
+                    selection-scope: strip.row == HomeRow.most-played
+                        ? "home-most-played"
+                        : "home-forgotten-favorites";
+                    song-clicked(id) => { Home.card-clicked(strip.row, id); }
                     heading-clicked => { Home.heading-clicked(strip.row); }
                 }
             }
@@ -74,9 +86,9 @@ export component HomeView inherits Rectangle {
 
     if Home.status == HomeStatus.no-rows: GridEmptyState {
         icon: "visibility_off";
-        // Translators: the Home page has no row of covers left to draw
+        // Translators: the Home page has no row of albums or songs left to draw
         title: @tr("No rows to show");
-        // Translators: the Home page's rows of covers, each with a switch in Settings
+        // Translators: Home's rows of albums and songs, each switched in Settings
         body: @tr("Every row is hidden or empty. Choose which ones to show in Settings.");
         action-icon: "settings";
         action-label: @tr("Open Settings");

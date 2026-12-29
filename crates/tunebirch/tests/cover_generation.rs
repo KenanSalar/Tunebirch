@@ -130,7 +130,7 @@ fn every_scheduling_tier_installs_a_notifier() {
 const TIER_HOMES: [(&str, &str); 6] = [
     ("boot/ui_setup/views.rs", "the row tier, at row-tile size"),
     ("ui/grid_prewarm.rs", "the one tier every card grid draws from"),
-    ("ui/home/mod.rs", "Home's rows, more cards than the grids' tier holds in a small window"),
+    ("ui/home/mod.rs", "Home's albums, more cards than the grids' tier holds in a small window"),
     ("ui/queue_panel/mod.rs", "the panel's own, dropped once hidden, over the row tier's buffers"),
     ("ui/radio/covers.rs", "logos, whose card reads the decoded extent for its layout"),
     ("ui/search/mod.rs", "the two card strips, at strip sizes of their own"),

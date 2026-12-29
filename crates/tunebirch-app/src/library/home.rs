@@ -17,7 +17,7 @@ use tunebirch_store::database::{DbPool, queries};
 pub const ALBUMS_PER_ROW: u8 = 15;
 
 /// The most cards a row of songs holds.
-pub const SONGS_PER_ROW: u8 = 16;
+const SONGS_PER_ROW: u8 = 16;
 
 /// The plays a song needs to rank among the most played, a first one saying nothing about it.
 const MOST_PLAYED_MIN_PLAYS: i64 = 2;

@@ -1,0 +1,115 @@
+import { Theme } from "../../theme.slint";
+import { EntityStripRow } from "../../models.slint";
+import { ListFocus } from "../list-focus.slint";
+import { CardCell } from "card-cell.slint";
+import { CardPicks } from "card-picks.slint";
+import { SongCell } from "song-cell.slint";
+import { StripHeader, StripHeading } from "strip-header.slint";
+import { StripPanel, StripScroller } from "strip-panel.slint";
+
+// `HorizontalCardStrip` for songs: a compact list that runs down a column and on into the next, so
+// the first songs are the ones in view. Every song is built, as every card there is.
+export component SongColumns inherits StripPanel {
+    in property <string> heading;
+    in property <[EntityStripRow]> songs;
+    in property <string> selection-scope;
+    in property <bool> show-play-count;
+    in property <int> playing-track-id;
+
+    callback song-clicked(int /*track_id*/);
+    callback heading-clicked();
+
+    private property <int> songs-per-column: 4;
+    private property <length> song-height: 48px;
+    // Narrower, and a title has no room beside the cover and the count.
+    private property <length> min-column-width: 280px;
+    private property <length> column-gap: Theme.pad-md;
+
+    private property <int> columns: Math.ceil(root.songs.length / root.songs-per-column);
+    private property <int> columns-in-view: clamp(
+        Math.floor((scroller.width + root.column-gap) / (root.min-column-width + root.column-gap)),
+        1, max(1, root.columns));
+    // Whole pixels, or rounding can leave columns that fit a hair too wide, with arrows and a bar up.
+    private property <length> column-width: 1px * Math.floor(
+        (scroller.width - (root.columns-in-view - 1) * root.column-gap) / root.columns-in-view / 1px);
+
+    pure function column-x(place: int) -> length {
+        return Math.floor(place / root.songs-per-column) * (root.column-width + root.column-gap);
+    }
+
+    pure function row-y(place: int) -> length {
+        return Math.mod(place, root.songs-per-column) * root.song-height;
+    }
+
+    StripHeader {
+        heading: root.heading;
+        kind: StripHeading.link;
+        columns: root.columns;
+        column-width: root.column-width;
+        column-gap: root.column-gap;
+        scrolled: scroller.scrolled;
+        clicked => { root.heading-clicked(); }
+        page-to(start) => { scroller.show-page(start); }
+    }
+
+    scroller := StripScroller {
+        spoken-label: root.heading;
+        item-count: root.songs.length;
+        current-item: focus.current;
+        columns: root.columns;
+        column-width: root.column-width;
+        column-gap: root.column-gap;
+        column-height: min(root.songs.length, root.songs-per-column) * root.song-height;
+
+        picks := CardPicks { scope: root.selection-scope; }
+
+        focus := ListFocus {
+            x: root.column-x(self.current);
+            y: root.row-y(self.current);
+            width: root.column-width;
+            height: root.song-height;
+            count: root.songs.length;
+            runs-down: true;
+            columns: root.songs-per-column;
+            page-rows: root.columns-in-view;
+            pickable: true;
+            has-picks: picks.live;
+            moved(index) => { self.ensure-visible(ScrollBehavior.instant); }
+            entered(index) => { root.song-clicked(root.songs[index].id); }
+            picked(index, shift, ctrl) => { picks.pick(root.songs[index].id, shift, ctrl); }
+            pick-all => { picks.pick-all(); }
+            clear-picks => { picks.clear(); }
+        }
+
+        for song[i] in root.songs: cell := CardCell {
+            x: root.column-x(i);
+            y: root.row-y(i);
+            card-width: root.column-width;
+            card-height: root.song-height;
+            scope: root.selection-scope;
+            card-kind: "track";
+            card-id: song.id;
+            favorite-known: true;
+            card-is-favorite: song.is_favorite;
+            play-single => { root.song-clicked(song.id); }
+
+            SongCell {
+                song: song;
+                place: i;
+                playing: song.id == root.playing-track-id;
+                show-play-count: root.show-play-count;
+                clicked => { root.song-clicked(song.id); }
+
+                selected: cell.selected;
+                selection-live: cell.selection-live;
+                select-clicked(shift, ctrl) => { cell.pick(shift, ctrl); }
+                context-requested(x, y) => { cell.open-menu(x, y); }
+                menu-open: cell.menu-open;
+
+                focused: focus.has-focus && focus.current == i;
+                menu-asked: focus.menu-at == i;
+                focus-asked => { focus.take-keyboard(i); }
+            }
+        }
+    }
+}

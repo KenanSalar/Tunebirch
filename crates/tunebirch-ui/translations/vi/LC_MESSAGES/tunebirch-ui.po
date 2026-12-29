@@ -316,13 +316,6 @@ msgstr "Từ tệp CUE"
 msgid "Added {}"
 msgstr "Đã thêm {}"
 
-#: ui/components/dialog/duplicate-row.slint
-#: ui/components/grid/entity-card.slint ui/components/station-facts.slint
-#: ui/globals/hero-chips.slint
-msgid "{n} play"
-msgid_plural "{n} plays"
-msgstr[0] "{n} lượt phát"
-
 #. Translators: a copy's rating, as a screen reader says it
 #: ui/components/dialog/duplicate-row.slint
 msgid "{n} star"
@@ -2414,6 +2407,12 @@ msgid "{n} vote"
 msgid_plural "{n} votes"
 msgstr[0] "{n} lượt bình chọn"
 
+#: ui/components/station-facts.slint ui/globals/hero-chips.slint
+#: ui/globals/spoken-text.slint
+msgid "{n} play"
+msgid_plural "{n} plays"
+msgstr[0] "{n} lượt phát"
+
 #: ui/components/station-facts.slint
 msgid "Recently played on this station"
 msgstr "Đã phát gần đây trên đài này"
@@ -3594,12 +3593,12 @@ msgstr "Thêm thư mục nhạc trong Cài đặt để bắt đầu xây dựng
 msgid "Play something and it will show up here."
 msgstr "Hãy phát một bài và nó sẽ hiện ở đây."
 
-#. Translators: the Home page has no row of covers left to draw
+#. Translators: the Home page has no row of albums or songs left to draw
 #: ui/views/home-view.slint
 msgid "No rows to show"
 msgstr "Không có hàng nào để hiển thị"
 
-#. Translators: the Home page's rows of covers, each with a switch in Settings
+#. Translators: Home's rows of albums and songs, each switched in Settings
 #: ui/views/home-view.slint
 msgid "Every row is hidden or empty. Choose which ones to show in Settings."
 msgstr "Mọi hàng đều bị ẩn hoặc trống. Hãy chọn hàng muốn hiển thị trong Cài đặt."

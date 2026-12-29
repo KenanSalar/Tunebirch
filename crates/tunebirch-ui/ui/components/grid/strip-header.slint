@@ -22,9 +22,9 @@ component ArrowButton inherits IconButton {
     tab-stop: false;
 }
 
-// The heading over a row that scrolls sideways, and the arrows that page it. The scroller is the
-// host's, behind an `if` this can't reach into, so the host says how far it is scrolled and brings
-// the page `page-to` names into view.
+// The heading over a row that scrolls sideways, and the arrows that page it. The row's
+// `StripScroller` can be behind an `if`, where nothing reaches it from here, so the host says how far
+// it is scrolled and has it show the page `page-to` names.
 export component StripHeader inherits Rectangle {
     in property <string> heading;
     in property <StripHeading> kind: StripHeading.plain;

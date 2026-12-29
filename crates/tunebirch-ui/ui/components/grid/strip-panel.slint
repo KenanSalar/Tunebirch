@@ -1,0 +1,89 @@
+import { ScrollView } from "std-widgets.slint";
+import { Theme } from "../../theme.slint";
+import { OverlayScrollbar } from "../overlay-scrollbar.slint";
+
+// The panel under a heading and its `StripScroller`. A rounded fill rather than a rounded clip, which
+// would render the cards into a texture on every scroll frame.
+export component StripPanel inherits Rectangle {
+    background: Theme.surface0;
+    border-radius: Theme.radius-lg;
+
+    VerticalLayout {
+        // The panel's own radius, so the scroller's square clip stays inside the curve.
+        padding: root.border-radius;
+        spacing: Theme.pad-sm;
+
+        @children
+    }
+}
+
+// Equal columns that scroll sideways, in the numbers `StripHeader` pages them by. The host mounts its
+// `ListFocus` inside and passes on where that is.
+export component StripScroller inherits Rectangle {
+    in property <string> spoken-label;
+    in property <int> item-count;
+    in property <int> current-item;
+
+    in property <int> columns;
+    in property <length> column-width;
+    in property <length> column-gap;
+    in property <length> column-height;
+
+    out property <length> scrolled: -sv.content-x;
+
+    private property <length> page-start;
+
+    public function show-page(start: length) {
+        root.page-start = start;
+        page.ensure-visible(ScrollBehavior.smooth);
+    }
+
+    // The bar's room, kept with no bar up, or the page would move as one comes and goes.
+    height: root.column-height + 18px;
+    clip: true;
+
+    sv := ScrollView {
+        // Not on the root, for the reason a `HoverButton` is never one: a host can mount this in an
+        // `if`.
+        accessible-role: list;
+        accessible-label: root.spoken-label;
+        accessible-item-count: root.item-count;
+        accessible-delegate-focus: root.current-item;
+
+        width: 100%;
+        height: 100%;
+        horizontal-scrollbar-policy: always-off;
+        vertical-scrollbar-policy: always-off;
+        // The style's default too, pinned: a drag-pan takes any press that drifts.
+        mouse-drag-pan-enabled: false;
+        content-width: root.columns * (root.column-width + root.column-gap) - root.column-gap;
+        content-height: self.height;
+
+        @children
+
+        // What an arrow brings into view: the edge of the page asked for that is still outside.
+        // A point, since one as wide as the view stays put at an offset where rounding makes
+        // it wider, and one with a height would scroll the host for a row it shows in part.
+        page := Rectangle {
+            x: root.page-start < root.scrolled
+                ? root.page-start
+                : root.page-start + sv.visible-width;
+            y: 0px;
+            width: 0px;
+            height: 0px;
+        }
+    }
+
+    OverlayScrollbar {
+        horizontal: true;
+        x: 0;
+        y: parent.height - self.height;
+        width: parent.width;
+        height: 8px;
+        track-color: Theme.scrollbar-track-on-card;
+        visible-size: sv.visible-width;
+        content-size: sv.content-width;
+        offset: -sv.content-x;
+        scroll-to(o) => { sv.content-x = -o; }
+    }
+}

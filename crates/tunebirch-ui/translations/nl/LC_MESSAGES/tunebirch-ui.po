@@ -319,14 +319,6 @@ msgstr "Uit een cuesheet"
 msgid "Added {}"
 msgstr "Toegevoegd op {}"
 
-#: ui/components/dialog/duplicate-row.slint
-#: ui/components/grid/entity-card.slint ui/components/station-facts.slint
-#: ui/globals/hero-chips.slint
-msgid "{n} play"
-msgid_plural "{n} plays"
-msgstr[0] "{n} keer afgespeeld"
-msgstr[1] "{n} keer afgespeeld"
-
 #. Translators: a copy's rating, as a screen reader says it
 #: ui/components/dialog/duplicate-row.slint
 msgid "{n} star"
@@ -2437,6 +2429,13 @@ msgid_plural "{n} votes"
 msgstr[0] "{n} stem"
 msgstr[1] "{n} stemmen"
 
+#: ui/components/station-facts.slint ui/globals/hero-chips.slint
+#: ui/globals/spoken-text.slint
+msgid "{n} play"
+msgid_plural "{n} plays"
+msgstr[0] "{n} keer afgespeeld"
+msgstr[1] "{n} keer afgespeeld"
+
 #: ui/components/station-facts.slint
 msgid "Recently played on this station"
 msgstr "Recent afgespeeld op deze zender"
@@ -3645,12 +3644,12 @@ msgstr "Voeg in Instellingen een muziekmap toe om je bibliotheek op te bouwen."
 msgid "Play something and it will show up here."
 msgstr "Speel iets af en het verschijnt hier."
 
-#. Translators: the Home page has no row of covers left to draw
+#. Translators: the Home page has no row of albums or songs left to draw
 #: ui/views/home-view.slint
 msgid "No rows to show"
 msgstr "Geen rijen om te tonen"
 
-#. Translators: the Home page's rows of covers, each with a switch in Settings
+#. Translators: Home's rows of albums and songs, each switched in Settings
 #: ui/views/home-view.slint
 msgid "Every row is hidden or empty. Choose which ones to show in Settings."
 msgstr "Elke rij is verborgen of leeg. Kies in Instellingen welke je wilt tonen."

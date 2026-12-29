@@ -331,6 +331,12 @@ All but the last two are product choices. Say so if you want another.
   heading is plain.
 - **The day's albums hold still.** Each album's place comes from a hash of its id and the local date, so
   one that gets played drops out and the rest keep their places, which a seeded shuffle wouldn't give.
+- **A song's selection box shows on hover at the right, just before the count.** Over the 36 px cover it
+  would take most of the clicks meant to play, and in the count's place it would hide the number being
+  compared.
+- **The song columns there are share the width**: 16 songs fill a wide window with four columns, three
+  songs are one column across it. A window resized while a row is scrolled can leave a column cut, as
+  the wheel does, until the next arrow press.
 - **Pinning is in the right-click menu** of an album, an artist or a playlist, one card at a time and
   only while Home is on. A ninth pin is refused with a toast. Pins have no switch: without one, the
   tiles are gone.
@@ -356,13 +362,14 @@ All but the last two are product choices. Say so if you want another.
 | `V/callbacks/cross_tab_nav.rs` | opening a playlist from another page, beside the album's and the artist's |
 | `UI/components/grid/strip-header.slint` (new) | a strip's heading in its four kinds, a plain one set in line with links being the fourth, and the arrows |
 | `UI/components/grid/card-play-button.slint` (new) | the play button over a cover |
+| `UI/components/grid/strip-panel.slint` (new) | the panel under a heading, and the sideways scroller with its bar, which the covers and the songs share |
 | `UI/components/grid/song-columns.slint`, `song-cell.slint` (new) | songs in columns of four, and one song |
 | `UI/components/grid/pin-grid.slint`, `pin-tile.slint` (new) | the tiles in up to four columns, and one tile |
 
 Collapsed first:
 - The heading moves out of `HorizontalCardStrip` into `strip-header.slint` before the song list needs
   one. The scroller can't move with it: Slint rejects `@children` in a conditional element, and a
-  collapsed strip unmounts its cards.
+  collapsed strip unmounts its cards. So it moves to a component of its own.
 - The play button moves out of `station-card.slint`, which looks the same afterwards.
 - Album, artist and genre each spell the return to where they were opened from, and the hand-off in
   `cross_tab_nav.rs`. Both become shared functions before playlists need them, the origin moving onto
@@ -374,9 +381,9 @@ phase grows is over 600.
 
 ### Steps
 
-Built in four parts, each with its own hand test: A is steps 1 to 7 (built and checked in the app), B is
-8 and 9, C is 10 to 13, D is 14. Not checked for A: reduced motion, Orca, and an update from the released
-version.
+Built in four parts, each with its own hand test: A is steps 1 to 7 and B is 8 and 9 (both built and
+checked in the app), C is 10 to 13, D is 14. Not checked: reduced motion in either, and for A Orca and an
+update from the released version.
 
 1. **Most played** asks for two plays. An empty row then no longer proves that nothing was played, so
    `why_empty` asks the database, and "Nothing played yet" shows only while Jump back in is on, the one
@@ -406,11 +413,13 @@ version.
    walking the row.
 7. **Play count**: `PlayCountBadge` draws "×" for its glyph. The font has it.
 8. **Song list**: 48 px rows, four to a column, columns at least 280 px wide that share the width. A row
-   has the small cover, title over artist, the count on Most played, and the accent on the song playing,
-   as track lists have it. A click plays the row from that song, as now. Its covers come from
-   `RowCovers`, so Home's own tier shrinks to its 45 album covers. At 943 px that is eight songs in view.
+   has the small cover, title over artist, the count on Most played, and the title in the accent while
+   the song plays. A click plays the row from that song, as now. Its covers come from `RowCovers`,
+   warmed ahead of the row, so Home's own tier shrinks to its 45 album covers. At 943 px that is eight
+   songs in view.
 9. Songs run down, then across, or the first ones wouldn't be the ones in view. `ListFocus` counts
-   across, so it learns to turn the four arrow keys. The song's menu and picking come from `CardCell`.
+   across, so it learns to turn the four arrow keys (`runs-down`). The song's menu and picking come from
+   `CardCell`.
 10. **Pins, stored**: the migration, `Q/home_pins.rs`, ordered by id. `AUTOINCREMENT` makes a new one
     always the highest, where SQLite would hand the last deleted id out again and Undo could find its
     place taken. `PlaylistSnapshot` keeps the pin, and Undo puts it back unless eight others stand there.

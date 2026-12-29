@@ -322,15 +322,6 @@ msgstr "Z pliku CUE"
 msgid "Added {}"
 msgstr "Dodano {}"
 
-#: ui/components/dialog/duplicate-row.slint
-#: ui/components/grid/entity-card.slint ui/components/station-facts.slint
-#: ui/globals/hero-chips.slint
-msgid "{n} play"
-msgid_plural "{n} plays"
-msgstr[0] "{n} odtworzenie"
-msgstr[1] "{n} odtworzenia"
-msgstr[2] "{n} odtworzeń"
-
 #. Translators: a copy's rating, as a screen reader says it
 #: ui/components/dialog/duplicate-row.slint
 msgid "{n} star"
@@ -2460,6 +2451,14 @@ msgstr[0] "{n} głos"
 msgstr[1] "{n} głosy"
 msgstr[2] "{n} głosów"
 
+#: ui/components/station-facts.slint ui/globals/hero-chips.slint
+#: ui/globals/spoken-text.slint
+msgid "{n} play"
+msgid_plural "{n} plays"
+msgstr[0] "{n} odtworzenie"
+msgstr[1] "{n} odtworzenia"
+msgstr[2] "{n} odtworzeń"
+
 #: ui/components/station-facts.slint
 msgid "Recently played on this station"
 msgstr "Ostatnio odtwarzane na tej stacji"
@@ -3696,12 +3695,12 @@ msgstr "Dodaj folder z muzyką w Ustawieniach, aby zacząć tworzyć bibliotekę
 msgid "Play something and it will show up here."
 msgstr "Odtwórz coś, a pojawi się tutaj."
 
-#. Translators: the Home page has no row of covers left to draw
+#. Translators: the Home page has no row of albums or songs left to draw
 #: ui/views/home-view.slint
 msgid "No rows to show"
 msgstr "Brak rzędów do pokazania"
 
-#. Translators: the Home page's rows of covers, each with a switch in Settings
+#. Translators: Home's rows of albums and songs, each switched in Settings
 #: ui/views/home-view.slint
 msgid "Every row is hidden or empty. Choose which ones to show in Settings."
 msgstr "Każdy rząd jest ukryty lub pusty. Wybierz w Ustawieniach, które mają być widoczne."

@@ -9,6 +9,8 @@ export component SelectionPill inherits Rectangle {
     in property <bool> prev-selected;
     in property <bool> next-selected;
     in property <float> fade: 1.0;
+    // On a `surface0` panel, which the default hover fill would vanish into.
+    in property <bool> on-card: false;
 
     border-top-left-radius: (root.selected && root.prev-selected) ? 0 : Theme.radius-md;
     border-top-right-radius: (root.selected && root.prev-selected) ? 0 : Theme.radius-md;
@@ -16,5 +18,5 @@ export component SelectionPill inherits Rectangle {
     border-bottom-right-radius: (root.selected && root.next-selected) ? 0 : Theme.radius-md;
     background: (root.selected
         ? (root.hovered ? Theme.accent.with-alpha(0.14) : Theme.accent.with-alpha(0.08))
-        : Theme.surface0).transparentize(1.0 - root.fade);
+        : root.on-card ? Theme.card-control : Theme.surface0).transparentize(1.0 - root.fade);
 }

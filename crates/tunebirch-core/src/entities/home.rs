@@ -17,6 +17,14 @@ impl HomeRow {
         Self::ForgottenFavorites,
     ];
 
+    /// Whether the row's cards are albums, drawn as covers, rather than songs, drawn as a list.
+    pub fn holds_albums(self) -> bool {
+        match self {
+            Self::JumpBackIn | Self::RecentlyAdded | Self::Rediscover => true,
+            Self::MostPlayed | Self::ForgottenFavorites => false,
+        }
+    }
+
     /// The spelling `settings.json` keeps for a hidden row, so a renamed variant never repoints a
     /// saved choice.
     pub fn key(self) -> &'static str {

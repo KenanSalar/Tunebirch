@@ -1,0 +1,176 @@
+import { Theme } from "../../theme.slint";
+import { EntityStripRow } from "../../models.slint";
+import { KeyboardFocus } from "../../globals/keyboard-focus.slint";
+import { SpokenText } from "../../globals/spoken-text.slint";
+import { TrackSpeech } from "../../globals/track-speech.slint";
+import { RowCovers } from "../../globals/tracks.slint";
+import { ArtworkImage } from "../artwork-image.slint";
+import { Checkbox } from "../checkbox.slint";
+import { ContextClick } from "../context-menu.slint";
+import { FocusStop } from "../control-focus.slint";
+import { FocusRing } from "../focus-ring.slint";
+import { SelectionPill } from "../track-list/selection-pill.slint";
+import { TrackTitle } from "../track-list/track-title.slint";
+import { PlayCount } from "play-count-badge.slint";
+
+// One song in `SongColumns`: a list row to look at that answers as a card does, one click playing it.
+export component SongCell inherits Rectangle {
+    in property <EntityStripRow> song;
+    in property <int> place;
+    in property <bool> playing;
+    in property <bool> show-play-count;
+
+    in property <bool> selected;
+    // As `EntityCard` takes them.
+    in property <bool> selection-live;
+    in property <bool> menu-open;
+
+    // The keyboard's three, as `TrackListRowItem` takes them.
+    in property <bool> focused;
+    in property <bool> menu-asked;
+    callback focus-asked();
+
+    callback clicked();
+    callback select-clicked(bool /*shift*/, bool /*ctrl*/);
+    // In the cell's own frame.
+    callback context-requested(length /*x*/, length /*y*/);
+
+    private property <length> cover-size: 36px;
+    private property <bool> hovered: touch.has-hover || root.menu-open;
+    private property <bool> press-shift;
+
+    // Ctrl is forced on unless shift is held, so a pick on a selected song always removes it.
+    function pick(shift: bool) { root.select-clicked(shift, !shift); }
+
+    accessible-role: list-item;
+    accessible-label: TrackSpeech.row-label(root.song.title, root.song.subtitle, root.playing);
+    accessible-description: root.show-play-count ? SpokenText.plays(root.song.play_count) : "";
+    accessible-item-index: root.place;
+    // Only while picked, or each unpicked song is read as "not selected".
+    accessible-item-selectable: root.selected;
+    accessible-item-selected: root.selected;
+    accessible-action-default => {
+        if (root.selection-live) {
+            // No modifiers here, and `press-shift` is still the last mouse press's.
+            root.pick(false);
+        } else {
+            root.clicked();
+        }
+    }
+
+    FocusStop {
+        tab-stop: false;
+        focus-gained(reason) => { root.focus-asked(); }
+    }
+
+    changed playing => {
+        if (self.playing && self.focused) {
+            TrackSpeech.said-by-focus = TrackSpeech.label(root.song.title, root.song.subtitle);
+        }
+    }
+
+    changed menu-asked => {
+        if (self.menu-asked) {
+            root.context-requested(root.width / 2, root.height / 2);
+        }
+    }
+
+    if root.selected || root.hovered: SelectionPill {
+        x: 0;
+        y: 0;
+        width: 100%;
+        height: 100%;
+        selected: root.selected;
+        hovered: root.hovered;
+        on-card: true;
+    }
+
+    // Round the cells, so the box is inside it and a pointer moving onto the box leaves it hovered.
+    touch := TouchArea {
+        mouse-cursor: pointer;
+        clicked => {
+            if (root.selection-live) {
+                root.pick(root.press-shift);
+            } else {
+                root.clicked();
+            }
+        }
+        pointer-event(ev) => {
+            // `clicked` carries no modifiers, so a range-pick's shift comes off the press.
+            if (ev.kind == PointerEventKind.down && ev.button == PointerEventButton.left) {
+                root.press-shift = ev.modifiers.shift;
+            }
+            if (ContextClick.raises-menu(ev, self.mouse-x, self.mouse-y, self.width, self.height)) {
+                root.context-requested(self.mouse-x, self.mouse-y);
+            }
+        }
+
+        HorizontalLayout {
+            padding-left: (root.height - root.cover-size) / 2;
+            padding-right: Theme.pad-md;
+            spacing: Theme.pad-sm;
+
+            VerticalLayout {
+                alignment: center;
+                ArtworkImage {
+                    artwork-path: root.song.artwork_path;
+                    cover: RowCovers.request(root.song.artwork_path, RowCovers.generation);
+                    tile-size: root.cover-size;
+                    tile-radius: Theme.radius-sm;
+                }
+            }
+
+            VerticalLayout {
+                horizontal-stretch: 1;
+                alignment: center;
+                spacing: 2px;
+
+                TrackTitle {
+                    title: root.song.title;
+                    ink: root.playing ? Theme.accent : Theme.text;
+                }
+                if root.song.subtitle != "": Text {
+                    // `TrackTitle`'s mark, for its reason.
+                    text: "‎" + root.song.subtitle;
+                    color: Theme.subtext0;
+                    font-size: Theme.font-size-sm;
+                    overflow: elide;
+                    accessible-role: none;
+                }
+            }
+
+            // Ahead of the count rather than in its place, songs being compared by it under the pointer.
+            if root.hovered || root.selected: Rectangle {
+                width: 28px;
+
+                Checkbox {
+                    checked: root.selected;
+                    unchecked-border: Theme.subtext0;
+                }
+                box-touch := TouchArea {
+                    mouse-cursor: pointer;
+                    // `touch`'s shape: the pick on `clicked`, its shift off the press.
+                    clicked => { root.pick(root.press-shift); }
+                    pointer-event(ev) => {
+                        if (ev.kind == PointerEventKind.down && ev.button == PointerEventButton.left) {
+                            root.press-shift = ev.modifiers.shift;
+                        }
+                        // `touch` never sees a release here, so the box raises the menu itself.
+                        if (ContextClick.raises-menu(ev, self.mouse-x, self.mouse-y, self.width, self.height)) {
+                            root.context-requested(
+                                self.absolute-position.x - root.absolute-position.x + self.mouse-x,
+                                self.absolute-position.y - root.absolute-position.y + self.mouse-y);
+                        }
+                    }
+                }
+            }
+
+            if root.show-play-count: PlayCount { count: root.song.play_count; }
+        }
+    }
+
+    FocusRing {
+        shown: root.focused && KeyboardFocus.ring-shown;
+        radius: Theme.radius-md;
+    }
+}

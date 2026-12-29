@@ -323,15 +323,6 @@ msgid "Added {}"
 msgstr "Eklenme: {}"
 
 # Turkish doesn't pluralize a noun after a numeral, so both forms are the same.
-#: ui/components/dialog/duplicate-row.slint
-#: ui/components/grid/entity-card.slint ui/components/station-facts.slint
-#: ui/globals/hero-chips.slint
-msgid "{n} play"
-msgid_plural "{n} plays"
-msgstr[0] "{n} dinlenme"
-msgstr[1] "{n} dinlenme"
-
-# Turkish doesn't pluralize a noun after a numeral, so both forms are the same.
 #. Translators: a copy's rating, as a screen reader says it
 #: ui/components/dialog/duplicate-row.slint
 msgid "{n} star"
@@ -2446,6 +2437,14 @@ msgid_plural "{n} votes"
 msgstr[0] "{n} oy"
 msgstr[1] "{n} oy"
 
+# Turkish doesn't pluralize a noun after a numeral, so both forms are the same.
+#: ui/components/station-facts.slint ui/globals/hero-chips.slint
+#: ui/globals/spoken-text.slint
+msgid "{n} play"
+msgid_plural "{n} plays"
+msgstr[0] "{n} dinlenme"
+msgstr[1] "{n} dinlenme"
+
 #: ui/components/station-facts.slint
 msgid "Recently played on this station"
 msgstr "Bu istasyonda yakın zamanda çalanlar"
@@ -3658,12 +3657,12 @@ msgstr "Kitaplığınızı oluşturmaya başlamak için Ayarlar'dan bir müzik k
 msgid "Play something and it will show up here."
 msgstr "Bir şey çal, burada görünsün."
 
-#. Translators: the Home page has no row of covers left to draw
+#. Translators: the Home page has no row of albums or songs left to draw
 #: ui/views/home-view.slint
 msgid "No rows to show"
 msgstr "Gösterilecek satır yok"
 
-#. Translators: the Home page's rows of covers, each with a switch in Settings
+#. Translators: Home's rows of albums and songs, each switched in Settings
 #: ui/views/home-view.slint
 msgid "Every row is hidden or empty. Choose which ones to show in Settings."
 msgstr "Tüm satırlar gizli ya da boş. Hangilerinin gösterileceğini Ayarlar'dan seç."

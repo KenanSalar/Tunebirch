@@ -1,5 +1,22 @@
 import { Theme } from "../../theme.slint";
 
+// The count as text, bare in a list row and inside the badge on a card. Round a `Text` rather than
+// one itself, which every mount would have read out again.
+export component PlayCount inherits HorizontalLayout {
+    in property <int> count;
+
+    Text {
+        text: root.count + "×";
+        color: Theme.text;
+        font-size: Theme.font-size-sm;
+        font-weight: 600;
+        horizontal-alignment: center;
+        vertical-alignment: center;
+        // The host says it with its unit.
+        accessible-role: none;
+    }
+}
+
 // The play count, as every Most Played surface marks a card with it. Mounted once, by `EntityCard`,
 // so a host owes the count and never the markup: a station card passes one like any other.
 export component PlayCountBadge inherits Rectangle {
@@ -14,12 +31,5 @@ export component PlayCountBadge inherits Rectangle {
     border-width: 1px;
     border-color: Theme.surface2;
 
-    label := Text {
-        text: root.count + "×";
-        color: Theme.text;
-        font-size: Theme.font-size-sm;
-        font-weight: 600;
-        // The card says it with its unit.
-        accessible-role: none;
-    }
+    label := PlayCount { count: root.count; }
 }

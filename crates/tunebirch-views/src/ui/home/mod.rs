@@ -20,7 +20,7 @@ use crate::ui::grid_prewarm::nonempty_artwork_path;
 use crate::ui::paged_rows::tickets::KeysetTickets;
 use crate::ui::settings_bind::read_or_default;
 use crate::ui::view_ctx::ViewCtx;
-use tunebirch_app::library::home::SONGS_PER_ROW;
+use tunebirch_app::library::home::ALBUMS_PER_ROW;
 use tunebirch_app::services::settings::HomeFlags;
 use tunebirch_core::config::Paths;
 use tunebirch_core::entities::home::HomeRow;
@@ -36,34 +36,30 @@ const COVER_SIZE: u32 = 180;
 
 const COVER_SIZE_HIDPI: u32 = 256;
 
-const MAX_CARDS: usize = SONGS_PER_ROW as usize * HomeRow::ALL.len();
-
-/// Every card the page can show, so no row's covers evict another's.
-const COVER_CAP: NonZeroUsize = match NonZeroUsize::new(MAX_CARDS) {
-    Some(n) => n,
-    None => panic!("COVER_CAP > 0"),
-};
-
 /// Wires every `Home.*` callback but the switches'. `albums_ui` is what a clicked album opens in.
 pub fn install(cx: ViewCtx<'_>, albums_ui: &Arc<AlbumsUi>) {
     install_strips(cx.app, &read_or_default(cx.state, "home").home);
-    let home_ui = Arc::new(HomeUi::new(Arc::clone(&cx.state.paths)));
+    let home_ui = Arc::new(HomeUi::new(Arc::clone(&cx.state.paths), Arc::clone(cx.cover_thumbs)));
     callbacks::wire(cx.app, cx.state, &home_ui, albums_ui);
 }
 
 /// The page's handle, shared by its callbacks and its off-thread loads.
 pub(crate) struct HomeUi {
-    /// The page's own, the grids' tier holding fewer covers in a small window than the rows show.
+    /// The albums' and the page's own, the grids' tier holding fewer covers in a small window than
+    /// the rows show.
     covers: CoverThumbs,
+    /// The songs', shared with every track list.
+    row_covers: Arc<CoverThumbs>,
     /// Which load may still write. A leave revokes it, so nothing lands on a page already emptied.
     loads: KeysetTickets,
     section_active: AtomicBool,
 }
 
 impl HomeUi {
-    fn new(paths: Arc<Paths>) -> Self {
+    fn new(paths: Arc<Paths>, row_covers: Arc<CoverThumbs>) -> Self {
         Self {
-            covers: CoverThumbs::with_config(paths, COVER_SIZE, COVER_CAP),
+            covers: CoverThumbs::with_config(paths, COVER_SIZE, album_card_cap()),
+            row_covers,
             loads: KeysetTickets::default(),
             section_active: AtomicBool::new(false),
         }
@@ -77,10 +73,21 @@ impl HomeUi {
         self.section_active.load(Ordering::Relaxed)
     }
 
+    /// The tier `row` draws its covers from.
+    fn tier(&self, row: HomeRow) -> &CoverThumbs {
+        if row.holds_albums() { &self.covers } else { &self.row_covers }
+    }
+
     /// Decodes on a miss, which only a cover missing from the row's prewarm reaches.
     fn cover(&self, artwork_path: &str) -> Image {
         self.covers.get_or_load_opt(nonempty_artwork_path(artwork_path))
     }
+}
+
+/// Every album the page can show at once, so no row's covers evict another's.
+fn album_card_cap() -> NonZeroUsize {
+    let album_rows = HomeRow::ALL.into_iter().filter(|row| row.holds_albums()).count();
+    NonZeroUsize::new(album_rows * usize::from(ALBUMS_PER_ROW)).unwrap_or(NonZeroUsize::MIN)
 }
 
 fn cover_size(scale: f64) -> u32 {

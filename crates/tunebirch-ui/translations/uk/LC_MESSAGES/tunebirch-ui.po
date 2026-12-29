@@ -322,15 +322,6 @@ msgstr "З CUE-файлу"
 msgid "Added {}"
 msgstr "Додано {}"
 
-#: ui/components/dialog/duplicate-row.slint
-#: ui/components/grid/entity-card.slint ui/components/station-facts.slint
-#: ui/globals/hero-chips.slint
-msgid "{n} play"
-msgid_plural "{n} plays"
-msgstr[0] "{n} прослуховування"
-msgstr[1] "{n} прослуховування"
-msgstr[2] "{n} прослуховувань"
-
 #. Translators: a copy's rating, as a screen reader says it
 #: ui/components/dialog/duplicate-row.slint
 msgid "{n} star"
@@ -2460,6 +2451,14 @@ msgstr[0] "{n} голос"
 msgstr[1] "{n} голоси"
 msgstr[2] "{n} голосів"
 
+#: ui/components/station-facts.slint ui/globals/hero-chips.slint
+#: ui/globals/spoken-text.slint
+msgid "{n} play"
+msgid_plural "{n} plays"
+msgstr[0] "{n} прослуховування"
+msgstr[1] "{n} прослуховування"
+msgstr[2] "{n} прослуховувань"
+
 #: ui/components/station-facts.slint
 msgid "Recently played on this station"
 msgstr "Нещодавно звучало на цій станції"
@@ -3696,12 +3695,12 @@ msgstr "Додайте теку з музикою в налаштуваннях,
 msgid "Play something and it will show up here."
 msgstr "Увімкніть щось, і воно зʼявиться тут."
 
-#. Translators: the Home page has no row of covers left to draw
+#. Translators: the Home page has no row of albums or songs left to draw
 #: ui/views/home-view.slint
 msgid "No rows to show"
 msgstr "Немає рядів для показу"
 
-#. Translators: the Home page's rows of covers, each with a switch in Settings
+#. Translators: Home's rows of albums and songs, each switched in Settings
 #: ui/views/home-view.slint
 msgid "Every row is hidden or empty. Choose which ones to show in Settings."
 msgstr "Усі ряди приховані або порожні. Виберіть у налаштуваннях, які показувати."

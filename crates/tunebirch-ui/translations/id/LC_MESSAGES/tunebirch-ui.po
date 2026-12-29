@@ -316,13 +316,6 @@ msgstr "Dari berkas CUE"
 msgid "Added {}"
 msgstr "Ditambahkan {}"
 
-#: ui/components/dialog/duplicate-row.slint
-#: ui/components/grid/entity-card.slint ui/components/station-facts.slint
-#: ui/globals/hero-chips.slint
-msgid "{n} play"
-msgid_plural "{n} plays"
-msgstr[0] "{n} kali diputar"
-
 #. Translators: a copy's rating, as a screen reader says it
 #: ui/components/dialog/duplicate-row.slint
 msgid "{n} star"
@@ -2414,6 +2407,12 @@ msgid "{n} vote"
 msgid_plural "{n} votes"
 msgstr[0] "{n} suara"
 
+#: ui/components/station-facts.slint ui/globals/hero-chips.slint
+#: ui/globals/spoken-text.slint
+msgid "{n} play"
+msgid_plural "{n} plays"
+msgstr[0] "{n} kali diputar"
+
 #: ui/components/station-facts.slint
 msgid "Recently played on this station"
 msgstr "Baru diputar di stasiun ini"
@@ -3594,12 +3593,12 @@ msgstr "Tambahkan folder musik di Pengaturan untuk mulai membangun pustaka Anda.
 msgid "Play something and it will show up here."
 msgstr "Putar sesuatu dan akan muncul di sini."
 
-#. Translators: the Home page has no row of covers left to draw
+#. Translators: the Home page has no row of albums or songs left to draw
 #: ui/views/home-view.slint
 msgid "No rows to show"
 msgstr "Tidak ada baris untuk ditampilkan"
 
-#. Translators: the Home page's rows of covers, each with a switch in Settings
+#. Translators: Home's rows of albums and songs, each switched in Settings
 #: ui/views/home-view.slint
 msgid "Every row is hidden or empty. Choose which ones to show in Settings."
 msgstr "Semua baris disembunyikan atau kosong. Pilih baris yang ingin ditampilkan di Pengaturan."

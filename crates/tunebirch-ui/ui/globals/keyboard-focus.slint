@@ -165,6 +165,23 @@ export global KeyboardFocus {
         return -1;
     }
 
+    // The arrow to ask `landing` about where down and across have changed places.
+    public pure function turned(key: string) -> string {
+        if (key == Key.UpArrow) {
+            return Key.LeftArrow;
+        }
+        if (key == Key.DownArrow) {
+            return Key.RightArrow;
+        }
+        if (key == Key.LeftArrow) {
+            return Key.UpArrow;
+        }
+        if (key == Key.RightArrow) {
+            return Key.DownArrow;
+        }
+        return key;
+    }
+
     // `landing` for a list, which also moves by `page-rows`, keeping to the column.
     public pure function list-landing(key: string, place: int, count: int, columns: int,
             page-rows: int) -> int {

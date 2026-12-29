@@ -54,7 +54,7 @@ async fn load_rows(state: &AppState, page: &Page, rows: &[HomeRow]) -> Option<Ho
             }
         };
         any_cards |= !cards.is_empty();
-        page.decode_covers(&cards).await;
+        page.decode_covers(row, &cards).await;
         page.write(move |ui| write_cards(ui, row, cards));
     }
 
@@ -107,7 +107,7 @@ impl Page {
         self.home_ui.loads.is_latest(self.ticket)
     }
 
-    async fn decode_covers(&self, cards: &[UiEntityStripRow]) {
+    async fn decode_covers(&self, row: HomeRow, cards: &[UiEntityStripRow]) {
         let paths = unique_artwork_paths(
             cards.iter().map(|card| Some(card.artwork_path.as_str())),
             cards.len(),
@@ -116,7 +116,7 @@ impl Page {
         let _ = tokio::task::spawn_blocking(move || {
             // Asked on this thread, a decode starting after the leave having nothing to drop it.
             if page.is_latest() {
-                page.home_ui.covers.prewarm(&paths);
+                page.home_ui.tier(row).prewarm(&paths);
             }
         })
         .await;
