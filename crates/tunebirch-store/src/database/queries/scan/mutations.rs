@@ -6,7 +6,6 @@ use std::sync::LazyLock;
 
 use rusqlite::Transaction;
 
-use crate::database::queries::track::file_rows::WHOLE_FILE;
 use crate::database::queries::track::order_keys::OrderKeys;
 use crate::database::sql::{self, Sql};
 use crate::database::{MAX_BINDS_PER_STATEMENT, chunked_in_execute, placeholders, values_list};
@@ -16,6 +15,7 @@ use tunebirch_core::entities::track_search::SearchFields;
 use tunebirch_core::error::AppError;
 
 use super::ResolvedIds;
+use super::lookups::whole_file_row;
 use super::name_cache::NameCache;
 use super::sort_key::to_natural_sort_key;
 use super::upserts::{insert_track_joins, replace_track_joins};
@@ -321,9 +321,6 @@ fn bind_tag_update(sql: &mut Sql, meta: &ExtractedMetadata, ids: &ResolvedIds) {
     sql.bind(tag_rating).bind(tag_rating);
 }
 
-static WHOLE_FILE_ID: LazyLock<String> =
-    LazyLock::new(|| format!("SELECT id FROM tracks WHERE file_path = ? AND {WHOLE_FILE}"));
-
 static UPDATE_TRACK_METADATA: LazyLock<String> =
     LazyLock::new(|| format!("UPDATE tracks SET {TAG_BACKED_SET} WHERE id = ?"));
 
@@ -349,8 +346,7 @@ pub(crate) fn update_track_metadata(
     ids: &ResolvedIds,
     names: &mut NameCache,
 ) -> Result<bool, AppError> {
-    let found: Option<i64> = sql::fetch_optional(tx, WHOLE_FILE_ID.as_str(), (file_path,))?;
-    let Some(track_id) = found else {
+    let Some(track_id) = whole_file_row(tx, file_path)? else {
         return Ok(false);
     };
 

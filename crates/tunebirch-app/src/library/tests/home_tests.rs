@@ -148,7 +148,6 @@ async fn library_played(plays: Option<i64>) -> Result<DbPool, AppError> {
     Ok(db)
 }
 
-/// Playing something is the answer only while Jump back in is on, the one row a first play fills.
 #[tokio::test]
 async fn an_empty_page_blames_only_what_would_fill_it() -> Result<(), AppError> {
     const WITH_JUMP_BACK_IN: &[HomeRow] = &[HomeRow::JumpBackIn, HomeRow::MostPlayed];

@@ -1177,8 +1177,7 @@ async fn an_import_rewriting_a_row_moves_its_counts_to_the_new_album() -> Result
     Ok(())
 }
 
-/// The row and its credits are written apart, each moving the totals, so a length that changes along
-/// with the artist can be counted twice or not at all.
+/// The row and its credits are written apart, and each moves the totals.
 #[tokio::test]
 async fn an_import_changing_a_rows_length_and_artist_counts_the_new_length_once()
 -> Result<(), AppError> {
