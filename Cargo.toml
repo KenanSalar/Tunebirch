@@ -292,7 +292,7 @@ stats_alloc = "0.1.10"
 # the always-on-top probe) inside `runtime.block_on`, where tokio panics on a second.
 # Always-on-top uses `zbus::blocking::*` inside `spawn_blocking`; MPRIS serves on a
 # blocking connection and signals from a thread of its own.
-zbus = "5.19.1"
+zbus = "5.19.2"
 # Linux tray (StatusNotifierItem, no GTK); Windows/macOS take `tray-icon` below.
 # Defaults off: ksni's default `tokio` feature turns on `zbus/tokio` and walks into
 # the footgun above. `async-io` is mandatory (`compat` won't compile without an
