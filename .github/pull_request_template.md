@@ -33,7 +33,7 @@ maintainer's approval on a PR from a fork, so run the first three yourself.
 - [ ] `cargo clippy --all-targets --locked --workspace -- -D warnings` passes
 - [ ] `cargo test --locked --workspace` passes
 - [ ] Added, changed or removed user-facing strings: each is wrapped in `@tr(...)`, `scripts/update-translations.py` was run, and every empty or `#, fuzzy` `msgstr` it left in the catalogues is filled in
-- [ ] Docs updated where behaviour or conventions changed (`CLAUDE.md`, `README.md`)
+- [ ] Every doc this change makes outdated is updated, for example `README.md`, `CONTRIBUTING.md`, `CLAUDE.md` or a file in `.claude/rules/`
 - [ ] A change that moves an architectural seam names the ADR it follows, or adds one under `docs/adr/`
 
 ## Notes
