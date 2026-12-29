@@ -168,15 +168,14 @@ fn every_tab_carries_its_own_section_gate() {
 
 const CROSS_TAB: &str = include_str!("../../callbacks/cross_tab_nav.rs");
 
-/// What writes an origin: the grids through the generated setter, the code the four details share
-/// through `DetailGlobal`'s.
-const ORIGIN_WRITERS: [(&str, &str, &str); 6] = [
-    ("cross_tab_nav", CROSS_TAB, "set_origin("),
-    ("callbacks/track_detail", SHARED_CLOSE, "set_origin("),
-    ("albums/grid", include_str!("../../albums/callbacks/grid.rs"), "set_origin_nav_index("),
-    ("artists/grid", include_str!("../../artists/callbacks/grid.rs"), "set_origin_nav_index("),
-    ("genres/grid", include_str!("../../genres/callbacks/grid.rs"), "set_origin_nav_index("),
-    ("playlists/grid", include_str!("../../playlists/callbacks/grid.rs"), "set_origin_nav_index("),
+/// What the four grid tabs share, a card's click included.
+const GRID_TAB: &str = include_str!("../../callbacks/grid_tab.rs");
+
+/// What writes an origin for every detail alike, through `DetailGlobal`'s setter.
+const ORIGIN_WRITERS: [(&str, &str); 3] = [
+    ("cross_tab_nav", CROSS_TAB),
+    ("callbacks/track_detail", SHARED_CLOSE),
+    ("callbacks/grid_tab", GRID_TAB),
 ];
 
 const ARTIST_CROSS_TAB: &str = include_str!("../../artists/callbacks/cross_tab.rs");
@@ -206,9 +205,9 @@ fn a_drill_inside_the_page_records_no_origin() {
              restoring a sibling tab is what made the back arrow jump the tab bar",
         );
     }
-    for (name, source, setter) in ORIGIN_WRITERS {
+    for (name, source) in ORIGIN_WRITERS {
         assert!(
-            source.contains(setter),
+            source.contains("set_origin("),
             "`{name}` no longer writes an origin, so the pin is stale"
         );
         assert!(!source.contains("set_origin_tab("), "`{name}` writes an `origin-tab` again");
@@ -238,22 +237,28 @@ fn a_drill_inside_the_page_records_no_origin() {
 
 /// **A same-tab grid open zeroes whatever origin is left over.**
 ///
-/// A "Go to Album" from Favorites stamps one and only `close-detail` clears it, so
-/// reaching that grid by any path that left the detail open sends the next back press to
-/// Favorites. The line is each grid's own, so one missing it looks right beside its siblings.
+/// A "Go to Album" from Favorites stamps one, so reaching that grid by any path that left the
+/// detail open sends the next back press to Favorites. A grid that opens its detail by itself
+/// rather than through `open_from_grid` looks right and lacks only that.
 #[test]
 fn every_grid_open_zeroes_a_stale_origin() {
-    const GRIDS: [(&str, &str, &str); 4] = [
-        ("albums/grid", include_str!("../../albums/callbacks/grid.rs"), "AlbumDetail"),
-        ("artists/grid", include_str!("../../artists/callbacks/grid.rs"), "ArtistDetail"),
-        ("genres/grid", include_str!("../../genres/callbacks/grid.rs"), "GenreDetail"),
-        ("playlists/grid", include_str!("../../playlists/callbacks/grid.rs"), "PlaylistDetail"),
+    const GRIDS: [(&str, &str); 4] = [
+        ("albums/grid", include_str!("../../albums/callbacks/grid.rs")),
+        ("artists/grid", include_str!("../../artists/callbacks/grid.rs")),
+        ("genres/grid", include_str!("../../genres/callbacks/grid.rs")),
+        ("playlists/grid", include_str!("../../playlists/callbacks/grid.rs")),
     ];
-    for (name, source, global) in GRIDS {
+    assert!(
+        fn_body(GRID_TAB, "fn open_from_grid<").contains("g.set_origin(-1);"),
+        "`open_from_grid` must zero the origin, or a cross-section one nobody closed sends the \
+         detail's back arrow to that section",
+    );
+    for (name, source) in GRIDS {
+        let source = code(source);
         assert!(
-            source.contains(&format!("ui.global::<{global}>().set_origin_nav_index(-1);")),
-            "`{name}`'s same-tab open must zero `{global}.origin-nav-index` — otherwise a \
-             cross-section origin nobody closed sends this detail's back arrow to that section",
+            source.contains("grid_tab::open_from_grid(") && !source.contains("set_origin"),
+            "`{name}` must open its cards through `grid_tab::open_from_grid`, which zeroes the \
+             origin for all four",
         );
     }
 }
@@ -266,11 +271,7 @@ const SECTION_SEEDS: [(&str, &str, &str); 2] = [
         "tracks/callbacks/lifecycle.rs",
         include_str!("../../tracks/callbacks/lifecycle.rs"),
     ),
-    (
-        "tab_is_mounted(ui, V::TAB)",
-        "callbacks/grid_tab.rs",
-        include_str!("../../callbacks/grid_tab.rs"),
-    ),
+    ("tab_is_mounted(ui, V::TAB)", "callbacks/grid_tab.rs", GRID_TAB),
 ];
 
 /// `SectionActiveGate` fires on transitions only, and its `ChangeTracker` baselines

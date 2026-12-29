@@ -11,11 +11,10 @@ use async_compat::Compat;
 use slint::{ComponentHandle, Model, ModelRc, SharedString, VecModel, Weak};
 
 use super::{optional_text, refresh_after_edit};
-use crate::ui::callbacks::DialogClaim;
+use crate::ui::callbacks::{DialogClaim, track_detail};
 use crate::ui::detail_view::release_detail_hero_images;
 use crate::ui::playlists::{self as playlists_ui_mod, PlaylistsUi};
 use crate::ui::track_detail::TrackDetail;
-use crate::ui::track_list_view::view_id;
 use crate::ui::undo::{Removal, UndoWindow, playlists_deleted};
 use crate::ui::view_ctx::ViewCtx;
 use tunebirch_app::library;
@@ -260,14 +259,7 @@ impl Deleter {
     fn finish(&self, open_was_deleted: bool) {
         if open_was_deleted {
             // So a restart doesn't reopen it.
-            let s = self.state.clone();
-            self.state.runtime.spawn_blocking(move || {
-                if let Err(e) =
-                    library::settings::set_last_detail_id(&s.paths, view_id::PLAYLIST_DETAIL, None)
-                {
-                    log::warn!("playlists::delete clear last_detail_id: {}", describe(&e));
-                }
-            });
+            track_detail::persist_open_id::<PlaylistsUi>(&self.state, None);
         }
         // A deleted id can still be sitting in the card selection, where it would keep being
         // counted by the card menu and asked for by the next batch action.

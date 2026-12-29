@@ -4,17 +4,14 @@ use std::sync::Arc;
 
 use slint::{ComponentHandle, SharedString};
 
+use crate::ui::artists::ArtistsUi;
 use crate::ui::artists::grid::ArtistsGrid;
-use crate::ui::artists::{self as artists_ui_mod, ArtistsUi};
-use crate::ui::callbacks::macros::spawn_logged;
-use crate::ui::callbacks::{next_sort, persist_view_sort, persisted_sort};
+use crate::ui::callbacks::{grid_tab, next_sort, persist_view_sort, persisted_sort};
 use crate::ui::card_grid;
 use crate::ui::track_list_view::view_id;
-use tunebirch_app::library;
 use tunebirch_app::services::view_state::ViewStateData;
 use tunebirch_app::state::AppState;
-use tunebirch_core::error::describe;
-use tunebirch_ui::{AppWindow, ArtistDetail, Artists};
+use tunebirch_ui::{AppWindow, Artists};
 
 pub(super) fn wire(
     ui: &AppWindow,
@@ -76,39 +73,8 @@ pub(super) fn wire(
         let au = artists_ui.clone();
         let weak = weak.clone();
         artists.on_open_artist(move |artist_id| {
-            let id = i64::from(artist_id);
-
-            if let Some(ui) = weak.upgrade() {
-                ui.global::<ArtistDetail>().set_origin_nav_index(-1);
-            }
-
-            let s_fetch = s.clone();
-            let au_fetch = au.clone();
-            let weak_fetch = weak.clone();
-            spawn_logged!(
-                s_fetch,
-                "artists::open_artist",
-                artists_ui_mod::open_artist(
-                    &s_fetch,
-                    &au_fetch,
-                    weak_fetch,
-                    id,
-                    tunebirch_ui::NavEnterFrom::Right
-                )
-            );
-
+            grid_tab::open_from_grid(&s, &au, &weak, i64::from(artist_id));
             s.runtime.spawn_blocking(crate::ui::grid_prewarm::hand_back_covers);
-
-            let s_disk = s.clone();
-            s.runtime.spawn_blocking(move || {
-                if let Err(e) = library::settings::set_last_detail_id(
-                    &s_disk.paths,
-                    crate::ui::track_list_view::view_id::ARTIST_DETAIL,
-                    Some(id),
-                ) {
-                    log::warn!("artists::open_artist persist: {}", describe(&e));
-                }
-            });
         });
     }
 }

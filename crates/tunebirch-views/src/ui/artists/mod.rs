@@ -37,7 +37,7 @@ use state::ArtistDetailState;
 pub use detail::{open_artist_with, seed_detail_from_settings};
 pub use grid::reload_grid;
 
-pub(super) use detail::{open_artist, refresh_detail, restore_detail};
+pub(super) use detail::{refresh_detail, restore_detail};
 
 /// Installs the grid and detail models and wires every `Artists.*` / `ArtistDetail.*` callback.
 /// `albums_ui` is the open-album hand-off, a parameter so the install order is a compile error.

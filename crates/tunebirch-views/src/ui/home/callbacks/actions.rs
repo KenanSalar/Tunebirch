@@ -8,7 +8,7 @@ use crate::ui::albums::{self, AlbumsUi};
 use crate::ui::callbacks::cross_tab_nav::{Origin, open_detail_cross_tab};
 use crate::ui::callbacks::macros::spawn_logged;
 use crate::ui::home::pins::pin_of;
-use crate::ui::home::{DetailViews, HomeUi, NAV_HOME, card_ids};
+use crate::ui::home::{DetailViews, HomeUi, NAV_HOME, card_ids, core_row};
 use crate::ui::{favorites, my_library, nav_transition, recently_played};
 use tunebirch_app::library;
 use tunebirch_app::state::AppState;
@@ -51,14 +51,10 @@ pub(super) fn wire(ui: &AppWindow, state: &AppState, home_ui: &Arc<HomeUi>, deta
     let weak = ui.as_weak();
     home.on_card_clicked(move |row, id| {
         let id = i64::from(id);
-        match row {
-            UiHomeRow::JumpBackIn | UiHomeRow::RecentlyAdded | UiHomeRow::Rediscover => {
-                open_detail_cross_tab(&s, &au, &weak, id, Origin::section(NAV_HOME));
-            }
-            UiHomeRow::MostPlayed | UiHomeRow::ForgottenFavorites => {
-                let Some(ui) = weak.upgrade() else { return };
-                play_row_from(&ui, &s, row, id);
-            }
+        if core_row(row).holds_albums() {
+            open_detail_cross_tab(&s, &au, &weak, id, Origin::section(NAV_HOME));
+        } else if let Some(ui) = weak.upgrade() {
+            play_row_from(&ui, &s, row, id);
         }
     });
 

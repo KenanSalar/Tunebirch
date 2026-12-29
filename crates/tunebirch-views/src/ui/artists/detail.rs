@@ -82,7 +82,7 @@ async fn fetch_artist_header(
 
 /// Fetches an artist's header, albums and tracks into `ArtistDetail`, as
 /// [`crate::ui::albums::open_album_with`] does an album's.
-pub async fn open_artist(
+async fn open_artist(
     state: &AppState,
     artists_ui: &Arc<ArtistsUi>,
     weak: Weak<AppWindow>,

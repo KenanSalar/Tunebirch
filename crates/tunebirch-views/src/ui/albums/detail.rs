@@ -58,7 +58,7 @@ async fn fetch_album_header(
 /// Fetches an album's header and tracks into `AlbumDetail`, whose `album-id >= 0` swaps the grid
 /// for the detail. A fresh open clears the filter and the selection, which [`refresh_detail`]
 /// keeps.
-pub async fn open_album(
+async fn open_album(
     state: &AppState,
     albums_ui: &Arc<AlbumsUi>,
     weak: Weak<AppWindow>,

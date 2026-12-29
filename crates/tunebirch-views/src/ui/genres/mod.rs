@@ -33,7 +33,7 @@ pub use color::{GenreAccent, genre_accent};
 pub use detail::{open_genre_with, seed_detail_from_settings};
 pub use grid::reload_grid;
 
-pub(super) use detail::{open_genre, refresh_detail, restore_detail};
+pub(super) use detail::{refresh_detail, restore_detail};
 
 /// Installs the grid and detail models and wires every `Genres.*` / `GenreDetail.*` callback.
 ///

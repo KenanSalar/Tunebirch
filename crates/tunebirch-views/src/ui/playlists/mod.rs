@@ -40,8 +40,8 @@ pub use detail::{detail_on_screen, open_playlist_with, seed_detail_from_settings
 pub use grid::reload_grid;
 
 pub(super) use detail::{
-    apply_optimistic_move, open_playlist, picked_rows, refresh_detail, refresh_header,
-    restore_detail, slots_are_positions, track_ids_at,
+    apply_optimistic_move, picked_rows, refresh_detail, refresh_header, restore_detail,
+    slots_are_positions, track_ids_at,
 };
 pub(super) use grid::{refresh_after_write, refresh_play_stats, shown_card};
 

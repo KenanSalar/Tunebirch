@@ -34,7 +34,7 @@ use grid::AlbumsGrid;
 pub use detail::{open_album_with, seed_detail_from_settings};
 pub use grid::reload_grid;
 
-pub(super) use detail::{open_album, refresh_detail, reset_to_grid, restore_detail};
+pub(super) use detail::{refresh_detail, reset_to_grid, restore_detail};
 pub(super) use grid::sort_by;
 
 /// Installs the grid and detail models and wires every `Albums.*` / `AlbumDetail.*` callback.

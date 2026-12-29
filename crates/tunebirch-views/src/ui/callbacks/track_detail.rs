@@ -68,17 +68,21 @@ pub(in crate::ui) fn forget_closed<V: TrackDetail>(
     g.clear_filter();
     track_detail::release_rows(view, g);
     view.clear_detail();
-
-    let s = state.clone();
-    state.runtime.spawn_blocking(move || {
-        if let Err(e) = library::settings::set_last_detail_id(&s.paths, V::VIEW_ID, None) {
-            log::warn!("{}::close_detail persist: {}", V::VIEW_ID, describe(&e));
-        }
-    });
+    persist_open_id::<V>(state, None);
 
     // After any origin restore the caller ran, so the entry names the section it landed on. A
     // no-op while a Mouse-4/5 replay drives this callback itself.
     crate::ui::nav_history::record_current(ui);
+}
+
+/// Saves which entity the detail is open on, for a restart to reopen, or `None` for the grid.
+pub(in crate::ui) fn persist_open_id<V: TrackDetail>(state: &AppState, id: Option<i64>) {
+    let s = state.clone();
+    state.runtime.spawn_blocking(move || {
+        if let Err(e) = library::settings::set_last_detail_id(&s.paths, V::VIEW_ID, id) {
+            log::warn!("{}::persist_open_id({id:?}): {}", V::VIEW_ID, describe(&e));
+        }
+    });
 }
 
 /// Play-row, shuffle, play-next and add-to-queue. A row activation replaces the queue with the

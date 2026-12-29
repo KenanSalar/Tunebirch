@@ -12,13 +12,13 @@ use std::sync::Arc;
 use slint::{ComponentHandle, Weak};
 
 use super::grid_tab::GridTab;
+use super::track_detail;
 use crate::ui::albums::AlbumsUi;
 use crate::ui::artists::ArtistsUi;
 use crate::ui::genres::GenresUi;
 use crate::ui::my_library::{NAV_MY_LIBRARY, NO_TAB, go_to_tab, tab_index, tab_of_section};
 use crate::ui::nav_transition;
 use crate::ui::track_detail::DetailGlobal;
-use tunebirch_app::library;
 use tunebirch_app::state::AppState;
 use tunebirch_core::error::describe;
 use tunebirch_ui::{AppWindow, MyLibrary, Nav, NavEnterFrom, Queue};
@@ -115,7 +115,7 @@ pub(in crate::ui) fn open_detail_cross_tab<V: GridTab>(
     detail.set_origin(origin.stamp());
     let target_tab = tab_index(&ui.global::<MyLibrary>(), V::TAB);
 
-    let s_fetch = state.clone();
+    let s = state.clone();
     let view = Arc::clone(view);
     let weak = weak.clone();
     state.runtime.spawn(async move {
@@ -124,19 +124,13 @@ pub(in crate::ui) fn open_detail_cross_tab<V: GridTab>(
                 land(ui, target_tab);
             }
         };
-        let opened =
-            V::open_with(&s_fetch, &view, weak, id, NavEnterFrom::Right, land_if_current).await;
+        let opened = V::open_with(&s, &view, weak, id, NavEnterFrom::Right, land_if_current).await;
         if let Err(e) = opened {
             log::warn!("{}::open_cross_tab({id}): {}", V::VIEW_ID, describe(&e));
         }
     });
 
-    let s_disk = state.clone();
-    state.runtime.spawn_blocking(move || {
-        if let Err(e) = library::settings::set_last_detail_id(&s_disk.paths, V::VIEW_ID, Some(id)) {
-            log::warn!("{}::open_cross_tab persist: {}", V::VIEW_ID, describe(&e));
-        }
-    });
+    track_detail::persist_open_id::<V>(state, Some(id));
 }
 
 /// Moves to the drill's tab once it has landed, uncovering the content panel first: the bar

@@ -6,15 +6,12 @@ use slint::{ComponentHandle, SharedString};
 
 use crate::ui::albums::grid::AlbumsGrid;
 use crate::ui::albums::{self as albums_ui_mod, AlbumsUi};
-use crate::ui::callbacks::macros::spawn_logged;
-use crate::ui::callbacks::{next_sort, persisted_sort};
+use crate::ui::callbacks::{grid_tab, next_sort, persisted_sort};
 use crate::ui::card_grid;
 use crate::ui::track_list_view::view_id;
-use tunebirch_app::library;
 use tunebirch_app::services::view_state::ViewStateData;
 use tunebirch_app::state::AppState;
-use tunebirch_core::error::describe;
-use tunebirch_ui::{AlbumDetail, Albums, AppWindow};
+use tunebirch_ui::{Albums, AppWindow};
 
 pub(super) fn wire(
     ui: &AppWindow,
@@ -70,47 +67,14 @@ pub(super) fn wire(
     }
 
     // The grid unmounts under the detail, so its covers go back as proxies until the close
-    // re-warms them. The persisted id is what a restart on this tab reopens.
+    // re-warms them.
     {
         let s = state.clone();
         let au = albums_ui.clone();
         let weak = weak.clone();
         albums.on_open_album(move |album_id| {
-            let id = i64::from(album_id);
-
-            // A "Go to Album" from Favorites stamps an origin only `close-detail` clears, so
-            // reaching this grid past that detail would send the next back press to Favorites.
-            if let Some(ui) = weak.upgrade() {
-                ui.global::<AlbumDetail>().set_origin_nav_index(-1);
-            }
-
-            let s_fetch = s.clone();
-            let au_fetch = au.clone();
-            let weak_fetch = weak.clone();
-            spawn_logged!(
-                s_fetch,
-                "albums::open_album",
-                albums_ui_mod::open_album(
-                    &s_fetch,
-                    &au_fetch,
-                    weak_fetch,
-                    id,
-                    tunebirch_ui::NavEnterFrom::Right
-                )
-            );
-
+            grid_tab::open_from_grid(&s, &au, &weak, i64::from(album_id));
             s.runtime.spawn_blocking(crate::ui::grid_prewarm::hand_back_covers);
-
-            let s_disk = s.clone();
-            s.runtime.spawn_blocking(move || {
-                if let Err(e) = library::settings::set_last_detail_id(
-                    &s_disk.paths,
-                    crate::ui::track_list_view::view_id::ALBUM_DETAIL,
-                    Some(id),
-                ) {
-                    log::warn!("albums::open_album persist: {}", describe(&e));
-                }
-            });
         });
     }
 }
