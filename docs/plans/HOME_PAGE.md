@@ -338,9 +338,9 @@ All but the last two are product choices. Say so if you want another.
 - **A song's selection box shows on hover at the right, just before the count.** Over the 36 px cover it
   would take most of the clicks meant to play, and in the count's place it would hide the number being
   compared.
-- **The song columns there are share the width**: 16 songs fill a wide window with four columns, three
-  songs are one column across it. A window resized while a row is scrolled can leave a column cut, as
-  the wheel does, until the next arrow press.
+- **Song columns and pins have one width**, as the covers do. Shared out, the width jumped where a column
+  dropped out while the sidebar or the queue eased. So a short list leaves room beside it, and the last
+  column in view can be cut, as the last cover is.
 - **Pinning is in the right-click menu** of an album, an artist or a playlist, one card at a time and
   only while Home is on. A ninth pin is refused with a toast. Pins have no switch: without one, the
   tiles are gone.
@@ -420,11 +420,10 @@ reduced motion in A and B.
    heading works out the page and asks for it. The arrows are no Tab stop, the arrow keys already
    walking the row.
 7. **Play count**: `PlayCountBadge` draws "×" for its glyph. The font has it.
-8. **Song list**: 48 px rows, four to a column, columns at least 280 px wide that share the width. A row
-   has the small cover, title over artist, the count on Most played, and the title in the accent while
-   the song plays. A click plays the row from that song, as now. Its covers come from `RowCovers`,
-   warmed ahead of the row, so Home's own tier shrinks to its 45 album covers. At 943 px that is eight
-   songs in view.
+8. **Song list**: 48 px rows, four to a column, each column 280 px wide. A row has the small cover, title
+   over artist, the count on Most played, and the title in the accent while the song plays. A click plays
+   the row from that song, as now. Its covers come from `RowCovers`, warmed ahead of the row, so Home's
+   own tier shrinks to its 45 album covers. At 943 px that is eight songs in view and most of four more.
 9. Songs run down, then across, or the first ones wouldn't be the ones in view. `ListFocus` counts
    across, so it learns to turn the four arrow keys (`runs-down`). The song's menu and picking come from
    `CardCell`.

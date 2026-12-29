@@ -21,17 +21,15 @@ export component SongColumns inherits StripPanel {
 
     private property <int> songs-per-column: 4;
     private property <length> song-height: 48px;
-    // Narrower, and a title has no room beside the cover and the count.
-    private property <length> min-column-width: 280px;
+    // Fixed for the reason `PinGrid`'s tiles are. Narrower, and a title has no room beside the cover
+    // and the count.
+    private property <length> column-width: 280px;
     private property <length> column-gap: Theme.pad-md;
 
     private property <int> columns: Math.ceil(root.songs.length / root.songs-per-column);
     private property <int> columns-in-view: clamp(
-        Math.floor((scroller.width + root.column-gap) / (root.min-column-width + root.column-gap)),
+        Math.floor((scroller.width + root.column-gap) / (root.column-width + root.column-gap)),
         1, max(1, root.columns));
-    // Whole pixels, or rounding can leave columns that fit a hair too wide, with arrows and a bar up.
-    private property <length> column-width: 1px * Math.floor(
-        (scroller.width - (root.columns-in-view - 1) * root.column-gap) / root.columns-in-view / 1px);
 
     pure function column-x(place: int) -> length {
         return Math.floor(place / root.songs-per-column) * (root.column-width + root.column-gap);
