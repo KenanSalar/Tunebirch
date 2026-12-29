@@ -27,8 +27,8 @@ Paths are under `crates/tunebirch-ui/ui/components/` unless stated.
   the rating entry in it and in the bar's overflow menu.
 - **Pills and chips.** `ActionPill` holding `PillButton`s and `PillDivider`s, `IconButton` outside
   a chip, `SortPillRow` for a row of sort pills, and `SortMenuPopup` for a sort sharing its row with
-  other pills. A row short of room closes its labels through `compact-t`, so a new pill there owes an
-  icon. `MetaChip`/`MetaChipStrip` state a fact,
+  other pills. A row handed `compact-t` closes its labels when short of room, so a new pill in one
+  owes an icon. `MetaChip`/`MetaChipStrip` state a fact,
   `FilledChip` is the clickable pill, `QualityChip` the bar's verdict over `GradeDot`.
   `HoverButton` stands in, for a screen reader, for a button drawn only under the pointer.
 - **Inputs.** `FieldFrame` under `LabeledInput`, `ControlledInput` and `MultilineInput`, and

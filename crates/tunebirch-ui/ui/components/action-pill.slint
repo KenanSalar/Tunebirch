@@ -67,7 +67,6 @@ export component PillButton inherits Rectangle {
     property <float> open: root.icon == "" ? 1.0 : 1.0 - root.compact-t;
     property <float> label-alpha: clamp(1.0 - (1.0 - root.open) * 2.0, 0.0, 1.0);
 
-    // Either side of the lone glyph, opening as the label closes.
     property <length> glyph-margin: (root.compact-w - root.icon-size) / 2 * (1.0 - root.open);
 
     // Published so a top-layer host asks this rather than restating the test.

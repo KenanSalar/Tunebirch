@@ -131,8 +131,7 @@ fn both_mosaic_mounts_clamp_the_unfetched_sentinel() {
     }
 }
 
-/// The mount sheet all five library counts now render through. They had a header
-/// line each, in five view files; the tabbed page states one, behind one guard.
+/// The mount sheet all five library counts render through, behind one guard.
 const MY_LIBRARY_VIEW: &str =
     include_str!("../../../../tunebirch-ui/ui/views/my-library-view.slint");
 
@@ -208,7 +207,26 @@ fn every_library_count_starts_at_the_unfetched_sentinel() {
         "the count line must guard on `tab-total >= 0`, or the plural spells the sentinel out; \
          got {live_count:?}"
     );
+
     let tab_total = binding_value(MY_LIBRARY_VIEW, "property <int> tab-total:");
+    let [arms @ .., fallthrough] = &LIBRARY_PAGES;
+    for page in arms {
+        assert!(
+            tab_total
+                .contains(&format!("MyLibrary.tab-{} ? {}.total-count", page.label, page.global)),
+            "`tab-total`'s {} arm must read `{}.total-count`, or that tab states another one's \
+             total; got {tab_total:?}",
+            page.label,
+            page.global
+        );
+    }
+    assert!(
+        tab_total.ends_with(&format!(": {}.total-count", fallthrough.global)),
+        "`tab-total` must fall through to `{}.total-count`, the {} tab having no arm of its own; \
+         got {tab_total:?}",
+        fallthrough.global,
+        fallthrough.label
+    );
 
     for page in LIBRARY_PAGES {
         let declarations = global_body(page.source, page.global);
@@ -222,13 +240,6 @@ fn every_library_count_starts_at_the_unfetched_sentinel() {
             declarations.contains(&format!("total-count: {UNFETCHED_COUNT};")),
             "{} must declare `total-count` at the unfetched sentinel, else its header states \
              a total before the first fetch has run",
-            page.global
-        );
-        assert!(
-            tab_total.contains(&format!("{}.total-count", page.global)),
-            "`tab-total` must have a {} arm reading `{}.total-count`, or that tab states another \
-             one's total",
-            page.label,
             page.global
         );
     }
