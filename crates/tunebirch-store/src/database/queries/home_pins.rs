@@ -94,9 +94,18 @@ pub(crate) fn restore_on_playlist(
     Ok(())
 }
 
+/// Counts the pins on show. An artist can outlive their last song as a composer or an album artist,
+/// and a pin the page leaves out can't be unpinned to make room.
 fn is_full(tx: &Transaction<'_>) -> Result<bool, AppError> {
-    let pins: i64 = sql::fetch_one(tx, "SELECT COUNT(*) FROM home_pins", ())?;
-    Ok(pins >= MAX_HOME_PINS)
+    let shown: i64 = sql::fetch_one(
+        tx,
+        "SELECT COUNT(*) FROM home_pins p
+         WHERE p.playlist_id IS NOT NULL
+            OR EXISTS (SELECT 1 FROM album_stats WHERE id = p.album_id)
+            OR EXISTS (SELECT 1 FROM artist_stats WHERE id = p.artist_id)",
+        (),
+    )?;
+    Ok(shown >= MAX_HOME_PINS)
 }
 
 /// Where a pin's kind is kept: the table it names a row of, and its column in `home_pins`.

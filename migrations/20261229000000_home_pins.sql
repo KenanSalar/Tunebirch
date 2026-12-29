@@ -26,9 +26,11 @@ WHERE
 END;
 
 -- An artist still credited on another song is no rename. This song's own credits are skipped, being
--- rewritten only after its row. Artist 1 is Unknown Artist, where a removed tag lands.
+-- rewritten only after its row. Artist 1 is Unknown Artist, so a song losing its artist tag, or an
+-- untagged one gaining it, renames nobody.
 CREATE TRIGGER home_pins_follow_artist AFTER
 UPDATE OF artist_id ON tracks WHEN old.artist_id <> new.artist_id
+AND old.artist_id <> 1
 AND new.artist_id <> 1 BEGIN
 UPDATE home_pins
 SET

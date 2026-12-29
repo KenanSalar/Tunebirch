@@ -74,7 +74,7 @@ pub enum PinnedCard {
 }
 
 /// The pins in the order they were made, one read each, [`MAX_HOME_PINS`] being few. An album or
-/// artist left with no song is on no page, so its pin shows nowhere either.
+/// artist left with no song is in no grid, so its pin shows nowhere either.
 ///
 /// [`MAX_HOME_PINS`]: tunebirch_core::entities::home::MAX_HOME_PINS
 pub async fn pins(db: &DbPool) -> Result<Vec<PinnedCard>, AppError> {

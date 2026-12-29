@@ -87,7 +87,7 @@ fn wire_unpin(ui: &AppWindow, state: &AppState) {
     });
 }
 
-/// Reads the pins now, and again after every change to the library or to a playlist.
+/// Reads the pins now, and again whenever they or what they name may have changed.
 fn follow_changes(ui: &AppWindow, state: &AppState) {
     let reads = Arc::new(KeysetTickets::default());
     read(ui, state, &reads);

@@ -7,24 +7,22 @@ import { ListFocus } from "../list-focus.slint";
 import { CardCell } from "card-cell.slint";
 import { PinTile } from "pin-tile.slint";
 
-// Home's pins as compact tiles, in as many equal columns as fit. Every tile is built, there being
-// few, and none can be picked: an album and an artist pinned side by side can share an id.
+// Home's pins as compact tiles, as many to a row as fit. Every tile is built, there being few, and
+// none can be picked: an album and an artist pinned side by side can share an id.
 export component PinGrid inherits Rectangle {
     in property <[HomePin]> pins;
 
     callback pin-clicked(string /*card_kind*/, int /*card_id*/);
 
     private property <length> tile-height: 56px;
-    // Narrower, and a title has no room beside the cover.
-    private property <length> min-tile-width: 200px;
-    private property <int> max-columns: 4;
+    // Fixed: a share of the page's width jumps where a column comes or goes, which the sidebar and
+    // the queue ease through.
+    private property <length> tile-width: 200px;
     private property <length> gap: Theme.pad-sm;
 
-    private property <int> columns: clamp(
-        Math.floor((root.width + root.gap) / (root.min-tile-width + root.gap)), 1, root.max-columns);
+    private property <int> columns:
+        max(1, Math.floor((root.width + root.gap) / (root.tile-width + root.gap)));
     private property <int> rows: Math.ceil(root.pins.length / root.columns);
-    private property <length> tile-width:
-        (root.width - (root.columns - 1) * root.gap) / root.columns;
 
     pure function column-x(place: int) -> length {
         return Math.mod(place, root.columns) * (root.tile-width + root.gap);

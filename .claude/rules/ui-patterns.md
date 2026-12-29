@@ -43,11 +43,11 @@ Paths are under `crates/tunebirch-ui/ui/components/` unless stated.
 - **Grids.** `EntityCard` inside `grid/card-cell.slint`'s `CardCell`, in a chunked `ListView` sized
   by `GridGeometry` and `GridColumnsSync`. `HorizontalCardStrip`, panel included, for a short
   set of cards, `EntityCardGrid` for a long one, and `SongColumns` for a short set of songs, a
-  compact list in columns. `PinGrid` is Home's pins, compact tiles that wrap. A `CardCell` without a
-  scope has a menu and no picks. A new row that scrolls sideways is a `StripPanel` holding a
-  `StripHeader`, the heading with the arrows that page it, and a `StripScroller`. `CardPlayButton`
-  plays a card from its cover, `CardFavoriteButton` is its heart, `grid/play-count-badge.slint` its
-  count, on a cover or bare in a list, `GridEmptyState` the empty block for grids and lists alike.
+  compact list in columns. `PinGrid` is Home's pins, compact tiles that wrap. A new row that scrolls
+  sideways is a `StripPanel` holding a `StripHeader`, the heading with the arrows that page it, and a
+  `StripScroller`. `CardPlayButton` plays a card from its cover, `CardFavoriteButton` is its heart,
+  `grid/play-count-badge.slint` its count, on a cover or bare in a list, `GridEmptyState` the empty
+  block for grids and lists alike.
 - **Lists.** `list-view.slint`'s `ListView`, never std's; `TrackList` with `TrackListScrollbars`;
   `TrackTitle` for any row showing a track's title; `DragSource`, `ListDropTarget` and `DragGhost` for
   an in-window drag, and `DropLabel` for the header row naming what letting go of another list's drag

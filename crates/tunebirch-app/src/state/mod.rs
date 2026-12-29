@@ -81,7 +81,7 @@ pub struct AppState {
     /// only the views that read play stats.
     pub stats_changed: Signal,
     /// Bumped where Home's pins are owed a read that no `library_changed` asks for: after a pin, an
-    /// unpin or a playlist write, and once the page is switched on.
+    /// unpin or a playlist write, and once the page is opened or switched on.
     pub home_pins_changed: Signal,
     /// Bumped after the UI language changes, for the strings Rust renders through a trampoline into
     /// a model, which no `@tr` re-resolves. One subscriber, the notification stack, whose rows

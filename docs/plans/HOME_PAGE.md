@@ -353,6 +353,7 @@ All but the last two are product choices. Say so if you want another.
   credited on another song keeps the pin, a guest's credit included: asked of `tracks.artist_id` alone,
   retagging their one song of their own would move it. An artist who is only ever a guest, or credited
   only on albums, such as Various Artists, has no song to leave the row, so a rename loses its pin.
+  Unknown Artist's pin never moves, since tagging its last song renames nobody.
 
 ### Structure
 
@@ -371,7 +372,7 @@ All but the last two are product choices. Say so if you want another.
 | `UI/components/grid/card-play-button.slint` (new) | the play button over a cover |
 | `UI/components/grid/strip-panel.slint` (new) | the panel under a heading, and the sideways scroller with its bar, which the covers and the songs share |
 | `UI/components/grid/song-columns.slint`, `song-cell.slint` (new) | songs in columns of four, and one song |
-| `UI/components/grid/pin-grid.slint`, `pin-tile.slint` (new) | the tiles in up to four columns, and one tile |
+| `UI/components/grid/pin-grid.slint`, `pin-tile.slint` (new) | the tiles, all one width and as many to a row as fit, and one tile |
 
 Collapsed first:
 - The heading moves out of `HorizontalCardStrip` into `strip-header.slint` before the song list needs
@@ -430,10 +431,12 @@ reduced motion in A and B.
 10. **Pins, stored**: the migration, `Q/home_pins.rs`, ordered by id. `AUTOINCREMENT` makes a new one
     always the highest, where SQLite would hand the last deleted id out again and Undo could find its
     place taken. `PlaylistSnapshot` keeps the pin, and Undo puts it back unless eight others stand there.
+    Only pins on show count toward the eight: an artist left with no song but credited as a composer
+    keeps a pin nobody can see or unpin. It shows again with their next song, as a ninth if need be.
 11. **Pins, read**: at launch and on `library_changed`, whether or not Home is open, the menu needing
     them on every page. A playlist created, renamed, deleted or brought back moves no signal today, so
-    `refresh_after_write` bumps a new one that pins follow, as pinning itself does. With Home off
-    nothing is read.
+    `refresh_after_write` bumps a new one that pins follow, as pinning itself does. So does opening
+    Home, a smart playlist's cover following its plays. With Home off nothing is read.
 12. **Pins, drawn** above the first row: small cover, name, kind, and Play on hover. A click opens it.
     The menu is the card's own, a playlist's Rename and Delete included, without Select all: a pin can't
     be picked, an album and an artist sharing ids. With a pin on the page it is never "empty".

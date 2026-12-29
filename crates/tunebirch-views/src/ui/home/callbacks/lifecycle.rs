@@ -29,6 +29,8 @@ fn wire_section(ui: &AppWindow, state: &AppState, home_ui: &Arc<HomeUi>) {
         let Some(ui) = weak.upgrade() else { return };
         if active {
             load_once_built(&ui, &s, &hu);
+            // A pinned smart playlist's cover can follow the plays, which wake no read of the pins.
+            s.home_pins_changed.bump();
         } else {
             ui.global::<CardSelection>().invoke_clear();
             leave(&ui, &s, &hu);

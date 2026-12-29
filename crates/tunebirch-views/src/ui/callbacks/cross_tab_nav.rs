@@ -1,5 +1,5 @@
-//! Opening a detail from another page: `Nav.go-to-album` / `go-to-artist` / `go-to-genre`, which
-//! every right-click menu's "Go to …" calls straight, and the cards of the pages outside My Library.
+//! Opening a detail from another page or tab: `Nav.go-to-album` / `go-to-artist` / `go-to-genre`,
+//! which every right-click menu's "Go to …" calls straight, and the cards that open one elsewhere.
 //! Wired after every `wire_*`, so the target handles exist.
 //!
 //! A drill stamps `*Detail.origin-nav-index` synchronously from where the user stands
