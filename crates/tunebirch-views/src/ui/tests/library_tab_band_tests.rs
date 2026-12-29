@@ -647,7 +647,8 @@ fn the_back_slot_carries_its_own_gap() {
     let code = code();
 
     assert!(
-        binding(&code, "property <length> back-slot-w:").contains("Theme.pad-md"),
+        binding(&code, "property <length> back-slot-open-w:").contains("Theme.pad-md")
+            && code.contains("property <length> back-slot-w: root.back-slot-open-w * root.hero-t;"),
         "the back slot must fold its trailing gap into its own eased width"
     );
     assert!(

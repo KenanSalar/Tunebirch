@@ -2613,7 +2613,7 @@ msgstr "Deze afspeellijst heeft te veel nummers om het verwijderen ongedaan te k
 msgid "The playlist and its track order will be removed. The tracks themselves stay in your library."
 msgstr "De afspeellijst en de volgorde van de nummers worden verwijderd. De nummers zelf blijven in je bibliotheek."
 
-#: ui/globals/dialog.slint
+#: ui/globals/dialog.slint ui/views/my-library/tab-pills.slint
 msgid "Delete"
 msgstr "Verwijderen"
 
@@ -2694,7 +2694,7 @@ msgstr "Omzetten naar gewone afspeellijst?"
 msgid "It keeps the tracks it holds now, and its rules are removed for good."
 msgstr "De nummers die er nu in staan blijven behouden, en de regels worden definitief verwijderd."
 
-#: ui/globals/dialog.slint
+#: ui/globals/dialog.slint ui/views/my-library/tab-pills.slint
 msgid "Convert"
 msgstr "Omzetten"
 

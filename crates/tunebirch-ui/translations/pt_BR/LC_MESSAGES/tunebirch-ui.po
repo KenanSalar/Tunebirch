@@ -2613,7 +2613,7 @@ msgstr "Esta playlist tem faixas demais para que a exclusão possa ser desfeita.
 msgid "The playlist and its track order will be removed. The tracks themselves stay in your library."
 msgstr "A playlist e a ordem das faixas dela serão removidas. As faixas continuam na sua biblioteca."
 
-#: ui/globals/dialog.slint
+#: ui/globals/dialog.slint ui/views/my-library/tab-pills.slint
 msgid "Delete"
 msgstr "Excluir"
 
@@ -2694,7 +2694,7 @@ msgstr "Converter em playlist comum?"
 msgid "It keeps the tracks it holds now, and its rules are removed for good."
 msgstr "Ela mantém as faixas que tem agora, e as regras dela são removidas de vez."
 
-#: ui/globals/dialog.slint
+#: ui/globals/dialog.slint ui/views/my-library/tab-pills.slint
 msgid "Convert"
 msgstr "Converter"
 

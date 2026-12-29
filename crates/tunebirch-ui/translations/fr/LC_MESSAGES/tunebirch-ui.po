@@ -2613,7 +2613,7 @@ msgstr "Cette liste contient trop de pistes pour que sa suppression puisse être
 msgid "The playlist and its track order will be removed. The tracks themselves stay in your library."
 msgstr "La liste et l'ordre de ses pistes seront supprimés. Les pistes elles-mêmes restent dans votre bibliothèque."
 
-#: ui/globals/dialog.slint
+#: ui/globals/dialog.slint ui/views/my-library/tab-pills.slint
 msgid "Delete"
 msgstr "Supprimer"
 
@@ -2694,7 +2694,7 @@ msgstr "Convertir en playlist normale ?"
 msgid "It keeps the tracks it holds now, and its rules are removed for good."
 msgstr "Elle garde les pistes qu'elle contient maintenant, et ses règles sont supprimées définitivement."
 
-#: ui/globals/dialog.slint
+#: ui/globals/dialog.slint ui/views/my-library/tab-pills.slint
 msgid "Convert"
 msgstr "Convertir"
 

@@ -2615,7 +2615,7 @@ msgstr "Αυτή η λίστα έχει πάρα πολλά κομμάτια γ�
 msgid "The playlist and its track order will be removed. The tracks themselves stay in your library."
 msgstr "Η λίστα και η σειρά των κομματιών της θα καταργηθούν. Τα ίδια τα κομμάτια παραμένουν στη βιβλιοθήκη σας."
 
-#: ui/globals/dialog.slint
+#: ui/globals/dialog.slint ui/views/my-library/tab-pills.slint
 msgid "Delete"
 msgstr "Διαγραφή"
 
@@ -2696,7 +2696,7 @@ msgstr "Μετατροπή σε κανονική λίστα;"
 msgid "It keeps the tracks it holds now, and its rules are removed for good."
 msgstr "Κρατά τα κομμάτια που περιέχει τώρα, και οι κανόνες της αφαιρούνται οριστικά."
 
-#: ui/globals/dialog.slint
+#: ui/globals/dialog.slint ui/views/my-library/tab-pills.slint
 msgid "Convert"
 msgstr "Μετατροπή"
 

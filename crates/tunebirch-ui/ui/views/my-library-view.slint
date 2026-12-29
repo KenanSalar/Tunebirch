@@ -72,21 +72,24 @@ export component MyLibraryView inherits Rectangle {
     // The idle band's sentence, held across an open as `hero-*` is: the band fades it over the
     // morph's first half, and bound live it would re-read the arriving tab's count mid-rewind.
     // `latch-count` is unguarded so `init` can take ownership; the guard sits at the call sites.
-    property <string> live-count:
-        MyLibrary.tab-idx == MyLibrary.tab-songs
-            ? (Tracks.total-count >= 0
-                ? @tr("{n} song" | "{n} songs" % Tracks.total-count) : "")
-        : MyLibrary.tab-idx == MyLibrary.tab-albums
-            ? (Albums.total-count >= 0
-                ? @tr("{n} album" | "{n} albums" % Albums.total-count) : "")
-        : MyLibrary.tab-idx == MyLibrary.tab-artists
-            ? (Artists.total-count >= 0
-                ? @tr("{n} artist" | "{n} artists" % Artists.total-count) : "")
-        : MyLibrary.tab-idx == MyLibrary.tab-genres
-            ? (Genres.total-count >= 0
-                ? @tr("{n} genre" | "{n} genres" % Genres.total-count) : "")
-        : (Playlists.total-count >= 0
-            ? @tr("{n} playlist" | "{n} playlists" % Playlists.total-count) : "");
+    property <int> tab-total:
+        MyLibrary.tab-idx == MyLibrary.tab-songs ? Tracks.total-count
+        : MyLibrary.tab-idx == MyLibrary.tab-albums ? Albums.total-count
+        : MyLibrary.tab-idx == MyLibrary.tab-artists ? Artists.total-count
+        : MyLibrary.tab-idx == MyLibrary.tab-genres ? Genres.total-count
+        : Playlists.total-count;
+    property <string> live-count: root.tab-total >= 0 ? root.count-sentence(root.tab-total) : "";
+    pure function count-sentence(total: int) -> string {
+        return MyLibrary.tab-idx == MyLibrary.tab-songs
+                ? @tr("{n} song" | "{n} songs" % total)
+            : MyLibrary.tab-idx == MyLibrary.tab-albums
+                ? @tr("{n} album" | "{n} albums" % total)
+            : MyLibrary.tab-idx == MyLibrary.tab-artists
+                ? @tr("{n} artist" | "{n} artists" % total)
+            : MyLibrary.tab-idx == MyLibrary.tab-genres
+                ? @tr("{n} genre" | "{n} genres" % total)
+            : @tr("{n} playlist" | "{n} playlists" % total);
+    }
     property <string> count-line: root.live-count;
     function latch-count() { self.count-line = root.live-count; }
     changed live-count => {
@@ -214,8 +217,7 @@ export component MyLibraryView inherits Rectangle {
 
             // The latched sentence, not `live-count`.
             count-text: root.count-line;
-            // Albums' alone, no other tab's row folding for the count.
-            count-reserve: @tr("{n} album" | "{n} albums" % 88888);
+            count-reserve: root.count-sentence(88888);
 
             // A detail's arms first, so a drill-in states what the box now filters.
             filter-placeholder:
@@ -299,7 +301,6 @@ export component MyLibraryView inherits Rectangle {
                 genre-open: root.genre-open;
                 playlist-open: root.playlist-open;
                 compact-t: band.pills-compact-t;
-                count-crowded: band.count-crowded;
             }
         }
 
@@ -413,8 +414,8 @@ export component MyLibraryView inherits Rectangle {
         }
     }
 
-    // Measured, never drawn: the band weighs the room beside the cover against the labelled width,
-    // which the drawn row stops reporting once its labels close.
+    // Measured, never drawn: the band weighs the slot's room against the labelled width, which the
+    // drawn row stops reporting once its labels close.
     pill-ruler := MyLibraryTabPills {
         x: 0px;
         y: 0px;

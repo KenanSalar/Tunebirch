@@ -2637,7 +2637,7 @@ msgstr "Ta playlista ma zbyt wiele utworów, by można było cofnąć jej usuni�
 msgid "The playlist and its track order will be removed. The tracks themselves stay in your library."
 msgstr "Playlista i kolejność jej utworów zostaną usunięte. Same utwory pozostaną w bibliotece."
 
-#: ui/globals/dialog.slint
+#: ui/globals/dialog.slint ui/views/my-library/tab-pills.slint
 msgid "Delete"
 msgstr "Usuń"
 
@@ -2721,7 +2721,7 @@ msgstr "Przekształcić w zwykłą playlistę?"
 msgid "It keeps the tracks it holds now, and its rules are removed for good."
 msgstr "Zachowa utwory, które teraz zawiera, a jej reguły zostaną trwale usunięte."
 
-#: ui/globals/dialog.slint
+#: ui/globals/dialog.slint ui/views/my-library/tab-pills.slint
 msgid "Convert"
 msgstr "Przekształć"
 

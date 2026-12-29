@@ -2615,7 +2615,7 @@ msgstr "Ez a lejátszási lista túl sok számot tartalmaz ahhoz, hogy a törlé
 msgid "The playlist and its track order will be removed. The tracks themselves stay in your library."
 msgstr "A lejátszási lista és a számok sorrendje törlődik. Maguk a számok a könyvtáradban maradnak."
 
-#: ui/globals/dialog.slint
+#: ui/globals/dialog.slint ui/views/my-library/tab-pills.slint
 msgid "Delete"
 msgstr "Törlés"
 
@@ -2696,7 +2696,7 @@ msgstr "Átalakítod normál lejátszási listává?"
 msgid "It keeps the tracks it holds now, and its rules are removed for good."
 msgstr "Megtartja a most benne lévő számokat, a szabályai pedig végleg törlődnek."
 
-#: ui/globals/dialog.slint
+#: ui/globals/dialog.slint ui/views/my-library/tab-pills.slint
 msgid "Convert"
 msgstr "Átalakítás"
 

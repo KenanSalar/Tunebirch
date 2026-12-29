@@ -2589,7 +2589,7 @@ msgstr "Playlist ini memiliki terlalu banyak lagu sehingga penghapusannya tidak 
 msgid "The playlist and its track order will be removed. The tracks themselves stay in your library."
 msgstr "Playlist dan urutan lagunya akan dihapus. Lagu-lagunya tetap ada di pustaka Anda."
 
-#: ui/globals/dialog.slint
+#: ui/globals/dialog.slint ui/views/my-library/tab-pills.slint
 msgid "Delete"
 msgstr "Hapus"
 
@@ -2667,7 +2667,7 @@ msgstr "Ubah ke playlist biasa?"
 msgid "It keeps the tracks it holds now, and its rules are removed for good."
 msgstr "Lagu yang ada di dalamnya sekarang tetap disimpan, dan aturannya dihapus permanen."
 
-#: ui/globals/dialog.slint
+#: ui/globals/dialog.slint ui/views/my-library/tab-pills.slint
 msgid "Convert"
 msgstr "Ubah"
 

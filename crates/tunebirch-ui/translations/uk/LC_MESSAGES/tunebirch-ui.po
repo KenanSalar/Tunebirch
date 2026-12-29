@@ -2637,7 +2637,7 @@ msgstr "У цьому плейлисті забагато треків, щоб �
 msgid "The playlist and its track order will be removed. The tracks themselves stay in your library."
 msgstr "Плейлист і порядок треків у ньому буде видалено. Самі треки залишаться в медіатеці."
 
-#: ui/globals/dialog.slint
+#: ui/globals/dialog.slint ui/views/my-library/tab-pills.slint
 msgid "Delete"
 msgstr "Видалити"
 
@@ -2721,7 +2721,7 @@ msgstr "Перетворити на звичайний плейлист?"
 msgid "It keeps the tracks it holds now, and its rules are removed for good."
 msgstr "Він збереже треки, які містить зараз, а його правила буде видалено назавжди."
 
-#: ui/globals/dialog.slint
+#: ui/globals/dialog.slint ui/views/my-library/tab-pills.slint
 msgid "Convert"
 msgstr "Перетворити"
 

@@ -1,6 +1,5 @@
 import { Theme } from "../theme.slint";
 import { ActionPill, PillButton, PillDivider } from "action-pill.slint";
-import { SortMenuPopup } from "sort-menu-popup.slint";
 import { GroupPlace } from "../globals/keyboard-focus.slint";
 import { SortDirection } from "../globals/sort-direction.slint";
 
@@ -10,14 +9,16 @@ import { SortDirection } from "../globals/sort-direction.slint";
 // mount**, an array from Rust rendering untranslated.
 export component SortPillRow inherits ActionPill {
     in property <[string]> labels;
+    // One per label, what a pill closes to where `compact-t` drops the words.
+    in property <[string]> icons;
     // The bare tokens Rust's comparator matches on, one per label: a typo sorts by the default arm
     // while the arrow paints as though it worked.
     in property <[string]> fields;
 
     in property <string> sort-field;
     in property <string> sort-dir;
-    // One pill opening the same fields in a popup, for a host too narrow to seat the row.
-    in property <bool> folded: false;
+    // `PillButton.compact-t`, for a host whose row can run short of room.
+    in property <float> compact-t: 0.0;
 
     callback request-sort(string);
 
@@ -30,15 +31,7 @@ export component SortPillRow inherits ActionPill {
         : root.sort-field == root.fields[3] ? 3
         : -1;
 
-    if root.folded: SortMenuPopup {
-        labels: root.labels;
-        fields: root.fields;
-        sort-field: root.sort-field;
-        sort-dir: root.sort-dir;
-        request-sort(f) => { root.request-sort(f); }
-    }
-
-    for label[i] in root.folded ? [] : root.labels: HorizontalLayout {
+    for label[i] in root.labels: HorizontalLayout {
         spacing: Theme.pad-xs;
         alignment: center;
 
@@ -46,7 +39,10 @@ export component SortPillRow inherits ActionPill {
         if i > 0: PillDivider { }
 
         PillButton {
+            icon: root.icons[i];
             text: label;
+            compact-t: root.compact-t;
+            compact-w: 44px;
             place: i;
             group-count: root.labels.length;
             group-selected: root.sorted-place;

@@ -1,3 +1,5 @@
+use tunebirch_testkit::binding_value;
+
 use super::{UNFETCHED_COUNT, clamp_tab};
 
 /// A fixture for the arithmetic — the real counts live in each host's Slint global.
@@ -130,8 +132,7 @@ fn both_mosaic_mounts_clamp_the_unfetched_sentinel() {
 }
 
 /// The mount sheet all five library counts now render through. They had a header
-/// line each, in five view files; the tabbed page states one, in a `count-text`
-/// ternary that has to carry all five guards.
+/// line each, in five view files; the tabbed page states one, behind one guard.
 const MY_LIBRARY_VIEW: &str =
     include_str!("../../../../tunebirch-ui/ui/views/my-library-view.slint");
 
@@ -197,10 +198,18 @@ const LIBRARY_PAGES: [LibraryPage; 5] = [
 /// The guard has no curated counterpart, and it is the half that ships something visibly
 /// wrong rather than merely absent: all five counts are interpolated into a gettext
 /// plural, so an unguarded `@tr` spells the sentinel out and the band reads "-1 albums"
-/// for the length of every re-fetch. One file's business rather than five, the headers
-/// having become one `count-text` ternary.
+/// for the length of every re-fetch. One guard over `tab-total` covers all five, so what is
+/// left to check per page is that its count feeds it.
 #[test]
 fn every_library_count_starts_at_the_unfetched_sentinel() {
+    let live_count = binding_value(MY_LIBRARY_VIEW, "property <string> live-count:");
+    assert!(
+        live_count.trim_start().starts_with("root.tab-total >= 0 ?"),
+        "the count line must guard on `tab-total >= 0`, or the plural spells the sentinel out; \
+         got {live_count:?}"
+    );
+    let tab_total = binding_value(MY_LIBRARY_VIEW, "property <int> tab-total:");
+
     for page in LIBRARY_PAGES {
         let declarations = global_body(page.source, page.global);
         assert!(
@@ -216,9 +225,9 @@ fn every_library_count_starts_at_the_unfetched_sentinel() {
             page.global
         );
         assert!(
-            MY_LIBRARY_VIEW.contains(&format!("{}.total-count >= 0", page.global)),
-            "the band's `count-text` must guard its {} arm on `{}.total-count >= 0` — the \
-             plural interpolates the count, so an unguarded `@tr` renders the sentinel verbatim",
+            tab_total.contains(&format!("{}.total-count", page.global)),
+            "`tab-total` must have a {} arm reading `{}.total-count`, or that tab states another \
+             one's total",
             page.label,
             page.global
         );

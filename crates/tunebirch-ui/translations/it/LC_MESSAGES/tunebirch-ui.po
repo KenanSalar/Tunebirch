@@ -2613,7 +2613,7 @@ msgstr "Questa playlist contiene troppi brani per poterne annullare l'eliminazio
 msgid "The playlist and its track order will be removed. The tracks themselves stay in your library."
 msgstr "La playlist e l'ordine dei suoi brani verranno rimossi. I brani restano nella tua libreria."
 
-#: ui/globals/dialog.slint
+#: ui/globals/dialog.slint ui/views/my-library/tab-pills.slint
 msgid "Delete"
 msgstr "Elimina"
 
@@ -2694,7 +2694,7 @@ msgstr "Convertire in playlist normale?"
 msgid "It keeps the tracks it holds now, and its rules are removed for good."
 msgstr "Mantiene i brani che contiene ora, e le sue regole vengono rimosse definitivamente."
 
-#: ui/globals/dialog.slint
+#: ui/globals/dialog.slint ui/views/my-library/tab-pills.slint
 msgid "Convert"
 msgstr "Converti"
 

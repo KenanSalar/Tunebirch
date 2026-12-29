@@ -24,6 +24,9 @@ export component TabSearchHeader inherits HorizontalLayout {
     // The leading slot's width with its trailing gap folded in, so the row can carry `spacing: 0`
     // and the inset can ease to zero.
     in property <length> lead-w: 0px;
+    // That slot fully open. The box is budgeted against it whether or not it shows, so it narrows
+    // and folds at one width, and a slot opening moves neither.
+    in property <length> lead-reserve: 0px;
 
     // Theme defaults for a flat page; the hero bands hand over `HeroBackdrop` tiers.
     in property <brush> label-color: Theme.text;
@@ -39,6 +42,7 @@ export component TabSearchHeader inherits HorizontalLayout {
     property <length> search-w-max: 220px;
     property <length> search-w-min: search.min-w;
     property <length> content-w: root.avail-w - root.lead-w;
+    property <length> search-budget-w: root.avail-w - root.lead-reserve;
 
     // The narrowest row seating the compact bar beside the widest box. A host seeds its width
     // mirror here, a wide seed drawing full tabs into a panel that can't seat them.
@@ -46,7 +50,7 @@ export component TabSearchHeader inherits HorizontalLayout {
         bar.compact-w + 2 * Theme.pad-md + root.search-w-max;
     // The filter yields before the tabs do: tabs navigate, search only refines.
     out property <length> search-w: clamp(
-        root.content-w - bar.compact-w - 2 * Theme.pad-md,
+        root.search-budget-w - bar.compact-w - 2 * Theme.pad-md,
         root.search-w-min, root.search-w-max);
     out property <length> row-h: bar.height;
 
@@ -55,7 +59,7 @@ export component TabSearchHeader inherits HorizontalLayout {
     property <length> fold-hysteresis: 24px;
     property <bool> fold-latched: false;
     property <bool> folds: root.search-shown
-        && root.content-w < bar.compact-w + 2 * Theme.pad-md + root.search-w-min
+        && root.search-budget-w < bar.compact-w + 2 * Theme.pad-md + root.search-w-min
             + (root.fold-latched ? root.fold-hysteresis : 0px);
     // Opened across the row, over the bar, while it holds focus or text; a pick clears the filter
     // anyway.

@@ -2623,7 +2623,7 @@ msgstr "Bu çalma listesinde çok fazla parça olduğundan silme işlemi geri al
 msgid "The playlist and its track order will be removed. The tracks themselves stay in your library."
 msgstr "Çalma listesi ve parça sırası kaldırılacak. Parçaların kendisi kitaplığınızda kalır."
 
-#: ui/globals/dialog.slint
+#: ui/globals/dialog.slint ui/views/my-library/tab-pills.slint
 msgid "Delete"
 msgstr "Sil"
 
@@ -2704,7 +2704,7 @@ msgstr "Normal çalma listesine dönüştürülsün mü?"
 msgid "It keeps the tracks it holds now, and its rules are removed for good."
 msgstr "Şu an içerdiği parçaları korur, kuralları ise kalıcı olarak kaldırılır."
 
-#: ui/globals/dialog.slint
+#: ui/globals/dialog.slint ui/views/my-library/tab-pills.slint
 msgid "Convert"
 msgstr "Dönüştür"
 

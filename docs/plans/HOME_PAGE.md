@@ -166,17 +166,17 @@ Ideas only: sonora, fooyin and Strawberry are GPL, nori and rox AGPL.
    name, always ascending. `order_by` takes a direction per key for it, the other sorts unchanged.
 2. `next_sort` starts `date_added` descending and every other field ascending, as today.
 3. A fourth pill in `tab-pills.slint`, under the existing "Date added" string, and a fourth place in
-   `SortPillRow`. The choice is saved as the others are; an older build reads it as Name. Four pills
+   `SortPillRow`. The choice is saved as the others are; an older build reads it as Name. Four labels
    don't fit the narrowest band in 13 of the 16 languages, and leave no room for the count line in the
-   rest, so there the row folds into the Sort popup Radio has.
+   rest, so there the row closes to its icons, as every pill row in My Library does.
 4. Tests this breaks, fixed here: `my_library_tests.rs` types its sort rows as three.
 5. Docs: the Albums caption in README names the sorts.
 
 Check by hand: first click newest first, second click oldest first, names A to Z within one date both
-ways, a restart, a filter with the sort on, an album added while the tab is open, the pills folding and
-coming back as the window narrows and widens, in English and German, the count line readable
-throughout, a sort picked from the popup, and Artists, Genres and Playlists as they were at those
-widths.
+ways, a restart, a filter with the sort on, an album added while the tab is open, and in English and
+German, as the window narrows and widens: the labels of every My Library tab and detail closing and
+coming back, the count line readable throughout, a sort picked off the icons, and the search box
+folding at one width on all of them.
 
 ## Phase 2: the page, its switch and the four rows
 

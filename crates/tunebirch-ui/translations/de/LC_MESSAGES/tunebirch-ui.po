@@ -2614,7 +2614,7 @@ msgstr "Diese Playlist enthält zu viele Titel, um das Löschen rückgängig mac
 msgid "The playlist and its track order will be removed. The tracks themselves stay in your library."
 msgstr "Die Playlist und ihre Titelreihenfolge werden entfernt. Die Titel selbst bleiben in deiner Bibliothek."
 
-#: ui/globals/dialog.slint
+#: ui/globals/dialog.slint ui/views/my-library/tab-pills.slint
 msgid "Delete"
 msgstr "Löschen"
 
@@ -2695,7 +2695,7 @@ msgstr "In normale Playlist umwandeln?"
 msgid "It keeps the tracks it holds now, and its rules are removed for good."
 msgstr "Sie behält die Titel, die sie jetzt enthält, und ihre Regeln werden endgültig entfernt."
 
-#: ui/globals/dialog.slint
+#: ui/globals/dialog.slint ui/views/my-library/tab-pills.slint
 msgid "Convert"
 msgstr "Umwandeln"
 

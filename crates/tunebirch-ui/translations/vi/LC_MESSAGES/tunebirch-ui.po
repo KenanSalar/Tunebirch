@@ -2589,7 +2589,7 @@ msgstr "Danh sách phát này có quá nhiều bản nhạc nên không thể ho
 msgid "The playlist and its track order will be removed. The tracks themselves stay in your library."
 msgstr "Danh sách phát và thứ tự bản nhạc của nó sẽ bị xóa. Bản thân các bản nhạc vẫn ở trong thư viện của bạn."
 
-#: ui/globals/dialog.slint
+#: ui/globals/dialog.slint ui/views/my-library/tab-pills.slint
 msgid "Delete"
 msgstr "Xóa"
 
@@ -2667,7 +2667,7 @@ msgstr "Chuyển thành danh sách phát thường?"
 msgid "It keeps the tracks it holds now, and its rules are removed for good."
 msgstr "Danh sách giữ lại các bản nhạc hiện có, và các quy tắc của nó bị xóa vĩnh viễn."
 
-#: ui/globals/dialog.slint
+#: ui/globals/dialog.slint ui/views/my-library/tab-pills.slint
 msgid "Convert"
 msgstr "Chuyển"
 
