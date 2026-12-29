@@ -7,7 +7,7 @@ use std::path::Path;
 use crate::database::DbPool;
 use crate::database::queries;
 use crate::database::queries::entity_keyset;
-use crate::database::queries::fixtures::insert_tagged_track;
+use crate::database::queries::fixtures::{execute, insert_tagged_track};
 use crate::database::sql::{self, Sql};
 use tunebirch_core::entities::artist::ArtistCredit;
 use tunebirch_core::entities::genre::GenreList;
@@ -64,8 +64,8 @@ async fn names(db: &DbPool, table: &str, ids: &[i64]) -> Result<Vec<String>, App
 
 /// An accented case pair that lowercases to one name, so only the id parts it; lowercase names
 /// beside capitalised ones, which `BINARY` puts last; a missing year beside an explicit `0` and
-/// named to sort after it, where a bare `NULL` would sort first; and a shared credit whose line
-/// sorts past its primary artist's name.
+/// named to sort after it, where a bare `NULL` would sort first; a shared credit whose line sorts
+/// past its primary artist's name; and one album added after the rest, which share a date.
 async fn albums_library() -> Result<DbPool, AppError> {
     let db = library().await?;
     let staged = [
@@ -83,6 +83,12 @@ async fn albums_library() -> Result<DbPool, AppError> {
     shared.album_artist = credit("Mid feat. Guest", &["Mid", "Guest"]);
     shared.year = Some(2001);
     add(&db, &shared).await?;
+    execute(
+        &db,
+        "UPDATE tracks SET date_added = '2026-01-01T00:00:00+00:00'; \
+         UPDATE tracks SET date_added = '2026-06-01T00:00:00+00:00' WHERE title = 'Three'",
+    )
+    .await?;
     Ok(db)
 }
 
@@ -99,7 +105,11 @@ async fn album_names(
 #[tokio::test]
 async fn the_albums_grid_sorts_by_every_arm_both_ways() -> Result<(), AppError> {
     let db = albums_library().await?;
-    let cases: [(AlbumSort, SortDir, [&str; 5]); 6] = [
+    // Within one date the names run A to Z both ways: a scan stamps every album it finds alike, so
+    // turned round with the date they would open a new library on Z.
+    let cases: [(AlbumSort, SortDir, [&str; 5]); 8] = [
+        (AlbumSort::DateAdded, SortDir::Asc, ["Banana", "Cherry", "émile", "Émile", "apple"]),
+        (AlbumSort::DateAdded, SortDir::Desc, ["apple", "Banana", "Cherry", "Émile", "émile"]),
         (AlbumSort::Name, SortDir::Asc, ["apple", "Banana", "Cherry", "émile", "Émile"]),
         (AlbumSort::Name, SortDir::Desc, ["Émile", "émile", "Cherry", "Banana", "apple"]),
         (AlbumSort::Year, SortDir::Asc, ["apple", "Banana", "émile", "Émile", "Cherry"]),
@@ -116,6 +126,27 @@ async fn the_albums_grid_sorts_by_every_arm_both_ways() -> Result<(), AppError> 
             dir.as_str()
         );
     }
+    Ok(())
+}
+
+#[tokio::test]
+async fn a_song_added_to_an_old_album_counts_as_the_albums_date() -> Result<(), AppError> {
+    let db = library().await?;
+    for (title, album) in [("One", "Old"), ("Two", "New"), ("Bonus", "Old")] {
+        add(&db, &track(title, "Mid", album)).await?;
+    }
+    execute(
+        &db,
+        "UPDATE tracks SET date_added = '2026-01-01T00:00:00+00:00' WHERE title = 'One'; \
+         UPDATE tracks SET date_added = '2026-03-01T00:00:00+00:00' WHERE title = 'Two'; \
+         UPDATE tracks SET date_added = '2026-06-01T00:00:00+00:00' WHERE title = 'Bonus'",
+    )
+    .await?;
+
+    let newest_first =
+        album_names(&db, AlbumSort::DateAdded, SortDir::Desc, &Needle::default()).await?;
+
+    assert_eq!(newest_first, ["Old", "New"]);
     Ok(())
 }
 

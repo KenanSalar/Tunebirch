@@ -124,3 +124,7 @@ impl Target {
         }
     }
 }
+
+#[cfg(test)]
+#[path = "tests/home_pins_tests.rs"]
+mod tests;

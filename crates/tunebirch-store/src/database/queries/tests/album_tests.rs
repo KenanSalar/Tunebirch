@@ -273,3 +273,75 @@ async fn an_edit_that_cleared_nothing_touches_no_row() -> Result<(), AppError> {
     assert_eq!(stored_release(&db, album_id).await?, before);
     Ok(())
 }
+
+// === Home's albums, by when they were last played ===
+
+/// A library of `songs`, each a title, its album (none where empty) and its last play.
+async fn played_library(songs: &[(&str, &str, Option<&str>)]) -> Result<DbPool, AppError> {
+    let db = DbPool::test_pool().await?;
+    queries::folder::insert_folder(&db, "/music", true).await?;
+    for &(title, album, last_played) in songs {
+        let path = format!("/music/{title}.mp3");
+        let id = insert_test_track(&db, &path, title, "Artist", album, "Rock").await?;
+        let last_played = last_played.map(str::to_owned);
+        db.write(move |conn| {
+            sql::execute(conn, "UPDATE tracks SET last_played = ? WHERE id = ?", (last_played, id))
+        })
+        .await?;
+    }
+    Ok(db)
+}
+
+async fn album_names(db: &DbPool, ids: Vec<i64>) -> Result<Vec<String>, AppError> {
+    let albums = queries::album::get_albums_by_ids(db, ids).await?;
+    Ok(albums.into_iter().map(|album| album.name).collect())
+}
+
+/// `Beta` comes first by its id and by a byte-wise name, so only the name as the grids compare it
+/// puts `alpha` ahead on the stamp the two share.
+#[tokio::test]
+async fn the_albums_played_last_go_by_the_latest_play_of_any_song() -> Result<(), AppError> {
+    let db = played_library(&[
+        ("One", "Beta", Some("2026-01-01T00:00:00+00:00")),
+        ("Two", "Beta", Some("2026-06-01T00:00:00+00:00")),
+        ("Three", "alpha", Some("2026-06-01T00:00:00+00:00")),
+        ("Four", "Gamma", Some("2026-03-01T00:00:00+00:00")),
+        ("Five", "Unplayed", None),
+        ("Six", "", Some("2026-07-01T00:00:00+00:00")),
+    ])
+    .await?;
+    let cases: [(i64, &[&str]); 2] = [(10, &["alpha", "Beta", "Gamma"]), (2, &["alpha", "Beta"])];
+
+    for (limit, expected) in cases {
+        let ids = queries::album::last_played_album_ids(&db, limit).await?;
+
+        assert_eq!(album_names(&db, ids).await?, expected, "at most {limit}");
+    }
+    Ok(())
+}
+
+#[tokio::test]
+async fn an_album_is_unplayed_since_a_cutoff_no_song_in_it_has_reached() -> Result<(), AppError> {
+    const BEFORE: Option<&str> = Some("2026-05-31T23:59:59+00:00");
+    const CUTOFF: &str = "2026-06-01T00:00:00+00:00";
+    const AFTER: Option<&str> = Some("2026-06-01T00:00:01+00:00");
+    let db = played_library(&[
+        ("One", "Before", BEFORE),
+        ("Two", "On it", Some(CUTOFF)),
+        ("Three", "After", AFTER),
+        ("Four", "Never", None),
+        ("Five", "Before and after", BEFORE),
+        ("Six", "Before and after", AFTER),
+        ("Seven", "Before and never", BEFORE),
+        ("Eight", "Before and never", None),
+        ("Nine", "", BEFORE),
+    ])
+    .await?;
+
+    let ids = queries::album::album_ids_unplayed_since(&db, CUTOFF.to_owned()).await?;
+
+    let mut names = album_names(&db, ids).await?;
+    names.sort_unstable();
+    assert_eq!(names, ["Before", "Before and never", "Never"]);
+    Ok(())
+}

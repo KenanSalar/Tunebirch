@@ -847,6 +847,100 @@ async fn the_whole_library_ranking_reports_each_tracks_own_heart() -> Result<(),
     Ok(())
 }
 
+// --- Home's two rows of songs ---
+
+/// The lowest plays go in first, so the insert order is not the answer.
+#[tokio::test]
+async fn the_head_of_the_most_played_stops_at_its_fewest_plays_and_its_limit()
+-> Result<(), AppError> {
+    let db = seed_db().await?;
+    let (alpha, beta, gamma) =
+        (id_of(&db, "Alpha").await?, id_of(&db, "Beta").await?, id_of(&db, "Gamma").await?);
+    queries::track::add_play_counts(&db, &[(alpha, 1), (beta, 2), (gamma, 3)], FLUSHED_AT).await?;
+    let cases: [(i64, i64, &[i64]); 3] =
+        [(2, 10, &[gamma, beta]), (3, 10, &[gamma]), (1, 2, &[gamma, beta])];
+
+    for (min_plays, limit, expected) in cases {
+        let head = queries::track::most_played_head(&db, min_plays, limit).await?;
+
+        assert_eq!(head, expected, "from {min_plays} plays, at most {limit}");
+    }
+    Ok(())
+}
+
+#[tokio::test]
+async fn a_forgotten_favorite_was_played_before_the_cutoff_and_not_since() -> Result<(), AppError> {
+    const CUTOFF: &str = "2026-06-01T00:00:00+00:00";
+    let songs = [
+        ("Just before", true, Some("2026-05-31T23:59:59+00:00")),
+        ("Long before", true, Some("2025-01-01T00:00:00+00:00")),
+        ("On the cutoff", true, Some(CUTOFF)),
+        ("After it", true, Some("2026-06-01T00:00:01+00:00")),
+        ("Never played", true, None),
+        ("No favorite", false, Some("2025-01-01T00:00:00+00:00")),
+    ];
+    let db = DbPool::test_pool().await?;
+    queries::folder::insert_folder(&db, "/music", true).await?;
+    for (title, is_favorite, last_played) in songs {
+        let path = format!("/music/{title}.mp3");
+        let id = insert_test_track(&db, &path, title, "Artist", "Album", "Rock").await?;
+        db.write(move |conn| {
+            sql::execute(
+                conn,
+                "UPDATE tracks SET is_favorite = ?, last_played = ? WHERE id = ?",
+                (is_favorite, last_played, id),
+            )
+        })
+        .await?;
+    }
+    let (just_before, long_before) =
+        (id_of(&db, "Just before").await?, id_of(&db, "Long before").await?);
+    let cases: [(i64, &[i64]); 2] = [(10, &[long_before, just_before]), (1, &[long_before])];
+
+    for (limit, expected) in cases {
+        let forgotten =
+            queries::track::forgotten_favorite_ids(&db, CUTOFF.to_owned(), limit).await?;
+
+        assert_eq!(forgotten, expected, "at most {limit}, the longest unheard first");
+    }
+    Ok(())
+}
+
+#[tokio::test]
+async fn one_play_is_enough_for_the_library_to_have_been_played() -> Result<(), AppError> {
+    let db = seed_db().await?;
+    let before = queries::track::anything_played(&db).await?;
+    let alpha = id_of(&db, "Alpha").await?;
+    queries::track::add_play_counts(&db, &[(alpha, 1)], FLUSHED_AT).await?;
+
+    let after = queries::track::anything_played(&db).await?;
+
+    assert_eq!((before, after), (false, true));
+    Ok(())
+}
+
+/// Such a file keeps its plays and its heart, and no page of the library shows it.
+#[tokio::test]
+async fn homes_songs_leave_out_a_file_opened_from_outside_the_library() -> Result<(), AppError> {
+    let db = music_and_downloads().await?;
+    insert_test_track(&db, "/downloads/a.mp3", "A", "Artist", "Album", "Rock").await?;
+    execute(
+        &db,
+        "UPDATE tracks SET folder_id = 2, is_favorite = TRUE, play_count = 5, \
+         last_played = '2025-01-01T00:00:00+00:00'",
+    )
+    .await?;
+
+    let most_played = queries::track::most_played_head(&db, 1, 10).await?;
+    let forgotten =
+        queries::track::forgotten_favorite_ids(&db, "2026-06-01T00:00:00+00:00".to_owned(), 10)
+            .await?;
+    let anything_played = queries::track::anything_played(&db).await?;
+
+    assert_eq!((most_played, forgotten, anything_played), (Vec::new(), Vec::new(), false));
+    Ok(())
+}
+
 // --- Tag-edit query tests ---
 
 #[tokio::test]

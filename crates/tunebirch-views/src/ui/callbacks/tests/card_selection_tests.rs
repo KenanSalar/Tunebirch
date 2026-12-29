@@ -140,6 +140,28 @@ fn a_range_onto_a_card_the_grid_no_longer_draws_falls_back_too() {
     assert_eq!(next.ids, [99]);
 }
 
+/// A pick with no card can't be unticked, and every click picks while any is held. So the last one
+/// to go gives the scope up too, and a range can't start from a card that isn't there.
+#[test]
+fn picks_whose_cards_are_gone_leave_the_set() {
+    let held = live(scope::ALBUMS, &[30, 10, 50], 10);
+    let cases: [(&str, &[i32], Selection); 4] = [
+        ("another card", &[99], live(scope::ALBUMS, &[30, 10, 50], 10)),
+        ("a picked card", &[50], live(scope::ALBUMS, &[30, 10], 10)),
+        ("the anchor's card", &[10], live(scope::ALBUMS, &[30, 50], NO_ANCHOR)),
+        ("every picked card", &[10, 30, 50], live("", &[], NO_ANCHOR)),
+    ];
+    for (gone, ids, expected) in cases {
+        let left = held.without(&ids.iter().copied().collect());
+
+        assert_eq!(
+            (left.scope, left.ids, left.anchor),
+            (expected.scope, expected.ids, expected.anchor),
+            "{gone}"
+        );
+    }
+}
+
 /// Flattening the chunked grid models is the only cost a pick can carry, and only a range owes it.
 #[test]
 fn the_visible_walk_is_only_paid_for_by_a_range() {
@@ -176,6 +198,7 @@ fn the_members_set_never_drifts_from_the_picked_ids() {
             vec![20, 30, 40],
         ),
         ("cross scope", picked(pick(&held, scope::GENRES, 30, true, false, visible)), vec![30]),
+        ("card gone", held.without(&HashSet::from([20])), vec![40]),
         ("default", Selection::default(), Vec::new()),
     ];
     for (branch, next, expected) in cases {

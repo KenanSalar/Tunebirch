@@ -192,7 +192,7 @@ fn a_release_fact_the_tag_left_blank_states_nothing() {
 }
 
 #[test]
-fn an_artist_states_albums_only_when_it_has_some() {
+fn an_artist_states_only_the_counts_it_has() {
     let mut artist = ArtistStats {
         id: 1,
         name: "Miles Davis".into(),
@@ -210,6 +210,11 @@ fn an_artist_states_albums_only_when_it_has_some() {
 
     artist.album_count = 0;
     assert_eq!(texts(&artist_chips(&EnglishLabels, &artist, None)), vec!["12 tracks", "1:00:00"]);
+
+    // "Various Artists", credited on albums and on no song.
+    let on_albums_alone =
+        ArtistStats { track_count: 0, album_count: 4, total_duration_ms: 0, ..artist };
+    assert_eq!(texts(&artist_chips(&EnglishLabels, &on_albums_alone, None)), vec!["4 albums"]);
 }
 
 #[test]

@@ -1,7 +1,10 @@
 use crate::database::queries::fixtures::*;
-use crate::database::{queries, sql};
-use tunebirch_core::entities::artist::FavoriteArtist;
+use crate::database::{DbPool, queries, sql};
+use tunebirch_core::entities::artist::{ArtistCredit, FavoriteArtist};
+use tunebirch_core::entities::credits::{CreditRole, RoleCredit, RoleCredits};
+use tunebirch_core::entities::scan::ExtractedMetadata;
 use tunebirch_core::error::AppError;
+use tunebirch_media::fixtures::make_test_metadata;
 
 #[tokio::test]
 async fn the_artists_grid_leaves_out_an_artist_with_no_tracks() -> Result<(), AppError> {
@@ -40,6 +43,49 @@ async fn get_artist_by_id_not_found() -> Result<(), AppError> {
     let db = setup_seeded_db().await?;
     let result = queries::artist::get_artist_by_id(&db, 99999).await;
     assert!(result.is_err());
+    Ok(())
+}
+
+/// A library of the one song `meta` tags.
+async fn library_of(meta: &ExtractedMetadata) -> Result<DbPool, AppError> {
+    let db = DbPool::test_pool().await?;
+    queries::folder::insert_folder(&db, "/music", true).await?;
+    insert_tagged_track(&db, "/music/one.mp3", meta).await?;
+    Ok(db)
+}
+
+/// No list shows such an artist, "Various Artists" for one, but Go to Artist on the album does.
+#[tokio::test]
+async fn an_artist_credited_on_an_album_alone_is_found_by_id() -> Result<(), AppError> {
+    let mut meta = make_test_metadata("One");
+    meta.album_artist = ArtistCredit::from_name("Various Artists");
+    let db = library_of(&meta).await?;
+    let id: i64 = fetch_one(&db, "SELECT id FROM artists WHERE name = 'Various Artists'").await?;
+
+    let artist = queries::artist::get_artist_by_id(&db, id).await?;
+
+    assert_eq!(
+        (artist.name.as_str(), artist.track_count, artist.album_count),
+        ("Various Artists", 0, 1)
+    );
+    Ok(())
+}
+
+/// The credit keeps the row, whose page would have neither a song nor an album to show.
+#[tokio::test]
+async fn an_artist_credited_as_a_composer_alone_is_not_found_by_id() -> Result<(), AppError> {
+    let mut meta = make_test_metadata("One");
+    meta.credits = RoleCredits::new(vec![RoleCredit {
+        role: CreditRole::Composer,
+        name: "Ghost".to_owned(),
+        detail: String::new(),
+    }]);
+    let db = library_of(&meta).await?;
+    let id: i64 = fetch_one(&db, "SELECT id FROM artists WHERE name = 'Ghost'").await?;
+
+    let found = queries::artist::get_artist_by_id(&db, id).await;
+
+    assert!(matches!(found, Err(AppError::NotFound { .. })), "{found:?}");
     Ok(())
 }
 

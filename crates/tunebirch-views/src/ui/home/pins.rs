@@ -161,3 +161,7 @@ fn to_slint_pin(card: &PinnedCard) -> UiHomePin {
         },
     }
 }
+
+#[cfg(test)]
+#[path = "tests/pins_tests.rs"]
+mod tests;

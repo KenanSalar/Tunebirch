@@ -165,3 +165,7 @@ async fn albums(db: &DbPool, ids: Vec<i64>) -> Result<HomeCards, AppError> {
 async fn tracks(db: &DbPool, ids: Vec<i64>) -> Result<HomeCards, AppError> {
     queries::track::get_most_played_by_ids(db, ids).await.map(HomeCards::Tracks)
 }
+
+#[cfg(test)]
+#[path = "tests/home_tests.rs"]
+mod tests;
