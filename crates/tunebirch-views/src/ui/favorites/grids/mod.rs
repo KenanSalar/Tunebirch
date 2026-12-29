@@ -6,6 +6,7 @@ use std::sync::Arc;
 use slint::{ComponentHandle, ModelRc};
 
 use super::{FavoritesTab, FavoritesUi, to_slint_fav_artist_row};
+use crate::ui::callbacks::card_selection::scope;
 use crate::ui::card_grid::{self, Card, CardGrid, GridLoads, SortedQuery};
 use crate::ui::most_played::{self, to_slint_most_played_row};
 use crate::ui::paged_rows::unfiltered_total;
@@ -31,6 +32,7 @@ impl CardGrid for FavoriteMostPlayed {
     type Handle = FavoritesUi;
 
     const LABEL: &'static str = "Favorites.most-played-rows";
+    const SCOPE: &'static str = scope::FAVORITE_MOST_PLAYED;
 
     fn loads(handle: &FavoritesUi) -> &GridLoads {
         &handle.most_played
@@ -93,6 +95,7 @@ impl CardGrid for FavoriteArtistsGrid {
     type Handle = FavoritesUi;
 
     const LABEL: &'static str = "Favorites.artist-rows";
+    const SCOPE: &'static str = scope::FAVORITE_ARTISTS;
 
     fn loads(handle: &FavoritesUi) -> &GridLoads {
         &handle.artists

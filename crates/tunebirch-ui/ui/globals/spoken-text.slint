@@ -4,4 +4,9 @@ export global SpokenText {
         // Translators: joins two parts a screen reader says, as a title and an artist
         return first == "" || second == "" ? first + second : @tr("{0}, {1}", first, second);
     }
+
+    // Nothing for none, which `joined` then leaves out.
+    public pure function plays(count: int) -> string {
+        return count > 0 ? @tr("{n} play" | "{n} plays" % count) : "";
+    }
 }

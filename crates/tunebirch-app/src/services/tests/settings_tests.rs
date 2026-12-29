@@ -18,6 +18,7 @@ use crate::services::settings::{
     UNDO_NOTICE_MS_RANGE, WINDOW_BORDER_SYSTEM_COLOR, WindowBorder,
 };
 use tunebirch_core::entities::crossfeed::{CrossfeedSetting, CrossfeedStrength};
+use tunebirch_core::entities::home::HomeRow;
 use tunebirch_core::entities::undo::{RemovalSize, UndoKind};
 
 fn json_err(e: serde_json::Error) -> AppError {
@@ -1504,4 +1505,37 @@ fn a_kind_no_build_knows_is_ignored() -> Result<(), AppError> {
         "(queue, playlists)"
     );
     Ok(())
+}
+
+// --- Home ---
+
+#[test]
+fn a_settings_file_from_before_home_opens_with_the_page_and_every_row_on() -> Result<(), AppError> {
+    let settings: SettingsData =
+        reading_env(|| serde_json::from_str(r#"{"volume": 80}"#)).map_err(json_err)?;
+
+    let home = &settings.home;
+    assert_eq!((home.home_enabled, home.home_rows_off.len()), (true, 0), "(on, rows off)");
+    Ok(())
+}
+
+/// The rows are spelled as `settings.json` stores them, so a renamed key brings back a row its user
+/// hid.
+#[test]
+fn each_row_of_home_is_hidden_by_its_stored_key_and_no_other() {
+    let rows = [
+        ("jump_back_in", HomeRow::JumpBackIn),
+        ("recently_added", HomeRow::RecentlyAdded),
+        ("rediscover", HomeRow::Rediscover),
+        ("most_played", HomeRow::MostPlayed),
+        ("forgotten_favorites", HomeRow::ForgottenFavorites),
+    ];
+    for (key, row) in rows {
+        let flags = HomeFlags { home_rows_off: vec![key.to_owned()], ..HomeFlags::default() };
+
+        let hidden: Vec<HomeRow> =
+            HomeRow::ALL.into_iter().filter(|&row| !flags.row_on(row)).collect();
+
+        assert_eq!(hidden, [row], "{key}");
+    }
 }

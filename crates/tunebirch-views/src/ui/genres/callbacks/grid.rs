@@ -4,17 +4,14 @@ use std::sync::Arc;
 
 use slint::{ComponentHandle, SharedString};
 
-use crate::ui::callbacks::macros::spawn_logged;
-use crate::ui::callbacks::{next_sort, persist_view_sort, persisted_sort};
+use crate::ui::callbacks::{grid_tab, next_sort, persist_view_sort, persisted_sort};
 use crate::ui::card_grid;
+use crate::ui::genres::GenresUi;
 use crate::ui::genres::grid::GenresGrid;
-use crate::ui::genres::{self as genres_ui_mod, GenresUi};
 use crate::ui::track_list_view::view_id;
-use tunebirch_app::library;
 use tunebirch_app::services::view_state::ViewStateData;
 use tunebirch_app::state::AppState;
-use tunebirch_core::error::describe;
-use tunebirch_ui::{AppWindow, GenreDetail, Genres};
+use tunebirch_ui::{AppWindow, Genres};
 
 pub(super) fn wire(
     ui: &AppWindow,
@@ -73,37 +70,7 @@ pub(super) fn wire(
         let gu = genres_ui.clone();
         let weak = weak.clone();
         genres.on_open_genre(move |genre_id| {
-            let id = i64::from(genre_id);
-
-            if let Some(ui) = weak.upgrade() {
-                ui.global::<GenreDetail>().set_origin_nav_index(-1);
-            }
-
-            let s_fetch = s.clone();
-            let gu_fetch = gu.clone();
-            let weak_fetch = weak.clone();
-            spawn_logged!(
-                s_fetch,
-                "genres::open_genre",
-                genres_ui_mod::open_genre(
-                    &s_fetch,
-                    &gu_fetch,
-                    weak_fetch,
-                    id,
-                    tunebirch_ui::NavEnterFrom::Right
-                )
-            );
-
-            let s_disk = s.clone();
-            s.runtime.spawn_blocking(move || {
-                if let Err(e) = library::settings::set_last_detail_id(
-                    &s_disk.paths,
-                    view_id::GENRE_DETAIL,
-                    Some(id),
-                ) {
-                    log::warn!("genres::open_genre persist: {}", describe(&e));
-                }
-            });
+            grid_tab::open_from_grid(&s, &gu, &weak, i64::from(genre_id));
         });
     }
 }

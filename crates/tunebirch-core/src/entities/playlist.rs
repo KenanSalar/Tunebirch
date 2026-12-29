@@ -54,12 +54,15 @@ pub struct DroppedRules {
     pub smart_criteria: Option<String>,
 }
 
-/// A deleted playlist as a restore writes it back: the row under its own id, and every item.
+/// A deleted playlist as a restore writes it back: the row under its own id, every item, and its
+/// place among Home's pins.
 #[derive(Debug, PartialEq)]
 pub struct PlaylistSnapshot {
     pub playlist: Playlist,
     /// Ascending, each `row` its index in the playlist.
     pub items: Vec<CutItem>,
+    /// The id of the pin the delete took with it.
+    pub home_pin: Option<i64>,
 }
 
 #[derive(Debug, PartialEq)]

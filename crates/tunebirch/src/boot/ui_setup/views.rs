@@ -76,11 +76,9 @@ pub fn install_views(
     // Before any `wire_*`: every section seeds its `section_active` shadow off these, and its gate
     // can't correct a wrong seed (`ui_setup_tests` says why).
     if let Some(vs) = startup_view_state {
-        // One fold for the indices an older `views.json` holds that route nowhere now, one for
-        // Radio switched off. Neither belongs inside the other.
-        let idx = ui::radio::fold_disabled_nav_index(
+        let idx = ui::optional_pages::fold_nav_index(
             ui::my_library::fold_retired_nav_index(vs.last_nav_index),
-            state.radio_enabled.flag().get(),
+            |page| page.is_on(state),
         );
         if (0..=services::view_state::MAX_NAV_INDEX).contains(&idx) {
             app.global::<Nav>().set_selected_index(idx);
@@ -122,6 +120,12 @@ pub fn install_views(
     let recently_played_ui = ui::recently_played::install(cx);
     let radio_ui = ui::radio::install(cx);
     let search_ui = ui::search::install(cx, &albums_ui, &artists_ui);
+    let home_details = ui::home::DetailViews {
+        albums: albums_ui.clone(),
+        artists: artists_ui.clone(),
+        playlists: playlists_ui.clone(),
+    };
+    ui::home::install(cx, &home_details);
 
     ui::callbacks::wire_cross_tab_nav(app, state, &albums_ui, &artists_ui, &genres_ui);
 
@@ -207,6 +211,7 @@ pub fn install_library_settings_and_friends(
     ui::settings::scrobbling_settings::install_scrobbling(app, state);
     ui::settings::discord_settings::install_discord(app, state);
     ui::settings::radio_settings::install_radio(app, state);
+    ui::settings::home_settings::install(app, state);
     ui::settings::lyrics_settings::install(app, state);
     ui::settings::file_watching::install(app, state, notifications);
     ui::settings::rating_writeback::install(app, state);

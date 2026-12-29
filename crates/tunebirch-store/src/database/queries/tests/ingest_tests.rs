@@ -1177,6 +1177,32 @@ async fn an_import_rewriting_a_row_moves_its_counts_to_the_new_album() -> Result
     Ok(())
 }
 
+/// The row and its credits are written apart, and each moves the totals.
+#[tokio::test]
+async fn an_import_changing_a_rows_length_and_artist_counts_the_new_length_once()
+-> Result<(), AppError> {
+    let db = music_library().await?;
+    let mut original = make_scanned_file("/music/a.mp3", "A");
+    original.metadata.artist = ArtistCredit::from_name("Old Artist");
+    original.metadata.genres = GenreList::from_name("Rock");
+    folder_scan(&db, vec![original]).await?;
+    let mut rewritten = make_scanned_file("/music/a.mp3", "A");
+    rewritten.metadata.artist = ArtistCredit::from_name("New Artist");
+    rewritten.metadata.genres = GenreList::from_name("Pop");
+    rewritten.metadata.duration_ms = 240_000;
+    rewritten.metadata.file_size = 6_000_000;
+
+    import(&db, vec![rewritten]).await?;
+
+    let (old_tracks, _, old_ms) = stored_artist(&db, "Old Artist").await?;
+    let (new_tracks, _, new_ms) = stored_artist(&db, "New Artist").await?;
+    assert_eq!((old_tracks, old_ms), (0, 0), "the artist it left");
+    assert_eq!((new_tracks, new_ms), (1, 240_000), "the artist it joined");
+    assert_eq!(stored_genre(&db, "Rock").await?, (0, 0), "the genre it left");
+    assert_eq!(stored_genre(&db, "Pop").await?, (1, 240_000), "the genre it joined");
+    Ok(())
+}
+
 /// Every later writer relies on the triggers a bulk import drops for its own inserts.
 #[tokio::test]
 async fn a_bulk_import_leaves_the_stats_triggers_live() -> Result<(), AppError> {

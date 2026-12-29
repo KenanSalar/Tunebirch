@@ -4,6 +4,7 @@ use std::collections::HashSet;
 
 use rusqlite::Transaction;
 
+use super::home_pins;
 use super::playlist::{
     NewItem, batch_update_positions_pairs, insert_items_tx,
     update_playlist_thumbnail_and_timestamp_tx,
@@ -139,6 +140,9 @@ fn put_back_playlists(
             .collect();
         insert_items_tx(tx, id, &items)?;
         update_playlist_thumbnail_and_timestamp_tx(tx, id, &snapshot.playlist.updated_at)?;
+        if let Some(pin_id) = snapshot.home_pin {
+            home_pins::restore_on_playlist(tx, pin_id, id)?;
+        }
     }
     Ok(())
 }

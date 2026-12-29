@@ -80,6 +80,9 @@ pub struct AppState {
     /// Bumped after every play-count flush, apart from `library_changed` so a played song wakes
     /// only the views that read play stats.
     pub stats_changed: Signal,
+    /// Bumped where Home's pins are owed a read that no `library_changed` asks for: after a pin, an
+    /// unpin or a playlist write, and once the page is opened or switched on.
+    pub home_pins_changed: Signal,
     /// Bumped after the UI language changes, for the strings Rust renders through a trampoline into
     /// a model, which no `@tr` re-resolves. One subscriber, the notification stack, whose rows
     /// outlive every navigation.
@@ -122,6 +125,8 @@ pub struct AppState {
     /// Discord Rich Presence, whose blocking IPC worker is spawned lazily;
     /// `tasks::discord_presence` drives it.
     pub discord: Arc<DiscordPresenceService>,
+    /// Whether the Home page is on, which `boot::ui_setup` asks before the window shows.
+    pub home_enabled: SharedFlag,
     /// The Radio master switch, mirrored off `settings.json` at boot because no reader may read a
     /// file: `library::radio`'s guard runs per directory call on a worker, and `boot::ui_setup`
     /// asks before the window shows.
@@ -250,6 +255,7 @@ impl AppState {
             library_changed: Signal::new(),
             playing_lyrics_changed: Signal::new(),
             stats_changed: Signal::new(),
+            home_pins_changed: Signal::new(),
             locale_changed: Signal::new(),
             rescan_notice: Signal::new(),
             requested_scan_finished: Signal::new(),
@@ -267,6 +273,7 @@ impl AppState {
             search_history,
             scrobble,
             discord,
+            home_enabled: SharedFlag::new(settings.home.home_enabled),
             radio_enabled: OnlineSwitch::new(settings.radio.radio_enabled),
             radio_hide_segmented: SharedFlag::new(settings.radio.radio_hide_segmented),
             radio_send_clicks: SharedFlag::new(settings.radio.radio_send_clicks),

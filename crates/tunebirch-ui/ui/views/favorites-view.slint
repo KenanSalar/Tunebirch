@@ -142,6 +142,7 @@ export component FavoritesView inherits Rectangle {
 
                 SortPillRow {
                     labels: [@tr("Name"), @tr("Favorites")];
+                    icons: ["sort_by_alpha", "favorite"];
                     fields: ["name", "favorite_count"];
                     sort-field: Favorites.artist-sort-field;
                     sort-dir: Favorites.artist-sort-dir;

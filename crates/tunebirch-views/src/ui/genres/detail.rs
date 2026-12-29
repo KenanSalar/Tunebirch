@@ -75,7 +75,7 @@ async fn fetch_genre_header(state: &AppState, genre_id: i64) -> AppResult<(Genre
 
 /// Fetches a genre's header and tracks into `GenreDetail`, as
 /// [`crate::ui::albums::open_album_with`] does an album's.
-pub async fn open_genre(
+async fn open_genre(
     state: &AppState,
     genres_ui: &Arc<GenresUi>,
     weak: Weak<AppWindow>,

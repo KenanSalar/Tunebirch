@@ -93,7 +93,7 @@ impl NavHistory {
         self.entries.get(self.cursor).copied()
     }
 
-    /// Drops every entry for a section the user can no longer reach. Switching Radio off is
+    /// Drops every entry for a section the user can no longer reach. Switching a page off is
     /// the caller: the walk would otherwise land on a panel with nothing mounted in it.
     pub fn forget_section(&mut self, section: i32) {
         let dropped_before_cursor =
@@ -291,8 +291,7 @@ impl PendingNav {
         // its origin section, so a same-section walk out of one has already left the page.
         let nav = ui.global::<Nav>();
         if nav.get_selected_index() != self.section {
-            nav.set_selected_index(self.section);
-            nav.invoke_persist_selected_index(self.section);
+            crate::ui::nav_transition::go_to_section(ui, self.section);
         }
     }
 

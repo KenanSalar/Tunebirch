@@ -49,6 +49,11 @@ msgstr "Beállítások"
 msgid "Radio"
 msgstr "Rádió"
 
+#: ui/app-window.slint ui/layout/sidebar.slint
+#: ui/views/settings/home-section.slint
+msgid "Home"
+msgstr "Kezdőlap"
+
 #. Translators: on the copy that is the current track, playing or paused.
 #: ui/app-window.slint ui/components/dialog/duplicate-row.slint
 #: ui/globals/shortcut-text.slint ui/layout/now-playing-bar.slint
@@ -315,14 +320,6 @@ msgstr "CUE-fájlból"
 #: ui/components/dialog/duplicate-row.slint
 msgid "Added {}"
 msgstr "Hozzáadva: {}"
-
-#: ui/components/dialog/duplicate-row.slint
-#: ui/components/grid/entity-card.slint ui/components/station-facts.slint
-#: ui/globals/hero-chips.slint
-msgid "{n} play"
-msgid_plural "{n} plays"
-msgstr[0] "{n} lejátszás"
-msgstr[1] "{n} lejátszás"
 
 #. Translators: a copy's rating, as a screen reader says it
 #: ui/components/dialog/duplicate-row.slint
@@ -834,8 +831,8 @@ msgstr "szám"
 #: ui/components/settings/replaygain-controls.slint
 #: ui/components/track-copy-items.slint
 #: ui/components/track-list/column-toggle-popup.slint
-#: ui/components/track-list/track-list-header.slint ui/settings.slint
-#: ui/views/search/top-result-card.slint
+#: ui/components/track-list/track-list-header.slint ui/globals/home.slint
+#: ui/settings.slint ui/views/search/top-result-card.slint
 msgid "Album"
 msgstr "Album"
 
@@ -849,8 +846,9 @@ msgstr "Album előadója"
 #: ui/components/grid/card-context-menu.slint
 #: ui/components/track-copy-items.slint
 #: ui/components/track-list/column-toggle-popup.slint
-#: ui/components/track-list/track-list-header.slint ui/settings.slint
-#: ui/views/my-library/tab-pills.slint ui/views/search/top-result-card.slint
+#: ui/components/track-list/track-list-header.slint ui/globals/home.slint
+#: ui/settings.slint ui/views/my-library/tab-pills.slint
+#: ui/views/search/top-result-card.slint
 msgid "Artist"
 msgstr "Előadó"
 
@@ -924,6 +922,7 @@ msgid "Skips"
 msgstr "Átugrások"
 
 #: ui/components/dialog/smart-playlist-editor-body.slint
+#: ui/views/my-library/tab-pills.slint
 msgid "Date added"
 msgstr "Hozzáadás dátuma"
 
@@ -1328,10 +1327,11 @@ msgid "Artist - Album"
 msgstr "Előadó - Album"
 
 #: ui/components/grid/card-context-menu.slint
+#: ui/components/grid/card-play-button.slint
 #: ui/components/grid/station-context-menu.slint
 #: ui/components/now-playing/play-button.slint
 #: ui/components/track-list/track-context-menu.slint
-#: ui/views/radio/station-card.slint ui/views/radio/tab-pills.slint
+#: ui/views/radio/tab-pills.slint
 msgid "Play"
 msgstr "Lejátszás"
 
@@ -1423,6 +1423,16 @@ msgstr "Megjelenítés a fájlkezelőben"
 msgid "Go to Artist"
 msgstr "Ugrás az előadóra"
 
+#. Translators: Home is the page, as in the sidebar
+#: ui/components/grid/card-context-menu.slint
+msgid "Unpin from Home"
+msgstr "Levétel a kezdőlapról"
+
+#. Translators: Home is the page, as in the sidebar
+#: ui/components/grid/card-context-menu.slint
+msgid "Pin to Home"
+msgstr "Kitűzés a kezdőlapra"
+
 #: ui/components/grid/card-context-menu.slint
 #: ui/components/grid/station-context-menu.slint
 #: ui/components/track-list/track-context-menu.slint
@@ -1456,6 +1466,11 @@ msgstr "Lejátszási lista törlése"
 #: ui/components/grid/genre-grid.slint ui/views/my-library-view.slint
 msgid "Genres"
 msgstr "Műfajok"
+
+#. Translators: names the albums, artists and playlists pinned to Home
+#: ui/components/grid/pin-grid.slint
+msgid "Pinned"
+msgstr "Kitűzve"
 
 #: ui/components/grid/playlist-grid.slint ui/views/my-library-view.slint
 #: ui/views/settings/undo-section.slint
@@ -1495,6 +1510,14 @@ msgstr "{} állomás eltávolítása a Nemrég lejátszottak közül"
 #: ui/components/grid/station-context-menu.slint
 msgid "Remove from Recently Played"
 msgstr "Eltávolítás a Nemrég lejátszottak közül"
+
+#: ui/components/grid/strip-header.slint
+msgid "Scroll left"
+msgstr "Görgetés balra"
+
+#: ui/components/grid/strip-header.slint
+msgid "Scroll right"
+msgstr "Görgetés jobbra"
 
 #. Translators: read out for a scan the user started, for screen readers
 #: ui/components/live-announcer.slint
@@ -2424,6 +2447,13 @@ msgid_plural "{n} votes"
 msgstr[0] "{n} szavazat"
 msgstr[1] "{n} szavazat"
 
+#: ui/components/station-facts.slint ui/globals/hero-chips.slint
+#: ui/globals/spoken-text.slint
+msgid "{n} play"
+msgid_plural "{n} plays"
+msgstr[0] "{n} lejátszás"
+msgstr[1] "{n} lejátszás"
+
 #: ui/components/station-facts.slint
 msgid "Recently played on this station"
 msgstr "Nemrég szólt ezen az állomáson"
@@ -2601,7 +2631,7 @@ msgstr "Ez a lejátszási lista túl sok számot tartalmaz ahhoz, hogy a törlé
 msgid "The playlist and its track order will be removed. The tracks themselves stay in your library."
 msgstr "A lejátszási lista és a számok sorrendje törlődik. Maguk a számok a könyvtáradban maradnak."
 
-#: ui/globals/dialog.slint
+#: ui/globals/dialog.slint ui/views/my-library/tab-pills.slint
 msgid "Delete"
 msgstr "Törlés"
 
@@ -2682,7 +2712,7 @@ msgstr "Átalakítod normál lejátszási listává?"
 msgid "It keeps the tracks it holds now, and its rules are removed for good."
 msgstr "Megtartja a most benne lévő számokat, a szabályai pedig végleg törlődnek."
 
-#: ui/globals/dialog.slint
+#: ui/globals/dialog.slint ui/views/my-library/tab-pills.slint
 msgid "Convert"
 msgstr "Átalakítás"
 
@@ -2786,6 +2816,42 @@ msgstr[1] "{n} lemez"
 #: ui/globals/hero-chips.slint ui/settings.slint
 msgid "Compilation"
 msgstr "Válogatás"
+
+#: ui/globals/home.slint
+msgid "Playlist"
+msgstr "Lejátszási lista"
+
+#. Translators: an album, artist or playlist is pinned to the top of Home
+#: ui/globals/home.slint
+msgid "No room for another pin"
+msgstr "Nincs hely további kitűzésnek"
+
+#. Translators: Home is the page, as in the sidebar
+#: ui/globals/home.slint
+msgid "Home holds up to {} pins. Unpin one first."
+msgstr "A kezdőlapon legfeljebb {} kitűzött elem fér el. Előbb vegyél le egyet."
+
+#. Translators: heads the albums played last
+#: ui/globals/home.slint
+msgid "Jump back in"
+msgstr "Hallgasd tovább"
+
+#: ui/globals/home.slint
+msgid "Recently added"
+msgstr "Nemrég hozzáadottak"
+
+#. Translators: heads albums not played for a long time, or never
+#: ui/globals/home.slint
+msgid "Rediscover your library"
+msgstr "Fedezd fel újra a könyvtáradat"
+
+#: ui/globals/home.slint
+msgid "Most played"
+msgstr "Legtöbbet játszottak"
+
+#: ui/globals/home.slint
+msgid "Favorites you haven't played lately"
+msgstr "Kedvencek, amelyeket rég nem hallgattál"
 
 #: ui/globals/player.slint
 msgid "No track playing"
@@ -2981,6 +3047,7 @@ msgstr "Ins"
 
 #. Translators: the Home key, as a keyboard labels it
 #: ui/globals/shortcut-text.slint
+msgctxt "keyboard key"
 msgid "Home"
 msgstr "Home"
 
@@ -3541,7 +3608,7 @@ msgstr "Nincs beállított könyvtármappa"
 msgid "Open Settings to add a folder"
 msgstr "Mappa hozzáadásához nyisd meg a Beállításokat"
 
-#: ui/views/browse-view.slint
+#: ui/views/browse-view.slint ui/views/home-view.slint
 msgid "Open Settings"
 msgstr "Beállítások megnyitása"
 
@@ -3587,14 +3654,37 @@ msgstr "Még nincsenek kedvenc előadók"
 msgid "Favorite a song and its artist appears here."
 msgstr "Jelölj meg egy dalt kedvencként, és az előadója itt jelenik meg."
 
-#: ui/views/favorites/most-played-tab.slint ui/views/radio-view.slint
-#: ui/views/recently-played/most-played-tab.slint
+#: ui/views/favorites/most-played-tab.slint ui/views/home-view.slint
+#: ui/views/radio-view.slint ui/views/recently-played/most-played-tab.slint
 msgid "Nothing played yet"
 msgstr "Még nem játszottál le semmit"
 
 #: ui/views/favorites/most-played-tab.slint
 msgid "Play one of your favorites and it will show up here."
 msgstr "Játssz le egyet a kedvenceid közül, és itt fog megjelenni."
+
+#: ui/views/home-view.slint ui/views/my-library/playlist-detail.slint
+msgid "No tracks yet"
+msgstr "Még nincsenek számok"
+
+#: ui/views/home-view.slint ui/views/my-library/albums-tab.slint
+#: ui/views/my-library/artists-tab.slint ui/views/my-library/genres-tab.slint
+msgid "Add a music folder in Settings to start building your library."
+msgstr "A könyvtárad felépítéséhez adj hozzá egy zenemappát a Beállításokban."
+
+#: ui/views/home-view.slint ui/views/recently-played/most-played-tab.slint
+msgid "Play something and it will show up here."
+msgstr "Játssz le valamit, és itt fog megjelenni."
+
+#. Translators: the Home page has no row of albums or songs left to draw
+#: ui/views/home-view.slint
+msgid "No rows to show"
+msgstr "Nincs megjeleníthető sor"
+
+#. Translators: Home's rows of albums and songs, each switched in Settings
+#: ui/views/home-view.slint
+msgid "Every row is hidden or empty. Choose which ones to show in Settings."
+msgstr "Minden sor rejtett vagy üres. A Beállításokban választhatod ki, melyek jelenjenek meg."
 
 #: ui/views/my-library-view.slint
 msgid "{n} song"
@@ -3632,11 +3722,6 @@ msgstr "Lejátszási listák szűrése…"
 msgid "No albums yet"
 msgstr "Még nincsenek albumok"
 
-#: ui/views/my-library/albums-tab.slint ui/views/my-library/artists-tab.slint
-#: ui/views/my-library/genres-tab.slint
-msgid "Add a music folder in Settings to start building your library."
-msgstr "A könyvtárad felépítéséhez adj hozzá egy zenemappát a Beállításokban."
-
 #: ui/views/my-library/artists-tab.slint
 msgid "No artists yet"
 msgstr "Még nincsenek előadók"
@@ -3655,10 +3740,6 @@ msgstr[1] "{n} szám hozzáadása ehhez a lejátszási listához"
 #: ui/views/my-library/playlist-detail.slint
 msgid "No matching tracks"
 msgstr "Nincs egyező szám"
-
-#: ui/views/my-library/playlist-detail.slint
-msgid "No tracks yet"
-msgstr "Még nincsenek számok"
 
 #: ui/views/my-library/playlist-detail.slint
 msgid "No tracks match these rules."
@@ -3884,10 +3965,6 @@ msgstr "Nemrég lejátszottak szűrése…"
 msgid "No recently played tracks"
 msgstr "Nincsenek nemrég lejátszott számok"
 
-#: ui/views/recently-played/most-played-tab.slint
-msgid "Play something and it will show up here."
-msgstr "Játssz le valamit, és itt fog megjelenni."
-
 #: ui/views/search-view.slint
 msgid "Search your library…"
 msgstr "Keresés a könyvtáradban…"
@@ -3943,10 +4020,9 @@ msgstr "Ablak"
 msgid "Integrations"
 msgstr "Integrációk"
 
-#: ui/views/settings-view.slint ui/views/settings/pages/updates-page.slint
-#: ui/views/settings/update-section.slint
-msgid "Updates"
-msgstr "Frissítések"
+#: ui/views/settings-view.slint ui/views/settings/pages/keyboard-page.slint
+msgid "Keyboard"
+msgstr "Billentyűzet"
 
 #: ui/views/settings-view.slint ui/views/settings/about-section.slint
 #: ui/views/settings/pages/about-page.slint
@@ -3958,9 +4034,10 @@ msgstr "Névjegy"
 msgid "Accessibility"
 msgstr "Akadálymentesség"
 
-#: ui/views/settings-view.slint ui/views/settings/pages/keyboard-page.slint
-msgid "Keyboard"
-msgstr "Billentyűzet"
+#: ui/views/settings-view.slint ui/views/settings/pages/updates-page.slint
+#: ui/views/settings/update-section.slint
+msgid "Updates"
+msgstr "Frissítések"
 
 #: ui/views/settings-view.slint
 msgid "Search settings…"
@@ -4222,6 +4299,35 @@ msgstr "Keresd meg a fejhallgatódat"
 #: ui/views/settings/headphones-section.slint
 msgid "AutoEq's corrections, one measurement for each model."
 msgstr "Az AutoEq korrekciói, modellenként egy mérés."
+
+#. Translators: about favorite songs
+#: ui/views/settings/home-section.slint
+msgid "The ones you played before but not in the last 30 days, longest ago first."
+msgstr "Azok, amelyeket már hallgattál, de az elmúlt 30 napban nem, elöl a legrégebben hallgatottak."
+
+#: ui/views/settings/home-section.slint
+msgid "The albums you played last."
+msgstr "Az utoljára hallgatott albumaid."
+
+#: ui/views/settings/home-section.slint
+msgid "The albums you added last, or added a song to."
+msgstr "Azok az albumok, amelyeket utoljára adtál hozzá, vagy amelyekhez dalt adtál."
+
+#: ui/views/settings/home-section.slint
+msgid "Albums you haven't played in half a year, or never. Different ones each day."
+msgstr "Albumok, amelyeket fél éve nem vagy még soha nem hallgattál. Minden nap mások."
+
+#: ui/views/settings/home-section.slint
+msgid "The songs you played most often."
+msgstr "A dalok, amelyeket a legtöbbször játszottál le."
+
+#: ui/views/settings/home-section.slint
+msgid "Show Home in the sidebar"
+msgstr "A kezdőlap megjelenítése az oldalsávon"
+
+#: ui/views/settings/home-section.slint
+msgid "A page with the albums you played and added last, albums to rediscover, your most played songs, and favorites you haven't played lately. Right-click an album, an artist or a playlist to pin it to the top."
+msgstr "Egy oldal az utoljára hallgatott és hozzáadott albumokkal, újra felfedezhető albumokkal, a legtöbbet játszott dalaiddal és azokkal a kedvencekkel, amelyeket rég nem hallgattál. Kattints jobb gombbal egy albumra, előadóra vagy lejátszási listára, hogy felülre tűzd."
 
 #: ui/views/settings/keyboard-section.slint
 msgid "Change a shortcut"

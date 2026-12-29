@@ -23,3 +23,11 @@ pub fn mark_drill_back(ui: &AppWindow) {
 pub fn mark(ui: &AppWindow, enter_from: NavEnterFrom) {
     ui.global::<Nav>().set_pending_enter_from(enter_from);
 }
+
+/// Shows the section at `nav_index`, saved for the next launch and recorded in the history. A
+/// [`mark`] goes ahead of it.
+pub fn go_to_section(ui: &AppWindow, nav_index: i32) {
+    let nav = ui.global::<Nav>();
+    nav.set_selected_index(nav_index);
+    nav.invoke_persist_selected_index(nav_index);
+}

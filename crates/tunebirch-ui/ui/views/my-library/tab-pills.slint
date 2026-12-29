@@ -24,7 +24,7 @@ export component MyLibraryTabPills inherits Rectangle {
     in property <bool> artist-open;
     in property <bool> genre-open;
     in property <bool> playlist-open;
-    // For every labelled pill with a glyph to fall back to; the sort rows have none.
+    // The band's eased verdict, which closes every label at once.
     in property <float> compact-t: 0.0;
 
     HorizontalLayout {
@@ -42,31 +42,37 @@ export component MyLibraryTabPills inherits Rectangle {
 
         // Gated off the detail too: over an open album a sort row sorts a grid nobody can see.
         if MyLibrary.tab-idx == MyLibrary.tab-albums && !root.album-open: SortPillRow {
-            labels: [@tr("Name"), @tr("Year"), @tr("Artist")];
-            fields: ["name", "year", "artist"];
+            labels: [@tr("Name"), @tr("Year"), @tr("Artist"), @tr("Date added")];
+            icons: ["sort_by_alpha", "calendar_today", "person", "library_add"];
+            fields: ["name", "year", "artist", "date_added"];
             sort-field: Albums.sort-field;
             sort-dir: Albums.sort-dir;
+            compact-t: root.compact-t;
             request-sort(f) => { Albums.request-sort(f); }
         }
 
         if MyLibrary.tab-idx == MyLibrary.tab-artists && !root.artist-open: SortPillRow {
             labels: [@tr("Name"), @tr("Tracks"), @tr("Albums")];
+            icons: ["sort_by_alpha", "music_note", "album"];
             fields: ["name", "track_count", "album_count"];
             sort-field: Artists.sort-field;
             sort-dir: Artists.sort-dir;
+            compact-t: root.compact-t;
             request-sort(f) => { Artists.request-sort(f); }
         }
 
         if MyLibrary.tab-idx == MyLibrary.tab-genres && !root.genre-open: SortPillRow {
             labels: [@tr("Name"), @tr("Tracks"), @tr("Duration")];
+            icons: ["sort_by_alpha", "music_note", "timer"];
             fields: ["name", "track_count", "duration"];
             sort-field: Genres.sort-field;
             sort-dir: Genres.sort-dir;
+            compact-t: root.compact-t;
             request-sort(f) => { Genres.request-sort(f); }
         }
 
-        // The detail rows' tooltips stay in-tree: they open above, inside the band, where the
-        // body declared after it can't cover them.
+        // Every tooltip but the Playlists row's stays in-tree: it opens above, inside the band,
+        // where the body declared after it can't cover it.
         if root.album-open: ActionPill {
             PillButton {
                 icon: "shuffle";
@@ -84,6 +90,8 @@ export component MyLibraryTabPills inherits Rectangle {
         }
 
         if root.artist-open: ActionPill {
+            // An artist credited on albums alone has no songs to act on.
+            visible: ArtistDetail.artist.track_count > 0;
             PillButton {
                 icon: "shuffle";
                 text: @tr("Shuffle");
@@ -126,13 +134,15 @@ export component MyLibraryTabPills inherits Rectangle {
             // Through Rust: the picker needs the playlist's track artworks first.
             PillButton {
                 icon: "image";
-                tooltip-text: @tr("Edit artwork");
+                text: @tr("Edit artwork");
+                compact-t: root.compact-t;
                 clicked => { PlaylistDetail.request-edit-artwork(); }
             }
             PillDivider { }
             PillButton {
                 icon: "edit";
-                tooltip-text: @tr("Rename");
+                text: @tr("Rename");
+                compact-t: root.compact-t;
                 clicked => {
                     Dialog.open-rename-playlist(
                         PlaylistDetail.playlist-id,
@@ -144,12 +154,15 @@ export component MyLibraryTabPills inherits Rectangle {
             if PlaylistDetail.playlist.is_smart: PillDivider { }
             if PlaylistDetail.playlist.is_smart: PillButton {
                 icon: "tune";
-                tooltip-text: @tr("Edit rules");
+                text: @tr("Edit rules");
+                compact-t: root.compact-t;
                 clicked => { Dialog.open-edit-smart-rules(PlaylistDetail.playlist-id); }
             }
             if PlaylistDetail.playlist.is_smart: PillDivider { }
             if PlaylistDetail.playlist.is_smart: PillButton {
                 icon: "playlist_add_check";
+                text: @tr("Convert");
+                compact-t: root.compact-t;
                 tooltip-text: @tr("Convert to regular playlist");
                 clicked => { Playlists.convert-to-regular(PlaylistDetail.playlist-id); }
             }
@@ -157,6 +170,8 @@ export component MyLibraryTabPills inherits Rectangle {
             PillButton {
                 icon: "delete";
                 danger: true;
+                text: @tr("Delete");
+                compact-t: root.compact-t;
                 tooltip-text: @tr("Delete playlist");
                 clicked => {
                     Playlists.delete-playlists([PlaylistDetail.playlist-id]);

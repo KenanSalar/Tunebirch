@@ -13,8 +13,8 @@ import { StationContextMenu } from "station-context-menu.slint";
 export component CardCell inherits Rectangle {
     in property <length> card-width;
     in property <length> card-height;
-    // No default: an empty scope picks nothing, which reads as a dead grid rather than a missing
-    // property.
+    // Empty, the card can't be picked. In a grid that is a forgotten binding, reading as a dead grid
+    // rather than a missing property.
     in property <string> scope;
     // `EntityKind::from_token`'s token; "station" raises the station menu.
     in property <string> card-kind;
@@ -33,8 +33,8 @@ export component CardCell inherits Rectangle {
         CardSelection.selected(root.scope, root.card-id, CardSelection.generation);
     out property <bool> selection-live: CardSelection.any-in(root.scope);
     out property <bool> menu-open: ctx-menu.is-open || station-menu.is-open;
-    // A hover control that deletes its own card hides while this holds: beside a selection it
-    // reads as acting on the set, and the menu, which names the count, is the set's.
+    // Hides a hover control that beside a selection would read as acting on the set: the menu,
+    // which names the count, is the set's.
     out property <bool> multi-selection: root.scope-count > 1;
 
     // Nothing when another scope holds the live set.
@@ -89,6 +89,7 @@ export component CardCell inherits Rectangle {
         card-is-favorite: root.card-is-favorite;
         select-all => { CardSelection.select-all(root.scope); }
         clear-selection => { CardSelection.clear(); }
+        pickable: root.scope != "";
         card-selected: root.selected;
         effective-selection: root.scope-selection;
         selection-count: root.scope-count;

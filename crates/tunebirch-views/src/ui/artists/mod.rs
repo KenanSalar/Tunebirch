@@ -1,5 +1,5 @@
-//! The Artists page, shaped like [`crate::ui::albums`]: a card grid, and a detail whose
-//! `open_artist` fetches the header, the Albums strip and the artist's tracks as a [`TrackRows`].
+//! The Artists page, shaped like [`crate::ui::albums`]: a card grid, and a detail whose open
+//! fetches the header, the Albums strip and the artist's tracks as a [`TrackRows`].
 
 mod callbacks;
 mod detail;
@@ -37,7 +37,7 @@ use state::ArtistDetailState;
 pub use detail::{open_artist_with, seed_detail_from_settings};
 pub use grid::reload_grid;
 
-pub(super) use detail::{open_artist, refresh_detail, restore_detail};
+pub(super) use detail::{refresh_detail, restore_detail};
 
 /// Installs the grid and detail models and wires every `Artists.*` / `ArtistDetail.*` callback.
 /// `albums_ui` is the open-album hand-off, a parameter so the install order is a compile error.

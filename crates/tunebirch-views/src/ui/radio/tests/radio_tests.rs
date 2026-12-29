@@ -4,8 +4,7 @@
 //! that Rust cannot resolve, and a model the global declares that Rust never installs. Neither is
 //! a build failure and neither is visible in review.
 
-use super::{NAV_RADIO, RadioTab, fold_disabled_nav_index};
-use crate::ui::my_library::NAV_MY_LIBRARY;
+use super::RadioTab;
 
 const GLOBAL: &str = include_str!("../../../../../tunebirch-ui/ui/globals/radio.slint");
 const VIEW: &str = include_str!("../../../../../tunebirch-ui/ui/views/radio-view.slint");
@@ -190,27 +189,6 @@ fn the_station_form_resets_every_property_it_declares() {
     let missing: Vec<&&str> =
         declared.iter().filter(|name| !reset.contains(&format!("root.{name} ="))).collect();
     assert!(missing.is_empty(), "reset() leaves these for the next dialog to inherit: {missing:?}");
-}
-
-/// **Nav 10 folds onto My Library only while the switch is off**, and only for nav 10.
-///
-/// The fold runs at boot against a persisted `views.json` and again live from
-/// [`super::disable`], and the two share this one function so they cannot disagree about
-/// where the user lands. Unfolded, a boot with radio off selects a router branch that is
-/// gated away and paints nothing at all — the `PlaceholderView` fall-through keeps a plain
-/// `!= 10` term, so there is not even a placeholder behind it.
-#[test]
-fn nav_ten_folds_onto_my_library_only_while_radio_is_off() {
-    assert_eq!(fold_disabled_nav_index(NAV_RADIO, false), NAV_MY_LIBRARY);
-    assert_eq!(fold_disabled_nav_index(NAV_RADIO, true), NAV_RADIO, "enabled, so it stays put");
-
-    for other in [0, 1, 2, 3, 8, 9] {
-        assert_eq!(fold_disabled_nav_index(other, false), other, "{other} is not radio's to fold");
-        assert_eq!(fold_disabled_nav_index(other, true), other);
-    }
-    // Out of range in either direction is the caller's problem, as it is for the retired fold.
-    assert_eq!(fold_disabled_nav_index(-1, false), -1);
-    assert_eq!(fold_disabled_nav_index(42, false), 42);
 }
 
 /// `seed_tab` is the only clamp on the persisted tab index — `library::settings::set_radio_tab`

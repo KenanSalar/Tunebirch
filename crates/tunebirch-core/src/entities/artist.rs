@@ -171,7 +171,7 @@ pub struct Artist {
     pub image_path: Option<String>,
 }
 
-/// View-backed struct with computed stats (from `artist_stats` view)
+/// An artist with the counts the store keeps on its row.
 #[derive(Clone, Debug, PartialEq)]
 pub struct ArtistStats {
     pub id: i64,

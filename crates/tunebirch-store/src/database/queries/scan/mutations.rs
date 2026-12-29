@@ -6,7 +6,6 @@ use std::sync::LazyLock;
 
 use rusqlite::Transaction;
 
-use crate::database::queries::track::file_rows::WHOLE_FILE;
 use crate::database::queries::track::order_keys::OrderKeys;
 use crate::database::sql::{self, Sql};
 use crate::database::{MAX_BINDS_PER_STATEMENT, chunked_in_execute, placeholders, values_list};
@@ -16,6 +15,7 @@ use tunebirch_core::entities::track_search::SearchFields;
 use tunebirch_core::error::AppError;
 
 use super::ResolvedIds;
+use super::lookups::whole_file_row;
 use super::name_cache::NameCache;
 use super::sort_key::to_natural_sort_key;
 use super::upserts::{insert_track_joins, replace_track_joins};
@@ -321,9 +321,8 @@ fn bind_tag_update(sql: &mut Sql, meta: &ExtractedMetadata, ids: &ResolvedIds) {
     sql.bind(tag_rating).bind(tag_rating);
 }
 
-static UPDATE_TRACK_METADATA: LazyLock<String> = LazyLock::new(|| {
-    format!("UPDATE tracks SET {TAG_BACKED_SET} WHERE file_path = ? AND {WHOLE_FILE} RETURNING id")
-});
+static UPDATE_TRACK_METADATA: LazyLock<String> =
+    LazyLock::new(|| format!("UPDATE tracks SET {TAG_BACKED_SET} WHERE id = ?"));
 
 static UPDATE_CUE_TRACK: LazyLock<String> = LazyLock::new(|| {
     format!(
@@ -347,16 +346,17 @@ pub(crate) fn update_track_metadata(
     ids: &ResolvedIds,
     names: &mut NameCache,
 ) -> Result<bool, AppError> {
-    let mut sql = Sql::new(UPDATE_TRACK_METADATA.as_str());
-    bind_tag_update(&mut sql, meta, ids);
-    sql.bind(file_path);
-    let Some(track_id) = sql.fetch_optional::<i64>(tx)? else {
+    let Some(track_id) = whole_file_row(tx, file_path)? else {
         return Ok(false);
     };
 
     // Here rather than at the callers: an artist column refreshed without its credit rows displays
     // one thing and files under another.
     replace_track_joins(tx, track_id, meta, ids, names)?;
+    let mut sql = Sql::new(UPDATE_TRACK_METADATA.as_str());
+    bind_tag_update(&mut sql, meta, ids);
+    sql.bind(track_id);
+    sql.execute(tx)?;
     Ok(true)
 }
 
@@ -370,11 +370,12 @@ pub(crate) fn update_cue_track(
     ids: &ResolvedIds,
     names: &mut NameCache,
 ) -> Result<(), AppError> {
+    replace_track_joins(tx, track_id, meta, ids, names)?;
     let mut sql = Sql::new(UPDATE_CUE_TRACK.as_str());
     bind_tag_update(&mut sql, meta, ids);
     sql.bind(cue.span.start()).bind(cue.span.end()).bind(cue.sheet_id).bind(track_id);
     sql.execute(tx)?;
-    replace_track_joins(tx, track_id, meta, ids, names)
+    Ok(())
 }
 
 /// Gives each album whose cover none of its tracks holds, one with no cover included, the artwork

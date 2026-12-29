@@ -5,13 +5,11 @@ use std::sync::Arc;
 
 use slint::{ComponentHandle, SharedString};
 
-use crate::ui::callbacks::macros::spawn_logged;
+use crate::ui::callbacks::grid_tab;
 use crate::ui::card_grid;
 use crate::ui::playlists::grid::PlaylistsGrid;
 use crate::ui::playlists::{self as playlists_ui_mod, PlaylistsUi};
-use tunebirch_app::library;
 use tunebirch_app::state::AppState;
-use tunebirch_core::error::describe;
 use tunebirch_ui::{AppWindow, Playlists};
 
 pub(super) fn wire(ui: &AppWindow, state: &AppState, playlists_ui: &Arc<PlaylistsUi>) {
@@ -46,35 +44,8 @@ pub(super) fn wire(ui: &AppWindow, state: &AppState, playlists_ui: &Arc<Playlist
         let pu = playlists_ui.clone();
         let weak = weak.clone();
         playlists.on_open_playlist(move |playlist_id| {
-            let id = i64::from(playlist_id);
-
-            let s_fetch = s.clone();
-            let pu_fetch = pu.clone();
-            let weak_fetch = weak.clone();
-            spawn_logged!(
-                s_fetch,
-                "playlists::open_playlist",
-                playlists_ui_mod::open_playlist(
-                    &s_fetch,
-                    &pu_fetch,
-                    weak_fetch,
-                    id,
-                    tunebirch_ui::NavEnterFrom::Right
-                )
-            );
-
+            grid_tab::open_from_grid(&s, &pu, &weak, i64::from(playlist_id));
             s.runtime.spawn_blocking(crate::ui::grid_prewarm::hand_back_covers);
-
-            let s_disk = s.clone();
-            s.runtime.spawn_blocking(move || {
-                if let Err(e) = library::settings::set_last_detail_id(
-                    &s_disk.paths,
-                    crate::ui::track_list_view::view_id::PLAYLIST_DETAIL,
-                    Some(id),
-                ) {
-                    log::warn!("playlists::open_playlist persist: {}", describe(&e));
-                }
-            });
         });
     }
 

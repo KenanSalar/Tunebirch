@@ -49,6 +49,11 @@ msgstr "Настройки"
 msgid "Radio"
 msgstr "Радио"
 
+#: ui/app-window.slint ui/layout/sidebar.slint
+#: ui/views/settings/home-section.slint
+msgid "Home"
+msgstr "Главная"
+
 #. Translators: on the copy that is the current track, playing or paused.
 #: ui/app-window.slint ui/components/dialog/duplicate-row.slint
 #: ui/globals/shortcut-text.slint ui/layout/now-playing-bar.slint
@@ -316,15 +321,6 @@ msgstr "Из CUE-файла"
 #: ui/components/dialog/duplicate-row.slint
 msgid "Added {}"
 msgstr "Добавлено {}"
-
-#: ui/components/dialog/duplicate-row.slint
-#: ui/components/grid/entity-card.slint ui/components/station-facts.slint
-#: ui/globals/hero-chips.slint
-msgid "{n} play"
-msgid_plural "{n} plays"
-msgstr[0] "{n} прослушивание"
-msgstr[1] "{n} прослушивания"
-msgstr[2] "{n} прослушиваний"
 
 #. Translators: a copy's rating, as a screen reader says it
 #: ui/components/dialog/duplicate-row.slint
@@ -847,8 +843,8 @@ msgstr "число"
 #: ui/components/settings/replaygain-controls.slint
 #: ui/components/track-copy-items.slint
 #: ui/components/track-list/column-toggle-popup.slint
-#: ui/components/track-list/track-list-header.slint ui/settings.slint
-#: ui/views/search/top-result-card.slint
+#: ui/components/track-list/track-list-header.slint ui/globals/home.slint
+#: ui/settings.slint ui/views/search/top-result-card.slint
 msgid "Album"
 msgstr "Альбом"
 
@@ -862,8 +858,9 @@ msgstr "Исполнитель альбома"
 #: ui/components/grid/card-context-menu.slint
 #: ui/components/track-copy-items.slint
 #: ui/components/track-list/column-toggle-popup.slint
-#: ui/components/track-list/track-list-header.slint ui/settings.slint
-#: ui/views/my-library/tab-pills.slint ui/views/search/top-result-card.slint
+#: ui/components/track-list/track-list-header.slint ui/globals/home.slint
+#: ui/settings.slint ui/views/my-library/tab-pills.slint
+#: ui/views/search/top-result-card.slint
 msgid "Artist"
 msgstr "Исполнитель"
 
@@ -937,6 +934,7 @@ msgid "Skips"
 msgstr "Пропуски"
 
 #: ui/components/dialog/smart-playlist-editor-body.slint
+#: ui/views/my-library/tab-pills.slint
 msgid "Date added"
 msgstr "Дата добавления"
 
@@ -1342,10 +1340,11 @@ msgid "Artist - Album"
 msgstr "Исполнитель - Альбом"
 
 #: ui/components/grid/card-context-menu.slint
+#: ui/components/grid/card-play-button.slint
 #: ui/components/grid/station-context-menu.slint
 #: ui/components/now-playing/play-button.slint
 #: ui/components/track-list/track-context-menu.slint
-#: ui/views/radio/station-card.slint ui/views/radio/tab-pills.slint
+#: ui/views/radio/tab-pills.slint
 msgid "Play"
 msgstr "Воспроизвести"
 
@@ -1437,6 +1436,16 @@ msgstr "Показать в файловом менеджере"
 msgid "Go to Artist"
 msgstr "Перейти к исполнителю"
 
+#. Translators: Home is the page, as in the sidebar
+#: ui/components/grid/card-context-menu.slint
+msgid "Unpin from Home"
+msgstr "Открепить от «Главной»"
+
+#. Translators: Home is the page, as in the sidebar
+#: ui/components/grid/card-context-menu.slint
+msgid "Pin to Home"
+msgstr "Закрепить на «Главной»"
+
 #: ui/components/grid/card-context-menu.slint
 #: ui/components/grid/station-context-menu.slint
 #: ui/components/track-list/track-context-menu.slint
@@ -1470,6 +1479,11 @@ msgstr "Удалить плейлист"
 #: ui/components/grid/genre-grid.slint ui/views/my-library-view.slint
 msgid "Genres"
 msgstr "Жанры"
+
+#. Translators: names the albums, artists and playlists pinned to Home
+#: ui/components/grid/pin-grid.slint
+msgid "Pinned"
+msgstr "Закреплённые"
 
 #: ui/components/grid/playlist-grid.slint ui/views/my-library-view.slint
 #: ui/views/settings/undo-section.slint
@@ -1509,6 +1523,14 @@ msgstr "Удалить из недавно прослушанного ({})"
 #: ui/components/grid/station-context-menu.slint
 msgid "Remove from Recently Played"
 msgstr "Удалить из недавно прослушанного"
+
+#: ui/components/grid/strip-header.slint
+msgid "Scroll left"
+msgstr "Прокрутить влево"
+
+#: ui/components/grid/strip-header.slint
+msgid "Scroll right"
+msgstr "Прокрутить вправо"
 
 #. Translators: read out for a scan the user started, for screen readers
 #: ui/components/live-announcer.slint
@@ -2445,6 +2467,14 @@ msgstr[0] "{n} голос"
 msgstr[1] "{n} голоса"
 msgstr[2] "{n} голосов"
 
+#: ui/components/station-facts.slint ui/globals/hero-chips.slint
+#: ui/globals/spoken-text.slint
+msgid "{n} play"
+msgid_plural "{n} plays"
+msgstr[0] "{n} прослушивание"
+msgstr[1] "{n} прослушивания"
+msgstr[2] "{n} прослушиваний"
+
 #: ui/components/station-facts.slint
 msgid "Recently played on this station"
 msgstr "Недавно звучало на этой станции"
@@ -2623,7 +2653,7 @@ msgstr "В этом плейлисте слишком много треков, �
 msgid "The playlist and its track order will be removed. The tracks themselves stay in your library."
 msgstr "Плейлист и порядок треков в нём будут удалены. Сами треки останутся в медиатеке."
 
-#: ui/globals/dialog.slint
+#: ui/globals/dialog.slint ui/views/my-library/tab-pills.slint
 msgid "Delete"
 msgstr "Удалить"
 
@@ -2707,7 +2737,7 @@ msgstr "Преобразовать в обычный плейлист?"
 msgid "It keeps the tracks it holds now, and its rules are removed for good."
 msgstr "В нём останутся треки, которые он содержит сейчас, а его правила будут удалены навсегда."
 
-#: ui/globals/dialog.slint
+#: ui/globals/dialog.slint ui/views/my-library/tab-pills.slint
 msgid "Convert"
 msgstr "Преобразовать"
 
@@ -2818,6 +2848,42 @@ msgstr[2] "{n} дисков"
 #: ui/globals/hero-chips.slint ui/settings.slint
 msgid "Compilation"
 msgstr "Сборник"
+
+#: ui/globals/home.slint
+msgid "Playlist"
+msgstr "Плейлист"
+
+#. Translators: an album, artist or playlist is pinned to the top of Home
+#: ui/globals/home.slint
+msgid "No room for another pin"
+msgstr "Больше нет места для закрепления"
+
+#. Translators: Home is the page, as in the sidebar
+#: ui/globals/home.slint
+msgid "Home holds up to {} pins. Unpin one first."
+msgstr "На «Главной» помещается до {} закреплённых элементов. Сначала открепите один."
+
+#. Translators: heads the albums played last
+#: ui/globals/home.slint
+msgid "Jump back in"
+msgstr "Продолжить прослушивание"
+
+#: ui/globals/home.slint
+msgid "Recently added"
+msgstr "Недавно добавленное"
+
+#. Translators: heads albums not played for a long time, or never
+#: ui/globals/home.slint
+msgid "Rediscover your library"
+msgstr "Откройте свою медиатеку заново"
+
+#: ui/globals/home.slint
+msgid "Most played"
+msgstr "Часто прослушиваемое"
+
+#: ui/globals/home.slint
+msgid "Favorites you haven't played lately"
+msgstr "Избранное, которое вы давно не слушали"
 
 #: ui/globals/player.slint
 msgid "No track playing"
@@ -3013,6 +3079,7 @@ msgstr "Ins"
 
 #. Translators: the Home key, as a keyboard labels it
 #: ui/globals/shortcut-text.slint
+msgctxt "keyboard key"
 msgid "Home"
 msgstr "Home"
 
@@ -3590,7 +3657,7 @@ msgstr "Папки медиатеки не заданы"
 msgid "Open Settings to add a folder"
 msgstr "Откройте настройки, чтобы добавить папку"
 
-#: ui/views/browse-view.slint
+#: ui/views/browse-view.slint ui/views/home-view.slint
 msgid "Open Settings"
 msgstr "Открыть настройки"
 
@@ -3636,14 +3703,37 @@ msgstr "Избранных исполнителей пока нет"
 msgid "Favorite a song and its artist appears here."
 msgstr "Добавьте песню в избранное, и её исполнитель появится здесь."
 
-#: ui/views/favorites/most-played-tab.slint ui/views/radio-view.slint
-#: ui/views/recently-played/most-played-tab.slint
+#: ui/views/favorites/most-played-tab.slint ui/views/home-view.slint
+#: ui/views/radio-view.slint ui/views/recently-played/most-played-tab.slint
 msgid "Nothing played yet"
 msgstr "Пока ничего не прослушано"
 
 #: ui/views/favorites/most-played-tab.slint
 msgid "Play one of your favorites and it will show up here."
 msgstr "Включите что-нибудь из избранного, и оно появится здесь."
+
+#: ui/views/home-view.slint ui/views/my-library/playlist-detail.slint
+msgid "No tracks yet"
+msgstr "Треков пока нет"
+
+#: ui/views/home-view.slint ui/views/my-library/albums-tab.slint
+#: ui/views/my-library/artists-tab.slint ui/views/my-library/genres-tab.slint
+msgid "Add a music folder in Settings to start building your library."
+msgstr "Добавьте папку с музыкой в настройках, чтобы начать собирать медиатеку."
+
+#: ui/views/home-view.slint ui/views/recently-played/most-played-tab.slint
+msgid "Play something and it will show up here."
+msgstr "Включите что-нибудь, и оно появится здесь."
+
+#. Translators: the Home page has no row of albums or songs left to draw
+#: ui/views/home-view.slint
+msgid "No rows to show"
+msgstr "Нет рядов для показа"
+
+#. Translators: Home's rows of albums and songs, each switched in Settings
+#: ui/views/home-view.slint
+msgid "Every row is hidden or empty. Choose which ones to show in Settings."
+msgstr "Все ряды скрыты или пусты. Выберите в настройках, какие показывать."
 
 #: ui/views/my-library-view.slint
 msgid "{n} song"
@@ -3683,11 +3773,6 @@ msgstr "Фильтр плейлистов…"
 msgid "No albums yet"
 msgstr "Альбомов пока нет"
 
-#: ui/views/my-library/albums-tab.slint ui/views/my-library/artists-tab.slint
-#: ui/views/my-library/genres-tab.slint
-msgid "Add a music folder in Settings to start building your library."
-msgstr "Добавьте папку с музыкой в настройках, чтобы начать собирать медиатеку."
-
 #: ui/views/my-library/artists-tab.slint
 msgid "No artists yet"
 msgstr "Исполнителей пока нет"
@@ -3707,10 +3792,6 @@ msgstr[2] "Добавить {n} треков в этот плейлист"
 #: ui/views/my-library/playlist-detail.slint
 msgid "No matching tracks"
 msgstr "Нет подходящих треков"
-
-#: ui/views/my-library/playlist-detail.slint
-msgid "No tracks yet"
-msgstr "Треков пока нет"
 
 #: ui/views/my-library/playlist-detail.slint
 msgid "No tracks match these rules."
@@ -3942,10 +4023,6 @@ msgstr "Фильтр недавно прослушанного…"
 msgid "No recently played tracks"
 msgstr "Недавно прослушанных треков нет"
 
-#: ui/views/recently-played/most-played-tab.slint
-msgid "Play something and it will show up here."
-msgstr "Включите что-нибудь, и оно появится здесь."
-
 #: ui/views/search-view.slint
 msgid "Search your library…"
 msgstr "Поиск в медиатеке…"
@@ -4001,10 +4078,9 @@ msgstr "Окно"
 msgid "Integrations"
 msgstr "Интеграции"
 
-#: ui/views/settings-view.slint ui/views/settings/pages/updates-page.slint
-#: ui/views/settings/update-section.slint
-msgid "Updates"
-msgstr "Обновления"
+#: ui/views/settings-view.slint ui/views/settings/pages/keyboard-page.slint
+msgid "Keyboard"
+msgstr "Клавиатура"
 
 #: ui/views/settings-view.slint ui/views/settings/about-section.slint
 #: ui/views/settings/pages/about-page.slint
@@ -4016,9 +4092,10 @@ msgstr "О программе"
 msgid "Accessibility"
 msgstr "Специальные возможности"
 
-#: ui/views/settings-view.slint ui/views/settings/pages/keyboard-page.slint
-msgid "Keyboard"
-msgstr "Клавиатура"
+#: ui/views/settings-view.slint ui/views/settings/pages/updates-page.slint
+#: ui/views/settings/update-section.slint
+msgid "Updates"
+msgstr "Обновления"
 
 #: ui/views/settings-view.slint
 msgid "Search settings…"
@@ -4281,6 +4358,35 @@ msgstr "Найдите свои наушники"
 #: ui/views/settings/headphones-section.slint
 msgid "AutoEq's corrections, one measurement for each model."
 msgstr "Коррекции AutoEq, по одному измерению на модель."
+
+#. Translators: about favorite songs
+#: ui/views/settings/home-section.slint
+msgid "The ones you played before but not in the last 30 days, longest ago first."
+msgstr "То, что вы уже слушали, но не за последние 30 дней, сначала то, что не слушали дольше всего."
+
+#: ui/views/settings/home-section.slint
+msgid "The albums you played last."
+msgstr "Альбомы, которые вы слушали последними."
+
+#: ui/views/settings/home-section.slint
+msgid "The albums you added last, or added a song to."
+msgstr "Альбомы, которые вы добавили последними или дополнили песней."
+
+#: ui/views/settings/home-section.slint
+msgid "Albums you haven't played in half a year, or never. Different ones each day."
+msgstr "Альбомы, которые вы не слушали полгода или ни разу. Каждый день другие."
+
+#: ui/views/settings/home-section.slint
+msgid "The songs you played most often."
+msgstr "Песни, которые вы слушали чаще всего."
+
+#: ui/views/settings/home-section.slint
+msgid "Show Home in the sidebar"
+msgstr "Показывать «Главную» в боковой панели"
+
+#: ui/views/settings/home-section.slint
+msgid "A page with the albums you played and added last, albums to rediscover, your most played songs, and favorites you haven't played lately. Right-click an album, an artist or a playlist to pin it to the top."
+msgstr "Страница с альбомами, которые вы слушали и добавили последними, альбомами, которые стоит открыть заново, часто прослушиваемыми песнями и избранным, которое вы давно не слушали. Щёлкните правой кнопкой альбом, исполнителя или плейлист, чтобы закрепить вверху."
 
 #: ui/views/settings/keyboard-section.slint
 msgid "Change a shortcut"

@@ -28,14 +28,8 @@ pub(super) fn wire(ui: &AppWindow, state: &AppState, albums_ui: &Arc<AlbumsUi>) 
         let weak = weak.clone();
         detail.on_open_album(move |album_id| {
             let Some(ui) = weak.upgrade() else { return };
-            cross_tab_nav::open_album_cross_tab(
-                &s,
-                &au,
-                &weak,
-                i64::from(album_id),
-                cross_tab_nav::Origin::read(&ui),
-                "artists::open_album_cross_tab",
-            );
+            let origin = cross_tab_nav::Origin::read(&ui);
+            cross_tab_nav::open_detail_cross_tab(&s, &au, &weak, i64::from(album_id), origin);
         });
     }
 }

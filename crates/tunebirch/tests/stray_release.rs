@@ -12,8 +12,9 @@ use tunebirch_testkit::{MIN_SLINT_SOURCES, UI_DIR, block_after, stripped_sources
 
 /// The boxes that pick, each from its `clicked` with the modifiers its press saw. An equality, so
 /// a renamed pick can't leave the walk below reading nothing.
-const PICKERS: [&str; 3] = [
+const PICKERS: [&str; 4] = [
     "components/grid/entity-card.slint",
+    "components/grid/song-cell.slint",
     "components/track-list/track-list-row.slint",
     "views/queue-panel/queue-row.slint",
 ];

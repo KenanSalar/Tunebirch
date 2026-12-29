@@ -1,124 +1,164 @@
-import { ScrollView } from "std-widgets.slint";
 import { Theme } from "../../theme.slint";
 import { EntityStripRow } from "../../models.slint";
+import { CardActions } from "../../globals/card-actions.slint";
+import { CardCell } from "card-cell.slint";
+import { CardPicks } from "card-picks.slint";
+import { CardPlayButton } from "card-play-button.slint";
 import { EntityCard } from "entity-card.slint";
+import { StripHeader, StripHeading } from "strip-header.slint";
+import { StripPanel, StripScroller } from "strip-panel.slint";
 import { ListFocus } from "../list-focus.slint";
-import { OverlayScrollbar } from "../overlay-scrollbar.slint";
-import { CollapsibleSectionHeader } from "../collapsible-section-header.slint";
 
-// A horizontally scrolling row of `EntityCard`s under a heading. Every card is built and every
-// cover requested, which is affordable only for a short set; a library-sized one takes
-// `EntityCardGrid`. Its panel is a rounded fill rather than a rounded clip, which would render
-// the cards into a texture on every scroll frame.
-export component HorizontalCardStrip inherits Rectangle {
+// A horizontally scrolling row of `EntityCard`s under a heading. Every card is built, which is
+// affordable only for a short set; a library-sized one takes `EntityCardGrid`.
+export component HorizontalCardStrip inherits StripPanel {
     in property <string>             heading;
     in property <[EntityStripRow]>   rows;
     in property <length>             card-width: 160px;
     in property <length>             card-height: 206px;
     in property <bool>               circular: false;
     in property <string>             fallback-icon: "music-note";
-    in property <bool>               collapsible: false;
+    in property <StripHeading>       heading-kind: StripHeading.plain;
     in property <bool>               collapsed: false;
+    // `CardCell`'s two. Without a kind the cards have no menu and can't be picked.
+    in property <string>             card-kind;
+    in property <string>             selection-scope;
+    // A card plays from its cover, for a kind whose click opens a page.
+    in property <bool>               cover-plays: false;
 
     pure callback request-cover(string) -> image;
     callback row-clicked(int);
     callback toggled();
+    callback heading-clicked();
 
     // `ListView`'s.
     in property <length> head-room: 0px;
 
-    private property <length> strip-height: root.card-height + 18px;
     private property <length> card-gap: Theme.pad-md;
+    private property <length> card-pitch: root.card-width + root.card-gap;
+    // How many cards a scroll passes before others ask for their covers, and how far past the view
+    // those reach. Few enough that Artist Detail's fit the grids' cover tier in a small window.
+    private property <int> cards-per-step: 6;
+    private property <bool> has-menu: root.card-kind != "";
+    private property <length> scrolled;
+    private property <length> page-start;
+    private property <int> page-asks;
 
-    background: Theme.surface0;
-    border-radius: Theme.radius-lg;
+    header := StripHeader {
+        heading: root.heading;
+        kind: root.heading-kind;
+        collapsed: root.collapsed;
+        columns: root.rows.length;
+        column-width: root.card-width;
+        column-gap: root.card-gap;
+        scrolled: root.scrolled;
+        toggled => { root.toggled(); }
+        clicked => { root.heading-clicked(); }
+        page-to(start) => {
+            root.page-start = start;
+            root.page-asks += 1;
+        }
+    }
 
-    VerticalLayout {
-        // The panel's own radius, so the strip's square clip stays inside the curve.
-        padding: root.border-radius;
-        spacing: Theme.pad-sm;
+    // Unmounted rather than hidden, since a collapse hands the strip's covers back.
+    if root.rows.length > 0 && !root.collapsed: view := StripScroller {
+        // Stored rather than bound to the scroll, whose every frame would run each card's cover
+        // again, and a cover run again is uploaded again.
+        property <int> step: 0;
+        property <int> scrolled-steps:
+            Math.floor(self.scrolled / (root.cards-per-step * root.card-pitch));
+        changed scrolled-steps => { self.step = self.scrolled-steps; }
 
-        if root.collapsible: HorizontalLayout {
+        changed scrolled => { root.scrolled = self.scrolled; }
+        property <int> page-asks: root.page-asks;
+        changed page-asks => { self.show-page(root.page-start); }
+        // A scroller mounted again starts over, which no change reports.
+        init => { root.scrolled = 0px; }
+
+        spoken-label: root.heading;
+        item-count: root.rows.length;
+        current-item: focus.current;
+        columns: root.rows.length;
+        column-width: root.card-width;
+        column-gap: root.card-gap;
+        column-height: root.card-height;
+
+        picks := CardPicks { scope: root.selection-scope; }
+
+        focus := ListFocus {
+            x: self.current * root.card-pitch;
+            // From the heading's top, or a row reached from below stops with its heading cut off.
+            y: header.y - view.y - root.head-room;
+            width: root.card-width;
+            height: root.card-height - self.y;
+            count: root.rows.length;
+            columns: root.rows.length;
+            first-shown: view.first-whole;
+            last-shown: view.last-whole;
+            pickable: root.has-menu;
+            has-picks: picks.live;
+            moved(index) => { self.ensure-visible(ScrollBehavior.instant); }
+            entered(index) => { root.row-clicked(root.rows[index].id); }
+            picked(index, shift, ctrl) => { picks.pick(root.rows[index].id, shift, ctrl); }
+            pick-all => { picks.pick-all(); }
+            clear-picks => { picks.clear(); }
+        }
+
+        HorizontalLayout {
+            spacing: root.card-gap;
             alignment: start;
 
-            CollapsibleSectionHeader {
-                label: root.heading;
-                collapsed: root.collapsed;
-                toggled => { root.toggled(); }
-            }
-        }
-        if !root.collapsible: Text {
-            text: root.heading;
-            color: Theme.text;
-            font-size: Theme.font-size-md;
-            font-weight: 700;
-            letter-spacing: 0.4px;
-        }
+            for row[i] in root.rows: cell := CardCell {
+                // A cover is asked for only near the view: a miss decodes on the UI thread,
+                // and a card holds its image for as long as it asks.
+                property <bool> near-view:
+                    i >= (view.step - 1) * root.cards-per-step
+                    && i * root.card-pitch < (view.step + 2) * root.cards-per-step
+                        * root.card-pitch + view.width;
 
-        // Unmounted rather than hidden, since a collapse hands the strip's covers back.
-        if root.rows.length > 0 && !root.collapsed: Rectangle {
-            height: root.strip-height;
-            clip: true;
+                card-width: root.card-width;
+                card-height: root.card-height;
+                scope: root.selection-scope;
+                card-kind: root.card-kind;
+                card-id: row.id;
+                card-artist-id: row.artist_id;
 
-            sv := ScrollView {
-                // Not on the branch above, for the reason a `HoverButton` is never one.
-                accessible-role: list;
-                accessible-label: root.heading;
-                accessible-item-count: root.rows.length;
-                accessible-delegate-focus: focus.current;
+                card := EntityCard {
+                    focused: focus.has-focus && focus.current == i;
+                    menu-asked: focus.menu-at == i;
+                    focus-asked => { focus.take-keyboard(i); }
+                    column-index: i;
+                    artwork-path: row.artwork_path;
+                    cover: root.request-cover(cell.near-view ? row.artwork_path : "");
+                    title: row.title;
+                    subtitle: row.subtitle;
+                    card-width: root.card-width;
+                    card-height: root.card-height;
+                    circular: root.circular;
+                    fallback-icon: root.fallback-icon;
+                    on-card: true;
+                    clicked => { root.row-clicked(row.id); }
 
-                width: 100%;
-                height: 100%;
-                horizontal-scrollbar-policy: always-off;
-                vertical-scrollbar-policy:   always-off;
-                // The style's default too, pinned: a drag-pan takes any press that drifts.
-                mouse-drag-pan-enabled: false;
-                content-height: self.height;
+                    selectable: root.has-menu;
+                    selected: cell.selected;
+                    selection-live: cell.selection-live;
+                    select-clicked(shift, ctrl) => { cell.pick(shift, ctrl); }
+                    context-requested(x, y) => {
+                        if (root.has-menu) { cell.open-menu(x, y); }
+                    }
+                    menu-open: cell.menu-open;
 
-                focus := ListFocus {
-                    x: self.current * (root.card-width + root.card-gap);
-                    y: -root.head-room;
-                    width: root.card-width;
-                    height: root.card-height + root.head-room;
-                    count: root.rows.length;
-                    columns: root.rows.length;
-                    moved(index) => { self.ensure-visible(ScrollBehavior.instant); }
-                    entered(index) => { root.row-clicked(root.rows[index].id); }
-                }
+                    show-overlay-actions: true;
+                    overlay-hovered: play.has-hover;
 
-                HorizontalLayout {
-                    spacing: root.card-gap;
-                    alignment: start;
-
-                    for row[i] in root.rows: EntityCard {
-                        focused: focus.has-focus && focus.current == i;
-                        focus-asked => { focus.take-keyboard(i); }
-                        column-index: i;
-                        artwork-path: row.artwork_path;
-                        cover: root.request-cover(row.artwork_path);
-                        title: row.title;
-                        subtitle: row.subtitle;
-                        card-width: root.card-width;
-                        card-height: root.card-height;
-                        circular: root.circular;
-                        fallback-icon: root.fallback-icon;
-                        on-card: true;
-                        clicked => { root.row-clicked(row.id); }
+                    // Beside a selection it would read as playing the set.
+                    play := CardPlayButton {
+                        visible: root.cover-plays && !cell.multi-selection;
+                        tile-size: card.tile-size;
+                        fade: card.overlay-fade;
+                        clicked => { CardActions.play(root.card-kind, [row.id]); }
                     }
                 }
-            }
-
-            OverlayScrollbar {
-                horizontal: true;
-                x: 0;
-                y: parent.height - self.height;
-                width: parent.width;
-                height: 8px;
-                track-color: Theme.scrollbar-track-on-card;
-                visible-size: sv.visible-width;
-                content-size: sv.content-width;
-                offset: -sv.content-x;
-                scroll-to(o) => { sv.content-x = -o; }
             }
         }
     }

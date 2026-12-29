@@ -75,8 +75,9 @@ fn install_shell(
     let views = install_views(app, state, &undo, view_state);
     install_library_settings_and_friends(app, state, &notifications, &undo)?;
 
-    // These three wire here rather than inside their slices because their
-    // completion toasts need the `Rc<NotificationsUi>`.
+    // These wire here rather than inside their slices because their toasts need the
+    // `Rc<NotificationsUi>`.
+    ui::home::install_pins(app, state, &notifications);
     ui::playlists::wire_files(app, state, &views.playlists_ui, &notifications);
     ui::radio::wire_files(app, state, &views.radio_ui, &notifications);
     ui::callbacks::wire_tags(app, state, &notifications);

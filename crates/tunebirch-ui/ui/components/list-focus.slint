@@ -12,6 +12,9 @@ export component ListFocus inherits FocusStop {
     // As many as `count` for a single row, 1 for a single column.
     in property <int> columns: 1;
     in property <int> page-rows: 1;
+    // The items run down and then across, which makes `columns` the items in a column and `page-rows`
+    // the columns in a page.
+    in property <bool> runs-down;
     // The items on screen, for Tab to come in at one of them.
     in property <int> first-shown: 0;
     in property <int> last-shown: root.count - 1;
@@ -135,8 +138,9 @@ export component ListFocus inherits FocusStop {
         if (!plain && !extends) {
             return false;
         }
-        let target = KeyboardFocus.list-landing(event.text, root.current, root.count,
-            root.columns, root.page-rows);
+        let key = root.runs-down ? KeyboardFocus.turned(event.text) : event.text;
+        let target = KeyboardFocus.list-landing(key, root.current, root.count, root.columns,
+            root.page-rows);
         if (target < 0) {
             return false;
         }

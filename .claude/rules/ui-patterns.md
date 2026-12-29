@@ -26,7 +26,9 @@ Paths are under `crates/tunebirch-ui/ui/components/` unless stated.
   `ContextMenuMetrics`); `track-list/track-context-menu.slint` is the row menu; `RatingMenuRow` is
   the rating entry in it and in the bar's overflow menu.
 - **Pills and chips.** `ActionPill` holding `PillButton`s and `PillDivider`s, `IconButton` outside
-  a chip, `SortPillRow` for a row of sort pills. `MetaChip`/`MetaChipStrip` state a fact,
+  a chip, `SortPillRow` for a row of sort pills, and `SortMenuPopup` for a sort sharing its row with
+  other pills. A row handed `compact-t` closes its labels when short of room, so a new pill in one
+  owes an icon. `MetaChip`/`MetaChipStrip` state a fact,
   `FilledChip` is the clickable pill, `QualityChip` the bar's verdict over `GradeDot`.
   `HoverButton` stands in, for a screen reader, for a button drawn only under the pointer.
 - **Inputs.** `FieldFrame` under `LabeledInput`, `ControlledInput` and `MultilineInput`, and
@@ -39,10 +41,13 @@ Paths are under `crates/tunebirch-ui/ui/components/` unless stated.
   its drag and `SpokenSlider` round it for a screen reader (`RatingSlider` round a `StarRating` that
   is always mounted), `EdgeResizeHandle` for a resizable edge.
 - **Grids.** `EntityCard` inside `grid/card-cell.slint`'s `CardCell`, in a chunked `ListView` sized
-  by `GridGeometry` and `GridColumnsSync`. `HorizontalCardStrip`, panel included, for every
-  short set, `EntityCardGrid` otherwise. `CardFavoriteButton` is a card's heart,
-  `grid/play-count-badge.slint` its count, `GridEmptyState` the empty block for grids and lists
-  alike.
+  by `GridGeometry` and `GridColumnsSync`. `HorizontalCardStrip`, panel included, for a short
+  set of cards, `EntityCardGrid` for a long one, and `SongColumns` for a short set of songs, a
+  compact list in columns. `PinGrid` is Home's pins, compact tiles that wrap. A new row that scrolls
+  sideways is a `StripPanel` holding a `StripHeader`, the heading with the arrows that page it, and a
+  `StripScroller`. `CardPlayButton` plays a card from its cover, `CardFavoriteButton` is its heart,
+  `grid/play-count-badge.slint` its count, on a cover or bare in a list, `GridEmptyState` the empty
+  block for grids and lists alike.
 - **Lists.** `list-view.slint`'s `ListView`, never std's; `TrackList` with `TrackListScrollbars`;
   `TrackTitle` for any row showing a track's title; `DragSource`, `ListDropTarget` and `DragGhost` for
   an in-window drag, and `DropLabel` for the header row naming what letting go of another list's drag
@@ -54,7 +59,8 @@ Paths are under `crates/tunebirch-ui/ui/components/` unless stated.
   `MosaicHeroTile`, `HeroChipStrip`, and `HeroBackdropStack` (bands) / `NpBackdropStack` (Now
   Playing, miniplayer) over `HeroBlurBackdrop` and `AuroraBackdrop`.
 - **Navigation.** `ViewTransition` around every page's mount, `SectionActiveGate` for a section's
-  visibility, mounted in `SectionGates` in nav-index order.
+  visibility, mounted in `SectionGates` in nav-index order. `SectionLink` is a heading that opens the
+  page its section is taken from, `CollapsibleSectionHeader` one that folds it, both a `HeadingPill`.
 - **Rounded edges.** `EdgeOutline` strokes inside a rounded clip; `RoundedFrame` rounds a panel
   without one, only over an opaque fill of exactly its `ground`; `TuckedFill` fills under a host's
   own rounded stroke.
@@ -89,8 +95,8 @@ Paths are under `crates/tunebirch-ui/ui/components/` unless stated.
 - **Escape and a section leave drop a selection**, an unseen set being indistinguishable from none.
 - **A floating surface edges with `Theme.surface2`, never `Theme.border`**, and a control resting
   on a card fills with `Theme.card-control` / `card-control-hover`. Card-only controls default to
-  the pair; `FilledChip` and `SliderTrack` take it from a card host, `SearchBar` and `EntityCard`
-  through `on-card`.
+  the pair; `FilledChip` and `SliderTrack` take it from a card host, `SearchBar`, `EntityCard`
+  and `SelectionPill` through `on-card`.
 - **A control states its role, enabled state and press in its component**, and the mount adds what
   the component can't know: the name, and for an `IconButton` whether it toggles. An `IconButton` or
   a `PillButton` without text is named by its `tooltip-text`; one with no tooltip, or whose tooltip
@@ -206,8 +212,9 @@ Paths are under `crates/tunebirch-ui/ui/components/` unless stated.
   itself. A search box that can come after its dialog joins `search-box-shown` there.
 - **A flyout is mounted after its menu, its entries `in-flyout`**, and its host closes it on
   `flyout-exited`: the keyboard steps forward into it from the row that opens it.
-- **A new detail view** is a `view_id::*` const, `set_last_detail_id` on open and close, and a seed
-  fn.
+- **A new detail view** is a `view_id::*` const, a seed fn, and its id saved on open and close
+  through `callbacks::track_detail::persist_open_id`, or `set_last_detail_id` where it is no
+  `TrackDetail`.
 
 ## Where to reach
 
@@ -242,7 +249,8 @@ Paths are under `crates/tunebirch-ui/ui/components/` unless stated.
 ## The three tabbed pages
 
 Favorites (nav 2), Recently Played (nav 8) and My Library (nav 3) share one contract. Each page's
-tests pin its own copy, so a fourth tabbed page owes the same tests.
+tests pin its own copy, so a fourth tabbed page owes the same tests. Home (nav 11) has no tabs and
+none of this applies to it: it keeps no row off screen, so no flag to mark (`ui/home/mod.rs`).
 
 - **`<Page>.tab-count` is the sole tab count**, which `clamp_tab` reads.
 - **Load only the mounted tab**; a tick reaching the page under another tab marks that tab dirty.

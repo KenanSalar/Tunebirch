@@ -1,0 +1,98 @@
+import { EntityStripRow } from "../models.slint";
+
+export enum HomeRow {
+    jump-back-in,
+    recently-added,
+    rediscover,
+    most-played,
+    forgotten-favorites,
+}
+
+export struct HomeStrip {
+    row: HomeRow,
+    holds-albums: bool,
+    // Its switch in Settings, which the page's next load reads.
+    shown: bool,
+    cards: [EntityStripRow],
+}
+
+export struct HomePin {
+    // "album" | "artist" | "playlist", as `CardCell.card-kind`.
+    kind: string,
+    id: int,
+    title: string,
+    artwork_path: string,
+    // An album's, for its menu's Go to Artist; 0 on the others.
+    artist_id: int,
+    // A playlist's two, for its menu: Rename fills in the description, or saving would clear it.
+    description: string,
+    is_smart: bool,
+}
+
+export enum HomeStatus {
+    loading,
+    // At least one row has cards.
+    filled,
+    no-library,
+    nothing-played,
+    no-rows,
+}
+
+export global Home {
+    in-out property <bool> enabled: true;
+    callback enabled-changed(bool);
+    callback row-shown-changed(HomeRow, bool);
+
+    // Every row in order, empty and hidden ones too, each keeping its own model: one that fills or
+    // empties leaves the others' cards alone.
+    in-out property <[HomeStrip]> strips;
+    in-out property <HomeStatus> status: HomeStatus.loading;
+
+    pure callback request-cover(string /*artwork_path*/) -> image;
+    callback card-clicked(HomeRow, int /*album_id, or track_id in a row of songs*/);
+    callback heading-clicked(HomeRow);
+
+    callback section-active-changed(bool);
+
+    // In the order pinned, kept while the page is off screen.
+    in property <[HomePin]> pins;
+    // The argument that re-runs `is-pinned`, as `covers-generation` does a cover.
+    in property <int> pins-generation;
+    pure callback is-pinned(string /*card_kind*/, int /*card_id*/, int /*generation*/) -> bool;
+    callback pin(string /*card_kind*/, int /*card_id*/);
+    callback unpin(string /*card_kind*/, int /*card_id*/);
+    callback pin-clicked(string /*card_kind*/, int /*card_id*/);
+}
+
+export global HomeText {
+    public pure function pin-kind(kind: string) -> string {
+        if (kind == "album") { return @tr("Album"); }
+        if (kind == "artist") { return @tr("Artist"); }
+        return @tr("Playlist");
+    }
+
+    // The toast a pin past the limit gets.
+    public pure function pins-full-title() -> string {
+        // Translators: an album, artist or playlist is pinned to the top of Home
+        return @tr("No room for another pin");
+    }
+
+    public pure function pins-full-message(limit: int) -> string {
+        // Translators: Home is the page, as in the sidebar
+        return @tr("Home holds up to {} pins. Unpin one first.", limit);
+    }
+
+    public pure function heading(row: HomeRow) -> string {
+        if (row == HomeRow.jump-back-in) {
+            // Translators: heads the albums played last
+            return @tr("Jump back in");
+        }
+        if (row == HomeRow.recently-added) { return @tr("Recently added"); }
+        if (row == HomeRow.rediscover) {
+            // Translators: heads albums not played for a long time, or never
+            return @tr("Rediscover your library");
+        }
+        if (row == HomeRow.most-played) { return @tr("Most played"); }
+        return @tr("Favorites you haven't played lately");
+    }
+}

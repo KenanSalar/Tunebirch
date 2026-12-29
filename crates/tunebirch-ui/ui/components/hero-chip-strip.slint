@@ -9,6 +9,8 @@ export component HeroChipStrip inherits MetaChipStrip {
     // How much of a morphing band's hero is on screen, multiplied into both brushes: an `opacity`
     // under 1 would cost a layer every frame.
     in property <float> fade: 1.0;
+    // A screen reader reads transparent text too.
+    visible: root.fade > 0.0;
 
     // **The chips can land after the banner**: a tab re-entered onto an open detail morphs open on
     // held artwork while these are still behind the re-fetch. Safe to animate as a binding, Rust

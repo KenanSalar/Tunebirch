@@ -17,9 +17,10 @@ use tunebirch_testkit::{
 /// are deliberately absent, each keeping its row model across the leave and clearing its own
 /// `selected-ids` instead. Radio keeps its rows too, but its station cards pick in
 /// `CardSelection`, so its leave owes the clear.
-const CARD_SELECTION_LEAVES: [&str; 4] = [
+const CARD_SELECTION_LEAVES: [&str; 5] = [
     "callbacks/grid_tab.rs",
     "favorites/callbacks/lifecycle.rs",
+    "home/callbacks/lifecycle.rs",
     "radio/callbacks/lifecycle.rs",
     "recently_played/callbacks/lifecycle.rs",
 ];

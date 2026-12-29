@@ -1,6 +1,6 @@
 //! The callbacks the four track-list details share, wired once over [`DetailGlobal`] and
-//! [`TrackDetail`]. Each view's own `callbacks/detail.rs` keeps close-detail, whose routing
-//! and release policy differ per view, and whatever only that view has.
+//! [`TrackDetail`]. Each view's own `callbacks/detail.rs` keeps close-detail, whose release policy
+//! differs per view, and whatever only that view has.
 //!
 //! Every closure holds the global's own weak handle, `slint::Global::as_weak`'s `'static` one,
 //! so none of them needs the window.
@@ -16,6 +16,7 @@ use super::track_list::{
 use super::{
     collect_track_ids, next_sort_with_natural, persist_view_sort, spawn_play_then_shuffle,
 };
+use crate::ui::nav_transition;
 use crate::ui::paged_rows::track_rows;
 use crate::ui::track_detail::{self, DetailGlobal, TrackDetail};
 use tunebirch_app::library;
@@ -35,6 +36,21 @@ pub(in crate::ui) fn wire<V: TrackDetail>(state: &AppState, view: &Arc<V>) {
     wire_filter(&g, state, &weak, view);
 }
 
+/// Returns a detail another section opened to that section, answering whether it did. Called
+/// before [`forget_closed`] resets the id, in the same tick, so no frame of the grid paints between.
+/// A drill from a sibling tab records no origin (`cross_tab_nav::origin_stamp`).
+pub(in crate::ui) fn return_to_origin(ui: &AppWindow, g: &impl DetailGlobal) -> bool {
+    // Read only where the nav write below mounts a page; a body ignores it.
+    nav_transition::mark_drill_back(ui);
+    let origin = g.origin();
+    if origin < 0 {
+        return false;
+    }
+    nav_transition::go_to_section(ui, origin);
+    g.set_origin(-1);
+    true
+}
+
 /// What every close owes once the view has routed itself: the detail id back to `-1`, the needle
 /// cleared on both sides, the list and the Rust state dropped, the persisted id forgotten so the
 /// next launch lands on the grid, and the post-close history entry.
@@ -52,17 +68,21 @@ pub(in crate::ui) fn forget_closed<V: TrackDetail>(
     g.clear_filter();
     track_detail::release_rows(view, g);
     view.clear_detail();
-
-    let s = state.clone();
-    state.runtime.spawn_blocking(move || {
-        if let Err(e) = library::settings::set_last_detail_id(&s.paths, V::VIEW_ID, None) {
-            log::warn!("{}::close_detail persist: {}", V::VIEW_ID, describe(&e));
-        }
-    });
+    persist_open_id::<V>(state, None);
 
     // After any origin restore the caller ran, so the entry names the section it landed on. A
     // no-op while a Mouse-4/5 replay drives this callback itself.
     crate::ui::nav_history::record_current(ui);
+}
+
+/// Saves which entity the detail is open on, for a restart to reopen, or `None` for the grid.
+pub(in crate::ui) fn persist_open_id<V: TrackDetail>(state: &AppState, id: Option<i64>) {
+    let s = state.clone();
+    state.runtime.spawn_blocking(move || {
+        if let Err(e) = library::settings::set_last_detail_id(&s.paths, V::VIEW_ID, id) {
+            log::warn!("{}::persist_open_id({id:?}): {}", V::VIEW_ID, describe(&e));
+        }
+    });
 }
 
 /// Play-row, shuffle, play-next and add-to-queue. A row activation replaces the queue with the

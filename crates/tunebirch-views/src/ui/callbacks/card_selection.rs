@@ -1,5 +1,5 @@
-//! Multi-selection for the ten card grids: one `(scope, set)` pair rather than a copy per view.
-//! Every callback carries the asking grid's scope, so a grid that doesn't hold the set reads back
+//! Multi-selection for every card grid and Home's rows: one `(scope, set)` pair, not a copy each.
+//! A pick and a read carry the asking grid's scope, so a grid that doesn't hold the set reads back
 //! an empty selection and replaces it on its first pick, which keeps a stale set from bleeding
 //! onto another grid whatever a mount forgets. The section leaves still hand it back, for the
 //! question `card-selection.slint` argues: a set no grid is showing.
@@ -13,6 +13,7 @@ use std::rc::Rc;
 
 use slint::{ComponentHandle, Model, ModelRc, SharedString, VecModel};
 
+use crate::ui::home;
 use crate::ui::list_selection::{NO_ANCHOR, compute_click_selection};
 use crate::ui::paged_rows::grid::{GridRow, PagedGrid};
 use tunebirch_ui::{
@@ -34,6 +35,11 @@ pub mod scope {
     pub const RADIO_BROWSE: &str = "radio-browse";
     pub const RADIO_FAVORITES: &str = "radio-favorites";
     pub const RADIO_RECENT: &str = "radio-recent";
+    pub const HOME_JUMP_BACK_IN: &str = "home-jump-back-in";
+    pub const HOME_RECENTLY_ADDED: &str = "home-recently-added";
+    pub const HOME_REDISCOVER: &str = "home-rediscover";
+    pub const HOME_MOST_PLAYED: &str = "home-most-played";
+    pub const HOME_FORGOTTEN_FAVORITES: &str = "home-forgotten-favorites";
 }
 
 /// Whether the asking grid named no scope at all, which no selection may be seated under.
@@ -65,6 +71,16 @@ impl Selection {
         let members = ids.iter().copied().collect();
         Self { scope, ids, members, anchor }
     }
+
+    /// The selection less `gone`, empty once nothing is left of it.
+    fn without(&self, gone: &HashSet<i32>) -> Self {
+        let kept: Vec<i32> = self.ids.iter().copied().filter(|id| !gone.contains(id)).collect();
+        if kept.is_empty() {
+            return Self::default();
+        }
+        let anchor = if gone.contains(&self.anchor) { NO_ANCHOR } else { self.anchor };
+        Self::new(self.scope.clone(), kept, anchor)
+    }
 }
 
 impl Default for Selection {
@@ -74,7 +90,7 @@ impl Default for Selection {
     }
 }
 
-/// Wire the four `CardSelection` callbacks. UI-thread only, like every other selection path.
+/// Wire every `CardSelection` callback. UI-thread only, like every other selection path.
 pub fn wire(ui: &AppWindow) {
     let global = ui.global::<CardSelection>();
     let weak = ui.as_weak();
@@ -124,6 +140,18 @@ pub fn wire(ui: &AppWindow) {
                 if current.scope == scope { current.anchor } else { NO_ANCHOR }
             };
             publish(&ui, &selection, Selection::new(scope, ids, anchor));
+        });
+    }
+
+    {
+        let weak = weak.clone();
+        let selection = selection.clone();
+        global.on_forget(move |ids| {
+            let Some(ui) = weak.upgrade() else { return };
+            let gone: HashSet<i32> = ids.iter().collect();
+            // Resolved before the write, for `on_pick`'s reason.
+            let next = selection.borrow().without(&gone);
+            publish(&ui, &selection, next);
         });
     }
 
@@ -214,7 +242,51 @@ fn visible_ids(ui: &AppWindow, asking_scope: &str) -> Vec<i32> {
         scope::RADIO_RECENT => {
             flatten(&ui.global::<Radio>().get_recent_rows(), |r| r.stations, |c| c.select_key)
         }
+        scope::HOME_JUMP_BACK_IN
+        | scope::HOME_RECENTLY_ADDED
+        | scope::HOME_REDISCOVER
+        | scope::HOME_MOST_PLAYED
+        | scope::HOME_FORGOTTEN_FAVORITES => home::card_ids_in(ui, asking_scope),
         _ => Vec::new(),
+    }
+}
+
+/// Forgets the picks `asking_scope` shows no card for: one can't be unticked, and every click picks
+/// while any is held. For cards no filter narrows, where having none means being gone.
+pub fn keep_shown(ui: &AppWindow, asking_scope: &str) {
+    if !holds_picks(ui, asking_scope) {
+        return;
+    }
+    let shown = visible_set(ui, asking_scope);
+    forget(ui, |id| !shown.contains(&id));
+}
+
+/// [`keep_shown`] under a filter, where a pick with no card may only be hidden. Runs `show`, which
+/// reloads `asking_scope`'s cards under the same filter, and forgets the picks whose card it took.
+pub fn forget_departed(ui: &AppWindow, asking_scope: &str, show: impl FnOnce()) {
+    if !holds_picks(ui, asking_scope) {
+        show();
+        return;
+    }
+    let before = visible_set(ui, asking_scope);
+    show();
+    let after = visible_set(ui, asking_scope);
+    forget(ui, |id| before.contains(&id) && !after.contains(&id));
+}
+
+fn holds_picks(ui: &AppWindow, asking_scope: &str) -> bool {
+    ui.global::<CardSelection>().invoke_any_in(SharedString::from(asking_scope))
+}
+
+fn visible_set(ui: &AppWindow, asking_scope: &str) -> HashSet<i32> {
+    visible_ids(ui, asking_scope).into_iter().collect()
+}
+
+fn forget(ui: &AppWindow, is_gone: impl Fn(i32) -> bool) {
+    let global = ui.global::<CardSelection>();
+    let gone: Vec<i32> = global.get_selected_ids().iter().filter(|&id| is_gone(id)).collect();
+    if !gone.is_empty() {
+        global.invoke_forget(ModelRc::new(VecModel::from(gone)));
     }
 }
 

@@ -62,7 +62,7 @@ export global Playlists {
     pure callback row-name(int /*playlist_id*/) -> string;
     pure callback row-description(int /*playlist_id*/) -> string;
 
-    // For the card, whose playlist needn't be the open detail.
+    // For a card or a Home pin, whose playlist needn't be the open detail.
     callback request-edit-artwork-for(int /*playlist_id*/);
 
     // Rust raises the dialog once the rows and their overlap counts are in. An
@@ -94,6 +94,9 @@ export global PlaylistDetail {
 
     // As `AlbumDetail.filter`, and drag-reorder stands down while it is set.
     in-out property <string> filter;
+
+    // As `AlbumDetail.origin-nav-index`.
+    in-out property <int> origin-nav-index: -1;
 
     // Hydrated from `views.json` under `playlist_detail`.
     in-out property <TrackColumns> track-columns;

@@ -6,7 +6,7 @@ use std::sync::LazyLock;
 
 use rusqlite::Transaction;
 
-use crate::database::queries::track::file_rows::LINKED_STAMP;
+use crate::database::queries::track::file_rows::{LINKED_STAMP, WHOLE_FILE};
 use crate::database::queries::track::subtree_bounds;
 use crate::database::{DbPool, chunked_in_query, sql};
 use tunebirch_core::entities::scan::FileStamp;
@@ -20,6 +20,16 @@ pub(crate) fn track_exists_by_path(
     let exists: Option<i64> =
         sql::fetch_optional(tx, "SELECT 1 FROM tracks WHERE file_path = ? LIMIT 1", (file_path,))?;
     Ok(exists.is_some())
+}
+
+static WHOLE_FILE_ROW: LazyLock<String> =
+    LazyLock::new(|| format!("SELECT id FROM tracks WHERE file_path = ? AND {WHOLE_FILE}"));
+
+pub(super) fn whole_file_row(
+    tx: &Transaction<'_>,
+    file_path: &str,
+) -> Result<Option<i64>, AppError> {
+    sql::fetch_optional(tx, WHOLE_FILE_ROW.as_str(), (file_path,))
 }
 
 /// Whether the rows at `file_path` were read from the bytes `file_hash` names, a sheet's tracks

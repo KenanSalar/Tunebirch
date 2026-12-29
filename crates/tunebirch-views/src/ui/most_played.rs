@@ -39,6 +39,7 @@ pub fn to_slint_most_played_row(t: &MostPlayedFavorite) -> UiEntityStripRow {
         artwork_path: opt_shared(t.artwork_path.as_deref()),
         play_count: t.play_count,
         is_favorite: t.is_favorite,
+        artist_id: 0,
         pending: false,
     }
 }

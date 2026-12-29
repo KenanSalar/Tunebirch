@@ -53,7 +53,7 @@ The shots below are a handful of the themes, all on the default aurora backdrop;
 <table>
   <tr>
     <td width="50%"><img src="assets/screenshots/songs.png" alt="My Library on the Songs tab"><br><sub><b>My Library</b>: one page and five tabs, here on Songs with sortable, toggleable columns.</sub></td>
-    <td width="50%"><img src="assets/screenshots/album.png" alt="My Library on the Albums tab"><br><sub><b>Albums</b>: a virtualized cover grid, sorted by name, year, or artist.</sub></td>
+    <td width="50%"><img src="assets/screenshots/album.png" alt="My Library on the Albums tab"><br><sub><b>Albums</b>: a virtualized cover grid, sorted by name, year, artist, or date added.</sub></td>
   </tr>
   <tr>
     <td><img src="assets/screenshots/genre-queue.png" alt="My Library on the Genres tab with the queue panel beside it"><br><sub><b>Queue</b>: a resizable side panel docked beside the page, here My Library on Genres.</sub></td>
@@ -107,6 +107,7 @@ Shrink the window and the full UI collapses into a mini-player that grows with i
 - Content hashing (BLAKE3), so a moved or renamed file keeps its play counts, favorites, and place in the queue
 - A duplicate finder under Settings ▸ Library that groups the songs held more than once, labels how sure each match is, and picks the best copy to keep. **Remove** takes the spares out of the library, moving their plays, rating, heart and playlist places onto that copy. Their files stay on disk, and later scans skip them until you bring them back from **Files kept out of the library**
 - Full-text search (SQLite FTS5) over tracks, albums, artists, genres, and the people credited on a track: accent-insensitive, relevance-ranked, with a top-result card and recent history. Every list's filter box searches the same fields
+- **Home** shows up to five rows: the albums you played last, the albums you added last, a daily pick of the albums you haven't played in half a year, your most played songs, and favorites you haven't played lately. Up to eight albums, artists and playlists you pin from their right-click menu stand above the rows. An album or a pin plays right from its cover, and most headings open the full page behind their row. On by default, and Settings ▸ Library hides a single row or the whole page
 - **My Library** gathers everything into one page with five tabs (Songs, Albums, Artists, Genres, Playlists); opening an entity grows the tab band into its banner rather than navigating away
 - Favorites and Recently Played, each a hero banner over sortable lists and browsable card grids
 - Browse by folder, as a detailed list or a grid of cards

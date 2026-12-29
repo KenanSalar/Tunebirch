@@ -47,14 +47,8 @@ fn wire_open_album(ui: &AppWindow, state: &AppState, albums_ui: &Arc<AlbumsUi>) 
     let au = albums_ui.clone();
     let weak = ui.as_weak();
     ui.global::<Search>().on_open_album(move |album_id| {
-        cross_tab_nav::open_album_cross_tab(
-            &s,
-            &au,
-            &weak,
-            i64::from(album_id),
-            cross_tab_nav::Origin::section(NAV_SEARCH),
-            "search::open_album",
-        );
+        let origin = cross_tab_nav::Origin::section(NAV_SEARCH);
+        cross_tab_nav::open_detail_cross_tab(&s, &au, &weak, i64::from(album_id), origin);
     });
 }
 
@@ -63,14 +57,8 @@ fn wire_open_artist(ui: &AppWindow, state: &AppState, artists_ui: &Arc<ArtistsUi
     let aru = artists_ui.clone();
     let weak = ui.as_weak();
     ui.global::<Search>().on_open_artist(move |artist_id| {
-        cross_tab_nav::open_artist_cross_tab(
-            &s,
-            &aru,
-            &weak,
-            i64::from(artist_id),
-            cross_tab_nav::Origin::section(NAV_SEARCH),
-            "search::open_artist",
-        );
+        let origin = cross_tab_nav::Origin::section(NAV_SEARCH);
+        cross_tab_nav::open_detail_cross_tab(&s, &aru, &weak, i64::from(artist_id), origin);
     });
 }
 

@@ -9,6 +9,7 @@ pub mod excluded_files;
 pub mod fixtures;
 pub mod folder;
 pub mod genre;
+pub mod home_pins;
 pub mod ingest;
 pub(crate) mod ingest_moves;
 pub mod loudness;

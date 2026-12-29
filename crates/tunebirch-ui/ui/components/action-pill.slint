@@ -40,7 +40,7 @@ export component PillButton inherits Rectangle {
     in property <bool> danger: false;
     // The current sort field, as the track-list header marks its column.
     in property <bool> active: false;
-    // Holds the chevron's room **always**, so the label doesn't shift when a sort pill is clicked.
+    // Holds the chevron's room **always**, so a click on a sort pill shifts nothing.
     // **Never put arrows in `text`**: a glyph Vazirmatn lacks pulls a fallback font off centre.
     in property <bool> reserve-sort-slot: false;
     in property <string> sort-direction: "";
@@ -48,6 +48,9 @@ export component PillButton inherits Rectangle {
     // 0 labelled, 1 the glyph alone with the label moved to the tooltip, a scalar so the label
     // closes as a compact tab's does. A text-only pill ignores it.
     in property <float> compact-t: 0.0;
+    // The width at 1, the glyph in its middle: a circle, or wider for a pill whose chevron has to
+    // fit beside the glyph.
+    in property <length> compact-w: chrome.height;
     // For a host drawing the tooltip on a higher layer, off `hovered`.
     in property <bool> tooltip-overlay: false;
     out property <bool> hovered: touch.has-hover || focus.ring-shown;
@@ -63,6 +66,8 @@ export component PillButton inherits Rectangle {
     // `TabBarCell`'s bias: the ink is gone by the time the slot is half closed.
     property <float> open: root.icon == "" ? 1.0 : 1.0 - root.compact-t;
     property <float> label-alpha: clamp(1.0 - (1.0 - root.open) * 2.0, 0.0, 1.0);
+
+    property <length> glyph-margin: (root.compact-w - root.icon-size) / 2 * (1.0 - root.open);
 
     // Published so a top-layer host asks this rather than restating the test.
     out property <bool> icon-only:
@@ -94,7 +99,7 @@ export component PillButton inherits Rectangle {
 
     chrome := Rectangle {
         height: 28px;
-        // Square once only the glyph is left, so the hover reads as a round button.
+        // Never narrower than a circle, for a pill that has no label to close.
         width: max(self.height, layout.preferred-width);
         border-radius: self.height / 2;
         background: (touch.has-hover || root.force-bg)
@@ -104,14 +109,13 @@ export component PillButton inherits Rectangle {
 
         // Padding and spacing close with the label, so the glyph glides to the middle.
         layout := HorizontalLayout {
-            padding-left: root.text == "" ? 0px : 10px * root.open;
-            padding-right: root.text == "" ? 0px : 10px * root.open;
+            padding-left: root.text == "" ? 0px : 10px * root.open + root.glyph-margin;
+            // The chevron's slot is the margin on its side.
+            padding-right: root.text == "" ? 0px
+                : 10px * root.open + (root.reserve-sort-slot ? 0px : root.glyph-margin);
             spacing: 4px * root.open;
             alignment: center;
             cross-axis-alignment: center;
-
-            // Balances the trailing arrow, so the label stays centred in the chrome.
-            if root.reserve-sort-slot: Rectangle { width: 16px; }
 
             if root.icon != "": MaterialIcon {
                 name: root.icon;
@@ -139,12 +143,17 @@ export component PillButton inherits Rectangle {
                 }
             }
             // Mounted while reserved, so the width doesn't follow `active`.
-            if root.reserve-sort-slot: MaterialIcon {
-                name: SortDirection.arrow(root.sort-direction);
-                icon-size: 16px;
-                icon-color: root.sort-direction != ""
-                    ? Theme.accent
-                    : transparent;
+            if root.reserve-sort-slot: Rectangle {
+                width: arrow.width * root.open + root.glyph-margin;
+                height: arrow.height;
+
+                arrow := MaterialIcon {
+                    name: SortDirection.arrow(root.sort-direction);
+                    icon-size: 16px;
+                    icon-color: root.sort-direction != ""
+                        ? Theme.accent
+                        : transparent;
+                }
             }
         }
 

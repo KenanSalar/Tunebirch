@@ -1,10 +1,11 @@
 //! Which Recently Played tab is mounted. The indices are `curated.slint`'s `tab-*` constants,
 //! which no Rust file restates; a worker reads the [`super::RecentlyPlayedUi`] shadow instead.
 
-use slint::ComponentHandle;
+use slint::{ComponentHandle, SharedString};
 
-use super::RecentlyPlayedUi;
-use tunebirch_ui::{AppWindow, RecentlyPlayed};
+use super::{NAV_RECENTLY_PLAYED, RecentlyPlayedUi};
+use crate::ui::nav_transition;
+use tunebirch_ui::{AppWindow, NavEnterFrom, RecentlyPlayed};
 
 /// Which Recently-Played sub-view is mounted.
 #[derive(Clone, Copy, PartialEq, Eq, Hash, Debug)]
@@ -41,6 +42,16 @@ pub fn tab_from_index(g: &RecentlyPlayed<'_>, idx: i32) -> RecentlyPlayedTab {
     } else {
         RecentlyPlayedTab::Songs
     }
+}
+
+/// Opens the page on `tab` from another section, as a pick on the bar would: any filter goes.
+pub fn go_to_tab(ui: &AppWindow, tab: i32) {
+    let g = ui.global::<RecentlyPlayed>();
+    g.set_tab_idx(tab);
+    g.set_filter(SharedString::default());
+    g.invoke_tab_changed(tab);
+    nav_transition::mark(ui, NavEnterFrom::Right);
+    nav_transition::go_to_section(ui, NAV_RECENTLY_PLAYED);
 }
 
 /// Seeds the tab from `views.json`, clamped to `tab-count`, into both the Slint property and the

@@ -201,9 +201,6 @@ component CopyRow inherits Rectangle {
     property <string> spoken-identity: SpokenText.joined(
         SpokenText.joined(root.current-label, root.cue-sheet-label),
         SpokenText.joined(root.row-data.format, root.row-data.release));
-    property <string> spoken-plays: root.row-data.plays > 0
-        ? @tr("{n} play" | "{n} plays" % root.row-data.plays)
-        : "";
     property <string> spoken-rating: root.row-data.rating > 0
         // Translators: a copy's rating, as a screen reader says it
         ? @tr("{n} star" | "{n} stars" % root.row-data.rating)
@@ -215,7 +212,7 @@ component CopyRow inherits Rectangle {
         : "";
     property <string> spoken-carried: SpokenText.joined(
         SpokenText.joined(
-            SpokenText.joined(root.spoken-plays, root.spoken-rating),
+            SpokenText.joined(SpokenText.plays(root.row-data.plays), root.spoken-rating),
             SpokenText.joined(root.spoken-favorite, root.spoken-playlists)),
         SpokenText.joined(root.row-data.folder, root.added-label));
 

@@ -2,16 +2,20 @@
 
 use std::sync::Arc;
 
-use slint::{ComponentHandle, ModelRc};
+use slint::{ComponentHandle, ModelRc, SharedString};
 
 use super::{AlbumsUi, to_slint_album_row};
+use crate::ui::callbacks::card_selection::scope;
+use crate::ui::callbacks::persist_view_sort;
 use crate::ui::card_grid::{self, Card, CardGrid, GridLoads, SortedQuery};
 use crate::ui::paged_rows::unfiltered_total;
 use crate::ui::track_detail::TrackDetail;
+use crate::ui::track_list_view::view_id;
 use tunebirch_app::library;
 use tunebirch_app::state::AppState;
 use tunebirch_core::entities::album::AlbumStats;
 use tunebirch_core::entities::grid_order::AlbumSort;
+use tunebirch_core::entities::track_list::SortDir;
 use tunebirch_core::error::AppResult;
 use tunebirch_ui::{AlbumGridRow as UiAlbumGridRow, Albums, AppWindow};
 
@@ -26,6 +30,7 @@ impl CardGrid for AlbumsGrid {
     type Handle = AlbumsUi;
 
     const LABEL: &'static str = "Albums.grid-rows";
+    const SCOPE: &'static str = scope::ALBUMS;
 
     fn loads(handle: &AlbumsUi) -> &GridLoads {
         &handle.grid
@@ -75,6 +80,23 @@ impl CardGrid for AlbumsGrid {
     fn covers_on_screen(handle: &AlbumsUi) -> bool {
         handle.section.grid_on_screen(|| handle.detail_open())
     }
+}
+
+/// Sorts the grid and saves the sort, which a hidden grid loads in on its next enter. UI thread.
+pub fn sort_by(
+    ui: &AppWindow,
+    state: &AppState,
+    albums_ui: &Arc<AlbumsUi>,
+    field: String,
+    dir: SortDir,
+) {
+    let g = ui.global::<Albums>();
+    g.set_sort_field(SharedString::from(field.as_str()));
+    g.set_sort_dir(SharedString::from(dir.as_str()));
+    if albums_ui.section_active() {
+        card_grid::requery::<AlbumsGrid>(ui, state, albums_ui);
+    }
+    persist_view_sort(state, view_id::ALBUMS, field, dir);
 }
 
 /// Reload the grid: what a launch, a re-entry and a library change ask for. UI thread.

@@ -17,6 +17,7 @@ import { DuplicatesUi, KeptOutUi } from "globals/duplicates.slint";
 import { Genres, GenreDetail } from "globals/genres.slint";
 import { HeroBackdrop } from "globals/hero-backdrop.slint";
 import { HeroChips } from "globals/hero-chips.slint";
+import { Home, HomeText } from "globals/home.slint";
 import { KeyboardAim, KeyboardFocus } from "globals/keyboard-focus.slint";
 import { LibrarySettings } from "globals/library-settings.slint";
 import { MyLibrary } from "globals/my-library.slint";
@@ -64,6 +65,7 @@ import { MyLibraryView } from "views/my-library-view.slint";
 import { FavoritesView } from "views/favorites-view.slint";
 import { RecentlyPlayedView } from "views/recently-played-view.slint";
 import { RadioView } from "views/radio-view.slint";
+import { HomeView } from "views/home-view.slint";
 import { BrowseView } from "views/browse-view.slint";
 import { SearchView } from "views/search-view.slint";
 import { SettingsView } from "views/settings-view.slint";
@@ -90,7 +92,7 @@ import { ViewTransition } from "components/view-transition.slint";
 // through the main file. The only place the full list appears: `globals/` has no barrel, every
 // consumer importing the file it needs, so an import above that only feeds this block is not dead.
 export {
-    Brand, Theme, Settings, SettingsPage, Player, HeroBackdrop, HeroChips, Equalizer, HeardDeviceUi, HeadphoneCorrection, Crossfeed, HeadphonePicker, ParametricImport, ReplayGain, Visualizer, SignalPathUi, ScrobbleUi, SmartEditor, TagEditor, TagLock, DuplicatesUi, KeptOutUi, Nav, CompositeScroll, MiniPlayer, MyLibrary, Tracks, Browse, LibrarySettings, Dialog, WindowChrome, Queue, Notifications, UndoText, UndoSettings, NowPlaying, Favorites, RecentlyPlayed, Albums, AlbumDetail, Artists, ArtistDetail, Genres, GenreDetail, Playlists, PlaylistDetail, Search, UpdaterUi, RowCovers, Radio, RadioForm, Onboarding, Lyrics, LyricsFinder, LyricsTiming, TrackColumnSizing, CardSelection, CardActions, CopyActions, FavoriteActions, Selection, Drag, DragOrigin, FileDrag, FileDropTarget, WindowRect, KeyboardFocus, Shortcuts, ShortcutActions, ShortcutText,
+    Brand, Theme, Settings, SettingsPage, Player, HeroBackdrop, HeroChips, Equalizer, HeardDeviceUi, HeadphoneCorrection, Crossfeed, HeadphonePicker, ParametricImport, ReplayGain, Visualizer, SignalPathUi, ScrobbleUi, SmartEditor, TagEditor, TagLock, DuplicatesUi, KeptOutUi, Nav, CompositeScroll, MiniPlayer, MyLibrary, Tracks, Browse, LibrarySettings, Dialog, WindowChrome, Queue, Notifications, UndoText, UndoSettings, NowPlaying, Favorites, RecentlyPlayed, Albums, AlbumDetail, Artists, ArtistDetail, Genres, GenreDetail, Playlists, PlaylistDetail, Search, UpdaterUi, RowCovers, Home, HomeText, Radio, RadioForm, Onboarding, Lyrics, LyricsFinder, LyricsTiming, TrackColumnSizing, CardSelection, CardActions, CopyActions, FavoriteActions, Selection, Drag, DragOrigin, FileDrag, FileDropTarget, WindowRect, KeyboardFocus, Shortcuts, ShortcutActions, ShortcutText,
     TrackSummaryRow, TrackListRow, PlayerVm, QueueVm, QueueRow, FolderListRow, LyricRow, TimingRow, LiftedRun,
     TrackColumns, TrackColumnLayout, TrackColumn,
     BrowseFolderRow, BreadcrumbRow, NotificationRow, TrackMetaRow,
@@ -170,6 +172,7 @@ export component AppWindow inherits Window {
         if (idx == 8) { return @tr("Recently Played"); }
         if (idx == 9) { return @tr("Settings"); }
         if (idx == 10) { return @tr("Radio"); }
+        if (idx == 11) { return @tr("Home"); }
         return Brand.name;
     }
 
@@ -456,15 +459,22 @@ export component AppWindow inherits Window {
                         enter-from: Nav.pending-enter-from;
                         SettingsView { width: 100%; height: 100%; }
                     }
-                    // Gated with the sidebar row, so the switch mounts the section with no restart.
-                    // The fall-through keeps a plain `!= 10`: `ui::radio::disable` folds the live
-                    // index, so nothing selects 10 with the switch off.
+                    // Radio and Home are gated with their sidebar rows, so a switch mounts its page with
+                    // no restart. The fall-through keeps a plain `!= 10` and `!= 11`: nothing selects
+                    // either with its switch off (`ui::optional_pages`).
                     if !Nav.now-playing-open && Settings.radio-enabled
                         && Nav.selected-index == 10: ViewTransition {
                         width: parent.width;
                         height: parent.height;
                         enter-from: Nav.pending-enter-from;
                         RadioView { width: 100%; height: 100%; }
+                    }
+                    if !Nav.now-playing-open && Home.enabled
+                        && Nav.selected-index == 11: ViewTransition {
+                        width: parent.width;
+                        height: parent.height;
+                        enter-from: Nav.pending-enter-from;
+                        HomeView { width: 100%; height: 100%; }
                     }
                     if !Nav.now-playing-open
                         && Nav.selected-index != 0
@@ -473,7 +483,8 @@ export component AppWindow inherits Window {
                         && Nav.selected-index != 3
                         && Nav.selected-index != 8
                         && Nav.selected-index != 9
-                        && Nav.selected-index != 10: ViewTransition {
+                        && Nav.selected-index != 10
+                        && Nav.selected-index != 11: ViewTransition {
                         width: parent.width;
                         height: parent.height;
                         enter-from: Nav.pending-enter-from;

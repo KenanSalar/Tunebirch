@@ -18,6 +18,7 @@ use std::sync::Arc;
 use parking_lot::Mutex;
 use slint::{ComponentHandle, ModelRc, Weak};
 
+use crate::ui::callbacks::card_selection;
 use crate::ui::grid_prewarm::{self, GRID_PREWARM_AHEAD};
 use crate::ui::paged_rows::grid::{GridRow, PagedGrid};
 use crate::ui::paged_rows::tickets::{KeysetTickets, Load};
@@ -38,7 +39,7 @@ pub trait CardGrid: Sized + 'static {
     /// A card as the store answers it.
     type Raw: Send + 'static;
     /// What a load runs under: the sort and the filter.
-    type Query: Send + 'static;
+    type Query: GridQuery + Send + 'static;
     /// What the grid states beside its cards, answered with each load.
     type Facts: Send + 'static;
     /// The view handle the grid's loads live on.
@@ -46,6 +47,9 @@ pub trait CardGrid: Sized + 'static {
 
     /// Names the grid in a log line.
     const LABEL: &'static str;
+
+    /// The `card_selection::scope` its cards are picked under.
+    const SCOPE: &'static str;
 
     fn loads(handle: &Self::Handle) -> &GridLoads;
 
@@ -84,16 +88,34 @@ pub trait CardGrid: Sized + 'static {
 }
 
 /// What one grid's loads share: the tickets that order them, where the grid was last read, and
-/// the covers the last one opened on.
+/// the covers and the filter of the last one.
 pub struct GridLoads {
     tickets: KeysetTickets,
     scroll: ScrollPoint,
     covers: Mutex<Vec<PathBuf>>,
+    shown_filter: Mutex<Needle>,
 }
 
 impl GridLoads {
     pub fn new(scroll: ScrollPoint) -> Self {
-        Self { tickets: KeysetTickets::default(), scroll, covers: Mutex::default() }
+        Self {
+            tickets: KeysetTickets::default(),
+            scroll,
+            covers: Mutex::default(),
+            shown_filter: Mutex::default(),
+        }
+    }
+}
+
+/// What every grid's query answers, whatever it sorts by.
+pub trait GridQuery {
+    /// The filter, empty where every card is shown.
+    fn needle(&self) -> &Needle;
+}
+
+impl GridQuery for Needle {
+    fn needle(&self) -> &Needle {
+        self
     }
 }
 
@@ -102,6 +124,12 @@ pub struct SortedQuery<S> {
     pub sort: S,
     pub dir: SortDir,
     pub needle: Needle,
+}
+
+impl<S> GridQuery for SortedQuery<S> {
+    fn needle(&self) -> &Needle {
+        &self.needle
+    }
 }
 
 impl<S> SortedQuery<S> {
@@ -231,6 +259,7 @@ async fn load_now<K: CardGrid>(
 ) -> AppResult<()> {
     let (Load::Requery(ticket) | Load::Reload(ticket)) = load;
     let reload = matches!(load, Load::Reload(_));
+    let filter = query.needle().clone();
     let read = ReadStamp::now();
     let (ids, facts) = K::keyset(state.clone(), query).await?;
     let loads = K::loads(&handle);
@@ -270,7 +299,18 @@ async fn load_now<K: CardGrid>(
         let seed = seed.iter().map(|raw| K::card(&ui, raw)).collect();
         // A grid released while hidden missed every column change since.
         grid.set_columns(K::columns(&ui));
-        grid.show(Keyset { ids: ids.into(), seed, read });
+        let show = || grid.show(Keyset { ids: ids.into(), seed, read });
+        let same_filter = *loads.shown_filter.lock() == filter;
+        if filter.is_empty() {
+            show();
+            card_selection::keep_shown(&ui, K::SCOPE);
+        } else if same_filter {
+            card_selection::forget_departed(&ui, K::SCOPE, show);
+        } else {
+            // A card that leaves may only be hidden, even where a library change landed too.
+            show();
+        }
+        *loads.shown_filter.lock() = filter;
         if reload {
             grid.reread();
             loads.tickets.reload_shown(ticket);

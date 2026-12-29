@@ -3,6 +3,7 @@ import { Albums } from "../globals/albums.slint";
 import { Artists } from "../globals/artists.slint";
 import { Favorites, RecentlyPlayed } from "../globals/curated.slint";
 import { Genres } from "../globals/genres.slint";
+import { Home } from "../globals/home.slint";
 import { MyLibrary } from "../globals/my-library.slint";
 import { Playlists } from "../globals/playlists.slint";
 import { Radio } from "../globals/radio.slint";
@@ -84,5 +85,12 @@ export component SectionGates {
         index: 10;
         mini-active: root.mini-active;
         active-changed(active) => { Radio.section-active-changed(active); }
+    }
+
+    // No `if` here either, for Radio's reason.
+    SectionActiveGate {
+        index: 11;
+        mini-active: root.mini-active;
+        active-changed(active) => { Home.section-active-changed(active); }
     }
 }

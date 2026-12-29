@@ -27,6 +27,9 @@ export component LibraryTabBand inherits Rectangle {
     // In place of a page title, the tabs naming the page. Empty while the count is unfetched,
     // the host's guard: a bare `-1` reads as "-1 albums".
     in property <string> count-text;
+    // The widest sentence `count-text` is expected to hold, for `pills-short`: off the drawn one
+    // alone, a row would open while the count is unfetched and close as it lands.
+    in property <string> count-reserve;
 
     in property <bool> detail-open;
     // For a screen reader, the disc drawing no words.
@@ -161,8 +164,8 @@ export component LibraryTabBand inherits Rectangle {
     // The trailing gap is folded into the slot so the row can carry `spacing: 0`. A stepped gap
     // drops a `pad-md` on the frame the slot unmounts, the last frame of a collapse, and the tab
     // bar jumps left.
-    property <length> back-slot-w:
-        (root.pill-h + Theme.pad-sm + Theme.pad-md) * root.hero-t;
+    property <length> back-slot-open-w: root.pill-h + Theme.pad-sm + Theme.pad-md;
+    property <length> back-slot-w: root.back-slot-open-w * root.hero-t;
 
     property <length> pill-h: 32px;
     property <length> meta-row-h: root.pill-h + 2 * Theme.pad-xs;
@@ -219,13 +222,13 @@ export component LibraryTabBand inherits Rectangle {
         padding: Theme.pad-lg;
         spacing: Theme.pad-md;
 
-        // `lead-w` takes the back slot out of the bar's budget.
         header := TabSearchHeader {
             tab-labels: root.tab-labels;
             tab-icons: root.tab-icons;
             tab-idx <=> root.tab-idx;
             avail-w: root.page-w - 2 * Theme.pad-lg;
             lead-w: root.back-slot-w;
+            lead-reserve: root.back-slot-open-w;
 
             filter <=> root.filter;
             filter-placeholder: root.filter-placeholder;
@@ -366,7 +369,7 @@ export component LibraryTabBand inherits Rectangle {
     property <float> count-t: clamp(root.hero-t * 2.0, 0.0, 1.0);
     property <length> count-dy: root.detail-open ? root.count-drop * root.count-t : 0px;
 
-    Text {
+    count := Text {
         x: Theme.pad-lg - (root.detail-open ? 0px : root.count-slide * root.hero-t);
         y: root.compact-h - Theme.pad-lg - root.pill-h + root.count-dy;
         width: root.page-w - 2 * Theme.pad-lg - pills.width - Theme.pad-md;
@@ -382,31 +385,55 @@ export component LibraryTabBand inherits Rectangle {
         overflow: elide;
     }
 
-    // The room beside the cover, keyed on `detail-open` so it moves once per morph. Short of it
-    // the host's labelled pills close onto their glyphs, latched like the tab bar against a
-    // jittered resize drag.
+    count-ruler := Text {
+        x: 0px;
+        y: 0px;
+        visible: false;
+        text: root.count-reserve;
+        font-size: count.font-size;
+        font-weight: count.font-weight;
+    }
+
+    // The room beside the cover, or beside the count line while no detail is open, keyed on
+    // `detail-open` so it moves once per morph. Short of it the host's labelled pills close onto
+    // their glyphs, latched like the tab bar against a jittered resize drag.
     property <length> pill-room: root.page-w - 2 * Theme.pad-lg
         - (root.detail-open ? Theme.hero-artwork + Theme.pad-lg : 0px);
+    property <length> count-room: root.detail-open ? 0px
+        : max(count.preferred-width, count-ruler.preferred-width) + Theme.pad-md;
     property <length> pill-hysteresis: 24px;
     property <bool> pill-latched: false;
-    property <bool> pills-short:
-        root.pill-room < root.pill-natural-w + (root.pill-latched ? root.pill-hysteresis : 0px);
+    property <bool> pills-short: root.pill-room - root.count-room
+        < root.pill-natural-w + (root.pill-latched ? root.pill-hysteresis : 0px);
 
     // `TabBar`'s `compact-t` shape: written, not bound, `pills-short` reading the page's width.
     out property <float> pills-compact-t: root.pills-short ? 1.0 : 0.0;
-    changed pills-short => {
-        root.pill-latched = root.pills-short;
+    function write-pills-compact() {
         root.pills-compact-t = root.pills-short ? 1.0 : 0.0;
     }
-    // The tab bar's curve. Landed rather than eased while the band morphs, and in its first
-    // moments, which are it learning its width rather than a change.
+    changed pills-short => {
+        root.pill-latched = root.pills-short;
+        root.write-pills-compact();
+    }
+    // Another row in the slot, which lands in its own state rather than easing out of the last
+    // one's. Written here too, `changed` handlers running in no order to rely on.
+    changed pill-natural-w => {
+        root.pills-eased = false;
+        // Dropped before `pills-short` is read, or the last row's latch would weigh on this one.
+        root.pill-latched = false;
+        root.pill-latched = root.pills-short;
+        root.write-pills-compact();
+        settle.running = true;
+    }
+    // The tab bar's curve. Landed rather than eased while the band morphs, and while it settles,
+    // on its first width or on a new row.
     animate pills-compact-t {
         duration: 350ms;
         easing: cubic-bezier(0.2, 0, 0, 1);
         enabled: root.pills-eased && !root.morphing;
     }
     property <bool> pills-eased: false;
-    Timer {
+    settle := Timer {
         interval: 100ms;
         triggered => {
             root.pills-eased = true;

@@ -6,6 +6,7 @@ use std::collections::BTreeMap;
 use serde::{Deserialize, Serialize};
 
 use super::about::{DiagnosticsFlags, OnboardingFlags, SupportFlags, UpdateFlags};
+use super::home::HomeFlags;
 use super::interface::{BackdropFlags, LayoutFlags, QueuePanelLayout, TrayFlags, WindowFlags};
 use super::library::LibraryFlags;
 use super::playback::{
@@ -163,6 +164,8 @@ pub struct SettingsData {
     #[serde(flatten)]
     pub library: LibraryFlags,
     #[serde(flatten)]
+    pub home: HomeFlags,
+    #[serde(flatten)]
     pub layout: LayoutFlags,
     #[serde(flatten)]
     pub queue_panel: QueuePanelLayout,
@@ -226,6 +229,7 @@ impl Default for SettingsData {
             radio: RadioFlags::default(),
             lyrics: LyricsFlags::default(),
             library: LibraryFlags::default(),
+            home: HomeFlags::default(),
             layout: LayoutFlags::first_launch(desktop),
             queue_panel: QueuePanelLayout::default(),
             backdrop: BackdropFlags::default(),

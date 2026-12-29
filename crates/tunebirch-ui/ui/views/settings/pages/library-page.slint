@@ -2,6 +2,7 @@ import { LibrarySection } from "../library-section.slint";
 import { FileWatchingSection } from "../file-watching-section.slint";
 import { RatingsSection } from "../ratings-section.slint";
 import { ArtistsSection } from "../artists-section.slint";
+import { HomeSection } from "../home-section.slint";
 import { DuplicatesSection } from "../duplicates-section.slint";
 
 // The shape every category page takes: its cards in one column, each mounted once and named, so
@@ -13,13 +14,14 @@ export component LibraryPage inherits Rectangle {
 
     out property <bool> has-matches:
         lib.has-matches || fw.has-matches || ratings.has-matches || artists.has-matches
-        || dup.has-matches;
+        || home.has-matches || dup.has-matches;
 
     VerticalLayout {
         lib := LibrarySection { category-name: @tr("Library"); }
         fw := FileWatchingSection { category-name: @tr("Library"); }
         ratings := RatingsSection { category-name: @tr("Library"); }
         artists := ArtistsSection { category-name: @tr("Library"); }
+        home := HomeSection { category-name: @tr("Library"); }
         dup := DuplicatesSection { category-name: @tr("Library"); }
     }
 }

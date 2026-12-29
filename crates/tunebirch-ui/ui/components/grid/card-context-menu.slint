@@ -2,6 +2,7 @@ import { CardActions } from "../../globals/card-actions.slint";
 import { CopyActions } from "../../globals/copy-actions.slint";
 import { Dialog } from "../../globals/dialog.slint";
 import { FavoriteActions } from "../../globals/favorite-actions.slint";
+import { Home } from "../../globals/home.slint";
 import { Nav } from "../../globals/nav.slint";
 import { Selection } from "../../globals/selection.slint";
 import { ContextMenuPopup, CopyField, FavoriteMenuItem, MenuItem, MenuSeparator } from "../context-menu.slint";
@@ -25,6 +26,8 @@ export component CardContextMenu inherits Rectangle {
     in property <bool> favorite-known: false;
     in property <bool> card-is-favorite: false;
 
+    // Off for a card whose host keeps no picks, which then has nothing to select all of.
+    in property <bool> pickable: true;
     in property <bool> card-selected;
     in property <[int]> effective-selection;
     in property <int> selection-count;
@@ -40,6 +43,11 @@ export component CardContextMenu inherits Rectangle {
     property <bool> folder-single: root.is-folder && !root.multi-active;
     property <bool> playlist-edits: root.is-playlist && !root.multi-active;
     property <bool> smart-edits: root.playlist-edits && root.card-is-smart;
+
+    // The kinds a `HomePin` has.
+    property <bool> pins-to-home: Home.enabled && !root.multi-active
+        && (root.card-kind == "album" || root.card-kind == "artist" || root.is-playlist);
+    property <bool> pinned: Home.is-pinned(root.card-kind, root.card-id, Home.pins-generation);
 
     // Only a kind with more than one field opens a flyout, so the rest reserve no room for one.
     property <bool> has-flyout: root.is-track || root.card-kind == "album";
@@ -290,12 +298,28 @@ export component CardContextMenu inherits Rectangle {
                 root.dismiss();
             }
         }
+        if root.pins-to-home: MenuItem {
+            label: root.pinned
+                // Translators: Home is the page, as in the sidebar
+                ? @tr("Unpin from Home")
+                // Translators: Home is the page, as in the sidebar
+                : @tr("Pin to Home");
+            icon: "push_pin";
+            clicked => {
+                if (root.pinned) {
+                    Home.unpin(root.card-kind, root.card-id);
+                } else {
+                    Home.pin(root.card-kind, root.card-id);
+                }
+                root.dismiss();
+            }
+        }
 
         // Clear is gated on the scope holding a set, not on this card being in it: a card has no
         // second activation, so a set out of view leaves every visible card picking with none
         // able to offer the way back.
-        MenuSeparator {}
-        MenuItem {
+        if root.pickable: MenuSeparator {}
+        if root.pickable: MenuItem {
             label: @tr("Select all");
             icon: "select_all";
             clicked => {

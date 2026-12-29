@@ -123,7 +123,7 @@ async fn fetch_playlist_header(
 /// Fetches a playlist's header and tracks into `PlaylistDetail`, as
 /// [`crate::ui::albums::open_album_with`] does an album's, drawing a random-capped smart
 /// playlist's pick afresh.
-pub async fn open_playlist(
+async fn open_playlist(
     state: &AppState,
     playlists_ui: &Arc<PlaylistsUi>,
     weak: Weak<AppWindow>,

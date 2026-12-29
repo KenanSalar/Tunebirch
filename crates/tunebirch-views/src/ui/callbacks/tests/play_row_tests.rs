@@ -57,6 +57,17 @@ fn clicking_a_new_field_starts_it_ascending() {
     }
 }
 
+/// Spelled as the pill sends it. Ascending first, the click meant to show what came in last would
+/// show the oldest.
+#[test]
+fn date_added_starts_with_the_newest_and_flips_like_any_field() {
+    let (field, dir) = next_sort("name", "asc", "date_added");
+    assert_eq!((field.as_str(), dir.as_str()), ("date_added", "desc"));
+
+    let (field, dir) = next_sort("date_added", "desc", "date_added");
+    assert_eq!((field.as_str(), dir.as_str()), ("date_added", "asc"));
+}
+
 /// `SortDir::from_token` treats anything that isn't `"desc"` as ascending, and
 /// the flip agrees — so an unrecognised token flips to descending like the
 /// ascending state it parses as. Testing for `"asc"` instead reads identically

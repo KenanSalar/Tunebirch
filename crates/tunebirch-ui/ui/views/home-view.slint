@@ -1,0 +1,117 @@
+import { ScrollView } from "std-widgets.slint";
+import { Theme } from "../theme.slint";
+import { Home, HomeRow, HomeStatus, HomeText } from "../globals/home.slint";
+import { Player } from "../globals/player.slint";
+import { SettingsPage } from "../globals/settings-page.slint";
+import { GridEmptyState } from "../components/grid/grid-empty-state.slint";
+import { HorizontalCardStrip } from "../components/grid/horizontal-card-strip.slint";
+import { PinGrid } from "../components/grid/pin-grid.slint";
+import { SongColumns } from "../components/grid/song-columns.slint";
+import { StripHeading } from "../components/grid/strip-header.slint";
+import { OverlayScrollbar } from "../components/overlay-scrollbar.slint";
+
+// The pins, then a row of albums or songs per `Home.strips` entry, an empty one mounting nothing.
+export component HomeView inherits Rectangle {
+    // `Home.status` speaks for the rows alone, and with a pin up the page isn't empty.
+    private property <bool> has-pins: Home.pins.length > 0;
+
+    sv := ScrollView {
+        width: 100%;
+        height: 100%;
+        horizontal-scrollbar-policy: always-off;
+        vertical-scrollbar-policy: always-off;
+        content-width: self.width;
+
+        VerticalLayout {
+            alignment: start;
+            padding-top: Theme.pad-lg;
+            padding-left: Theme.pad-lg;
+            padding-right: Theme.pad-lg;
+
+            if root.has-pins: VerticalLayout {
+                padding-bottom: Theme.pad-lg;
+
+                PinGrid {
+                    pins: Home.pins;
+                    pin-clicked(kind, id) => { Home.pin-clicked(kind, id); }
+                }
+            }
+
+            // The gap is each row's own, a `spacing` here being claimed by the empty ones too.
+            for strip in Home.strips: slot := VerticalLayout {
+                property <bool> filled: strip.cards.length > 0;
+
+                padding-bottom: self.filled ? Theme.pad-lg : 0px;
+
+                // A scope for each row, since two can show the same album or song, and an album and a
+                // song the same id.
+                if slot.filled && strip.holds-albums: HorizontalCardStrip {
+                    heading: HomeText.heading(strip.row);
+                    // No page lists what this one draws.
+                    heading-kind: strip.row == HomeRow.rediscover
+                        ? StripHeading.unlinked
+                        : StripHeading.link;
+                    rows: strip.cards;
+                    cover-plays: true;
+                    fallback-icon: "album";
+                    card-kind: "album";
+                    selection-scope: strip.row == HomeRow.jump-back-in ? "home-jump-back-in"
+                        : strip.row == HomeRow.recently-added ? "home-recently-added"
+                        : "home-rediscover";
+                    request-cover(path) => { return Home.request-cover(path); }
+                    row-clicked(id) => { Home.card-clicked(strip.row, id); }
+                    heading-clicked => { Home.heading-clicked(strip.row); }
+                }
+                if slot.filled && !strip.holds-albums: SongColumns {
+                    heading: HomeText.heading(strip.row);
+                    songs: strip.cards;
+                    show-play-count: strip.row == HomeRow.most-played;
+                    playing-track-id: Player.vm.track.id;
+                    selection-scope: strip.row == HomeRow.most-played
+                        ? "home-most-played"
+                        : "home-forgotten-favorites";
+                    song-clicked(id) => { Home.card-clicked(strip.row, id); }
+                    heading-clicked => { Home.heading-clicked(strip.row); }
+                }
+            }
+        }
+    }
+
+    if !root.has-pins && Home.status == HomeStatus.no-library: GridEmptyState {
+        icon: "library_music";
+        title: @tr("No tracks yet");
+        body: @tr("Add a music folder in Settings to start building your library.");
+        action-icon: "settings";
+        action-label: @tr("Open Settings");
+        action-clicked => { SettingsPage.open-category(SettingsPage.category-library); }
+    }
+
+    if !root.has-pins && Home.status == HomeStatus.nothing-played: GridEmptyState {
+        icon: "bar_chart";
+        title: @tr("Nothing played yet");
+        body: @tr("Play something and it will show up here.");
+    }
+
+    if !root.has-pins && Home.status == HomeStatus.no-rows: GridEmptyState {
+        icon: "visibility_off";
+        // Translators: the Home page has no row of albums or songs left to draw
+        title: @tr("No rows to show");
+        // Translators: Home's rows of albums and songs, each switched in Settings
+        body: @tr("Every row is hidden or empty. Choose which ones to show in Settings.");
+        action-icon: "settings";
+        action-label: @tr("Open Settings");
+        action-clicked => { SettingsPage.open-category(SettingsPage.category-library); }
+    }
+
+    OverlayScrollbar {
+        horizontal: false;
+        x: parent.width - self.width;
+        y: 0;
+        width: Theme.scrollbar-slot;
+        height: parent.height;
+        visible-size: sv.visible-height;
+        content-size: sv.content-height;
+        offset: -sv.content-y;
+        scroll-to(o) => { sv.content-y = -o; }
+    }
+}

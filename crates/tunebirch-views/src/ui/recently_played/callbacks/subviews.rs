@@ -91,7 +91,8 @@ pub(super) fn wire(ui: &AppWindow, state: &AppState, rp_ui: &Arc<RecentlyPlayedU
                     &g.get_tracks(),
                     "recently_played: leave songs tab",
                 );
-                if ru.take_grid_dirty() {
+                // On a hidden page the load is the enter's.
+                if ru.section_active() && ru.take_grid_dirty() {
                     recently_played_ui_mod::reload_grid(&ui, &s, &ru);
                 }
             }

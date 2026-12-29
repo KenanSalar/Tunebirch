@@ -30,6 +30,10 @@ pub trait DetailGlobal: RowSelectionView + TrackListColumnState + TrackListActio
     fn set_sort(&self, field: &str, dir: &str);
     /// Writes the entity id whose `>= 0` mounts the detail over the grid.
     fn set_detail_id(&self, id: i32);
+    /// The section Back returns to, `-1` for the detail's own grid
+    /// (`callbacks::cross_tab_nav::origin_stamp`).
+    fn origin(&self) -> i32;
+    fn set_origin(&self, nav_index: i32);
     fn clear_filter(&self);
 
     fn bind_shuffle(&self, f: impl FnMut() + 'static);
@@ -54,6 +58,12 @@ macro_rules! impl_detail_global {
             }
             fn set_detail_id(&self, id: i32) {
                 self.$set_id(id);
+            }
+            fn origin(&self) -> i32 {
+                self.get_origin_nav_index()
+            }
+            fn set_origin(&self, nav_index: i32) {
+                self.set_origin_nav_index(nav_index);
             }
             fn clear_filter(&self) {
                 self.set_filter(SharedString::default());

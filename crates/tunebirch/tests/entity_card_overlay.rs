@@ -61,8 +61,8 @@ fn files_of(mounts: Vec<(String, String)>) -> Vec<String> {
 }
 
 /// The mistake is invisible in the source and only the generated tree tells the two apart, so the
-/// rule is the blunt one: nothing inside the mount names `parent` at all. Both of today's frame
-/// the square through `EntityCard`'s published `tile-size`, which is what the card exports it for.
+/// rule is the blunt one: nothing inside the mount names `parent` at all. A host frames the square
+/// through `EntityCard`'s published `tile-size`.
 #[test]
 fn no_overlay_host_positions_against_parent() {
     let against_parent = files_of(

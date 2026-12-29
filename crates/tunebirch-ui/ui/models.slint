@@ -421,8 +421,10 @@ export struct EntityStripRow {
     subtitle: string,
     artwork_path: string,
     play_count: int,
-    // A track card's heart; no other kind mounts one.
+    // A track card's, for its heart and its menu's entry.
     is_favorite: bool,
+    // An album card's, for its menu's Go to Artist; 0 on every other kind.
+    artist_id: int,
     pending: bool,
 }
 

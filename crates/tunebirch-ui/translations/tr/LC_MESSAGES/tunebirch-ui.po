@@ -49,6 +49,11 @@ msgstr "Ayarlar"
 msgid "Radio"
 msgstr "Radyo"
 
+#: ui/app-window.slint ui/layout/sidebar.slint
+#: ui/views/settings/home-section.slint
+msgid "Home"
+msgstr "Ana Sayfa"
+
 #. Translators: on the copy that is the current track, playing or paused.
 #: ui/app-window.slint ui/components/dialog/duplicate-row.slint
 #: ui/globals/shortcut-text.slint ui/layout/now-playing-bar.slint
@@ -316,15 +321,6 @@ msgstr "CUE dosyasından"
 #: ui/components/dialog/duplicate-row.slint
 msgid "Added {}"
 msgstr "Eklenme: {}"
-
-# Turkish doesn't pluralize a noun after a numeral, so both forms are the same.
-#: ui/components/dialog/duplicate-row.slint
-#: ui/components/grid/entity-card.slint ui/components/station-facts.slint
-#: ui/globals/hero-chips.slint
-msgid "{n} play"
-msgid_plural "{n} plays"
-msgstr[0] "{n} dinlenme"
-msgstr[1] "{n} dinlenme"
 
 # Turkish doesn't pluralize a noun after a numeral, so both forms are the same.
 #. Translators: a copy's rating, as a screen reader says it
@@ -838,8 +834,8 @@ msgstr "sayı"
 #: ui/components/settings/replaygain-controls.slint
 #: ui/components/track-copy-items.slint
 #: ui/components/track-list/column-toggle-popup.slint
-#: ui/components/track-list/track-list-header.slint ui/settings.slint
-#: ui/views/search/top-result-card.slint
+#: ui/components/track-list/track-list-header.slint ui/globals/home.slint
+#: ui/settings.slint ui/views/search/top-result-card.slint
 msgid "Album"
 msgstr "Albüm"
 
@@ -853,8 +849,9 @@ msgstr "Albüm Sanatçısı"
 #: ui/components/grid/card-context-menu.slint
 #: ui/components/track-copy-items.slint
 #: ui/components/track-list/column-toggle-popup.slint
-#: ui/components/track-list/track-list-header.slint ui/settings.slint
-#: ui/views/my-library/tab-pills.slint ui/views/search/top-result-card.slint
+#: ui/components/track-list/track-list-header.slint ui/globals/home.slint
+#: ui/settings.slint ui/views/my-library/tab-pills.slint
+#: ui/views/search/top-result-card.slint
 msgid "Artist"
 msgstr "Sanatçı"
 
@@ -928,6 +925,7 @@ msgid "Skips"
 msgstr "Atlanan"
 
 #: ui/components/dialog/smart-playlist-editor-body.slint
+#: ui/views/my-library/tab-pills.slint
 msgid "Date added"
 msgstr "Eklenme tarihi"
 
@@ -1332,10 +1330,11 @@ msgid "Artist - Album"
 msgstr "Sanatçı - Albüm"
 
 #: ui/components/grid/card-context-menu.slint
+#: ui/components/grid/card-play-button.slint
 #: ui/components/grid/station-context-menu.slint
 #: ui/components/now-playing/play-button.slint
 #: ui/components/track-list/track-context-menu.slint
-#: ui/views/radio/station-card.slint ui/views/radio/tab-pills.slint
+#: ui/views/radio/tab-pills.slint
 msgid "Play"
 msgstr "Çal"
 
@@ -1427,6 +1426,16 @@ msgstr "Dosya yöneticisinde göster"
 msgid "Go to Artist"
 msgstr "Sanatçıya Git"
 
+#. Translators: Home is the page, as in the sidebar
+#: ui/components/grid/card-context-menu.slint
+msgid "Unpin from Home"
+msgstr "Ana Sayfa'dan Kaldır"
+
+#. Translators: Home is the page, as in the sidebar
+#: ui/components/grid/card-context-menu.slint
+msgid "Pin to Home"
+msgstr "Ana Sayfa'ya Sabitle"
+
 #: ui/components/grid/card-context-menu.slint
 #: ui/components/grid/station-context-menu.slint
 #: ui/components/track-list/track-context-menu.slint
@@ -1460,6 +1469,11 @@ msgstr "Çalma listesini sil"
 #: ui/components/grid/genre-grid.slint ui/views/my-library-view.slint
 msgid "Genres"
 msgstr "Türler"
+
+#. Translators: names the albums, artists and playlists pinned to Home
+#: ui/components/grid/pin-grid.slint
+msgid "Pinned"
+msgstr "Sabitlenenler"
 
 #: ui/components/grid/playlist-grid.slint ui/views/my-library-view.slint
 #: ui/views/settings/undo-section.slint
@@ -1499,6 +1513,14 @@ msgstr "{} Son Çalınanlardan Çıkar"
 #: ui/components/grid/station-context-menu.slint
 msgid "Remove from Recently Played"
 msgstr "Son Çalınanlardan Kaldır"
+
+#: ui/components/grid/strip-header.slint
+msgid "Scroll left"
+msgstr "Sola kaydır"
+
+#: ui/components/grid/strip-header.slint
+msgid "Scroll right"
+msgstr "Sağa kaydır"
 
 #. Translators: read out for a scan the user started, for screen readers
 #: ui/components/live-announcer.slint
@@ -2431,6 +2453,14 @@ msgid_plural "{n} votes"
 msgstr[0] "{n} oy"
 msgstr[1] "{n} oy"
 
+# Turkish doesn't pluralize a noun after a numeral, so both forms are the same.
+#: ui/components/station-facts.slint ui/globals/hero-chips.slint
+#: ui/globals/spoken-text.slint
+msgid "{n} play"
+msgid_plural "{n} plays"
+msgstr[0] "{n} dinlenme"
+msgstr[1] "{n} dinlenme"
+
 #: ui/components/station-facts.slint
 msgid "Recently played on this station"
 msgstr "Bu istasyonda yakın zamanda çalanlar"
@@ -2609,7 +2639,7 @@ msgstr "Bu çalma listesinde çok fazla parça olduğundan silme işlemi geri al
 msgid "The playlist and its track order will be removed. The tracks themselves stay in your library."
 msgstr "Çalma listesi ve parça sırası kaldırılacak. Parçaların kendisi kitaplığınızda kalır."
 
-#: ui/globals/dialog.slint
+#: ui/globals/dialog.slint ui/views/my-library/tab-pills.slint
 msgid "Delete"
 msgstr "Sil"
 
@@ -2690,7 +2720,7 @@ msgstr "Normal çalma listesine dönüştürülsün mü?"
 msgid "It keeps the tracks it holds now, and its rules are removed for good."
 msgstr "Şu an içerdiği parçaları korur, kuralları ise kalıcı olarak kaldırılır."
 
-#: ui/globals/dialog.slint
+#: ui/globals/dialog.slint ui/views/my-library/tab-pills.slint
 msgid "Convert"
 msgstr "Dönüştür"
 
@@ -2796,6 +2826,42 @@ msgstr[1] "{n} disk"
 #: ui/globals/hero-chips.slint ui/settings.slint
 msgid "Compilation"
 msgstr "Derleme"
+
+#: ui/globals/home.slint
+msgid "Playlist"
+msgstr "Çalma Listesi"
+
+#. Translators: an album, artist or playlist is pinned to the top of Home
+#: ui/globals/home.slint
+msgid "No room for another pin"
+msgstr "Sabitlemek için yer kalmadı"
+
+#. Translators: Home is the page, as in the sidebar
+#: ui/globals/home.slint
+msgid "Home holds up to {} pins. Unpin one first."
+msgstr "Ana Sayfa'ya en fazla {} öğe sabitlenebilir. Önce birini kaldır."
+
+#. Translators: heads the albums played last
+#: ui/globals/home.slint
+msgid "Jump back in"
+msgstr "Dinlemeye devam et"
+
+#: ui/globals/home.slint
+msgid "Recently added"
+msgstr "Son eklenenler"
+
+#. Translators: heads albums not played for a long time, or never
+#: ui/globals/home.slint
+msgid "Rediscover your library"
+msgstr "Kitaplığını yeniden keşfet"
+
+#: ui/globals/home.slint
+msgid "Most played"
+msgstr "En çok çalınanlar"
+
+#: ui/globals/home.slint
+msgid "Favorites you haven't played lately"
+msgstr "Son zamanlarda dinlemediğin favoriler"
 
 #: ui/globals/player.slint
 msgid "No track playing"
@@ -2991,6 +3057,7 @@ msgstr "Ins"
 
 #. Translators: the Home key, as a keyboard labels it
 #: ui/globals/shortcut-text.slint
+msgctxt "keyboard key"
 msgid "Home"
 msgstr "Home"
 
@@ -3552,7 +3619,7 @@ msgstr "Yapılandırılmış kütüphane klasörü yok"
 msgid "Open Settings to add a folder"
 msgstr "Klasör eklemek için Ayarlar'ı açın"
 
-#: ui/views/browse-view.slint
+#: ui/views/browse-view.slint ui/views/home-view.slint
 msgid "Open Settings"
 msgstr "Ayarları Aç"
 
@@ -3598,14 +3665,37 @@ msgstr "Henüz favori sanatçı yok"
 msgid "Favorite a song and its artist appears here."
 msgstr "Bir şarkıyı favorilere ekle, sanatçısı burada görünsün."
 
-#: ui/views/favorites/most-played-tab.slint ui/views/radio-view.slint
-#: ui/views/recently-played/most-played-tab.slint
+#: ui/views/favorites/most-played-tab.slint ui/views/home-view.slint
+#: ui/views/radio-view.slint ui/views/recently-played/most-played-tab.slint
 msgid "Nothing played yet"
 msgstr "Henüz hiçbir şey çalınmadı"
 
 #: ui/views/favorites/most-played-tab.slint
 msgid "Play one of your favorites and it will show up here."
 msgstr "Favorilerinden birini çal, burada görünsün."
+
+#: ui/views/home-view.slint ui/views/my-library/playlist-detail.slint
+msgid "No tracks yet"
+msgstr "Henüz parça yok"
+
+#: ui/views/home-view.slint ui/views/my-library/albums-tab.slint
+#: ui/views/my-library/artists-tab.slint ui/views/my-library/genres-tab.slint
+msgid "Add a music folder in Settings to start building your library."
+msgstr "Kitaplığınızı oluşturmaya başlamak için Ayarlar'dan bir müzik klasörü ekleyin."
+
+#: ui/views/home-view.slint ui/views/recently-played/most-played-tab.slint
+msgid "Play something and it will show up here."
+msgstr "Bir şey çal, burada görünsün."
+
+#. Translators: the Home page has no row of albums or songs left to draw
+#: ui/views/home-view.slint
+msgid "No rows to show"
+msgstr "Gösterilecek satır yok"
+
+#. Translators: Home's rows of albums and songs, each switched in Settings
+#: ui/views/home-view.slint
+msgid "Every row is hidden or empty. Choose which ones to show in Settings."
+msgstr "Tüm satırlar gizli ya da boş. Hangilerinin gösterileceğini Ayarlar'dan seç."
 
 #: ui/views/my-library-view.slint
 msgid "{n} song"
@@ -3643,11 +3733,6 @@ msgstr "Çalma listelerini filtrele…"
 msgid "No albums yet"
 msgstr "Henüz albüm yok"
 
-#: ui/views/my-library/albums-tab.slint ui/views/my-library/artists-tab.slint
-#: ui/views/my-library/genres-tab.slint
-msgid "Add a music folder in Settings to start building your library."
-msgstr "Kitaplığınızı oluşturmaya başlamak için Ayarlar'dan bir müzik klasörü ekleyin."
-
 #: ui/views/my-library/artists-tab.slint
 msgid "No artists yet"
 msgstr "Henüz sanatçı yok"
@@ -3666,10 +3751,6 @@ msgstr[1] "{n} parçayı bu çalma listesine ekle"
 #: ui/views/my-library/playlist-detail.slint
 msgid "No matching tracks"
 msgstr "Eşleşen parça yok"
-
-#: ui/views/my-library/playlist-detail.slint
-msgid "No tracks yet"
-msgstr "Henüz parça yok"
 
 #: ui/views/my-library/playlist-detail.slint
 msgid "No tracks match these rules."
@@ -3896,10 +3977,6 @@ msgstr "Son çalınanları filtrele…"
 msgid "No recently played tracks"
 msgstr "Son çalınan parça yok"
 
-#: ui/views/recently-played/most-played-tab.slint
-msgid "Play something and it will show up here."
-msgstr "Bir şey çal, burada görünsün."
-
 #: ui/views/search-view.slint
 msgid "Search your library…"
 msgstr "Kitaplığınızda arayın…"
@@ -3955,10 +4032,9 @@ msgstr "Pencere"
 msgid "Integrations"
 msgstr "Entegrasyonlar"
 
-#: ui/views/settings-view.slint ui/views/settings/pages/updates-page.slint
-#: ui/views/settings/update-section.slint
-msgid "Updates"
-msgstr "Güncellemeler"
+#: ui/views/settings-view.slint ui/views/settings/pages/keyboard-page.slint
+msgid "Keyboard"
+msgstr "Klavye"
 
 #: ui/views/settings-view.slint ui/views/settings/about-section.slint
 #: ui/views/settings/pages/about-page.slint
@@ -3970,9 +4046,10 @@ msgstr "Hakkında"
 msgid "Accessibility"
 msgstr "Erişilebilirlik"
 
-#: ui/views/settings-view.slint ui/views/settings/pages/keyboard-page.slint
-msgid "Keyboard"
-msgstr "Klavye"
+#: ui/views/settings-view.slint ui/views/settings/pages/updates-page.slint
+#: ui/views/settings/update-section.slint
+msgid "Updates"
+msgstr "Güncellemeler"
 
 #: ui/views/settings-view.slint
 msgid "Search settings…"
@@ -4234,6 +4311,35 @@ msgstr "Kulaklığını Bul"
 #: ui/views/settings/headphones-section.slint
 msgid "AutoEq's corrections, one measurement for each model."
 msgstr "AutoEq'in düzeltmeleri, her model için bir ölçüm."
+
+#. Translators: about favorite songs
+#: ui/views/settings/home-section.slint
+msgid "The ones you played before but not in the last 30 days, longest ago first."
+msgstr "Daha önce çaldığın ama son 30 günde çalmadıkların, önce en uzun süredir çalmadıkların."
+
+#: ui/views/settings/home-section.slint
+msgid "The albums you played last."
+msgstr "En son çaldığın albümler."
+
+#: ui/views/settings/home-section.slint
+msgid "The albums you added last, or added a song to."
+msgstr "En son eklediğin ya da şarkı eklediğin albümler."
+
+#: ui/views/settings/home-section.slint
+msgid "Albums you haven't played in half a year, or never. Different ones each day."
+msgstr "Yarım yıldır çalmadığın ya da hiç çalmadığın albümler. Her gün farklıları."
+
+#: ui/views/settings/home-section.slint
+msgid "The songs you played most often."
+msgstr "En sık çaldığın şarkılar."
+
+#: ui/views/settings/home-section.slint
+msgid "Show Home in the sidebar"
+msgstr "Ana Sayfa'yı kenar çubuğunda göster"
+
+#: ui/views/settings/home-section.slint
+msgid "A page with the albums you played and added last, albums to rediscover, your most played songs, and favorites you haven't played lately. Right-click an album, an artist or a playlist to pin it to the top."
+msgstr "Son çaldığın ve eklediğin albümleri, yeniden keşfedilecek albümleri, en çok çaldığın şarkıları ve son zamanlarda dinlemediğin favorileri gösteren bir sayfa. Bir albüme, sanatçıya veya çalma listesine sağ tıklayarak en üste sabitleyebilirsin."
 
 #: ui/views/settings/keyboard-section.slint
 msgid "Change a shortcut"

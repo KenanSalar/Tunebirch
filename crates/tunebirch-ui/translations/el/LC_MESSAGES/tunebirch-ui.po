@@ -49,6 +49,11 @@ msgstr "Ρυθμίσεις"
 msgid "Radio"
 msgstr "Ραδιόφωνο"
 
+#: ui/app-window.slint ui/layout/sidebar.slint
+#: ui/views/settings/home-section.slint
+msgid "Home"
+msgstr "Αρχική"
+
 #. Translators: on the copy that is the current track, playing or paused.
 #: ui/app-window.slint ui/components/dialog/duplicate-row.slint
 #: ui/globals/shortcut-text.slint ui/layout/now-playing-bar.slint
@@ -314,14 +319,6 @@ msgstr "Από αρχείο CUE"
 #: ui/components/dialog/duplicate-row.slint
 msgid "Added {}"
 msgstr "Προστέθηκε στις {}"
-
-#: ui/components/dialog/duplicate-row.slint
-#: ui/components/grid/entity-card.slint ui/components/station-facts.slint
-#: ui/globals/hero-chips.slint
-msgid "{n} play"
-msgid_plural "{n} plays"
-msgstr[0] "{n} αναπαραγωγή"
-msgstr[1] "{n} αναπαραγωγές"
 
 #. Translators: a copy's rating, as a screen reader says it
 #: ui/components/dialog/duplicate-row.slint
@@ -833,8 +830,8 @@ msgstr "αριθμός"
 #: ui/components/settings/replaygain-controls.slint
 #: ui/components/track-copy-items.slint
 #: ui/components/track-list/column-toggle-popup.slint
-#: ui/components/track-list/track-list-header.slint ui/settings.slint
-#: ui/views/search/top-result-card.slint
+#: ui/components/track-list/track-list-header.slint ui/globals/home.slint
+#: ui/settings.slint ui/views/search/top-result-card.slint
 msgid "Album"
 msgstr "Άλμπουμ"
 
@@ -848,8 +845,9 @@ msgstr "Καλλιτέχνης άλμπουμ"
 #: ui/components/grid/card-context-menu.slint
 #: ui/components/track-copy-items.slint
 #: ui/components/track-list/column-toggle-popup.slint
-#: ui/components/track-list/track-list-header.slint ui/settings.slint
-#: ui/views/my-library/tab-pills.slint ui/views/search/top-result-card.slint
+#: ui/components/track-list/track-list-header.slint ui/globals/home.slint
+#: ui/settings.slint ui/views/my-library/tab-pills.slint
+#: ui/views/search/top-result-card.slint
 msgid "Artist"
 msgstr "Καλλιτέχνης"
 
@@ -923,6 +921,7 @@ msgid "Skips"
 msgstr "Παραλείψεις"
 
 #: ui/components/dialog/smart-playlist-editor-body.slint
+#: ui/views/my-library/tab-pills.slint
 msgid "Date added"
 msgstr "Ημερομηνία προσθήκης"
 
@@ -1327,10 +1326,11 @@ msgid "Artist - Album"
 msgstr "Καλλιτέχνης - Άλμπουμ"
 
 #: ui/components/grid/card-context-menu.slint
+#: ui/components/grid/card-play-button.slint
 #: ui/components/grid/station-context-menu.slint
 #: ui/components/now-playing/play-button.slint
 #: ui/components/track-list/track-context-menu.slint
-#: ui/views/radio/station-card.slint ui/views/radio/tab-pills.slint
+#: ui/views/radio/tab-pills.slint
 msgid "Play"
 msgstr "Αναπαραγωγή"
 
@@ -1422,6 +1422,16 @@ msgstr "Εμφάνιση στη διαχείριση αρχείων"
 msgid "Go to Artist"
 msgstr "Μετάβαση στον καλλιτέχνη"
 
+#. Translators: Home is the page, as in the sidebar
+#: ui/components/grid/card-context-menu.slint
+msgid "Unpin from Home"
+msgstr "Ξεκαρφίτσωμα από την Αρχική"
+
+#. Translators: Home is the page, as in the sidebar
+#: ui/components/grid/card-context-menu.slint
+msgid "Pin to Home"
+msgstr "Καρφίτσωμα στην Αρχική"
+
 #: ui/components/grid/card-context-menu.slint
 #: ui/components/grid/station-context-menu.slint
 #: ui/components/track-list/track-context-menu.slint
@@ -1455,6 +1465,11 @@ msgstr "Διαγραφή λίστας"
 #: ui/components/grid/genre-grid.slint ui/views/my-library-view.slint
 msgid "Genres"
 msgstr "Είδη"
+
+#. Translators: names the albums, artists and playlists pinned to Home
+#: ui/components/grid/pin-grid.slint
+msgid "Pinned"
+msgstr "Καρφιτσωμένα"
 
 #: ui/components/grid/playlist-grid.slint ui/views/my-library-view.slint
 #: ui/views/settings/undo-section.slint
@@ -1494,6 +1509,14 @@ msgstr "Αφαίρεση {} από τα πρόσφατα αναπαραγόμε�
 #: ui/components/grid/station-context-menu.slint
 msgid "Remove from Recently Played"
 msgstr "Αφαίρεση από τα πρόσφατα αναπαραγόμενα"
+
+#: ui/components/grid/strip-header.slint
+msgid "Scroll left"
+msgstr "Κύλιση αριστερά"
+
+#: ui/components/grid/strip-header.slint
+msgid "Scroll right"
+msgstr "Κύλιση δεξιά"
 
 #. Translators: read out for a scan the user started, for screen readers
 #: ui/components/live-announcer.slint
@@ -2423,6 +2446,13 @@ msgid_plural "{n} votes"
 msgstr[0] "{n} ψήφος"
 msgstr[1] "{n} ψήφοι"
 
+#: ui/components/station-facts.slint ui/globals/hero-chips.slint
+#: ui/globals/spoken-text.slint
+msgid "{n} play"
+msgid_plural "{n} plays"
+msgstr[0] "{n} αναπαραγωγή"
+msgstr[1] "{n} αναπαραγωγές"
+
 #: ui/components/station-facts.slint
 msgid "Recently played on this station"
 msgstr "Πρόσφατα σε αυτόν τον σταθμό"
@@ -2601,7 +2631,7 @@ msgstr "Αυτή η λίστα έχει πάρα πολλά κομμάτια γ�
 msgid "The playlist and its track order will be removed. The tracks themselves stay in your library."
 msgstr "Η λίστα και η σειρά των κομματιών της θα καταργηθούν. Τα ίδια τα κομμάτια παραμένουν στη βιβλιοθήκη σας."
 
-#: ui/globals/dialog.slint
+#: ui/globals/dialog.slint ui/views/my-library/tab-pills.slint
 msgid "Delete"
 msgstr "Διαγραφή"
 
@@ -2682,7 +2712,7 @@ msgstr "Μετατροπή σε κανονική λίστα;"
 msgid "It keeps the tracks it holds now, and its rules are removed for good."
 msgstr "Κρατά τα κομμάτια που περιέχει τώρα, και οι κανόνες της αφαιρούνται οριστικά."
 
-#: ui/globals/dialog.slint
+#: ui/globals/dialog.slint ui/views/my-library/tab-pills.slint
 msgid "Convert"
 msgstr "Μετατροπή"
 
@@ -2786,6 +2816,42 @@ msgstr[1] "{n} δίσκοι"
 #: ui/globals/hero-chips.slint ui/settings.slint
 msgid "Compilation"
 msgstr "Συλλογή"
+
+#: ui/globals/home.slint
+msgid "Playlist"
+msgstr "Λίστα αναπαραγωγής"
+
+#. Translators: an album, artist or playlist is pinned to the top of Home
+#: ui/globals/home.slint
+msgid "No room for another pin"
+msgstr "Δεν χωράει άλλο καρφίτσωμα"
+
+#. Translators: Home is the page, as in the sidebar
+#: ui/globals/home.slint
+msgid "Home holds up to {} pins. Unpin one first."
+msgstr "Η Αρχική χωράει έως {} καρφιτσώματα. Ξεκαρφίτσωσε πρώτα ένα."
+
+#. Translators: heads the albums played last
+#: ui/globals/home.slint
+msgid "Jump back in"
+msgstr "Συνέχισε την ακρόαση"
+
+#: ui/globals/home.slint
+msgid "Recently added"
+msgstr "Προστέθηκαν πρόσφατα"
+
+#. Translators: heads albums not played for a long time, or never
+#: ui/globals/home.slint
+msgid "Rediscover your library"
+msgstr "Ανακάλυψε ξανά τη βιβλιοθήκη σου"
+
+#: ui/globals/home.slint
+msgid "Most played"
+msgstr "Πιο δημοφιλή"
+
+#: ui/globals/home.slint
+msgid "Favorites you haven't played lately"
+msgstr "Αγαπημένα που δεν έχεις ακούσει τελευταία"
 
 #: ui/globals/player.slint
 msgid "No track playing"
@@ -2981,6 +3047,7 @@ msgstr "Ins"
 
 #. Translators: the Home key, as a keyboard labels it
 #: ui/globals/shortcut-text.slint
+msgctxt "keyboard key"
 msgid "Home"
 msgstr "Home"
 
@@ -3541,7 +3608,7 @@ msgstr "Δεν έχουν διαμορφωθεί φάκελοι βιβλιοθή
 msgid "Open Settings to add a folder"
 msgstr "Άνοιξε τις Ρυθμίσεις για να προσθέσεις φάκελο"
 
-#: ui/views/browse-view.slint
+#: ui/views/browse-view.slint ui/views/home-view.slint
 msgid "Open Settings"
 msgstr "Άνοιγμα Ρυθμίσεων"
 
@@ -3587,14 +3654,37 @@ msgstr "Δεν υπάρχουν αγαπημένοι καλλιτέχνες ακ
 msgid "Favorite a song and its artist appears here."
 msgstr "Πρόσθεσε ένα τραγούδι στα αγαπημένα και θα εμφανιστεί ο καλλιτέχνης του εδώ."
 
-#: ui/views/favorites/most-played-tab.slint ui/views/radio-view.slint
-#: ui/views/recently-played/most-played-tab.slint
+#: ui/views/favorites/most-played-tab.slint ui/views/home-view.slint
+#: ui/views/radio-view.slint ui/views/recently-played/most-played-tab.slint
 msgid "Nothing played yet"
 msgstr "Δεν έχει παίξει τίποτα ακόμη"
 
 #: ui/views/favorites/most-played-tab.slint
 msgid "Play one of your favorites and it will show up here."
 msgstr "Παίξε ένα από τα αγαπημένα σου και θα εμφανιστεί εδώ."
+
+#: ui/views/home-view.slint ui/views/my-library/playlist-detail.slint
+msgid "No tracks yet"
+msgstr "Δεν υπάρχουν κομμάτια ακόμη"
+
+#: ui/views/home-view.slint ui/views/my-library/albums-tab.slint
+#: ui/views/my-library/artists-tab.slint ui/views/my-library/genres-tab.slint
+msgid "Add a music folder in Settings to start building your library."
+msgstr "Προσθέστε έναν φάκελο μουσικής στις Ρυθμίσεις για να αρχίσετε να χτίζετε τη βιβλιοθήκη σας."
+
+#: ui/views/home-view.slint ui/views/recently-played/most-played-tab.slint
+msgid "Play something and it will show up here."
+msgstr "Παίξε κάτι και θα εμφανιστεί εδώ."
+
+#. Translators: the Home page has no row of albums or songs left to draw
+#: ui/views/home-view.slint
+msgid "No rows to show"
+msgstr "Καμία σειρά για εμφάνιση"
+
+#. Translators: Home's rows of albums and songs, each switched in Settings
+#: ui/views/home-view.slint
+msgid "Every row is hidden or empty. Choose which ones to show in Settings."
+msgstr "Όλες οι σειρές είναι κρυμμένες ή κενές. Διάλεξε στις Ρυθμίσεις ποιες θα εμφανίζονται."
 
 #: ui/views/my-library-view.slint
 msgid "{n} song"
@@ -3632,11 +3722,6 @@ msgstr "Φιλτράρισμα λιστών…"
 msgid "No albums yet"
 msgstr "Δεν υπάρχουν άλμπουμ ακόμη"
 
-#: ui/views/my-library/albums-tab.slint ui/views/my-library/artists-tab.slint
-#: ui/views/my-library/genres-tab.slint
-msgid "Add a music folder in Settings to start building your library."
-msgstr "Προσθέστε έναν φάκελο μουσικής στις Ρυθμίσεις για να αρχίσετε να χτίζετε τη βιβλιοθήκη σας."
-
 #: ui/views/my-library/artists-tab.slint
 msgid "No artists yet"
 msgstr "Δεν υπάρχουν καλλιτέχνες ακόμη"
@@ -3655,10 +3740,6 @@ msgstr[1] "Προσθήκη {n} κομματιών σε αυτή τη λίστα
 #: ui/views/my-library/playlist-detail.slint
 msgid "No matching tracks"
 msgstr "Κανένα κομμάτι δεν ταιριάζει"
-
-#: ui/views/my-library/playlist-detail.slint
-msgid "No tracks yet"
-msgstr "Δεν υπάρχουν κομμάτια ακόμη"
 
 #: ui/views/my-library/playlist-detail.slint
 msgid "No tracks match these rules."
@@ -3884,10 +3965,6 @@ msgstr "Φιλτράρισμα πρόσφατα αναπαραγόμενων…"
 msgid "No recently played tracks"
 msgstr "Δεν υπάρχουν πρόσφατα αναπαραγόμενα κομμάτια"
 
-#: ui/views/recently-played/most-played-tab.slint
-msgid "Play something and it will show up here."
-msgstr "Παίξε κάτι και θα εμφανιστεί εδώ."
-
 #: ui/views/search-view.slint
 msgid "Search your library…"
 msgstr "Αναζήτηση στη βιβλιοθήκη σας…"
@@ -3943,10 +4020,9 @@ msgstr "Παράθυρο"
 msgid "Integrations"
 msgstr "Ενσωματώσεις"
 
-#: ui/views/settings-view.slint ui/views/settings/pages/updates-page.slint
-#: ui/views/settings/update-section.slint
-msgid "Updates"
-msgstr "Ενημερώσεις"
+#: ui/views/settings-view.slint ui/views/settings/pages/keyboard-page.slint
+msgid "Keyboard"
+msgstr "Πληκτρολόγιο"
 
 #: ui/views/settings-view.slint ui/views/settings/about-section.slint
 #: ui/views/settings/pages/about-page.slint
@@ -3958,9 +4034,10 @@ msgstr "Σχετικά"
 msgid "Accessibility"
 msgstr "Προσβασιμότητα"
 
-#: ui/views/settings-view.slint ui/views/settings/pages/keyboard-page.slint
-msgid "Keyboard"
-msgstr "Πληκτρολόγιο"
+#: ui/views/settings-view.slint ui/views/settings/pages/updates-page.slint
+#: ui/views/settings/update-section.slint
+msgid "Updates"
+msgstr "Ενημερώσεις"
 
 #: ui/views/settings-view.slint
 msgid "Search settings…"
@@ -4224,6 +4301,35 @@ msgstr "Βρείτε τα ακουστικά σας"
 #: ui/views/settings/headphones-section.slint
 msgid "AutoEq's corrections, one measurement for each model."
 msgstr "Οι διορθώσεις του AutoEq, μία μέτρηση για κάθε μοντέλο."
+
+#. Translators: about favorite songs
+#: ui/views/settings/home-section.slint
+msgid "The ones you played before but not in the last 30 days, longest ago first."
+msgstr "Όσα έχεις ακούσει παλιότερα αλλά όχι τις τελευταίες 30 ημέρες, πρώτα όσα έχεις να ακούσεις περισσότερο καιρό."
+
+#: ui/views/settings/home-section.slint
+msgid "The albums you played last."
+msgstr "Τα άλμπουμ που άκουσες τελευταία."
+
+#: ui/views/settings/home-section.slint
+msgid "The albums you added last, or added a song to."
+msgstr "Τα άλμπουμ που πρόσθεσες τελευταία ή στα οποία πρόσθεσες κάποιο τραγούδι."
+
+#: ui/views/settings/home-section.slint
+msgid "Albums you haven't played in half a year, or never. Different ones each day."
+msgstr "Άλμπουμ που δεν έχεις ακούσει εδώ και μισό χρόνο ή ποτέ. Διαφορετικά κάθε μέρα."
+
+#: ui/views/settings/home-section.slint
+msgid "The songs you played most often."
+msgstr "Τα τραγούδια που άκουσες πιο συχνά."
+
+#: ui/views/settings/home-section.slint
+msgid "Show Home in the sidebar"
+msgstr "Εμφάνιση της Αρχικής στην πλευρική γραμμή"
+
+#: ui/views/settings/home-section.slint
+msgid "A page with the albums you played and added last, albums to rediscover, your most played songs, and favorites you haven't played lately. Right-click an album, an artist or a playlist to pin it to the top."
+msgstr "Μια σελίδα με τα άλμπουμ που άκουσες και πρόσθεσες τελευταία, άλμπουμ για να ανακαλύψεις ξανά, τα τραγούδια που ακούς πιο συχνά και αγαπημένα που δεν έχεις ακούσει τελευταία. Κάνε δεξί κλικ σε ένα άλμπουμ, έναν καλλιτέχνη ή μια λίστα για καρφίτσωμα στην κορυφή."
 
 #: ui/views/settings/keyboard-section.slint
 msgid "Change a shortcut"

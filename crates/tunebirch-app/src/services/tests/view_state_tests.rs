@@ -173,7 +173,7 @@ fn test_view_sort_in_view_state() -> Result<(), AppError> {
 // clamp is this crate's and the read guard the binary's, and no crate can `include_str!` both.
 // The round trip itself needs neither, so it is tested here.
 
-/// A `views.json` naming Radio comes back naming Radio.
+/// A `views.json` naming the highest page comes back naming it, Radio's tab beside it.
 #[test]
 fn the_top_of_the_range_survives_a_views_json_round_trip() -> Result<(), AppError> {
     let vs =

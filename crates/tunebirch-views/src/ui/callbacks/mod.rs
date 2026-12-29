@@ -32,6 +32,7 @@ use tunebirch_app::library;
 use tunebirch_app::services::settings::ViewSort;
 use tunebirch_app::services::view_state::ViewStateData;
 use tunebirch_app::state::AppState;
+use tunebirch_core::entities::grid_order::AlbumSort;
 use tunebirch_core::entities::track_list::SortDir;
 use tunebirch_core::error::describe;
 use tunebirch_ui::{AppWindow, Dialog, Nav, Player};
@@ -129,8 +130,8 @@ pub(super) fn spawn_play_then_shuffle(state: &AppState, tag: &'static str, ids: 
     });
 }
 
-/// Resolves a sort click: the field already sorted on flips direction, another starts
-/// ascending. `cur_dir` is read as [`SortDir::from_token`] reads it, only `"desc"` being
+/// Resolves a sort click: the field already sorted on flips direction, another starts in its
+/// [`first_direction`]. `cur_dir` is read as [`SortDir::from_token`] reads it, only `"desc"` being
 /// descending, so the two can't disagree on a token and strand a pill short of descending.
 pub(super) fn next_sort(cur_field: &str, cur_dir: &str, clicked: &str) -> (String, SortDir) {
     next_sort_with_natural(cur_field, cur_dir, clicked, None)
@@ -147,12 +148,17 @@ pub(super) fn next_sort_with_natural(
     natural: Option<&str>,
 ) -> (String, SortDir) {
     if cur_field != clicked {
-        return (clicked.to_owned(), SortDir::Asc);
+        return (clicked.to_owned(), first_direction(clicked));
     }
     if cur_dir != "desc" {
         return (clicked.to_owned(), SortDir::Desc);
     }
     (natural.unwrap_or(clicked).to_owned(), SortDir::Asc)
+}
+
+/// Where a field starts: ascending, but the newest first for a date added.
+fn first_direction(field: &str) -> SortDir {
+    if field == AlbumSort::DATE_ADDED_TOKEN { SortDir::Desc } else { SortDir::Asc }
 }
 
 /// Persists `view_id`'s sort, fire-and-forget: the view already asked for its rows in the new

@@ -39,14 +39,15 @@ impl GridTab for AlbumsUi {
         self.detail_artwork.clear();
     }
 
-    async fn open(
+    async fn open_with(
         state: &AppState,
         view: &Arc<Self>,
         weak: Weak<AppWindow>,
         id: i64,
         enter_from: NavEnterFrom,
+        on_applied: impl FnOnce(&AppWindow) + Send + 'static,
     ) -> AppResult<()> {
-        albums_ui_mod::open_album(state, view, weak, id, enter_from).await
+        albums_ui_mod::open_album_with(state, view, weak, id, enter_from, on_applied).await
     }
 
     async fn refresh(

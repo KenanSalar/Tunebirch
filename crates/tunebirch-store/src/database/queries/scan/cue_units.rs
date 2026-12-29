@@ -14,6 +14,7 @@ use std::sync::LazyLock;
 
 use rusqlite::Transaction;
 
+use super::lookups::whole_file_row;
 use super::{
     CuePlacement, MoveCandidates, NameCache, NewTrackRow, TrackFolder, delete_tracks_by_ids,
     file_name_of, insert_tracks_batch, resolve_track_context, track_exists_by_path,
@@ -21,9 +22,7 @@ use super::{
 };
 use crate::database::queries::excluded_files;
 use crate::database::queries::playlist_carry::{move_playlist_places, replace_in_playlists};
-use crate::database::queries::track::file_rows::{
-    CARVED_BY_CUE, CARVED_INSIDE, SHEET_TRACK, WHOLE_FILE,
-};
+use crate::database::queries::track::file_rows::{CARVED_BY_CUE, CARVED_INSIDE, SHEET_TRACK};
 use crate::database::{chunked_in_execute, chunked_in_query, sql};
 use tunebirch_core::entities::cue::CueTrack;
 use tunebirch_core::entities::scan::{FileStamp, ScannedFile};
@@ -324,13 +323,6 @@ pub(crate) fn embedded_images_among(
 static SHEET_TRACKS_AT: LazyLock<String> = LazyLock::new(|| {
     format!("SELECT cue_track, id FROM tracks WHERE file_path = ? AND {SHEET_TRACK}")
 });
-
-static WHOLE_FILE_ROW: LazyLock<String> =
-    LazyLock::new(|| format!("SELECT id FROM tracks WHERE file_path = ? AND {WHOLE_FILE}"));
-
-fn whole_file_row(tx: &Transaction<'_>, image: &str) -> Result<Option<i64>, AppError> {
-    sql::fetch_optional(tx, WHOLE_FILE_ROW.as_str(), (image,))
-}
 
 /// Forgets the sheets at `paths`, whose files are gone, answering how many. A row still naming one
 /// goes with it, its image gone too.

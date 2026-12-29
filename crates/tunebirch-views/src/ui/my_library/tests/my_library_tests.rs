@@ -168,22 +168,23 @@ fn every_tab_carries_its_own_section_gate() {
 
 const CROSS_TAB: &str = include_str!("../../callbacks/cross_tab_nav.rs");
 
-const ORIGIN_WRITERS: [(&str, &str); 7] = [
+const GRID_TAB: &str = include_str!("../../callbacks/grid_tab.rs");
+
+/// What writes an origin for every detail alike, through `DetailGlobal`'s setter.
+const ORIGIN_WRITERS: [(&str, &str); 4] = [
     ("cross_tab_nav", CROSS_TAB),
-    ("albums/grid", include_str!("../../albums/callbacks/grid.rs")),
-    ("artists/grid", include_str!("../../artists/callbacks/grid.rs")),
-    ("genres/grid", include_str!("../../genres/callbacks/grid.rs")),
-    ("albums/detail", include_str!("../../albums/callbacks/detail.rs")),
-    ("artists/detail", include_str!("../../artists/callbacks/detail.rs")),
-    ("genres/detail", include_str!("../../genres/callbacks/detail.rs")),
+    ("callbacks/track_detail", SHARED_CLOSE),
+    ("callbacks/grid_tab", GRID_TAB),
+    ("optional_pages", include_str!("../../optional_pages.rs")),
 ];
 
 const ARTIST_CROSS_TAB: &str = include_str!("../../artists/callbacks/cross_tab.rs");
 
-const DETAIL_GLOBALS: [(&str, &str); 3] = [
+const DETAIL_GLOBALS: [(&str, &str); 4] = [
     ("AlbumDetail", include_str!("../../../../../tunebirch-ui/ui/globals/albums.slint")),
     ("ArtistDetail", include_str!("../../../../../tunebirch-ui/ui/globals/artists.slint")),
     ("GenreDetail", include_str!("../../../../../tunebirch-ui/ui/globals/genres.slint")),
+    ("PlaylistDetail", include_str!("../../../../../tunebirch-ui/ui/globals/playlists.slint")),
 ];
 
 /// **A drill's origin is a section, and a drill inside the page has none.**
@@ -206,54 +207,56 @@ fn a_drill_inside_the_page_records_no_origin() {
     }
     for (name, source) in ORIGIN_WRITERS {
         assert!(
-            source.contains("set_origin_nav_index("),
-            "`{name}` no longer writes `origin-nav-index` — pin is stale",
+            source.contains("set_origin("),
+            "`{name}` no longer writes an origin, so the pin is stale"
         );
         assert!(!source.contains("set_origin_tab("), "`{name}` writes an `origin-tab` again");
     }
 
-    // Every stamp goes through `Origin::stamp`, which is where the `-1` lives. A site
-    // spelling `origin.nav` compiles and is right for the cross-section drills the author
-    // was looking at — and wrong for exactly the one this rule is about.
-    let stamps = CROSS_TAB.matches("set_origin_nav_index(origin.stamp())").count();
+    // The one stamp goes through `Origin::stamp`, which is where the `-1` lives. Spelled
+    // `origin.nav`, it compiles and is right for every drill but the one this rule is about.
     assert_eq!(
-        CROSS_TAB.matches("set_origin_nav_index(").count(),
-        stamps,
-        "every drill in `cross_tab_nav` must stamp through `Origin::stamp` — reading \
+        (
+            CROSS_TAB.matches("set_origin(origin.stamp())").count(),
+            CROSS_TAB.matches("set_origin(").count(),
+        ),
+        (1, 1),
+        "every drill in `cross_tab_nav` must stamp once, through `Origin::stamp`: reading \
          `origin.nav` straight records the page itself as an origin and restores a sibling tab",
     );
-    assert!(stamps >= 3, "only {stamps} origin stamps found — the walk or the pin is stale");
 
-    // Artist Detail → Album Detail is the one drill that used to stamp the origin
-    // itself, with the source tab hardcoded. It goes through the shared hand-off now,
-    // so the stamp and the mid-fetch guard are spelled once; re-inlining it is what
-    // this catches.
+    // Artist Detail's Albums strip starts inside the page, so a stamp spelled there is the one
+    // most easily got wrong.
     assert!(
-        ARTIST_CROSS_TAB.contains("cross_tab_nav::open_album_cross_tab(")
-            && !ARTIST_CROSS_TAB.contains("set_origin_nav_index("),
-        "`artists/cross_tab` must route through `cross_tab_nav::open_album_cross_tab` \
+        ARTIST_CROSS_TAB.contains("cross_tab_nav::open_detail_cross_tab(")
+            && !ARTIST_CROSS_TAB.contains("set_origin"),
+        "`artists/cross_tab` must route through `cross_tab_nav::open_detail_cross_tab` \
          rather than stamping the origin itself",
     );
 }
 
 /// **A same-tab grid open zeroes whatever origin is left over.**
 ///
-/// A "Go to Album" from Favorites stamps one and only `close-detail` clears it, so
-/// reaching that grid by any path that left the detail open sends the next back press to
-/// Favorites. One of the three carried this line and its two siblings didn't — correct
-/// at the site someone looked at, absent at the two they didn't.
+/// A grid that opens its detail without `open_from_grid` skips the zeroing and still looks right.
 #[test]
 fn every_grid_open_zeroes_a_stale_origin() {
-    const GRIDS: [(&str, &str, &str); 3] = [
-        ("albums/grid", include_str!("../../albums/callbacks/grid.rs"), "AlbumDetail"),
-        ("artists/grid", include_str!("../../artists/callbacks/grid.rs"), "ArtistDetail"),
-        ("genres/grid", include_str!("../../genres/callbacks/grid.rs"), "GenreDetail"),
+    const GRIDS: [(&str, &str); 4] = [
+        ("albums/grid", include_str!("../../albums/callbacks/grid.rs")),
+        ("artists/grid", include_str!("../../artists/callbacks/grid.rs")),
+        ("genres/grid", include_str!("../../genres/callbacks/grid.rs")),
+        ("playlists/grid", include_str!("../../playlists/callbacks/grid.rs")),
     ];
-    for (name, source, global) in GRIDS {
+    assert!(
+        fn_body(GRID_TAB, "fn open_from_grid<").contains("g.set_origin(-1);"),
+        "`open_from_grid` must zero the origin, or a cross-section one nobody closed sends the \
+         detail's back arrow to that section",
+    );
+    for (name, source) in GRIDS {
+        let source = code(source);
         assert!(
-            source.contains(&format!("ui.global::<{global}>().set_origin_nav_index(-1);")),
-            "`{name}`'s same-tab open must zero `{global}.origin-nav-index` — otherwise a \
-             cross-section origin nobody closed sends this detail's back arrow to that section",
+            source.contains("grid_tab::open_from_grid(") && !source.contains("set_origin"),
+            "`{name}` must open its cards through `grid_tab::open_from_grid`, which zeroes the \
+             origin for all four",
         );
     }
 }
@@ -266,11 +269,7 @@ const SECTION_SEEDS: [(&str, &str, &str); 2] = [
         "tracks/callbacks/lifecycle.rs",
         include_str!("../../tracks/callbacks/lifecycle.rs"),
     ),
-    (
-        "tab_is_mounted(ui, V::TAB)",
-        "callbacks/grid_tab.rs",
-        include_str!("../../callbacks/grid_tab.rs"),
-    ),
+    ("tab_is_mounted(ui, V::TAB)", "callbacks/grid_tab.rs", GRID_TAB),
 ];
 
 /// `SectionActiveGate` fires on transitions only, and its `ChangeTracker` baselines
@@ -822,14 +821,14 @@ fn no_close_detail_hands_the_hero_back() {
     );
 }
 
-/// The arms of `{albums,artists,genres}/grid.rs`'s `sort_*_indices`, restated. `"name"`
+/// The tokens `{Album,Artist,Genre}Sort::from_token` answer to, restated. `"name"`
 /// is the default arm rather than an explicit one, and belongs here regardless: a field
 /// added here and missing there falls through to a defined order, where a field asked for
-/// in Slint and unknown to the comparator is the failure this catches.
-const SORT_ROWS: [(&str, [&str; 3]); 3] = [
-    ("Albums", ["name", "year", "artist"]),
-    ("Artists", ["name", "track_count", "album_count"]),
-    ("Genres", ["name", "track_count", "duration"]),
+/// in Slint and unknown to `from_token` is the failure this catches.
+const SORT_ROWS: [(&str, &[&str]); 3] = [
+    ("Albums", &["name", "year", "artist", "date_added"]),
+    ("Artists", &["name", "track_count", "album_count"]),
+    ("Genres", &["name", "track_count", "duration"]),
 ];
 
 /// Every field a sort pill can ask for has to be one the comparator handles.
@@ -953,7 +952,7 @@ fn the_retired_indices_fold_onto_the_page_that_absorbed_them() {
     for retired in 4..=7 {
         assert_eq!(fold_retired_nav_index(retired), NAV_MY_LIBRARY);
     }
-    for kept in [0, 1, 2, 3, 8, 9, 10] {
+    for kept in [0, 1, 2, 3, 8, 9, 10, 11] {
         assert_eq!(fold_retired_nav_index(kept), kept, "{kept} is a live index");
     }
     // Out of range in either direction is the caller's problem, not the fold's.
@@ -1029,7 +1028,7 @@ fn a_history_walk_lands_the_tab_beside_the_detail_id() {
         "`replay`'s cross-view arm no longer builds a `PendingNav` — if the deferral moved, \
          move this pin with it",
     );
-    for write in ["persist_tab(ui,", "set_selected_index("] {
+    for write in ["persist_tab(ui,", "go_to_section(", "set_selected_index("] {
         assert!(
             !deferred.contains(write),
             "`replay` performs `{write}` synchronously on the arm that is also opening a \

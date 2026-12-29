@@ -11,8 +11,10 @@
 mod about;
 mod data;
 mod eq;
+mod home;
 mod interface;
 mod io;
+mod keys_off;
 mod library;
 mod playback;
 mod services;
@@ -22,6 +24,7 @@ mod undo;
 pub use about::*;
 pub use data::*;
 pub use eq::*;
+pub use home::*;
 pub use interface::*;
 pub use io::*;
 pub use library::*;

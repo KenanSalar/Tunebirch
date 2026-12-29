@@ -510,6 +510,11 @@ there, never in the `.slint`.
   component read at some mounts and silent at others takes its role at the mount (`MetaChip`,
   `UpNextRow`), and `none` goes only on a builtin.
 
+- **A component that inherits `Text` can't silence itself.** `apply_builtin` runs on each mount as well
+  and hands it the string as its label, the role set inside counting as one
+  (`lower_accessibility_properties`), so a screen reader finds an element with no role. Put the `Text`
+  in a layout, `accessible-role: none` on it (`TrackTitle`, `PlayCount`).
+
 - **A clip hides an element from a screen reader and transparency doesn't.** The winit backend marks
   hidden what `is_visible` (`i-slint-core/item_tree.rs`) finds outside the clips above it,
   `visible: false` being one such clip. Alpha, `fade` and `opacity` at 0 all stay exposed, which is
@@ -585,7 +590,7 @@ there, never in the `.slint`.
 - **The root of an `if` takes no role when the nearest role above it is on the root of a row or of
   another branch**, the same id reuse swapping the two (`hover-button.slint` argues it): hide the
   inner one with `visible`, or silence it. A list behind an `if` puts its role on a child of the
-  branch, its rows being roots too (`horizontal-card-strip.slint`).
+  branch, its rows being roots too (`strip-panel.slint`).
 
 ## Filter boxes
 

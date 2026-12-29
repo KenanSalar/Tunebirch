@@ -5,6 +5,7 @@ import { MyLibrary } from "../../globals/my-library.slint";
 import { Player } from "../../globals/player.slint";
 import { CompositeScroll } from "../../globals/shell.slint";
 import { HorizontalCardStrip } from "../../components/grid/horizontal-card-strip.slint";
+import { StripHeading } from "../../components/grid/strip-header.slint";
 import { TrackList } from "../../components/track-list/track-list.slint";
 import { CompositeScrollbars } from "../../components/composite-scrollbars.slint";
 
@@ -50,14 +51,13 @@ export component ArtistDetailBody inherits Rectangle {
                         // header.
                         padding-bottom: Theme.pad-lg;
 
-                        // Not virtualized, an artist's albums being few.
                         HorizontalCardStrip {
                             heading: @tr("Albums");
                             rows: ArtistDetail.albums;
                             card-width: root.album-card-w;
                             card-height: root.album-card-h;
                             fallback-icon: "album";
-                            collapsible: true;
+                            heading-kind: StripHeading.collapsible;
                             collapsed: ArtistDetail.albums-collapsed;
                             toggled => { ArtistDetail.toggle-albums-collapsed(); }
                             request-cover(p) => {
@@ -68,6 +68,9 @@ export component ArtistDetailBody inherits Rectangle {
                     }
 
                     tl := TrackList {
+                        // Off for an artist credited on albums alone, and not an `if`, since the
+                        // scrollbars read it.
+                        visible: ArtistDetail.artist.track_count > 0;
                         horizontal-stretch: 1;
                         vertical-stretch: 0;
                         height: min(self.content-height, below-sv.visible-height);

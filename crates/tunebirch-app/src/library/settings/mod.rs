@@ -14,6 +14,7 @@ pub mod diagnostics;
 pub mod discord;
 pub mod equalizer;
 pub mod folders;
+pub mod home;
 pub mod lyrics;
 pub mod onboarding;
 pub mod playback;
@@ -48,6 +49,7 @@ pub use folders::{
     add_folder, get_folders, remove_folder, set_folder_watching_enabled, suggested_music_folder,
     toggle_folder_watching,
 };
+pub use home::{set_home_enabled, set_home_row};
 pub use lyrics::{
     set_lyrics_auto_lookup, set_lyrics_enabled, set_lyrics_online_enabled,
     set_lyrics_romanization_shown,

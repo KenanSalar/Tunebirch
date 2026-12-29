@@ -1,14 +1,15 @@
-//! The section lifecycle the four My Library grid tabs (Albums, Artists, Genres and Playlists)
-//! share, wired once over [`GridTab`]: a leave hands back the grid and the detail, an enter
-//! reloads what the leave released and reopens the detail it emptied, and a library change
-//! reloads the tab on screen, its grid on the detail's close where one covers it. Each tab's
-//! `callbacks/lifecycle.rs` states what it differs in.
+//! What the four My Library grid tabs (Albums, Artists, Genres and Playlists) share over
+//! [`GridTab`]: a card's click ([`open_from_grid`]) and the section lifecycle, wired once. A leave
+//! hands back the grid and the detail, an enter reloads what the leave released and reopens the
+//! detail it emptied, and a library change reloads the tab on screen, its grid on the detail's
+//! close where one covers it. Each tab's `callbacks/lifecycle.rs` states what it differs in.
 
 use std::sync::Arc;
 
 use slint::{ComponentHandle, Weak};
 
 use super::macros::spawn_logged;
+use super::track_detail::persist_open_id;
 use crate::ui::card_grid::{self, CardGrid};
 use crate::ui::grid_prewarm;
 use crate::ui::list_selection;
@@ -41,12 +42,14 @@ pub(in crate::ui) trait GridTab: TrackDetail {
     /// while the tab is still off screen; the leave trims after it.
     fn release_section_state(&self) {}
 
-    fn open(
+    /// Opens entity `id` in the detail, on [`crate::ui::albums::open_album_with`]'s contract.
+    fn open_with(
         state: &AppState,
         view: &Arc<Self>,
         weak: Weak<AppWindow>,
         id: i64,
         enter_from: NavEnterFrom,
+        on_applied: impl FnOnce(&AppWindow) + Send + 'static,
     ) -> impl Future<Output = AppResult<()>> + Send;
 
     /// Re-reads an open detail after a library change, keeping its sort, filter and selection.
@@ -141,7 +144,7 @@ fn reenter<V: GridTab>(ui: &AppWindow, s: &AppState, view: &Arc<V>) {
 /// was hidden, the refresher being gated on the section, so the user is handed the grid rather
 /// than an empty detail only the back button leaves.
 async fn reopen<V: GridTab>(s: AppState, view: Arc<V>, weak: Weak<AppWindow>, id: i64) {
-    let reopened = V::open(&s, &view, weak.clone(), id, NavEnterFrom::Right).await;
+    let reopened = V::open_with(&s, &view, weak.clone(), id, NavEnterFrom::Right, |_ui| {}).await;
     let Err(e) = reopened else { return };
     log::warn!("{}::section_enter reopen({id}): {}", V::VIEW_ID, describe(&e));
     view.clear_detail();
@@ -188,6 +191,29 @@ fn install_library_refresher<V: GridTab>(ui: &AppWindow, state: &AppState, view:
     if let Err(e) = installed {
         log::warn!("{} won't follow library changes: {}", V::Grid::LABEL, describe(&e));
     }
+}
+
+/// Opens entity `id` in the detail from a card of the tab's own grid, which Back then returns to.
+/// The grid's covers are the caller's to hand back, Genres having none.
+pub(in crate::ui) fn open_from_grid<V: GridTab>(
+    state: &AppState,
+    view: &Arc<V>,
+    weak: &Weak<AppWindow>,
+    id: i64,
+) {
+    // An origin outlives a detail left without its close, and Back would follow it off the page.
+    if let Some(g) = view.cache().global().upgrade() {
+        g.set_origin(-1);
+    }
+
+    let (s, view, weak) = (state.clone(), Arc::clone(view), weak.clone());
+    spawn_logged!(
+        s,
+        format_args!("{}::open({id})", V::VIEW_ID),
+        V::open_with(&s, &view, weak, id, NavEnterFrom::Right, |_ui| {})
+    );
+
+    persist_open_id::<V>(state, Some(id));
 }
 
 /// Reloads the grid a detail hands back to on the same page, where a change under the detail
