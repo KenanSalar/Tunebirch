@@ -1351,11 +1351,13 @@ msgstr "Thêm vào hàng đợi"
 
 #: ui/components/grid/card-context-menu.slint
 #: ui/components/track-list/track-context-menu.slint
+#: ui/views/queue-panel/save-queue-button.slint
 msgid "New Playlist…"
 msgstr "Danh sách phát mới…"
 
 #: ui/components/grid/card-context-menu.slint
 #: ui/components/track-list/track-context-menu.slint
+#: ui/views/queue-panel/save-queue-button.slint
 msgid "Add to Playlist"
 msgstr "Thêm vào danh sách phát"
 
@@ -3796,6 +3798,10 @@ msgstr "Hàng đợi trống"
 #: ui/views/queue-panel/queue-panel.slint
 msgid "Drop to add to queue"
 msgstr "Thả để thêm vào hàng đợi"
+
+#: ui/views/queue-panel/save-queue-button.slint
+msgid "Save as playlist…"
+msgstr "Lưu thành danh sách phát…"
 
 #: ui/views/radio-view.slint ui/views/radio/facet-chip.slint
 #: ui/views/radio/suggestion-pill.slint

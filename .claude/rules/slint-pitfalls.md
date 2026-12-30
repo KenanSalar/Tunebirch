@@ -284,6 +284,11 @@ there, never in the `.slint`.
   `""` and nothing warns. Act, then close (`TrackContextMenu`'s `dismiss()`). Tell: `fn_dismiss ()`
   ahead of a `parent . upgrade ()` read in the entry's `clicked` handler.
 
+- **A bare `@children` passed on to a component whose own `@children` sits in a `PopupWindow` never
+  lands in it.** `inline_element` (`passes/inlining.rs`) follows the slot into the popup only for a
+  mount with a child of its own, so the entries stack outside the layout and nothing warns. A
+  component that takes entries spells its own popup (`PillOverflowMenu`).
+
 ## Keyboard
 
 - **A flag a `focus-lost` clears outlives its item**: a destroyed one reports no loss, so the flag can

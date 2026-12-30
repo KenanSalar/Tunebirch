@@ -20,6 +20,7 @@ pub(super) fn wire_callbacks(ui: &AppWindow, state: &AppState, rows: &Rc<QueueRo
     wire_skip_to(ui, state);
     wire_moves(ui, state, rows);
     wire_lift(ui, rows);
+    wire_queued_ids(ui, rows);
     wire_drop_in(ui, state, rows);
     wire_row_flags(ui, state);
     wire_selection(ui, rows);
@@ -95,6 +96,12 @@ fn wire_lift(ui: &AppWindow, rows: &Rc<QueueRows>) {
         let (_, tracks) = rows.picked_tracks();
         ModelRc::new(VecModel::from(tracks))
     });
+}
+
+/// What the header's Save as playlist puts in one: the queue as the panel shows it.
+fn wire_queued_ids(ui: &AppWindow, rows: &Rc<QueueRows>) {
+    let rows = rows.clone();
+    ui.global::<Queue>().on_queued_ids(move || ModelRc::new(VecModel::from(rows.queued_tracks())));
 }
 
 /// Another list's drag let go over the rows, resolved as Add to Queue on it would be and spliced

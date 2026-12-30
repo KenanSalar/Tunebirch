@@ -1366,11 +1366,13 @@ msgstr "Ajouter à la file d'attente"
 
 #: ui/components/grid/card-context-menu.slint
 #: ui/components/track-list/track-context-menu.slint
+#: ui/views/queue-panel/save-queue-button.slint
 msgid "New Playlist…"
 msgstr "Nouvelle liste…"
 
 #: ui/components/grid/card-context-menu.slint
 #: ui/components/track-list/track-context-menu.slint
+#: ui/views/queue-panel/save-queue-button.slint
 msgid "Add to Playlist"
 msgstr "Ajouter à une liste"
 
@@ -3855,6 +3857,10 @@ msgstr "La file d'attente est vide"
 #: ui/views/queue-panel/queue-panel.slint
 msgid "Drop to add to queue"
 msgstr "Déposez pour ajouter à la file d'attente"
+
+#: ui/views/queue-panel/save-queue-button.slint
+msgid "Save as playlist…"
+msgstr "Enregistrer comme liste…"
 
 #: ui/views/radio-view.slint ui/views/radio/facet-chip.slint
 #: ui/views/radio/suggestion-pill.slint

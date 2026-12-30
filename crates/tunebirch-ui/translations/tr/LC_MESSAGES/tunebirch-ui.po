@@ -1371,11 +1371,13 @@ msgstr "Sıraya Ekle"
 
 #: ui/components/grid/card-context-menu.slint
 #: ui/components/track-list/track-context-menu.slint
+#: ui/views/queue-panel/save-queue-button.slint
 msgid "New Playlist…"
 msgstr "Yeni Çalma Listesi…"
 
 #: ui/components/grid/card-context-menu.slint
 #: ui/components/track-list/track-context-menu.slint
+#: ui/views/queue-panel/save-queue-button.slint
 msgid "Add to Playlist"
 msgstr "Çalma listesine ekle"
 
@@ -3868,6 +3870,10 @@ msgstr "Sıra boş"
 #: ui/views/queue-panel/queue-panel.slint
 msgid "Drop to add to queue"
 msgstr "Sıraya eklemek için bırak"
+
+#: ui/views/queue-panel/save-queue-button.slint
+msgid "Save as playlist…"
+msgstr "Çalma listesi olarak kaydet…"
 
 # Turkish doesn't pluralize a noun after a numeral, so both forms are the same.
 #: ui/views/radio-view.slint ui/views/radio/facet-chip.slint

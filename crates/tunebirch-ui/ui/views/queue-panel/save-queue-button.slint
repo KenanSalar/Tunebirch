@@ -1,0 +1,69 @@
+import { Theme } from "../../theme.slint";
+import { Dialog } from "../../globals/dialog.slint";
+import { Playlists } from "../../globals/playlists.slint";
+import { Queue } from "../../globals/queue.slint";
+import { MenuItem } from "../../components/context-menu.slint";
+import { IconButton } from "../../components/icon-button.slint";
+import { PopupFocus } from "../../components/popup-focus.slint";
+import { PopupSurface } from "../../components/popup-surface.slint";
+import { TooltipSide } from "../../components/tooltip.slint";
+
+// Saves the whole queue through the two playlist entries of a row's menu, whatever is picked.
+export component SaveQueueButton inherits Rectangle {
+    width: btn.width;
+    height: btn.height;
+
+    function dismiss() {
+        pop.close();
+    }
+
+    btn := IconButton {
+        icon: "playlist_add";
+        diameter: 32px;
+        icon-size: 18px;
+        button-enabled: Queue.rows.length > 0;
+        force-bg: pop.is-open;
+        tooltip-text: @tr("Save as playlist…");
+        // The docked panel clips a pill above its header or past its right edge.
+        tooltip-side: TooltipSide.below;
+        tooltip-align-end: true;
+        clicked => { pop.show(); }
+    }
+
+    pop := PopupWindow {
+        x: btn.width - self.width;
+        y: btn.height + Theme.popup-gap;
+        // `+ 2px` leaves `PopupSurface`'s border a pixel each side.
+        width: items.preferred-width + 2px;
+        close-policy: close-on-click;
+
+        PopupFocus {
+            close => { root.dismiss(); }
+
+            PopupSurface {
+                items := VerticalLayout {
+                    padding: Theme.pad-xs;
+                    spacing: 0;
+
+                    MenuItem {
+                        label: @tr("New Playlist…");
+                        icon: "add";
+                        clicked => {
+                            Dialog.open-create-playlist(Queue.queued-ids());
+                            root.dismiss();
+                        }
+                    }
+                    if Playlists.count > 0: MenuItem {
+                        label: @tr("Add to Playlist");
+                        icon: "playlist_add";
+                        clicked => {
+                            Dialog.prepare-add-to-playlist(@tr("Add to Playlist"));
+                            Dialog.fill-add-to-playlist(Queue.queued-ids(), -1);
+                            root.dismiss();
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

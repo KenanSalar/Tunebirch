@@ -180,12 +180,7 @@ export component TrackContextMenu inherits Rectangle {
                 Dialog.prepare-add-to-playlist(root.multi-active
                     ? @tr("Add {} to Playlist", root.multi-count)
                     : @tr("Add to Playlist"));
-                Dialog.pending-track-ids = pop.effective-ids;
-                Dialog.pick-total-tracks = pop.effective-ids.length;
-                Playlists.request-add-to-playlist(
-                    pop.effective-ids,
-                    root.current-playlist-id,
-                );
+                Dialog.fill-add-to-playlist(pop.effective-ids, root.current-playlist-id);
                 root.dismiss();
             }
         }

@@ -449,7 +449,7 @@ export global Dialog {
     }
 
     // The heading is the caller's: a row menu counts tracks, and a card menu can't name a track
-    // total until Rust resolves one. Rust raises the card once the rows are filled.
+    // total until Rust resolves one. `fill-add-to-playlist` follows once the tracks are known.
     public function prepare-add-to-playlist(heading: string) {
         root.claim-request();
         root.title = heading;
@@ -458,6 +458,14 @@ export global Dialog {
         root.cancel-label = @tr("Cancel");
         root.destructive = false;
         root.kind = DialogKind.add-to-playlist;
+    }
+
+    // `track-ids` name each track once, or a playlist holding them all counts short of the total
+    // and stays pickable. Rust raises the card once the rows are filled.
+    public function fill-add-to-playlist(track-ids: [int], exclude-playlist-id: int) {
+        root.pending-track-ids = track-ids;
+        root.pick-total-tracks = track-ids.length;
+        Playlists.request-add-to-playlist(track-ids, exclude-playlist-id);
     }
 
     // Called from Rust, so its strings sit here where `@tr` reaches them. Rust raises the card once

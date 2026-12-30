@@ -1368,11 +1368,13 @@ msgstr "Hozzáadás a lejátszási sorhoz"
 
 #: ui/components/grid/card-context-menu.slint
 #: ui/components/track-list/track-context-menu.slint
+#: ui/views/queue-panel/save-queue-button.slint
 msgid "New Playlist…"
 msgstr "Új lejátszási lista…"
 
 #: ui/components/grid/card-context-menu.slint
 #: ui/components/track-list/track-context-menu.slint
+#: ui/views/queue-panel/save-queue-button.slint
 msgid "Add to Playlist"
 msgstr "Hozzáadás lejátszási listához"
 
@@ -3857,6 +3859,10 @@ msgstr "A lejátszási sor üres"
 #: ui/views/queue-panel/queue-panel.slint
 msgid "Drop to add to queue"
 msgstr "Engedd el, hogy a lejátszási sorhoz add"
+
+#: ui/views/queue-panel/save-queue-button.slint
+msgid "Save as playlist…"
+msgstr "Mentés lejátszási listaként…"
 
 #: ui/views/radio-view.slint ui/views/radio/facet-chip.slint
 #: ui/views/radio/suggestion-pill.slint

@@ -18,6 +18,7 @@ import { Drag, DragItems, DragOrigin, FileDrag, FileDropTarget } from "../../glo
 import { WindowRectReport } from "../../components/window-rect-report.slint";
 import { FileDropBanner } from "../../components/file-drop-banner.slint";
 import { QueueRowItem } from "queue-row.slint";
+import { SaveQueueButton } from "save-queue-button.slint";
 
 // Docked after the content panel, drawing no fill so the shell's mantle shows through, the ground
 // `RoundedFrame` masks the panel's corners in. With no room to dock it floats over the content
@@ -80,6 +81,10 @@ export component QueuePanel inherits Rectangle {
     }
 
     private property <bool> has-rows: Queue.rows.length > 0;
+
+    // Over the list, for the save button's tooltip. A property, since a constant `z` moves its
+    // element past its siblings in the tree, and Tab would reach the header after the list.
+    private property <int> header-z: 1;
 
     // Cards are named or counted by kind, the tracks behind them being unknown until the drop.
     private property <DragItems> dragged: Drag.payload.items;
@@ -200,6 +205,7 @@ export component QueuePanel inherits Rectangle {
 
             // Gives way to what letting go would do while another list's drag holds the rows.
             Rectangle {
+                z: root.header-z;
                 height: 56px;
 
                 // Hidden rather than `if`-mounted, so a drag passing in and out rebuilds nothing.
@@ -217,6 +223,7 @@ export component QueuePanel inherits Rectangle {
                         alignment: stretch;
                         cross-axis-alignment: center;
 
+                        // Both lines elide, or a long translation pushes the close button out.
                         VerticalLayout {
                             spacing: 0;
                             Text {
@@ -224,6 +231,7 @@ export component QueuePanel inherits Rectangle {
                                 color: Theme.text;
                                 font-size: Theme.font-size-lg;
                                 font-weight: 600;
+                                overflow: elide;
                             }
                             Text {
                                 // Its own msgid: some locales build "no items" differently
@@ -235,6 +243,7 @@ export component QueuePanel inherits Rectangle {
                                     );
                                 color: Theme.subtext0;
                                 font-size: Theme.font-size-row;
+                                overflow: elide;
                             }
                         }
                         Rectangle { horizontal-stretch: 1; }
@@ -260,12 +269,17 @@ export component QueuePanel inherits Rectangle {
                                 }
                             }
                         }
-                        close-button := IconButton {
-                            icon: "close";
-                            diameter: 32px;
-                            icon-size: 18px;
-                            accessible-label: @tr("Close");
-                            clicked => { Queue.close(); }
+                        HorizontalLayout {
+                            spacing: Theme.pad-xs;
+
+                            SaveQueueButton { }
+                            close-button := IconButton {
+                                icon: "close";
+                                diameter: 32px;
+                                icon-size: 18px;
+                                accessible-label: @tr("Close");
+                                clicked => { Queue.close(); }
+                            }
                         }
                     }
                 }

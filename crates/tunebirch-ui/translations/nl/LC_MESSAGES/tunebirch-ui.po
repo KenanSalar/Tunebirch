@@ -1366,11 +1366,13 @@ msgstr "Toevoegen aan wachtrij"
 
 #: ui/components/grid/card-context-menu.slint
 #: ui/components/track-list/track-context-menu.slint
+#: ui/views/queue-panel/save-queue-button.slint
 msgid "New Playlist…"
 msgstr "Nieuwe afspeellijst…"
 
 #: ui/components/grid/card-context-menu.slint
 #: ui/components/track-list/track-context-menu.slint
+#: ui/views/queue-panel/save-queue-button.slint
 msgid "Add to Playlist"
 msgstr "Toevoegen aan afspeellijst"
 
@@ -3855,6 +3857,10 @@ msgstr "Wachtrij is leeg"
 #: ui/views/queue-panel/queue-panel.slint
 msgid "Drop to add to queue"
 msgstr "Neerzetten om toe te voegen aan wachtrij"
+
+#: ui/views/queue-panel/save-queue-button.slint
+msgid "Save as playlist…"
+msgstr "Opslaan als afspeellijst…"
 
 #: ui/views/radio-view.slint ui/views/radio/facet-chip.slint
 #: ui/views/radio/suggestion-pill.slint

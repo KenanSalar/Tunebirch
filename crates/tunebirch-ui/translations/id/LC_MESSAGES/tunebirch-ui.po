@@ -1351,11 +1351,13 @@ msgstr "Tambahkan ke Antrean"
 
 #: ui/components/grid/card-context-menu.slint
 #: ui/components/track-list/track-context-menu.slint
+#: ui/views/queue-panel/save-queue-button.slint
 msgid "New Playlist…"
 msgstr "Playlist Baru…"
 
 #: ui/components/grid/card-context-menu.slint
 #: ui/components/track-list/track-context-menu.slint
+#: ui/views/queue-panel/save-queue-button.slint
 msgid "Add to Playlist"
 msgstr "Tambahkan ke Playlist"
 
@@ -3796,6 +3798,10 @@ msgstr "Antrean kosong"
 #: ui/views/queue-panel/queue-panel.slint
 msgid "Drop to add to queue"
 msgstr "Lepaskan untuk menambahkan ke antrean"
+
+#: ui/views/queue-panel/save-queue-button.slint
+msgid "Save as playlist…"
+msgstr "Simpan sebagai playlist…"
 
 #: ui/views/radio-view.slint ui/views/radio/facet-chip.slint
 #: ui/views/radio/suggestion-pill.slint

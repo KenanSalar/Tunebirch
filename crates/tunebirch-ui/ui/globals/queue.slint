@@ -44,6 +44,8 @@ export global Queue {
     // `selected-ids` in a model of its own for a drag to carry: that one is rewritten in place
     // whenever the queue moves, which would change the tracks under the drag.
     callback picked-ids() -> [int];
+    // Every track queued, once, in play order.
+    callback queued-ids() -> [int];
     // Another list's drag let go over the rows: what Add to Queue on it would queue, in front of
     // play-order slot `slot`.
     callback drop-in(string /*kind*/, [int] /*ids*/, int /*slot*/);
