@@ -3,8 +3,8 @@ import { LiftedRun, PlaylistRow, PlaylistGridRow, TrackListRow, TrackColumns } f
 // On `Albums`' contract. Sorted by most recently updated, with no sort control.
 export global Playlists {
     in-out property <[PlaylistGridRow]> grid-rows;
-    // Smart ones included, kept current from launch: every row menu gates Add to Playlist on it.
-    in property <int> count: 0;
+    // Smart ones left out, as the picker does: every menu gates Add to Playlist on it.
+    in property <int> regular-count: 0;
     // `-1` until fetched; see `Albums.total-count`.
     in-out property <int> total-count: -1;      // pre-filter playlist count
     in-out property <int> columns: 4;           // view-computed; always >= 1

@@ -2,8 +2,8 @@
 //! playlist as a [`TrackRows`] whose keyset, in the playlist's own order, *is* the playlist, so a
 //! drag moves one id in it.
 //!
-//! `Playlists.count` gates every row menu's Add to Playlist, so it is kept current from launch by
-//! every playlist write, whatever tab is up.
+//! `Playlists.regular-count` gates every menu's Add to Playlist, so it is kept current from launch
+//! by every playlist write, whatever tab is up.
 
 mod callbacks;
 mod detail;
@@ -65,8 +65,8 @@ pub fn install(cx: ViewCtx<'_>) -> Arc<PlaylistsUi> {
         cx.app.global::<Drag>().as_weak(),
     ));
     callbacks::wire(cx, &playlists_ui);
-    // From launch, so the row menus offer Add to Playlist before the tab is ever opened.
-    grid::refresh_count(cx.state, &cx.app.as_weak());
+    // From launch, so the menus offer Add to Playlist before the tab is ever opened.
+    grid::refresh_regular_count(cx.state, &cx.app.as_weak());
     playlists_ui
 }
 

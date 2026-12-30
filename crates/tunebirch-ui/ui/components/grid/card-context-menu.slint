@@ -4,6 +4,7 @@ import { Dialog } from "../../globals/dialog.slint";
 import { FavoriteActions } from "../../globals/favorite-actions.slint";
 import { Home } from "../../globals/home.slint";
 import { Nav } from "../../globals/nav.slint";
+import { Playlists } from "../../globals/playlists.slint";
 import { Selection } from "../../globals/selection.slint";
 import { ContextMenuPopup, CopyField, FavoriteMenuItem, MenuItem, MenuSeparator } from "../context-menu.slint";
 import { TrackCopyFields } from "../track-copy-items.slint";
@@ -183,7 +184,7 @@ export component CardContextMenu inherits Rectangle {
                 root.dismiss();
             }
         }
-        if !root.is-folder: MenuItem {
+        if !root.is-folder && Playlists.regular-count > 0: MenuItem {
             label: @tr("Add to Playlist");
             icon: "playlist_add";
             clicked => {

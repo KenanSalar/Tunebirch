@@ -68,11 +68,8 @@ impl CardGrid for PlaylistsGrid {
         playlist.thumbnail_path.as_deref()
     }
 
-    // The unfiltered total is the count the row menus read too, free here.
     fn show_facts(ui: &AppWindow, _: &PlaylistsUi, total: i32, _: usize) {
-        let g = ui.global::<Playlists>();
-        g.set_total_count(total);
-        g.set_count(total);
+        ui.global::<Playlists>().set_total_count(total);
     }
 
     fn covers_on_screen(handle: &PlaylistsUi) -> bool {
@@ -85,7 +82,7 @@ pub fn reload_grid(ui: &AppWindow, state: &AppState, playlists_ui: &Arc<Playlist
     card_grid::reload::<PlaylistsGrid>(ui, state, playlists_ui);
 }
 
-/// Refresh what a playlist write moves: the count every row menu's Add to Playlist reads and Home's
+/// Refresh what a playlist write moves: the count every menu's Add to Playlist reads and Home's
 /// pins, whatever tab is up, and the grid where it is on screen, or on the close of a detail
 /// covering it. Every write, the smart ones included, comes through here. Any thread.
 pub fn refresh_after_write(
@@ -93,7 +90,7 @@ pub fn refresh_after_write(
     playlists_ui: &Arc<PlaylistsUi>,
     weak: &Weak<AppWindow>,
 ) {
-    refresh_count(state, weak);
+    refresh_regular_count(state, weak);
     state.home_pins_changed.bump();
     if !playlists_ui.section_active() {
         playlists_ui.mark_dirty();
@@ -111,19 +108,19 @@ pub fn refresh_after_write(
     });
 }
 
-/// Write how many playlists there are into `Playlists.count`. Any thread.
-pub fn refresh_count(state: &AppState, weak: &Weak<AppWindow>) {
+/// Write how many playlists aren't smart into `Playlists.regular-count`. Any thread.
+pub fn refresh_regular_count(state: &AppState, weak: &Weak<AppWindow>) {
     let db = state.db.clone();
     let weak = weak.clone();
     state.runtime.spawn(async move {
-        match library::keyset::playlist_count(&db).await {
+        match library::keyset::regular_playlist_count(&db).await {
             Ok(count) => {
                 let count = clamp_i64_to_i32(count);
                 let _ = weak.upgrade_in_event_loop(move |ui| {
-                    ui.global::<Playlists>().set_count(count);
+                    ui.global::<Playlists>().set_regular_count(count);
                 });
             }
-            Err(e) => log::warn!("playlists: count failed: {}", describe(&e)),
+            Err(e) => log::warn!("playlists: regular count failed: {}", describe(&e)),
         }
     });
 }

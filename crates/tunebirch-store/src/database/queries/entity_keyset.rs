@@ -176,6 +176,11 @@ pub async fn playlist_count(db: &DbPool) -> Result<i64, AppError> {
     count(db, "SELECT COUNT(*) FROM playlists").await
 }
 
+/// How many playlists take tracks by hand, a smart one's coming from its rules.
+pub async fn regular_playlist_count(db: &DbPool) -> Result<i64, AppError> {
+    count(db, "SELECT COUNT(*) FROM playlists WHERE is_smart = FALSE").await
+}
+
 /// How many artists are credited on a favourite.
 pub async fn favorite_artist_count(db: &DbPool) -> Result<i64, AppError> {
     count(

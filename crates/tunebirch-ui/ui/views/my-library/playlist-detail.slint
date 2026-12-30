@@ -52,7 +52,8 @@ export component PlaylistDetailBody inherits Rectangle {
             playing-track-id: Player.vm.track.id;
             // A smart playlist's rows come from its rules, so its context offers no removal.
             view-context: PlaylistDetail.playlist.is_smart ? "smart-playlist-detail" : "playlist-detail";
-            current-playlist-id: PlaylistDetail.playlist.id;
+            // None for a smart playlist, which the picker leaves out already.
+            current-playlist-id: PlaylistDetail.playlist.is_smart ? 0 : PlaylistDetail.playlist.id;
             view-selected-ids: PlaylistDetail.selected-ids;
 
             request-sort(f) => { PlaylistDetail.request-sort(f); }

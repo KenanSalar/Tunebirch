@@ -124,8 +124,8 @@ export component TrackContextMenu inherits Rectangle {
             root.row-id, root.row-selected, root.selection-count, root.effective-selection);
         property <int> visible-playlist-count:
             root.current-playlist-id > 0
-                ? max(0, Playlists.count - 1)
-                : Playlists.count;
+                ? max(0, Playlists.regular-count - 1)
+                : Playlists.regular-count;
 
         // Over a selection "Play" is ambiguous (queue it, or replace the queue with it), so only
         // a single row keeps it.
