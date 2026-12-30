@@ -5,10 +5,9 @@ use tunebirch_testkit::{MIN_SLINT_SOURCES, UI_DIR, stripped_sources};
 
 /// A dialog raised from two places is opened, never populated twice.
 ///
-/// Create, Rename and Delete each have more than one entry point — Create has three (the
-/// Playlists tab's New pill, its shortcut, and a track row's "New Playlist…"), Rename and
-/// Delete two each — and every one of them used to spell out the same eight-to-eleven
-/// `Dialog.*` assignments. They are `Dialog.open-{create,rename,delete}-playlist()` now.
+/// Create, Rename and Delete each have more than one entry point, and each of those would
+/// otherwise spell out the same `Dialog.*` assignments, so they share
+/// `Dialog.open-{create,rename,delete}-playlist()`.
 /// Edit-Track-Information joined them when the Now-Playing lyrics menu became its second
 /// caller, through `Dialog.open-tag-editor()`, and Add-to-Playlist when the card grids grew
 /// a menu, through `Dialog.prepare-add-to-playlist()` — `prepare`, because Rust fills the

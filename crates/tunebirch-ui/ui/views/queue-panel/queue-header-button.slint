@@ -1,0 +1,10 @@
+import { IconButton } from "../../components/icon-button.slint";
+import { TooltipSide } from "../../components/tooltip.slint";
+
+export component QueueHeaderButton inherits IconButton {
+    diameter: 32px;
+    icon-size: 18px;
+    // The docked panel clips a pill above its header or past its right edge.
+    tooltip-side: TooltipSide.below;
+    tooltip-align-end: true;
+}

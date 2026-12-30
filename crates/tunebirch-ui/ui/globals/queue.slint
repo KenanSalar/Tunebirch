@@ -4,7 +4,7 @@ export global Queue {
     in-out property <[QueueRow]> rows;
     // Rows derive `playing` from it, so the highlight flips without a model rewrite.
     in property <int> current-index: -1;
-    // A Slint expression can't iterate a model, so Rust keeps this for the header's label.
+    // A Slint expression can't iterate a model, so Rust keeps the count.
     in property <int> selected-count: 0;
     // **Deduped by track id**, in display order: a track queued twice is two picks, which the
     // count above counts, and a batch must still act on it once.

@@ -3,10 +3,9 @@ import { Dialog } from "../../globals/dialog.slint";
 import { Playlists } from "../../globals/playlists.slint";
 import { Queue } from "../../globals/queue.slint";
 import { MenuItem } from "../../components/context-menu.slint";
-import { IconButton } from "../../components/icon-button.slint";
 import { PopupFocus } from "../../components/popup-focus.slint";
 import { PopupSurface } from "../../components/popup-surface.slint";
-import { TooltipSide } from "../../components/tooltip.slint";
+import { QueueHeaderButton } from "queue-header-button.slint";
 
 // Saves the whole queue through the two playlist entries of a row's menu, whatever is picked.
 export component SaveQueueButton inherits Rectangle {
@@ -27,16 +26,11 @@ export component SaveQueueButton inherits Rectangle {
         pop.close();
     }
 
-    btn := IconButton {
+    btn := QueueHeaderButton {
         icon: "playlist_add";
-        diameter: 32px;
-        icon-size: 18px;
         button-enabled: Queue.rows.length > 0;
         force-bg: pop.is-open;
         tooltip-text: @tr("Save as playlist…");
-        // The docked panel clips a pill above its header or past its right edge.
-        tooltip-side: TooltipSide.below;
-        tooltip-align-end: true;
         clicked => {
             root.had-keys = Queue.keys-owned;
             pop.show();
