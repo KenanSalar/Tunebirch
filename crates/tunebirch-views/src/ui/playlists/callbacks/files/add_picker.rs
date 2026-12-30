@@ -205,3 +205,7 @@ async fn add_to_each(state: &AppState, pids: &[i64], track_ids: &[i64]) -> Added
     }
     Added { playlists, tracks: tracks.len() }
 }
+
+#[cfg(test)]
+#[path = "tests/add_picker_tests.rs"]
+mod tests;

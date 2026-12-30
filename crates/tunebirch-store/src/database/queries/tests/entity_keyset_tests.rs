@@ -398,3 +398,18 @@ async fn the_playlists_grid_lists_the_newest_change_first() -> Result<(), AppErr
     assert_eq!(names(&db, "playlists", &ids).await?, ["Summer", "Spring again", "Spring"]);
     Ok(())
 }
+
+/// Every menu offers Add to Playlist by this count, and the picker behind it lists no smart
+/// playlist, so counting one opens it empty.
+#[tokio::test]
+async fn only_a_regular_playlist_counts_as_taking_tracks_by_hand() -> Result<(), AppError> {
+    let db = DbPool::test_pool().await?;
+    queries::playlist::create_playlist(&db, "Mix", None).await?;
+    for name in ["Recent", "Loved"] {
+        queries::playlist::create_smart_playlist(&db, name.to_owned(), None, "{}".to_owned())
+            .await?;
+    }
+
+    assert_eq!(entity_keyset::regular_playlist_count(&db).await?, 1);
+    Ok(())
+}

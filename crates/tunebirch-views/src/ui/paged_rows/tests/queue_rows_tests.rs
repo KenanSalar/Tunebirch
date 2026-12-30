@@ -136,6 +136,19 @@ fn the_picks_count_rows_and_name_each_track_once_in_queue_order() {
     assert_eq!(rows.picked_tracks(), (3, vec![1, 3]));
 }
 
+/// Shuffled to 1, 3, 1, 2, whose play order is neither the order added nor the ids' own, with a row
+/// picked that saving the queue has to look past.
+#[test]
+fn the_whole_queue_names_each_track_once_in_play_order_whatever_is_picked() {
+    let mut queue = repeat_queue();
+    queue.apply_shuffle_order(&[2, 3, 0, 1]);
+    let rows = panel_over(&queue);
+
+    rows.click(1, false, false);
+
+    assert_eq!(rows.queued_tracks(), [1, 3, 2]);
+}
+
 /// A drop let go below the last row names no entry, which the queue takes as the end.
 #[test]
 fn no_entry_sits_past_the_last_row() {
