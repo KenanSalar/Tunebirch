@@ -43,9 +43,10 @@ struct Spec {
     floor: f32,
 }
 
-// Title's floor seats the 36 px cover, the favourite heart and a few characters of the name.
+// `#`'s floor clears the checkbox a hovered row draws in place of its number. Title's seats the
+// 36 px cover, the favourite heart and a few characters of the name.
 const SPECS: [Spec; COLUMN_COUNT] = [
-    Spec { kind: Kind::Rigid, floor: 40.0 },
+    Spec { kind: Kind::Rigid, floor: 24.0 },
     Spec { kind: Kind::Flex, floor: 150.0 },
     Spec { kind: Kind::Flex, floor: 60.0 },
     Spec { kind: Kind::Flex, floor: 60.0 },

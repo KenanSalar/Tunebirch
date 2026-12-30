@@ -67,8 +67,8 @@ fn a_list_short_of_the_rigid_widths_squeezes_only_the_rigid_columns() {
     assert_eq!(
         seated(&stored(), 580.0),
         Seated {
-            x: [8.0, 65.0, 223.0, 291.0, 359.0, 427.0, 498.0],
-            width: [49.0, 150.0, 60.0, 60.0, 60.0, 63.0, 74.0],
+            x: [8.0, 61.0, 219.0, 287.0, 355.0, 423.0, 495.0],
+            width: [45.0, 150.0, 60.0, 60.0, 60.0, 64.0, 77.0],
         }
     );
 }
@@ -77,20 +77,20 @@ fn a_list_short_of_the_rigid_widths_squeezes_only_the_rigid_columns() {
 fn a_list_short_of_every_floor_shrinks_every_column_by_one_ratio() {
     // Exactly half the floors, so exactly half of each.
     assert_eq!(
-        seated(&stored(), 302.0),
+        seated(&stored(), 294.0),
         Seated {
-            x: [8.0, 36.0, 119.0, 157.0, 195.0, 233.0, 266.0],
-            width: [20.0, 75.0, 30.0, 30.0, 30.0, 25.0, 28.0],
+            x: [8.0, 28.0, 111.0, 149.0, 187.0, 225.0, 258.0],
+            width: [12.0, 75.0, 30.0, 30.0, 30.0, 25.0, 28.0],
         }
     );
 }
 
 #[test]
-fn the_columns_meet_their_floors_together_at_540() {
+fn the_columns_meet_their_floors_together_at_524() {
     let cases = [
-        (539.0, [39.9160, 149.6849, 59.8739, 59.8739, 59.8739, 49.8950, 55.8824]),
-        (540.0, [40.0, 150.0, 60.0, 60.0, 60.0, 50.0, 56.0]),
-        (541.0, [40.2286, 150.0, 60.0, 60.0, 60.0, 50.3143, 56.4571]),
+        (523.0, [23.9478, 149.6739, 59.8696, 59.8696, 59.8696, 49.8913, 55.8783]),
+        (524.0, [24.0, 150.0, 60.0, 60.0, 60.0, 50.0, 56.0]),
+        (525.0, [24.3721, 150.0, 60.0, 60.0, 60.0, 50.2558, 56.3721]),
     ];
     for (avail, expected) in cases {
         let widths = sized(&stored(), avail, GAP);
@@ -101,7 +101,7 @@ fn the_columns_meet_their_floors_together_at_540() {
 #[test]
 fn the_rigid_columns_reach_their_stored_widths_at_610() {
     let cases = [
-        (609.0, [55.7714, 150.0, 60.0, 60.0, 60.0, 71.6857, 87.5429]),
+        (609.0, [55.6279, 150.0, 60.0, 60.0, 60.0, 71.7442, 87.6279]),
         (610.0, [56.0, 150.0, 60.0, 60.0, 60.0, 72.0, 88.0]),
         (611.0, [56.0, 150.0, 60.0, 61.0, 60.0, 72.0, 88.0]),
     ];
@@ -194,8 +194,8 @@ fn a_divider_dragged_left_grows_the_column_after_it() {
 
 #[test]
 fn a_drag_with_nowhere_to_take_room_from_stores_nothing() {
-    // At 540 every column already sits on its floor.
-    let dragged = drag(&stored(), 540.0, GAP, TITLE, 20.0);
+    // At 524 every column already sits on its floor.
+    let dragged = drag(&stored(), 524.0, GAP, TITLE, 20.0);
     assert!(close(&dragged.widths, &STORED), "{:?}", dragged.widths);
 }
 
@@ -218,8 +218,8 @@ fn a_hidden_column_has_no_divider_to_drag() {
 }
 
 /// At 580 the rigid columns are already squeezed. Storing only the ones the drag moved handed `#`
-/// back its full 56 on the next resolve, and Title shrank under the pointer to 163. The divider
-/// sits at 235 either way, so only the widths show it.
+/// back its full 56 on the next resolve, and Title shrank under the pointer to 159. The divider
+/// sits at 231 either way, so only the widths show it.
 #[test]
 fn a_drag_in_a_squeezed_list_keeps_the_width_it_gave_the_column() {
     let dragged = drag(&stored(), 580.0, GAP, TITLE, 20.0);
@@ -227,8 +227,8 @@ fn a_drag_in_a_squeezed_list_keeps_the_width_it_gave_the_column() {
     assert_eq!(
         seated(&dragged, 580.0),
         Seated {
-            x: [8.0, 65.0, 243.0, 311.0, 379.0, 447.0, 505.0],
-            width: [49.0, 170.0, 60.0, 60.0, 60.0, 50.0, 67.0],
+            x: [8.0, 61.0, 239.0, 307.0, 375.0, 443.0, 501.0],
+            width: [45.0, 170.0, 60.0, 60.0, 60.0, 50.0, 71.0],
         }
     );
 }
