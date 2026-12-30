@@ -98,7 +98,6 @@ fn wire_lift(ui: &AppWindow, rows: &Rc<QueueRows>) {
     });
 }
 
-/// What the header's Save as playlist puts in one: the queue as the panel shows it.
 fn wire_queued_ids(ui: &AppWindow, rows: &Rc<QueueRows>) {
     let rows = rows.clone();
     ui.global::<Queue>().on_queued_ids(move || ModelRc::new(VecModel::from(rows.queued_tracks())));

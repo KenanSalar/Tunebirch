@@ -23,8 +23,8 @@ export global Queue {
     in-out property <length> panel-width: 0px;
     // For the winit filter to read at a press.
     in-out property <bool> pointer-in;
-    // Written by the winit filter ahead of any element, and handed back by a row's menu as it
-    // closes, its popup having hidden that press from `pointer-in`.
+    // Written by the winit filter ahead of any element, and handed back by each of the panel's menus
+    // as it closes, its popup having hidden that press from `pointer-in`.
     in-out property <bool> keys-owned;
     // Whether Escape, Select all and Remove are the queue's: the docked panel's only while it was
     // the last thing pressed, the overlay's for as long as it is up.

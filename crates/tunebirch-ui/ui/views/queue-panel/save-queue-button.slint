@@ -13,6 +13,16 @@ export component SaveQueueButton inherits Rectangle {
     width: btn.width;
     height: btn.height;
 
+    // Hands the queue its keys back as a row's menu does (`QueueRowItem.menu-open`), but only where
+    // it had them: gaining them takes the keyboard off the button.
+    property <bool> had-keys;
+    property <bool> menu-open: pop.is-open;
+    changed menu-open => {
+        if (!self.menu-open && root.had-keys) {
+            Queue.keys-owned = true;
+        }
+    }
+
     function dismiss() {
         pop.close();
     }
@@ -27,7 +37,10 @@ export component SaveQueueButton inherits Rectangle {
         // The docked panel clips a pill above its header or past its right edge.
         tooltip-side: TooltipSide.below;
         tooltip-align-end: true;
-        clicked => { pop.show(); }
+        clicked => {
+            root.had-keys = Queue.keys-owned;
+            pop.show();
+        }
     }
 
     pop := PopupWindow {
