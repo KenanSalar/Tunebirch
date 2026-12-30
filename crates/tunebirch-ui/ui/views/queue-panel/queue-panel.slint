@@ -1,13 +1,12 @@
 import { Theme } from "../../theme.slint";
 import { Dialog, DialogKind } from "../../globals/dialog.slint";
-import { KeyboardFocus } from "../../globals/keyboard-focus.slint";
 import { Queue } from "../../globals/queue.slint";
 import { Selection } from "../../globals/selection.slint";
 import { ListTravel } from "../../globals/list-travel.slint";
 import { WindowChrome } from "../../globals/shell.slint";
 import { MaterialIcon } from "../../components/material-icon.slint";
 import { IconButton } from "../../components/icon-button.slint";
-import { ActionPill, PillButton } from "../../components/action-pill.slint";
+import { TooltipSide } from "../../components/tooltip.slint";
 import { OverlayScrollbar } from "../../components/overlay-scrollbar.slint";
 import { EdgeResizeHandle, GrowEdge } from "../../components/edge-resize-handle.slint";
 import { DragSource } from "../../components/drag-source.slint";
@@ -80,10 +79,8 @@ export component QueuePanel inherits Rectangle {
         root.arm-seat();
     }
 
-    private property <bool> has-rows: Queue.rows.length > 0;
-
-    // Over the list, for the save button's tooltip. A property, since a constant `z` moves its
-    // element past its siblings in the tree, and Tab would reach the header after the list.
+    // Over the list, for its buttons' tooltips. A property, since a constant `z` moves its element
+    // past its siblings in the tree, and Tab would reach the header after the list.
     private property <int> header-z: 1;
 
     // Cards are named or counted by kind, the tracks behind them being unknown until the drop.
@@ -219,11 +216,10 @@ export component QueuePanel inherits Rectangle {
                     HorizontalLayout {
                         padding-left: 20px;
                         padding-right: 8px;
-                        spacing: 12px;
+                        spacing: Theme.pad-xs;
                         alignment: stretch;
                         cross-axis-alignment: center;
 
-                        // Both lines elide, or a long translation pushes the close button out.
                         VerticalLayout {
                             spacing: 0;
                             Text {
@@ -231,7 +227,6 @@ export component QueuePanel inherits Rectangle {
                                 color: Theme.text;
                                 font-size: Theme.font-size-lg;
                                 font-weight: 600;
-                                overflow: elide;
                             }
                             Text {
                                 // Its own msgid: some locales build "no items" differently
@@ -243,43 +238,42 @@ export component QueuePanel inherits Rectangle {
                                     );
                                 color: Theme.subtext0;
                                 font-size: Theme.font-size-row;
-                                overflow: elide;
                             }
                         }
                         Rectangle { horizontal-stretch: 1; }
 
-                        if root.has-rows: ActionPill {
-                            PillButton {
-                                text: @tr("Clear queue");
-                                clicked => {
-                                    if (!Queue.clear-confirms) {
-                                        // First, as an empty queue takes this pill away.
-                                        if (KeyboardFocus.on-control) { close-button.take-keyboard(); }
-                                        Queue.clear-queue();
-                                        return;
-                                    }
-                                    Dialog.title = @tr("Clear queue?");
-                                    Dialog.message = @tr("Remove all tracks from the queue? This can't be undone. The playing track plays to its end.");
-                                    Dialog.confirm-label = @tr("Clear");
-                                    Dialog.cancel-label = @tr("Cancel");
-                                    Dialog.destructive = true;
-                                    Dialog.kind = DialogKind.clear-queue;
-                                    Dialog.target-id = -1;
-                                    Dialog.open = true;
+                        IconButton {
+                            icon: "clear_all";
+                            diameter: 32px;
+                            icon-size: 18px;
+                            button-enabled: Queue.rows.length > 0;
+                            tooltip-text: @tr("Clear queue");
+                            tooltip-side: TooltipSide.below;
+                            tooltip-align-end: true;
+                            clicked => {
+                                if (!Queue.clear-confirms) {
+                                    Queue.clear-queue();
+                                    return;
                                 }
+                                Dialog.title = @tr("Clear queue?");
+                                Dialog.message = @tr("Remove all tracks from the queue? This can't be undone. The playing track plays to its end.");
+                                Dialog.confirm-label = @tr("Clear");
+                                Dialog.cancel-label = @tr("Cancel");
+                                Dialog.destructive = true;
+                                Dialog.kind = DialogKind.clear-queue;
+                                Dialog.target-id = -1;
+                                Dialog.open = true;
                             }
                         }
-                        HorizontalLayout {
-                            spacing: Theme.pad-xs;
-
-                            SaveQueueButton { }
-                            close-button := IconButton {
-                                icon: "close";
-                                diameter: 32px;
-                                icon-size: 18px;
-                                accessible-label: @tr("Close");
-                                clicked => { Queue.close(); }
-                            }
+                        SaveQueueButton { }
+                        IconButton {
+                            icon: "close";
+                            diameter: 32px;
+                            icon-size: 18px;
+                            tooltip-text: @tr("Close");
+                            tooltip-side: TooltipSide.below;
+                            tooltip-align-end: true;
+                            clicked => { Queue.close(); }
                         }
                     }
                 }
