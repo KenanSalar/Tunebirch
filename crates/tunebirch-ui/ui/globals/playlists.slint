@@ -3,7 +3,7 @@ import { LiftedRun, PlaylistRow, PlaylistGridRow, TrackListRow, TrackColumns } f
 // On `Albums`' contract. Sorted by most recently updated, with no sort control.
 export global Playlists {
     in-out property <[PlaylistGridRow]> grid-rows;
-    // Smart ones left out, as the picker does: every menu gates Add to Playlist on it.
+    // Smart ones left out, as the Add to Playlist picker does.
     in property <int> regular-count: 0;
     // `-1` until fetched; see `Albums.total-count`.
     in-out property <int> total-count: -1;      // pre-filter playlist count
@@ -66,11 +66,16 @@ export global Playlists {
     callback request-edit-artwork-for(int /*playlist_id*/);
 
     // Rust raises the dialog once the rows and their overlap counts are in. An
-    // `exclude_playlist_id` of -1 lists every playlist; Playlist Detail passes its own.
+    // `exclude_playlist_id` matching no playlist excludes none.
     callback request-add-to-playlist(
         [int] /*track_ids*/,
         int /*exclude_playlist_id*/,
     );
+    // Whether that picker would list any playlist, which every menu gates Add to Playlist on. An id
+    // above 0 must name a regular playlist: `regular-count` already leaves smart ones out.
+    public pure function add-picker-has-rows(exclude-playlist-id: int) -> bool {
+        return self.regular-count > (exclude-playlist-id > 0 ? 1 : 0);
+    }
 
     callback import-playlists();
 

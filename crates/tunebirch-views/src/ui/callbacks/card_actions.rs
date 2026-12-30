@@ -114,12 +114,12 @@ fn wire_create_playlist_from(ui: &AppWindow, state: &AppState) {
 fn wire_add_to_playlist(ui: &AppWindow, state: &AppState) {
     let state = state.clone();
     let weak = ui.as_weak();
-    ui.global::<CardActions>().on_add_to_playlist(move |kind, ids| {
-        open_with_track_ids(&state, "card add to playlist", &kind, &ids, &weak, |ui, track_ids| {
+    ui.global::<CardActions>().on_add_to_playlist(move |kind, ids, exclude_id| {
+        let fill = move |ui: &AppWindow, track_ids: Vec<i64>| {
             // The menu set the chrome before calling, `@tr` resolving literals at codegen.
-            // No playlist to exclude: a grid card is never the playlist you are inside.
-            ui.global::<Dialog>().invoke_fill_add_to_playlist(to_id_model(&track_ids), -1);
-        });
+            ui.global::<Dialog>().invoke_fill_add_to_playlist(to_id_model(&track_ids), exclude_id);
+        };
+        open_with_track_ids(&state, "card add to playlist", &kind, &ids, &weak, fill);
     });
 }
 

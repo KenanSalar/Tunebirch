@@ -60,7 +60,7 @@ export component SaveQueueButton inherits Rectangle {
                             root.dismiss();
                         }
                     }
-                    if Playlists.regular-count > 0: MenuItem {
+                    if Playlists.add-picker-has-rows(-1): MenuItem {
                         label: @tr("Add to Playlist");
                         icon: "playlist_add";
                         clicked => {

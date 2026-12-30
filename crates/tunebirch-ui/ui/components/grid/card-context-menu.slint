@@ -44,6 +44,8 @@ export component CardContextMenu inherits Rectangle {
     property <bool> folder-single: root.is-folder && !root.multi-active;
     property <bool> playlist-edits: root.is-playlist && !root.multi-active;
     property <bool> smart-edits: root.playlist-edits && root.card-is-smart;
+    // The card's playlist, kept out of its own Add-to-Playlist list. 0 = none.
+    property <int> own-playlist-id: root.playlist-edits && !root.smart-edits ? root.card-id : 0;
 
     // The kinds a `HomePin` has.
     property <bool> pins-to-home: Home.enabled && !root.multi-active
@@ -184,13 +186,14 @@ export component CardContextMenu inherits Rectangle {
                 root.dismiss();
             }
         }
-        if !root.is-folder && Playlists.regular-count > 0: MenuItem {
+        if !root.is-folder && Playlists.add-picker-has-rows(root.own-playlist-id): MenuItem {
             label: @tr("Add to Playlist");
             icon: "playlist_add";
             clicked => {
                 // A plain heading: the count here is cards, the track total Rust's to resolve.
                 Dialog.prepare-add-to-playlist(@tr("Add to Playlist"));
-                CardActions.add-to-playlist(root.card-kind, pop.effective-ids);
+                CardActions.add-to-playlist(
+                    root.card-kind, pop.effective-ids, root.own-playlist-id);
                 root.dismiss();
             }
         }
