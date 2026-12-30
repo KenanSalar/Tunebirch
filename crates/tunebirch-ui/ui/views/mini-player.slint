@@ -143,13 +143,18 @@ export component MiniPlayerView inherits Rectangle {
         accessible-label: Player.region-label;
 
         block := VerticalLayout {
+            // Properties, since a constant `z` moves its element past its siblings in the tree,
+            // whose order Tab follows.
+            property <int> captions-z: 2;
+            property <int> head-z: 1;
+
             vertical-stretch: 0;
             spacing: 0;
 
             // Over the head, so a caption's tooltip lands on the title. The head's pills never
             // reach up here, the controls rising near the top only once the row has closed.
             MiniCaptionsRow {
-                z: 2;
+                z: block.captions-z;
                 open-height: stack.captions-shown;
                 edge-pad: root.edge-pad;
                 ink: root.caption-ink;
@@ -158,7 +163,7 @@ export component MiniPlayerView inherits Rectangle {
 
             // Over the timeline, which a pill flips down onto when the controls sit near the top.
             head := HorizontalLayout {
-                z: 1;
+                z: block.head-z;
                 vertical-stretch: 0;
                 spacing: Theme.pad-sm;
                 padding-left: Theme.pad-xs;

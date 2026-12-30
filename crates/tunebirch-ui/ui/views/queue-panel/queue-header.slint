@@ -1,0 +1,100 @@
+import { Theme } from "../../theme.slint";
+import { Dialog, DialogKind } from "../../globals/dialog.slint";
+import { Drag, DragItems } from "../../globals/drag.slint";
+import { Queue } from "../../globals/queue.slint";
+import { DropLabel } from "../../components/drop-label.slint";
+import { QueueHeaderButton } from "queue-header-button.slint";
+import { SaveQueueButton } from "save-queue-button.slint";
+
+// Gives way to what letting go would do while another list's drag holds the rows.
+export component QueueHeader inherits Rectangle {
+    // The drop target's (`ListDropTarget`).
+    in property <bool> holds-items;
+
+    // Cards are named or counted by kind, the tracks behind them being unknown until the drop.
+    private property <DragItems> dragged: Drag.payload.items;
+    private property <int> dragged-count: root.dragged.ids.length;
+    private property <string> drop-label: root.dragged.kind == "track"
+        // Translators: `{n}` is how many tracks are being dragged into the queue
+        ? @tr("Add {n} track to the queue" | "Add {n} tracks to the queue" % root.dragged-count)
+        : root.dragged-count == 1
+        // Translators: `{}` names the dragged album, artist, genre or playlist
+        ? @tr("Add \"{}\" to the queue", root.dragged.title)
+        : root.dragged.kind == "album"
+        ? @tr("Add {n} album to the queue" | "Add {n} albums to the queue" % root.dragged-count)
+        : root.dragged.kind == "artist"
+        ? @tr("Add {n} artist to the queue" | "Add {n} artists to the queue"
+            % root.dragged-count)
+        : root.dragged.kind == "genre"
+        ? @tr("Add {n} genre to the queue" | "Add {n} genres to the queue" % root.dragged-count)
+        : @tr("Add {n} playlist to the queue" | "Add {n} playlists to the queue"
+            % root.dragged-count);
+
+    // Hidden rather than `if`-mounted, so a drag passing in and out rebuilds nothing.
+    Rectangle {
+        x: 0;
+        y: 0;
+        width: 100%;
+        height: 100%;
+        visible: !root.holds-items;
+
+        HorizontalLayout {
+            padding-left: 20px;
+            padding-right: 8px;
+            spacing: Theme.pad-xs;
+            alignment: stretch;
+            cross-axis-alignment: center;
+
+            VerticalLayout {
+                spacing: 0;
+                Text {
+                    text: @tr("Queue");
+                    color: Theme.text;
+                    font-size: Theme.font-size-lg;
+                    font-weight: 600;
+                }
+                Text {
+                    // Its own msgid: some locales build "no items" apart from the counted form.
+                    text: Queue.rows.length == 0
+                        ? @tr("No tracks")
+                        : @tr("{n} track" | "{n} tracks" % Queue.rows.length);
+                    color: Theme.subtext0;
+                    font-size: Theme.font-size-row;
+                }
+            }
+            Rectangle { horizontal-stretch: 1; }
+
+            QueueHeaderButton {
+                icon: "clear_all";
+                button-enabled: Queue.rows.length > 0;
+                tooltip-text: @tr("Clear queue");
+                clicked => {
+                    if (!Queue.clear-confirms) {
+                        Queue.clear-queue();
+                        return;
+                    }
+                    Dialog.title = @tr("Clear queue?");
+                    Dialog.message = @tr("Remove all tracks from the queue? This can't be undone. The playing track plays to its end.");
+                    Dialog.confirm-label = @tr("Clear");
+                    Dialog.cancel-label = @tr("Cancel");
+                    Dialog.destructive = true;
+                    Dialog.kind = DialogKind.clear-queue;
+                    Dialog.target-id = -1;
+                    Dialog.open = true;
+                }
+            }
+            SaveQueueButton { }
+            QueueHeaderButton {
+                icon: "close";
+                tooltip-text: @tr("Close");
+                clicked => { Queue.close(); }
+            }
+        }
+    }
+
+    if root.holds-items: DropLabel {
+        padding-left: 20px;
+        padding-right: 20px;
+        text: root.drop-label;
+    }
+}

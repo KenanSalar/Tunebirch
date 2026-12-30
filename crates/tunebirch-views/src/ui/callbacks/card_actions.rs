@@ -9,11 +9,11 @@ use std::future::Future;
 use slint::{ComponentHandle, Model, ModelRc, SharedString, VecModel, Weak};
 
 use crate::ui::callbacks::DialogClaim;
-use crate::ui::util::{clamp_i64_to_i32, len_as_i32};
+use crate::ui::util::clamp_i64_to_i32;
 use tunebirch_app::library::{self, entity_tracks::EntityKind};
 use tunebirch_app::state::AppState;
 use tunebirch_core::error::{AppResult, describe};
-use tunebirch_ui::{AppWindow, CardActions, Dialog, Playlists, TagEditor};
+use tunebirch_ui::{AppWindow, CardActions, Dialog, TagEditor};
 
 /// Wire every `CardActions` callback.
 pub fn wire(ui: &AppWindow, state: &AppState) {
@@ -114,17 +114,12 @@ fn wire_create_playlist_from(ui: &AppWindow, state: &AppState) {
 fn wire_add_to_playlist(ui: &AppWindow, state: &AppState) {
     let state = state.clone();
     let weak = ui.as_weak();
-    ui.global::<CardActions>().on_add_to_playlist(move |kind, ids| {
-        open_with_track_ids(&state, "card add to playlist", &kind, &ids, &weak, |ui, track_ids| {
+    ui.global::<CardActions>().on_add_to_playlist(move |kind, ids, exclude_id| {
+        let fill = move |ui: &AppWindow, track_ids: Vec<i64>| {
             // The menu set the chrome before calling, `@tr` resolving literals at codegen.
-            // What it could not know is the track count behind the cards.
-            let model = to_id_model(&track_ids);
-            let dialog = ui.global::<Dialog>();
-            dialog.set_pending_track_ids(model.clone());
-            dialog.set_pick_total_tracks(len_as_i32(track_ids.len()));
-            // No playlist to exclude: a grid card is never the playlist you are inside.
-            ui.global::<Playlists>().invoke_request_add_to_playlist(model, -1);
-        });
+            ui.global::<Dialog>().invoke_fill_add_to_playlist(to_id_model(&track_ids), exclude_id);
+        };
+        open_with_track_ids(&state, "card add to playlist", &kind, &ids, &weak, fill);
     });
 }
 

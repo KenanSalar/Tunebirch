@@ -1,22 +1,18 @@
 import { Theme } from "../../theme.slint";
-import { Dialog, DialogKind } from "../../globals/dialog.slint";
-import { KeyboardFocus } from "../../globals/keyboard-focus.slint";
 import { Queue } from "../../globals/queue.slint";
 import { Selection } from "../../globals/selection.slint";
 import { ListTravel } from "../../globals/list-travel.slint";
 import { WindowChrome } from "../../globals/shell.slint";
 import { MaterialIcon } from "../../components/material-icon.slint";
-import { IconButton } from "../../components/icon-button.slint";
-import { ActionPill, PillButton } from "../../components/action-pill.slint";
 import { OverlayScrollbar } from "../../components/overlay-scrollbar.slint";
 import { EdgeResizeHandle, GrowEdge } from "../../components/edge-resize-handle.slint";
 import { DragSource } from "../../components/drag-source.slint";
 import { ListDropTarget } from "../../components/list-drop-target.slint";
 import { ListView } from "../../components/list-view.slint";
-import { DropLabel } from "../../components/drop-label.slint";
-import { Drag, DragItems, DragOrigin, FileDrag, FileDropTarget } from "../../globals/drag.slint";
+import { Drag, DragOrigin, FileDrag, FileDropTarget } from "../../globals/drag.slint";
 import { WindowRectReport } from "../../components/window-rect-report.slint";
 import { FileDropBanner } from "../../components/file-drop-banner.slint";
+import { QueueHeader } from "queue-header.slint";
 import { QueueRowItem } from "queue-row.slint";
 
 // Docked after the content panel, drawing no fill so the shell's mantle shows through, the ground
@@ -79,26 +75,12 @@ export component QueuePanel inherits Rectangle {
         root.arm-seat();
     }
 
-    private property <bool> has-rows: Queue.rows.length > 0;
-
-    // Cards are named or counted by kind, the tracks behind them being unknown until the drop.
-    private property <DragItems> dragged: Drag.payload.items;
-    private property <int> dragged-count: root.dragged.ids.length;
-    private property <string> drop-label: root.dragged.kind == "track"
-        // Translators: `{n}` is how many tracks are being dragged into the queue
-        ? @tr("Add {n} track to the queue" | "Add {n} tracks to the queue" % root.dragged-count)
-        : root.dragged-count == 1
-        // Translators: `{}` names the dragged album, artist, genre or playlist
-        ? @tr("Add \"{}\" to the queue", root.dragged.title)
-        : root.dragged.kind == "album"
-        ? @tr("Add {n} album to the queue" | "Add {n} albums to the queue" % root.dragged-count)
-        : root.dragged.kind == "artist"
-        ? @tr("Add {n} artist to the queue" | "Add {n} artists to the queue"
-            % root.dragged-count)
-        : root.dragged.kind == "genre"
-        ? @tr("Add {n} genre to the queue" | "Add {n} genres to the queue" % root.dragged-count)
-        : @tr("Add {n} playlist to the queue" | "Add {n} playlists to the queue"
-            % root.dragged-count);
+    // Over the list, for its buttons' tooltips. A property, since a constant `z` moves its element
+    // past its siblings in the tree, and Tab would reach the header after the list.
+    private property <int> header-z: 1;
+    private property <length> header-height: 56px;
+    private property <length> separator-height: 1px;
+    private property <length> list-top: root.header-height + root.separator-height;
 
     // Handed to every row and to the drop target, so the line it paints and the slot it commits
     // are the same one.
@@ -198,90 +180,17 @@ export component QueuePanel inherits Rectangle {
             spacing: 0px;
             padding-bottom: root.body-pad-bottom;
 
-            // Gives way to what letting go would do while another list's drag holds the rows.
-            Rectangle {
-                height: 56px;
-
-                // Hidden rather than `if`-mounted, so a drag passing in and out rebuilds nothing.
-                Rectangle {
-                    x: 0;
-                    y: 0;
-                    width: 100%;
-                    height: 100%;
-                    visible: !drop.holds-items;
-
-                    HorizontalLayout {
-                        padding-left: 20px;
-                        padding-right: 8px;
-                        spacing: 12px;
-                        alignment: stretch;
-                        cross-axis-alignment: center;
-
-                        VerticalLayout {
-                            spacing: 0;
-                            Text {
-                                text: @tr("Queue");
-                                color: Theme.text;
-                                font-size: Theme.font-size-lg;
-                                font-weight: 600;
-                            }
-                            Text {
-                                // Its own msgid: some locales build "no items" differently
-                                // from the counted form.
-                                text: Queue.rows.length == 0
-                                    ? @tr("No tracks")
-                                    : @tr(
-                                        "{n} track" | "{n} tracks" % Queue.rows.length
-                                    );
-                                color: Theme.subtext0;
-                                font-size: Theme.font-size-row;
-                            }
-                        }
-                        Rectangle { horizontal-stretch: 1; }
-
-                        if root.has-rows: ActionPill {
-                            PillButton {
-                                text: @tr("Clear queue");
-                                clicked => {
-                                    if (!Queue.clear-confirms) {
-                                        // First, as an empty queue takes this pill away.
-                                        if (KeyboardFocus.on-control) { close-button.take-keyboard(); }
-                                        Queue.clear-queue();
-                                        return;
-                                    }
-                                    Dialog.title = @tr("Clear queue?");
-                                    Dialog.message = @tr("Remove all tracks from the queue? This can't be undone. The playing track plays to its end.");
-                                    Dialog.confirm-label = @tr("Clear");
-                                    Dialog.cancel-label = @tr("Cancel");
-                                    Dialog.destructive = true;
-                                    Dialog.kind = DialogKind.clear-queue;
-                                    Dialog.target-id = -1;
-                                    Dialog.open = true;
-                                }
-                            }
-                        }
-                        close-button := IconButton {
-                            icon: "close";
-                            diameter: 32px;
-                            icon-size: 18px;
-                            accessible-label: @tr("Close");
-                            clicked => { Queue.close(); }
-                        }
-                    }
-                }
-
-                if drop.holds-items: DropLabel {
-                    padding-left: 20px;
-                    padding-right: 20px;
-                    text: root.drop-label;
-                }
+            QueueHeader {
+                z: root.header-z;
+                height: root.header-height;
+                holds-items: drop.holds-items;
             }
 
             HorizontalLayout {
                 padding-left: Theme.pad-sm;
                 padding-right: Theme.pad-sm;
                 Rectangle {
-                    height: 1px;
+                    height: root.separator-height;
                     background: Theme.border;
                 }
             }
@@ -395,9 +304,9 @@ export component QueuePanel inherits Rectangle {
         // After the list, so it paints over it.
         if FileDrag.target == FileDropTarget.queue: FileDropBanner {
             x: 0;
-            y: 57px; // 56 px header + 1 px separator
+            y: root.list-top;
             width: 100%;
-            height: parent.height - 57px - root.body-pad-bottom;
+            height: parent.height - root.list-top - root.body-pad-bottom;
             icon: "library_add";
             label: @tr("Drop to add to queue");
         }

@@ -230,6 +230,7 @@ export component TrackListRowItem inherits Rectangle {
                         color: root.ink;
                         font-size: Theme.font-size-row;
                         horizontal-alignment: left;
+                        overflow: elide;
                         accessible-role: none;
                     }
                     if !root.hovered && !root.selected && root.number-pending: SkeletonBar {

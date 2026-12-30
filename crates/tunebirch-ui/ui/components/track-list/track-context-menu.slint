@@ -122,10 +122,6 @@ export component TrackContextMenu inherits Rectangle {
 
         property <[int]> effective-ids: Selection.effective-ids(
             root.row-id, root.row-selected, root.selection-count, root.effective-selection);
-        property <int> visible-playlist-count:
-            root.current-playlist-id > 0
-                ? max(0, Playlists.count - 1)
-                : Playlists.count;
 
         // Over a selection "Play" is ambiguous (queue it, or replace the queue with it), so only
         // a single row keeps it.
@@ -170,7 +166,7 @@ export component TrackContextMenu inherits Rectangle {
             }
         }
         // Only the heading is ours, the rest of the chrome being the opener's.
-        if pop.visible-playlist-count > 0: MenuItem {
+        if Playlists.add-picker-has-rows(root.current-playlist-id): MenuItem {
             label: root.multi-active
                 // Translators: `{}` is how many items are selected
                 ? @tr("Add {} to Playlist", root.multi-count)
@@ -180,12 +176,7 @@ export component TrackContextMenu inherits Rectangle {
                 Dialog.prepare-add-to-playlist(root.multi-active
                     ? @tr("Add {} to Playlist", root.multi-count)
                     : @tr("Add to Playlist"));
-                Dialog.pending-track-ids = pop.effective-ids;
-                Dialog.pick-total-tracks = pop.effective-ids.length;
-                Playlists.request-add-to-playlist(
-                    pop.effective-ids,
-                    root.current-playlist-id,
-                );
+                Dialog.fill-add-to-playlist(pop.effective-ids, root.current-playlist-id);
                 root.dismiss();
             }
         }

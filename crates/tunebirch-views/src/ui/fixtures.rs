@@ -8,6 +8,7 @@ use std::sync::Arc;
 
 use tunebirch_core::config::Paths;
 use tunebirch_core::entities::album::AlbumStats;
+use tunebirch_core::entities::playlist::PlaylistStats;
 use tunebirch_core::entities::track::TrackListRow;
 use tunebirch_core::utils::needle::fold_needle;
 use tunebirch_ui::TrackListRow as UiTrackListRow;
@@ -42,6 +43,23 @@ pub(crate) fn track_row(id: i64, title: &str) -> TrackListRow {
         artist_id: None,
         genre_id: None,
         sort_key: None,
+    }
+}
+
+/// A regular playlist called `name` with every other field empty.
+pub(crate) fn playlist_stats(id: i64, name: &str) -> PlaylistStats {
+    PlaylistStats {
+        id,
+        name: name.to_owned(),
+        description: None,
+        thumbnail_path: None,
+        is_smart: false,
+        smart_criteria: None,
+        created_at: String::new(),
+        updated_at: String::new(),
+        custom_thumbnail: false,
+        track_count: 0,
+        total_duration_ms: 0,
     }
 }
 

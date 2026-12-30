@@ -3,6 +3,7 @@ use super::{
     favorites_chips, genre_chips, playlist_chips, recently_played_chips, should_clear,
 };
 use crate::ui::favorites::FavoritesTab;
+use crate::ui::fixtures::playlist_stats;
 use crate::ui::hero_folds::HeroFold;
 use crate::ui::recently_played::RecentlyPlayedTab;
 use slint::SharedString;
@@ -261,17 +262,10 @@ fn a_playlist_does_not_repeat_the_smart_badge() {
     // The title already carries `auto_awesome` when `is_smart`, so the chips
     // stay the same either way.
     let mut playlist = PlaylistStats {
-        id: 1,
-        name: "Focus".into(),
-        description: None,
-        thumbnail_path: None,
         is_smart: true,
-        smart_criteria: None,
-        created_at: String::new(),
-        updated_at: String::new(),
-        custom_thumbnail: false,
         track_count: 8,
         total_duration_ms: 1_800_000,
+        ..playlist_stats(1, "Focus")
     };
     let fold = HeroFold { artists: 6, albums: 7 };
     let smart = texts(&playlist_chips(&EnglishLabels, &playlist, fold)).join("|");
@@ -283,19 +277,7 @@ fn a_playlist_does_not_repeat_the_smart_badge() {
 
 #[test]
 fn an_empty_entity_says_nothing_about_its_running_time() {
-    let playlist = PlaylistStats {
-        id: 1,
-        name: "New Playlist".into(),
-        description: None,
-        thumbnail_path: None,
-        is_smart: false,
-        smart_criteria: None,
-        created_at: String::new(),
-        updated_at: String::new(),
-        custom_thumbnail: false,
-        track_count: 0,
-        total_duration_ms: 0,
-    };
+    let playlist = playlist_stats(1, "New Playlist");
     assert_eq!(
         texts(&playlist_chips(&EnglishLabels, &playlist, HeroFold::default())),
         vec!["0 tracks"]

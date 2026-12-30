@@ -32,8 +32,8 @@ pub(super) fn wire(
     wire_add_tracks_to_selected(ui, state, playlists_ui, notifications);
 }
 
-/// The row menu's Add to Playlist, over one row or a selection, which opens the dialog already
-/// filled. `exclude_id` is the open Playlist Detail's, so a playlist isn't offered to itself.
+/// Fills the picker for every Add to Playlist, then raises the dialog. `exclude_id` is the open
+/// Playlist Detail's or the card's own, so a playlist isn't offered to itself.
 fn wire_request_add_to_playlist(ui: &AppWindow, state: &AppState) {
     let s = state.clone();
     let weak = ui.as_weak();
@@ -205,3 +205,7 @@ async fn add_to_each(state: &AppState, pids: &[i64], track_ids: &[i64]) -> Added
     }
     Added { playlists, tracks: tracks.len() }
 }
+
+#[cfg(test)]
+#[path = "tests/add_picker_tests.rs"]
+mod tests;

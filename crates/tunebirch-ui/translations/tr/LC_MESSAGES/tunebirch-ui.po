@@ -78,7 +78,7 @@ msgstr "Geri Yükle"
 #: ui/components/caption-buttons.slint
 #: ui/components/dialog/notification-card.slint
 #: ui/components/macos-titlebar-cluster.slint ui/globals/dialog.slint
-#: ui/views/queue-panel/queue-panel.slint
+#: ui/views/queue-panel/queue-header.slint
 #: ui/views/settings/duplicates-section.slint
 msgid "Close"
 msgstr "Kapat"
@@ -178,7 +178,7 @@ msgstr "Ekle"
 #: ui/components/dialog/export-playlist-picker.slint
 #: ui/components/grid/artist-grid.slint ui/components/grid/genre-grid.slint
 #: ui/components/grid/playlist-grid.slint ui/globals/hero-chips.slint
-#: ui/globals/search.slint ui/views/queue-panel/queue-panel.slint
+#: ui/globals/search.slint ui/views/queue-panel/queue-header.slint
 msgid "{n} track"
 msgid_plural "{n} tracks"
 msgstr[0] "{n} parça"
@@ -707,7 +707,7 @@ msgid "{} / 4 selected"
 msgstr "{} / 4 seçili"
 
 #: ui/components/dialog/playlist-mosaic-picker.slint
-#: ui/components/search-bar.slint ui/views/queue-panel/queue-panel.slint
+#: ui/components/search-bar.slint ui/views/queue-panel/queue-header.slint
 #: ui/views/settings/headphones-section.slint
 msgid "Clear"
 msgstr "Temizle"
@@ -1371,11 +1371,13 @@ msgstr "Sıraya Ekle"
 
 #: ui/components/grid/card-context-menu.slint
 #: ui/components/track-list/track-context-menu.slint
+#: ui/views/queue-panel/save-queue-button.slint
 msgid "New Playlist…"
 msgstr "Yeni Çalma Listesi…"
 
 #: ui/components/grid/card-context-menu.slint
 #: ui/components/track-list/track-context-menu.slint
+#: ui/views/queue-panel/save-queue-button.slint
 msgid "Add to Playlist"
 msgstr "Çalma listesine ekle"
 
@@ -1779,6 +1781,7 @@ msgstr "Tekrarla"
 
 #: ui/components/now-playing/overflow-menu.slint
 #: ui/components/now-playing/queue-button.slint ui/globals/shortcut-text.slint
+#: ui/views/queue-panel/queue-header.slint
 #: ui/views/queue-panel/queue-panel.slint
 #: ui/views/settings/overflow-menu-section.slint
 #: ui/views/settings/undo-section.slint
@@ -1825,7 +1828,7 @@ msgstr "Şimdiye ayarla"
 #: ui/components/now-playing/timing-editor/timing-editor.slint
 #: ui/components/settings/scan-progress.slint
 #: ui/components/settings/shortcut-row.slint ui/globals/dialog-forms.slint
-#: ui/globals/dialog.slint ui/views/queue-panel/queue-panel.slint
+#: ui/globals/dialog.slint ui/views/queue-panel/queue-header.slint
 #: ui/views/radio/tab-pills.slint ui/views/settings/appearance-section.slint
 #: ui/views/settings/duplicates-section.slint
 #: ui/views/settings/headphones-section.slint
@@ -3810,54 +3813,54 @@ msgid "Coming soon"
 msgstr "Yakında"
 
 #. Translators: `{n}` is how many tracks are being dragged into the queue
-#: ui/views/queue-panel/queue-panel.slint
+#: ui/views/queue-panel/queue-header.slint
 msgid "Add {n} track to the queue"
 msgid_plural "Add {n} tracks to the queue"
 msgstr[0] "{n} parçayı sıraya ekle"
 msgstr[1] "{n} parçayı sıraya ekle"
 
 #. Translators: `{}` names the dragged album, artist, genre or playlist
-#: ui/views/queue-panel/queue-panel.slint
+#: ui/views/queue-panel/queue-header.slint
 msgid "Add \"{}\" to the queue"
 msgstr "\"{}\" sıraya ekle"
 
-#: ui/views/queue-panel/queue-panel.slint
+#: ui/views/queue-panel/queue-header.slint
 msgid "Add {n} album to the queue"
 msgid_plural "Add {n} albums to the queue"
 msgstr[0] "{n} albümü sıraya ekle"
 msgstr[1] "{n} albümü sıraya ekle"
 
-#: ui/views/queue-panel/queue-panel.slint
+#: ui/views/queue-panel/queue-header.slint
 msgid "Add {n} artist to the queue"
 msgid_plural "Add {n} artists to the queue"
 msgstr[0] "{n} sanatçıyı sıraya ekle"
 msgstr[1] "{n} sanatçıyı sıraya ekle"
 
-#: ui/views/queue-panel/queue-panel.slint
+#: ui/views/queue-panel/queue-header.slint
 msgid "Add {n} genre to the queue"
 msgid_plural "Add {n} genres to the queue"
 msgstr[0] "{n} türü sıraya ekle"
 msgstr[1] "{n} türü sıraya ekle"
 
-#: ui/views/queue-panel/queue-panel.slint
+#: ui/views/queue-panel/queue-header.slint
 msgid "Add {n} playlist to the queue"
 msgid_plural "Add {n} playlists to the queue"
 msgstr[0] "{n} çalma listesini sıraya ekle"
 msgstr[1] "{n} çalma listesini sıraya ekle"
 
-#: ui/views/queue-panel/queue-panel.slint
+#: ui/views/queue-panel/queue-header.slint
 msgid "No tracks"
 msgstr "Parça yok"
 
-#: ui/views/queue-panel/queue-panel.slint
+#: ui/views/queue-panel/queue-header.slint
 msgid "Clear queue"
 msgstr "Sırayı temizle"
 
-#: ui/views/queue-panel/queue-panel.slint
+#: ui/views/queue-panel/queue-header.slint
 msgid "Clear queue?"
 msgstr "Sıra temizlensin mi?"
 
-#: ui/views/queue-panel/queue-panel.slint
+#: ui/views/queue-panel/queue-header.slint
 msgid "Remove all tracks from the queue? This can't be undone. The playing track plays to its end."
 msgstr "Sıradaki tüm parçalar kaldırılsın mı? Bu işlem geri alınamaz. Çalan parça sonuna kadar çalar."
 
@@ -3868,6 +3871,10 @@ msgstr "Sıra boş"
 #: ui/views/queue-panel/queue-panel.slint
 msgid "Drop to add to queue"
 msgstr "Sıraya eklemek için bırak"
+
+#: ui/views/queue-panel/save-queue-button.slint
+msgid "Save as playlist…"
+msgstr "Çalma listesi olarak kaydet…"
 
 # Turkish doesn't pluralize a noun after a numeral, so both forms are the same.
 #: ui/views/radio-view.slint ui/views/radio/facet-chip.slint

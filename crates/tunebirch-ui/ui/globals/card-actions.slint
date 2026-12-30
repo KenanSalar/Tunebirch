@@ -18,7 +18,7 @@ export global CardActions {
     // The menu writes the dialog's chrome first, where `@tr` reaches it; Rust adds the resolved
     // track ids.
     callback create-playlist-from(string, [int]);
-    callback add-to-playlist(string, [int]);
+    callback add-to-playlist(string, [int], int /*exclude_playlist_id*/);
     // The title arrives already translated for the same reason.
     callback edit-tags(string, [int], string /*title*/);
 }

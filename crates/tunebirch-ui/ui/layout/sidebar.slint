@@ -107,7 +107,11 @@ export component Sidebar inherits Rectangle {
     // The list encloses the collapse button too, Settings sitting outside the scroller the other
     // entries share.
     VerticalLayout {
-        padding: Theme.pad-sm;
+        // Tighter than the sides, so the end rows' fills sit near the content panel's edges.
+        padding-top: Theme.pad-xs;
+        padding-bottom: Theme.pad-xs;
+        padding-left: Theme.pad-sm;
+        padding-right: Theme.pad-sm;
         spacing: Theme.pad-xs;
 
         accessible-role: list;

@@ -78,7 +78,7 @@ msgstr "Wiederherstellen"
 #: ui/components/caption-buttons.slint
 #: ui/components/dialog/notification-card.slint
 #: ui/components/macos-titlebar-cluster.slint ui/globals/dialog.slint
-#: ui/views/queue-panel/queue-panel.slint
+#: ui/views/queue-panel/queue-header.slint
 #: ui/views/settings/duplicates-section.slint
 msgid "Close"
 msgstr "Schließen"
@@ -176,7 +176,7 @@ msgstr "Hinzufügen"
 #: ui/components/dialog/export-playlist-picker.slint
 #: ui/components/grid/artist-grid.slint ui/components/grid/genre-grid.slint
 #: ui/components/grid/playlist-grid.slint ui/globals/hero-chips.slint
-#: ui/globals/search.slint ui/views/queue-panel/queue-panel.slint
+#: ui/globals/search.slint ui/views/queue-panel/queue-header.slint
 msgid "{n} track"
 msgid_plural "{n} tracks"
 msgstr[0] "{n} Lied"
@@ -702,7 +702,7 @@ msgid "{} / 4 selected"
 msgstr "{} / 4 ausgewählt"
 
 #: ui/components/dialog/playlist-mosaic-picker.slint
-#: ui/components/search-bar.slint ui/views/queue-panel/queue-panel.slint
+#: ui/components/search-bar.slint ui/views/queue-panel/queue-header.slint
 #: ui/views/settings/headphones-section.slint
 msgid "Clear"
 msgstr "Leeren"
@@ -1366,11 +1366,13 @@ msgstr "Zur Warteschlange hinzufügen"
 
 #: ui/components/grid/card-context-menu.slint
 #: ui/components/track-list/track-context-menu.slint
+#: ui/views/queue-panel/save-queue-button.slint
 msgid "New Playlist…"
 msgstr "Neue Playlist…"
 
 #: ui/components/grid/card-context-menu.slint
 #: ui/components/track-list/track-context-menu.slint
+#: ui/views/queue-panel/save-queue-button.slint
 msgid "Add to Playlist"
 msgstr "Zur Playlist hinzufügen"
 
@@ -1774,6 +1776,7 @@ msgstr "Wiederholen"
 
 #: ui/components/now-playing/overflow-menu.slint
 #: ui/components/now-playing/queue-button.slint ui/globals/shortcut-text.slint
+#: ui/views/queue-panel/queue-header.slint
 #: ui/views/queue-panel/queue-panel.slint
 #: ui/views/settings/overflow-menu-section.slint
 #: ui/views/settings/undo-section.slint
@@ -1820,7 +1823,7 @@ msgstr "Auf jetzt setzen"
 #: ui/components/now-playing/timing-editor/timing-editor.slint
 #: ui/components/settings/scan-progress.slint
 #: ui/components/settings/shortcut-row.slint ui/globals/dialog-forms.slint
-#: ui/globals/dialog.slint ui/views/queue-panel/queue-panel.slint
+#: ui/globals/dialog.slint ui/views/queue-panel/queue-header.slint
 #: ui/views/radio/tab-pills.slint ui/views/settings/appearance-section.slint
 #: ui/views/settings/duplicates-section.slint
 #: ui/views/settings/headphones-section.slint
@@ -3798,54 +3801,54 @@ msgid "Coming soon"
 msgstr "Bald verfügbar"
 
 #. Translators: `{n}` is how many tracks are being dragged into the queue
-#: ui/views/queue-panel/queue-panel.slint
+#: ui/views/queue-panel/queue-header.slint
 msgid "Add {n} track to the queue"
 msgid_plural "Add {n} tracks to the queue"
 msgstr[0] "{n} Lied zur Warteschlange hinzufügen"
 msgstr[1] "{n} Lieder zur Warteschlange hinzufügen"
 
 #. Translators: `{}` names the dragged album, artist, genre or playlist
-#: ui/views/queue-panel/queue-panel.slint
+#: ui/views/queue-panel/queue-header.slint
 msgid "Add \"{}\" to the queue"
 msgstr "„{}“ zur Warteschlange hinzufügen"
 
-#: ui/views/queue-panel/queue-panel.slint
+#: ui/views/queue-panel/queue-header.slint
 msgid "Add {n} album to the queue"
 msgid_plural "Add {n} albums to the queue"
 msgstr[0] "{n} Album zur Warteschlange hinzufügen"
 msgstr[1] "{n} Alben zur Warteschlange hinzufügen"
 
-#: ui/views/queue-panel/queue-panel.slint
+#: ui/views/queue-panel/queue-header.slint
 msgid "Add {n} artist to the queue"
 msgid_plural "Add {n} artists to the queue"
 msgstr[0] "{n} Interpreten zur Warteschlange hinzufügen"
 msgstr[1] "{n} Interpreten zur Warteschlange hinzufügen"
 
-#: ui/views/queue-panel/queue-panel.slint
+#: ui/views/queue-panel/queue-header.slint
 msgid "Add {n} genre to the queue"
 msgid_plural "Add {n} genres to the queue"
 msgstr[0] "{n} Genre zur Warteschlange hinzufügen"
 msgstr[1] "{n} Genres zur Warteschlange hinzufügen"
 
-#: ui/views/queue-panel/queue-panel.slint
+#: ui/views/queue-panel/queue-header.slint
 msgid "Add {n} playlist to the queue"
 msgid_plural "Add {n} playlists to the queue"
 msgstr[0] "{n} Playlist zur Warteschlange hinzufügen"
 msgstr[1] "{n} Playlists zur Warteschlange hinzufügen"
 
-#: ui/views/queue-panel/queue-panel.slint
+#: ui/views/queue-panel/queue-header.slint
 msgid "No tracks"
 msgstr "Keine Lieder"
 
-#: ui/views/queue-panel/queue-panel.slint
+#: ui/views/queue-panel/queue-header.slint
 msgid "Clear queue"
 msgstr "Warteschlange leeren"
 
-#: ui/views/queue-panel/queue-panel.slint
+#: ui/views/queue-panel/queue-header.slint
 msgid "Clear queue?"
 msgstr "Warteschlange leeren?"
 
-#: ui/views/queue-panel/queue-panel.slint
+#: ui/views/queue-panel/queue-header.slint
 msgid "Remove all tracks from the queue? This can't be undone. The playing track plays to its end."
 msgstr "Alle Lieder aus der Warteschlange entfernen? Das lässt sich nicht rückgängig machen. Das laufende Lied wird bis zum Ende gespielt."
 
@@ -3856,6 +3859,10 @@ msgstr "Warteschlange ist leer"
 #: ui/views/queue-panel/queue-panel.slint
 msgid "Drop to add to queue"
 msgstr "Zum Hinzufügen zur Warteschlange ablegen"
+
+#: ui/views/queue-panel/save-queue-button.slint
+msgid "Save as playlist…"
+msgstr "Als Playlist speichern…"
 
 #: ui/views/radio-view.slint ui/views/radio/facet-chip.slint
 #: ui/views/radio/suggestion-pill.slint

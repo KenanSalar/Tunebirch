@@ -172,26 +172,14 @@ impl QueueRows {
     /// labels its batch entries with the count and hands them the ids, so a track picked in two
     /// rows is removed twice and goes into a playlist once.
     pub fn picked_tracks(&self) -> (usize, Vec<i32>) {
-        let picks = self.picks.borrow();
-        if picks.is_empty() {
-            return (0, Vec::new());
-        }
         let ids = self.store.ids();
-        let entries = self.entries.borrow();
-        let mut held = HashSet::with_capacity(picks.len());
-        let mut tracks = Vec::with_capacity(picks.len());
-        let mut count = 0;
-        for (&id, entry) in ids.iter().zip(entries.iter()) {
-            if !picks.contains(entry) {
-                continue;
-            }
-            count += 1;
-            let id = clamp_i64_to_i32(id);
-            if held.insert(id) {
-                tracks.push(id);
-            }
-        }
-        (count, tracks)
+        let picked = self.picked_rows();
+        (picked.len(), each_once(picked.iter().filter_map(|&row| ids.get(row).copied())))
+    }
+
+    /// Every track queued, picked or not, in queue order and each once, as a playlist holds them.
+    pub fn queued_tracks(&self) -> Vec<i32> {
+        each_once(self.store.ids().iter().copied())
     }
 
     fn select(&self, picks: HashSet<QueueEntry>, anchor: Option<QueueEntry>) {
@@ -247,6 +235,12 @@ impl QueueRows {
             self.store.notifier().row_changed(row);
         }
     }
+}
+
+/// `ids` as Slint takes them, less any repeat after the first.
+fn each_once(ids: impl Iterator<Item = i64>) -> Vec<i32> {
+    let mut held = HashSet::new();
+    ids.map(clamp_i64_to_i32).filter(|&id| held.insert(id)).collect()
 }
 
 impl Model for QueueRows {

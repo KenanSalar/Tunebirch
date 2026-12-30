@@ -4,7 +4,7 @@ export global Queue {
     in-out property <[QueueRow]> rows;
     // Rows derive `playing` from it, so the highlight flips without a model rewrite.
     in property <int> current-index: -1;
-    // A Slint expression can't iterate a model, so Rust keeps this for the header's label.
+    // A Slint expression can't iterate a model, so Rust keeps the count.
     in property <int> selected-count: 0;
     // **Deduped by track id**, in display order: a track queued twice is two picks, which the
     // count above counts, and a batch must still act on it once.
@@ -23,8 +23,8 @@ export global Queue {
     in-out property <length> panel-width: 0px;
     // For the winit filter to read at a press.
     in-out property <bool> pointer-in;
-    // Written by the winit filter ahead of any element, and handed back by a row's menu as it
-    // closes, its popup having hidden that press from `pointer-in`.
+    // Written by the winit filter ahead of any element, and handed back by each of the panel's menus
+    // as it closes, its popup having hidden that press from `pointer-in`.
     in-out property <bool> keys-owned;
     // Whether Escape, Select all and Remove are the queue's: the docked panel's only while it was
     // the last thing pressed, the overlay's for as long as it is up.
@@ -44,6 +44,8 @@ export global Queue {
     // `selected-ids` in a model of its own for a drag to carry: that one is rewritten in place
     // whenever the queue moves, which would change the tracks under the drag.
     callback picked-ids() -> [int];
+    // Every track queued, once, in play order.
+    callback queued-ids() -> [int];
     // Another list's drag let go over the rows: what Add to Queue on it would queue, in front of
     // play-order slot `slot`.
     callback drop-in(string /*kind*/, [int] /*ids*/, int /*slot*/);

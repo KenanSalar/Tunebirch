@@ -87,8 +87,9 @@ Paths are under `crates/tunebirch-ui/ui/components/` unless stated.
 
 ## Contracts
 
-- **A pill landing on a later-declared sibling is lifted with a constant `z`** at the level where
-  the two are siblings, `z` keeping a layout's order.
+- **A pill landing on a later-declared sibling is lifted with a `z`** at the level where the two are
+  siblings, `z` keeping a layout's order. A lifted element holding a Tab stop reads its `z` from a
+  property (`slint-pitfalls.md`'s Keyboard).
 - **A multi-selection grows no pill; the right-click menu carries it**: the count, every batch
   action, "Select all" wherever the host has a set and "Clear selection" wherever it holds one,
   whether or not the clicked item is in it.
