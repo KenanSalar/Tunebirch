@@ -1,0 +1,55 @@
+import { Player } from "../../globals/player.slint";
+import { ShuffleMode } from "../../models.slint";
+import { PopupColumn } from "../popup-column.slint";
+import { PopupSurface } from "../popup-surface.slint";
+import { FlyoutOption } from "flyout-option.slint";
+
+component ModeOption inherits FlyoutOption {
+    in property <ShuffleMode> mode;
+    callback picked();
+
+    in-flyout: false;
+    active: Player.queue.shuffle && Player.queue.shuffle_mode == root.mode;
+    clicked => {
+        Player.pick-shuffle(root.mode);
+        root.picked();
+    }
+}
+
+// Off over one row per shuffle mode. The host sizes and places it, and closes it on `picked`.
+export component ShuffleFlyout inherits PopupSurface {
+    out property <length> rows-w: col.rows-w;
+    out property <length> rows-h: col.rows-h;
+    out property <length> gutter: col.gutter;
+
+    callback picked();
+
+    col := PopupColumn {
+        width: 100%;
+        height: 100%;
+
+        FlyoutOption {
+            in-flyout: false;
+            label: @tr("Off");
+            active: !Player.queue.shuffle;
+            clicked => {
+                Player.shuffle-off();
+                root.picked();
+            }
+        }
+
+        ModeOption {
+            // Translators: a shuffle mode, every song having the same chance
+            label: @tr("Any order");
+            mode: ShuffleMode.any-order;
+            picked => { root.picked(); }
+        }
+
+        ModeOption {
+            // Translators: a shuffle mode that keeps an artist's songs apart
+            label: @tr("Spread out artists");
+            mode: ShuffleMode.spread-artists;
+            picked => { root.picked(); }
+        }
+    }
+}

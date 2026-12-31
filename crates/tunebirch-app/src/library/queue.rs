@@ -24,6 +24,7 @@ use tunebirch_store::database::{DbPool, queries};
 use super::import::{ImportFilesResult, import_and_summarize};
 use super::keyset::existing_in_order;
 use super::playback::player_play_tracks;
+use super::shuffle::order_while_on;
 
 pub async fn queue_import_files(
     state: &AppState,
@@ -174,11 +175,15 @@ pub fn queue_restore_cleared(state: &AppState, cleared: Vec<ClearedQueue>) {
 }
 
 /// Puts back the queue a play replaced, and what was playing over it.
-pub fn queue_restore_replaced(state: &AppState, replaced: ReplacedQueue) {
+pub async fn queue_restore_replaced(
+    ctx: &PlaybackContext,
+    replaced: ReplacedQueue,
+) -> Result<(), AppError> {
     log::debug!("queue: undo a replace");
-    emit_and_execute(&*state.engine, &state.player_state, &state.sinks, |s| {
-        s.restore_replaced_queue(replaced, &mut rand::rng())
-    });
+    let _turn = ctx.shuffle_turn.lock().await;
+    let order = order_while_on(ctx, replaced.track_ids()).await?;
+    ctx.emit_and_execute(|s| s.restore_replaced_queue(replaced, order.as_ref(), &mut rand::rng()));
+    Ok(())
 }
 
 /// Play the queue's track at `index`, fetching first the records around it the window lacks: a
@@ -213,23 +218,6 @@ pub async fn queue_skip_to_index(state: &AppState, index: usize) -> Result<(), A
     Ok(())
 }
 
-/// Drive shuffle to `enabled`. The comparison and the flip share one emit, so the transport button
-/// landing between a read and a write can't turn "on" into "off", which a read then
-/// [`queue_toggle_shuffle`] would allow.
-pub fn queue_set_shuffle(state: &AppState, enabled: bool) -> Result<(), AppError> {
-    let new_shuffle = set_shuffle(&state.player_state, &state.sinks, enabled);
-    log::debug!("queue: shuffle {new_shuffle}");
-    persist_shuffle(state, new_shuffle);
-    Ok(())
-}
-
-pub fn queue_toggle_shuffle(state: &AppState) -> Result<(), AppError> {
-    let new_shuffle = toggle_shuffle(&state.player_state, &state.sinks);
-    log::debug!("queue: shuffle {new_shuffle}");
-    persist_shuffle(state, new_shuffle);
-    Ok(())
-}
-
 pub fn queue_cycle_repeat(state: &AppState) -> Result<(), AppError> {
     let new_mode = cycle_repeat(&state.player_state, &state.sinks);
     log::debug!("queue: repeat → {new_mode:?}");
@@ -243,36 +231,6 @@ pub fn queue_set_repeat(state: &AppState, mode: RepeatMode) -> Result<(), AppErr
     log::debug!("queue: repeat → {new_mode:?}");
     persist_repeat(state, new_mode);
     Ok(())
-}
-
-/// Answers with the shuffle state it settled in, which is *not* the request: an empty queue
-/// refuses to shuffle, so a caller persisting `enabled` writes a shuffle the next launch
-/// restores over a queue that was never reordered.
-fn set_shuffle(player_state: &PlayerStateHandle, sinks: &PlayerSinks, enabled: bool) -> bool {
-    with_state_emit(player_state, sinks, |s| {
-        if s.queue.shuffle_enabled == enabled {
-            return s.queue.shuffle_enabled;
-        }
-
-        if enabled {
-            shuffle_inline(s);
-        } else {
-            s.queue.unshuffle();
-        }
-        s.queue.shuffle_enabled
-    })
-}
-
-/// Flip shuffle, answering with what it became.
-fn toggle_shuffle(player_state: &PlayerStateHandle, sinks: &PlayerSinks) -> bool {
-    with_state_emit(player_state, sinks, |s| {
-        if s.queue.shuffle_enabled {
-            s.queue.unshuffle();
-        } else {
-            shuffle_inline(s);
-        }
-        s.queue.shuffle_enabled
-    })
 }
 
 /// Advance the repeat mode, answering with the one it landed on rather than the one it left.
@@ -296,12 +254,6 @@ fn set_repeat(
 }
 
 /// Best-effort: the state has already changed, so a failed write only logs.
-fn persist_shuffle(state: &AppState, enabled: bool) {
-    state.persist_blocking("persist shuffle_enabled", move |paths| {
-        mutate_settings(paths, |s| s.queue.shuffle_enabled = enabled)
-    });
-}
-
 fn persist_repeat(state: &AppState, mode: RepeatMode) {
     state.persist_blocking("persist repeat_mode", move |paths| {
         mutate_settings(paths, |s| s.queue.repeat_mode = mode)
@@ -389,18 +341,19 @@ async fn plan_restore(
 
     let restored_non_empty = !queue.is_empty();
     let paths = Arc::clone(paths);
-    let (repeat_mode, shuffle_enabled) = tokio::task::spawn_blocking(move || -> AppResult<_> {
+    let flags = tokio::task::spawn_blocking(move || {
         mutate_settings_with(&paths, |s| {
             if restored_non_empty {
                 s.queue.shuffle_enabled = false;
             }
-            (s.queue.repeat_mode, s.queue.shuffle_enabled)
+            s.queue.clone()
         })
     })
     .await
     .map_err(|e| AppError::io("restore_persisted_playback join", e))??;
-    queue.repeat_mode = repeat_mode;
-    queue.shuffle_enabled = shuffle_enabled;
+    queue.repeat_mode = flags.repeat_mode;
+    queue.shuffle_enabled = flags.shuffle_enabled;
+    queue.shuffle_mode = flags.shuffle_mode;
 
     let records = queries::track::get_track_summaries_by_ids(db, queue.window_ids())
         .await?
@@ -421,12 +374,6 @@ fn apply_restore(state: &mut PlayerState, plan: RestorePlan) -> Vec<PlayerAction
         Some(station) => restore_station(state, station),
         None => vec![],
     }
-}
-
-/// Pins the playing track to position 0, so playback stays continuous.
-fn shuffle_inline(state: &mut PlayerState) {
-    let mut rng = rand::rng();
-    state.queue.shuffle_play_order_in_place(&mut rng, /* anchor_to_current */ true);
 }
 
 #[cfg(test)]

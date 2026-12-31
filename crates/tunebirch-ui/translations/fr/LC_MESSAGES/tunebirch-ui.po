@@ -1334,10 +1334,9 @@ msgid "Play"
 msgstr "Lecture"
 
 #: ui/components/grid/card-context-menu.slint
-#: ui/components/mini-player/mini-controls.slint
 #: ui/components/now-playing/overflow-menu.slint ui/globals/shortcut-text.slint
-#: ui/layout/now-playing-bar.slint ui/views/favorites-view.slint
-#: ui/views/my-library/tab-pills.slint ui/views/recently-played-view.slint
+#: ui/views/favorites-view.slint ui/views/my-library/tab-pills.slint
+#: ui/views/recently-played-view.slint
 #: ui/views/settings/overflow-menu-section.slint
 msgid "Shuffle"
 msgstr "Aléatoire"
@@ -1587,18 +1586,9 @@ msgstr "Favori"
 msgid "Unfavorite"
 msgstr "Retirer le favori"
 
-#: ui/components/mini-player/mini-controls.slint
-#: ui/layout/now-playing-bar.slint
-msgid "Shuffle: off"
-msgstr "Aléatoire : désactivé"
-
-#: ui/components/mini-player/mini-controls.slint
-#: ui/layout/now-playing-bar.slint
-msgid "Shuffle: on"
-msgstr "Aléatoire : activé"
-
 #: ui/components/now-playing/flyout-presets.slint
 #: ui/components/now-playing/overflow-menu.slint
+#: ui/components/now-playing/shuffle-flyout.slint
 #: ui/components/now-playing/visualizer-flyout.slint
 #: ui/components/settings/startup-controls.slint
 msgid "Off"
@@ -1799,6 +1789,16 @@ msgstr "Lecture (maintenir pour arrêter)"
 #: ui/components/now-playing/seek-row.slint
 msgid "Position"
 msgstr "Position"
+
+#. Translators: a shuffle mode, every song having the same chance
+#: ui/components/now-playing/shuffle-flyout.slint
+msgid "Any order"
+msgstr "Ordre quelconque"
+
+#. Translators: a shuffle mode that keeps an artist's songs apart
+#: ui/components/now-playing/shuffle-flyout.slint
+msgid "Spread out artists"
+msgstr "Espacer les artistes"
 
 #: ui/components/now-playing/sleep-timer-flyout.slint
 msgid "Start"
@@ -2883,6 +2883,23 @@ msgstr "Répéter : tous"
 #: ui/globals/player.slint
 msgid "Repeat: one"
 msgstr "Répéter : un"
+
+#: ui/globals/player.slint
+msgid "Shuffle: off"
+msgstr "Aléatoire : désactivé"
+
+#: ui/globals/player.slint
+msgid "Shuffle: spread out artists"
+msgstr "Aléatoire : espacer les artistes"
+
+#: ui/globals/player.slint
+msgid "Shuffle: any order"
+msgstr "Aléatoire : ordre quelconque"
+
+#. Translators: {} is a button's state, such as "Shuffle: off"
+#: ui/globals/player.slint
+msgid "{} (hold or right-click to choose)"
+msgstr "{} (maintenir ou clic droit pour choisir)"
 
 #. Translators: the area with the playback controls, for screen readers
 #: ui/globals/player.slint

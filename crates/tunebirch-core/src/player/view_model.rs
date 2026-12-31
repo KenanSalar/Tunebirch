@@ -3,7 +3,7 @@
 use std::sync::Arc;
 
 use super::now_playing::RadioNowPlaying;
-use super::status::{PlaybackStatus, RepeatMode};
+use super::status::{PlaybackStatus, RepeatMode, ShuffleMode};
 use crate::entities::track::TrackSummary;
 
 /// The position tick, on its own channel so a tick doesn't republish the view model.
@@ -59,6 +59,8 @@ pub struct QueueViewModel {
     /// queue, the row that took its place.
     pub upcoming_from: usize,
     pub shuffle_enabled: bool,
+    /// The mode picked last, whether shuffle is on or off.
+    pub shuffle_mode: ShuffleMode,
     pub repeat_mode: RepeatMode,
     pub has_next: bool,
     pub has_previous: bool,

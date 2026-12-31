@@ -380,7 +380,7 @@ fn a_play_holds_the_queue_it_replaces_only_where_it_was_built_by_hand() {
             || {
                 let mut q = queue_of(&[7, 8]);
                 if let Some(held) = q.replace(&PLAYED, 0) {
-                    q.restore_replaced(held, &mut rand::rng());
+                    q.restore_replaced(held, None, &mut rand::rng());
                 }
                 q
             },
@@ -400,7 +400,7 @@ fn an_undone_play_puts_back_the_queue_and_the_row_that_was_playing() -> Result<(
         .replace(&PLAYED, 0)
         .ok_or_else(|| AppError::validation_msg("a hand-built queue is held"))?;
 
-    q.restore_replaced(held, &mut rand::rng());
+    q.restore_replaced(held, None, &mut rand::rng());
 
     assert_eq!(shown(&q), (vec![7, 8, 9], Some(1)));
     Ok(())
@@ -416,7 +416,7 @@ fn an_undone_play_puts_back_the_gap_a_removed_playing_row_left() -> Result<(), A
         let held =
             q.replace(&PLAYED, 0).ok_or_else(|| AppError::validation_msg("a cut queue is held"))?;
 
-        q.restore_replaced(held, &mut rand::rng());
+        q.restore_replaced(held, None, &mut rand::rng());
 
         assert_eq!((q.playing_index(), q.peek_next()), (None, expected_next), "{what}");
     }
@@ -432,7 +432,7 @@ fn an_undone_play_comes_back_in_insertion_order_once_shuffle_went_off() -> Resul
         .ok_or_else(|| AppError::validation_msg("a hand-built queue is held"))?;
     q.unshuffle();
 
-    q.restore_replaced(held, &mut rand::rng());
+    q.restore_replaced(held, None, &mut rand::rng());
 
     assert_eq!(q.play_ids().to_vec(), [7, 8, 9]);
     Ok(())

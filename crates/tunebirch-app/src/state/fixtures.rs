@@ -137,6 +137,7 @@ impl TestPlayback {
                 http: Arc::new(OnceLock::new()),
                 radio_enabled,
                 output_changed: Signal::new(),
+                shuffle_turn: Arc::default(),
             },
             tmp,
             callback: Some(Callback { stop, thread }),
@@ -146,6 +147,12 @@ impl TestPlayback {
     /// A context over an empty in-memory library, for the commands that never read one.
     pub(crate) async fn empty() -> Result<Self, AppError> {
         Self::with_db(DbPool::test_pool().await?)
+    }
+
+    /// A `settings.json` in the fixture's root for a write-through to read, for [`seeded_root`]'s
+    /// reason.
+    pub(crate) fn seed_settings(&self) -> Result<(), AppError> {
+        write_settings(&self.ctx.paths, &tunebirch_testkit::reading_env(SettingsData::default))
     }
 
     /// `count` playable files under the fixture's root, with rows pointing at them, returning

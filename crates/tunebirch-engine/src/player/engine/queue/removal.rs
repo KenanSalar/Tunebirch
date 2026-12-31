@@ -2,9 +2,10 @@
 
 use std::collections::{HashMap, HashSet};
 
+use tunebirch_core::player::status::ShuffleMode;
 use tunebirch_core::utils::reinsert::reinsert;
 
-use super::{QueueEntry, QueueState};
+use super::{QueueEntry, QueueState, ShuffleOrder};
 
 /// Result of [`QueueState::prune_missing`].
 #[derive(Debug, Default, Clone, Copy, PartialEq, Eq)]
@@ -52,8 +53,15 @@ pub struct ClearedQueue {
     original_order: Vec<usize>,
     /// `slot` is the current row's slot in `tracks`.
     cursor: HeldCursor,
-    shuffled: bool,
+    shuffled_in: Option<ShuffleMode>,
     hand_edited: bool,
+}
+
+impl ClearedQueue {
+    /// Every track it held, those a removal had already taken included.
+    pub fn track_ids(&self) -> &[i64] {
+        &self.tracks
+    }
 }
 
 /// The cursor as a removal found it. Its restore puts it back only while nothing has been seated
@@ -206,7 +214,7 @@ impl QueueState {
     pub fn take_cleared(&mut self) -> Option<ClearedQueue> {
         let held = ClearedQueue {
             cursor: self.held_cursor(self.current_slot()),
-            shuffled: self.shuffle_enabled,
+            shuffled_in: self.shuffled_in(),
             hand_edited: std::mem::take(&mut self.hand_edited),
             tracks: std::mem::take(&mut self.tracks),
             play_order: std::mem::take(&mut self.play_order),
@@ -260,28 +268,37 @@ impl QueueState {
 
     /// Puts back the queue a [`Self::replace`] took in place of the one it built, its cursor where it
     /// was whatever has been seated since: the play seated a row, and its undo takes that back too.
-    /// A hold made unshuffled is shuffled where shuffle has come on since, or the lit button would
-    /// walk it straight through.
-    pub fn restore_replaced<R: rand::Rng + ?Sized>(&mut self, held: ClearedQueue, rng: &mut R) {
+    ///
+    /// `order` is what shuffle is on in, `None` while it is off. A hold made in another mode or
+    /// unshuffled is shuffled again, or the button would name an order the queue isn't in.
+    pub fn restore_replaced<R: rand::Rng + ?Sized>(
+        &mut self,
+        held: ClearedQueue,
+        order: Option<&ShuffleOrder>,
+        rng: &mut R,
+    ) {
         self.clear();
-        let (cursor, shuffled) = (held.cursor, held.shuffled);
+        let (cursor, shuffled_in) = (held.cursor, held.shuffled_in);
         let (start, rows) = self.splice_ahead(held);
         self.place_held_cursor(cursor, start, rows);
         self.order_changed();
-        if self.shuffle_enabled && !shuffled {
-            self.shuffle_play_order_in_place(rng, /* anchor_to_current */ true);
+        if let Some(order) = order
+            && shuffled_in != Some(order.mode())
+        {
+            self.shuffle(order, rng);
         }
     }
 
     /// Under fresh slots, as [`Self::restore_cut`] does, and in insertion order where shuffle has
     /// gone off since. Answers its first slot and its row count.
     fn splice_ahead(&mut self, held: ClearedQueue) -> (usize, usize) {
-        let ClearedQueue { tracks, play_order, original_order, shuffled, hand_edited, .. } = held;
+        let ClearedQueue { tracks, play_order, original_order, shuffled_in, hand_edited, .. } =
+            held;
         let start = self.tracks.len();
         self.tracks.extend(tracks);
 
-        let held_play =
-            if shuffled && !self.shuffle_enabled { &original_order } else { &play_order };
+        let unshuffled_since = shuffled_in.is_some() && !self.shuffle_enabled;
+        let held_play = if unshuffled_since { &original_order } else { &play_order };
         self.play_order.splice(0..0, held_play.iter().map(|slot| start + slot));
         self.original_order.splice(0..0, original_order.iter().map(|slot| start + slot));
         self.hand_edited |= hand_edited;

@@ -13,9 +13,7 @@ use super::macros::wire_row_flag;
 use super::track_list::{
     play_displayed, wire_queue_actions, wire_row_selection, wire_toggle_column,
 };
-use super::{
-    collect_track_ids, next_sort_with_natural, persist_view_sort, spawn_play_then_shuffle,
-};
+use super::{collect_track_ids, next_sort_with_natural, persist_view_sort, spawn_play_shuffled};
 use crate::ui::nav_transition;
 use crate::ui::paged_rows::track_rows;
 use crate::ui::track_detail::{self, DetailGlobal, TrackDetail};
@@ -93,7 +91,7 @@ fn wire_playback<V: TrackDetail>(g: &V::Global, state: &AppState, weak: &Weak<V:
         let weak = weak.clone();
         g.bind_shuffle(move || {
             let Some(g) = weak.upgrade() else { return };
-            spawn_play_then_shuffle(&s, V::VIEW_ID, track_detail::displayed_ids(&g));
+            spawn_play_shuffled(&s, V::VIEW_ID, track_detail::displayed_ids(&g));
         });
     }
     {

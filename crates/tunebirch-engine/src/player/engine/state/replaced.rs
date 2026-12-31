@@ -2,7 +2,7 @@
 //! playing over it.
 
 use super::{PlayerAction, PlayerState, SeatedStart, restore_station};
-use crate::player::engine::queue::ClearedQueue;
+use crate::player::engine::queue::{ClearedQueue, ShuffleOrder};
 use crate::player::engine::types::PlaybackSource;
 use tunebirch_core::player::status::PlaybackStatus;
 
@@ -11,6 +11,13 @@ use tunebirch_core::player::status::PlaybackStatus;
 pub struct ReplacedQueue {
     queue: ClearedQueue,
     playback: HeldPlayback,
+}
+
+impl ReplacedQueue {
+    /// [`ClearedQueue::track_ids`] of the queue it took.
+    pub fn track_ids(&self) -> &[i64] {
+        self.queue.track_ids()
+    }
 }
 
 /// The source itself rather than a queue row, a playing track whose row has left being in none.
@@ -42,14 +49,16 @@ impl PlayerState {
     /// paused again if it was, a stopped one seated and stopped. A station comes back paused, since
     /// re-tuning is network work this lock can't wait on, and play reopens it. A start still waiting
     /// on its record comes back stopped with its row current for Play, whether it was to start
-    /// paused being known only to the window task.
+    /// paused being known only to the window task. `order` is
+    /// [`QueueState::restore_replaced`](crate::player::engine::queue::QueueState::restore_replaced)'s.
     pub fn restore_replaced_queue<R: rand::Rng + ?Sized>(
         &mut self,
         replaced: ReplacedQueue,
+        order: Option<&ShuffleOrder>,
         rng: &mut R,
     ) -> Vec<PlayerAction> {
         let ReplacedQueue { queue, playback } = replaced;
-        self.queue.restore_replaced(queue, rng);
+        self.queue.restore_replaced(queue, order, rng);
         let actions = self.resume_held(playback);
         self.close_gap_unless_seated();
         actions

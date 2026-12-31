@@ -49,6 +49,7 @@ impl PlayerState {
             queue_index: current_index_to_i32(self.queue.playing_index()),
             upcoming_from: self.queue.upcoming_from(),
             shuffle_enabled: self.queue.shuffle_enabled,
+            shuffle_mode: self.queue.shuffle_mode,
             repeat_mode: self.queue.repeat_mode,
             has_next: self.has_next(),
             has_previous: self.has_previous(),

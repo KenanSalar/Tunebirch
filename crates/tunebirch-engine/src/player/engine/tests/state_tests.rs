@@ -3,7 +3,7 @@ use std::sync::Arc;
 use super::*;
 use crate::player::engine::backend::TrackStart;
 use crate::player::engine::fixtures::{cut_rows, test_start, whole_file};
-use crate::player::engine::queue::current_index_from_i32;
+use crate::player::engine::queue::{ShuffleOrder, current_index_from_i32};
 use crate::player::engine::types::{PersistableQueue, PersistedPlayback};
 use tunebirch_core::entities::loudness::GainOrigin;
 use tunebirch_core::error::AppError;
@@ -2267,7 +2267,7 @@ fn an_edit_during_the_fetch_moves_what_the_deferred_start_plays() -> Result<(), 
             },
             "/music/2.mp3",
         ),
-        ("a shuffle", |q| q.shuffle_play_order_in_place(&mut rand::rng(), true), "/music/2.mp3"),
+        ("a shuffle", |q| q.shuffle(&ShuffleOrder::AnyOrder, &mut rand::rng()), "/music/2.mp3"),
         (
             "a prune above the current row",
             |q| {

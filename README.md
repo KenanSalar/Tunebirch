@@ -131,13 +131,14 @@ Shrink the window and the full UI collapses into a mini-player that grows with i
 - Crossfeed for headphones under Settings ▸ Effects, from subtle to strong: each ear hears a little of the other channel, as it would from speakers, so a hard-panned instrument reaches both ears. Each output device keeps its own, sound panned to the center passes through at its level, and mono and surround files are left as they are
 - ReplayGain in track, album or automatic mode, automatic keeping album levels while an album plays in order and track levels for everything else, with preamp and peak-based clip prevention, reached the same two ways. Tracks without loudness tags can be measured in the background, opt-in under Settings ▸ Effects, with albums measured as a whole and the files left unchanged
 - A queue with shuffle and repeat in a resizable side panel, which floats over the page once the window is too narrow to dock it. Playing from any list queues that list behind your pick
+- Shuffle in any order, or with each artist's songs spread out over the list rather than back to back
 - Drag tracks, albums, artists, genres, playlists, or files from your file manager into the queue or a playlist where you let go, and queue rows into an open playlist; a selection reorders together in the queue, Up Next, and the mini-player
-- Hold Previous or Next to scan through a track in audible jumps that grow the longer you hold, and hold Play/Pause to stop
+- Hold Previous or Next to scan through a track in audible jumps that grow the longer you hold, hold Play/Pause to stop, and hold or right-click Shuffle in the player bar to choose how it shuffles
 - Full-screen Now Playing with an up-next list and a spectrum, mirrored, or waveform visualizer tinted to the album's own colors
 - Right-click the playing song in the player bar for the menu its row has in a list
 - Playback speed 0.25×–2.0×, a playback-linked sleep timer, resume on startup, media keys
 - Sample-rate conversion wherever a file's rate isn't the output's or the speed isn't 1×, band-limited or a CPU-light linear (the Windows default) under Settings ▸ Output. It carries across gapless track changes and is skipped where the rates already match
-- A responsive mini-player that rearranges as you resize, from a one-line strip to a column with Up Next or lyrics, and reopens as the mini-player if you closed Tunebirch from it
+- A responsive mini-player that rearranges as you resize, from a one-line strip to a column with Up Next or lyrics, shuffles in the mode picked in the full window, and reopens as the mini-player if you closed Tunebirch from it
 
 </details>
 

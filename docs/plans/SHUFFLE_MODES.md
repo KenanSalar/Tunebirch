@@ -1,11 +1,12 @@
 # Plan: two more ways to shuffle, and an overflow menu that stays open (#206)
 
-Status: approved, no phase started. Each phase waits for its own go and is ticked here in its own
-change. The files and lines below hold at `43b6612d`. They were read, the database reads were timed,
-and the artist order was tried in a throwaway program. Nothing was built in the app.
+Status: approved, Phase 1 A built and hand-tested on Linux, except touch, Orca and holding the button
+with a real mouse on Wayland. Each phase waits for its own go and is ticked here in its own change. The
+files and lines below hold at `43b6612d`. They were read, the database reads were timed, and the artist
+order was tried in a throwaway program.
 
 - [ ] Phase 1: the shuffle menu and Spread out artists
-  - [ ] A: the new order and the menu on the button (steps 1 to 7)
+  - [x] A: the new order and the menu on the button (steps 1 to 7)
   - [ ] B: holding the key (steps 8 and 9)
 - [ ] Phase 2: Albums
 - [ ] Phase 3: the overflow menu
@@ -58,7 +59,7 @@ correcting or adding:
 | (missing) | **Picking a mode with an empty queue would do nothing**, an empty queue refusing to shuffle (`queue/mod.rs:455`) |
 | (missing) | **Files opened from outside the library have no album or artist entry.** An album opened from Downloads would be mixed up under Albums. They are matched by their tags instead |
 | (missing) | **Songs without an artist tag all share one "Unknown Artist"** (221 in the test library) and would be kept apart as if one person sang them |
-| (missing) | **Undoing a replaced queue shuffles by itself** (`queue/removal.rs:265`), so it needs the mode too |
+| (missing) | **Undoing a replaced queue shuffles by itself** (`queue/removal.rs:265`), so it needs the mode too. The held queue also has to remember the mode it was shuffled in: one put back after a switch would sit in the old order under the new mode's tick |
 
 What the read costs, on the test library, through Python's SQLite rather than the app:
 
@@ -205,8 +206,9 @@ Built in two parts, each with its own hand test: A is steps 1 to 7, B is 8 and 9
 7. The menu. **Tried first: opening it while the button is held.** Slint's source says the release still
    goes to the button and doesn't close the menu (`i-slint-core/input.rs`, `handle_mouse_grab`), but
    nothing in Tunebirch opens a popup during a press yet. Then the button with its menu above it, the
-   right-click through `ContextClick`, the tooltip ("Shuffle: any order (hold to choose)"), and the
-   miniplayer's tooltip without the hold.
+   right-click through `ContextClick`, the tooltip ("Shuffle: any order (hold or right-click to
+   choose)"), and the miniplayer's tooltip without the hint. A screen reader hears the mode too, as it
+   does Repeat's.
 8. The held key. A press of a key set for Shuffle waits: let go within half a second it toggles, held
    longer it opens the menu. Another key pressed meanwhile counts as letting go. A click or a lost
    window focus drops it. The miniplayer, an open dialog and the welcome card have no menu, so there the

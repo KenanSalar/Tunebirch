@@ -203,8 +203,7 @@ impl Player {
         self.published.lock().shuffle_enabled.unwrap_or(false)
     }
 
-    /// Recorded before the player applies it, for `set_volume`'s reason. An empty queue refuses
-    /// to shuffle, and the sync that follows puts the answer back.
+    /// Recorded before the player applies it, for `set_volume`'s reason.
     #[zbus(property)]
     fn set_shuffle(&self, shuffle: bool) {
         self.published.lock().shuffle_enabled = Some(shuffle);

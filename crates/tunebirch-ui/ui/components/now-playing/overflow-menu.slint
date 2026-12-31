@@ -241,6 +241,7 @@ export component OverflowMenu inherits Rectangle {
                         icon: "shuffle";
                         label: @tr("Shuffle");
                         active: Player.queue.shuffle;
+                        accessible-label: Player.shuffle-label;
                         accessible-checkable: true;
                         accessible-checked: self.active;
                         clicked => { Player.toggle-shuffle(); root.dismiss(); }

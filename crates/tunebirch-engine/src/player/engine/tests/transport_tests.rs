@@ -181,7 +181,7 @@ fn a_track_picked_up_again_keeps_the_pair_it_started_with() {
             };
             play_track_inner(s, track(9, OTHER_ALBUM, 1), None);
             refit_window(s);
-            s.restore_replaced_queue(replaced, &mut rand::rng())
+            s.restore_replaced_queue(replaced, None, &mut rand::rng())
         }),
     ];
     for (what, pick_up) in rows {

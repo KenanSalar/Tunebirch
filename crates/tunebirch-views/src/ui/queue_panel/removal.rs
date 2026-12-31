@@ -6,6 +6,7 @@ use std::rc::Rc;
 use async_compat::Compat;
 use slint::ComponentHandle;
 
+use crate::ui::callbacks::macros::spawn_logged;
 use crate::ui::paged_rows::queue_rows::QueueRows;
 use crate::ui::undo::{Removal, UndoWindow};
 use tunebirch_app::library;
@@ -58,9 +59,11 @@ impl QueueReplaceUndo {
     /// On the runtime, as the transport's calls are: resuming starts a track, opening its file.
     pub fn restore(self, state: &AppState) {
         let state = state.clone();
-        state.runtime.clone().spawn(async move {
-            library::queue::queue_restore_replaced(&state, self.replaced);
-        });
+        spawn_logged!(
+            state,
+            "queue: undo a replace",
+            library::queue::queue_restore_replaced(&state.playback_ctx(), self.replaced)
+        );
     }
 }
 

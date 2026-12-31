@@ -1,0 +1,136 @@
+//! Every command that changes shuffle. A mode can need the library read before it can order the
+//! queue, so each command holds [`PlaybackContext::shuffle_turn`] from what it decides on to the
+//! change and its save, and two quick presses land in turn.
+
+use std::sync::Arc;
+
+use rand::RngExt;
+
+use crate::services::settings::mutate_settings;
+use crate::state::PlaybackContext;
+use tunebirch_core::error::{AppError, AppResult};
+use tunebirch_core::player::status::ShuffleMode;
+use tunebirch_engine::player::engine::queue::{QueueState, ShuffleOrder, TrackArtists};
+use tunebirch_engine::player::engine::state::{lock_state, with_state_emit};
+use tunebirch_store::database::queries;
+
+use super::playback::{queueable, start_queue};
+
+/// Whether shuffle is on, and the mode it is on in or comes back on in.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+struct Shuffle {
+    enabled: bool,
+    mode: ShuffleMode,
+}
+
+impl Shuffle {
+    fn of(queue: &QueueState) -> Self {
+        Self { enabled: queue.shuffle_enabled, mode: queue.shuffle_mode }
+    }
+}
+
+/// Flips shuffle, on in the mode picked last.
+pub async fn toggle(ctx: &PlaybackContext) -> AppResult<()> {
+    change(ctx, |now| Shuffle { enabled: !now.enabled, ..now }).await
+}
+
+/// Turns shuffle off, or on in the mode picked last.
+pub async fn set_enabled(ctx: &PlaybackContext, enabled: bool) -> AppResult<()> {
+    change(ctx, |now| Shuffle { enabled, ..now }).await
+}
+
+/// Turns shuffle on in `mode`.
+pub async fn pick_mode(ctx: &PlaybackContext, mode: ShuffleMode) -> AppResult<()> {
+    change(ctx, |_| Shuffle { enabled: true, mode }).await
+}
+
+/// Takes shuffle to what `wanted` makes of it. One already there is left alone, a second shuffle
+/// throwing away the order the listener is in.
+async fn change(ctx: &PlaybackContext, wanted: impl FnOnce(Shuffle) -> Shuffle) -> AppResult<()> {
+    let _turn = ctx.shuffle_turn.lock().await;
+    let (now, queued) = {
+        let s = lock_state(&ctx.player_state);
+        (Shuffle::of(&s.queue), s.queue.play_ids())
+    };
+    let next = wanted(now);
+    if next == now {
+        return Ok(());
+    }
+
+    if next.enabled {
+        let order = read_order(ctx, next.mode, &queued).await?;
+        with_state_emit(&ctx.player_state, &ctx.sinks, |s| {
+            s.queue.shuffle(&order, &mut rand::rng());
+        });
+    } else {
+        with_state_emit(&ctx.player_state, &ctx.sinks, |s| s.queue.unshuffle());
+    }
+    log::debug!("queue: {next:?}");
+    save(ctx, next).await
+}
+
+/// Replaces the queue with `track_ids`, shuffled in the mode picked last, from a random song: the
+/// current one leads a shuffle, so starting at the head would open every press on the same song.
+/// It turns shuffle on where it was off, and does nothing with no ids, a page's Shuffle staying
+/// live over a filter that matches nothing.
+pub async fn play_shuffled(ctx: &PlaybackContext, track_ids: Vec<i64>) -> AppResult<()> {
+    if track_ids.is_empty() {
+        return Ok(());
+    }
+    let queued = queueable(ctx, &track_ids).await?;
+    let start = rand::rng().random_range(..queued.len());
+
+    let _turn = ctx.shuffle_turn.lock().await;
+    let before = Shuffle::of(&lock_state(&ctx.player_state).queue);
+    let order = read_order(ctx, before.mode, &queued).await?;
+    start_queue(ctx, &queued, start, Some(&order)).await?;
+
+    if before.enabled {
+        return Ok(());
+    }
+    save(ctx, Shuffle { enabled: true, ..before }).await
+}
+
+/// The order `ids` are shuffled by, `None` while shuffle is off. The caller holds the turn until it
+/// has shuffled by it.
+pub(super) async fn order_while_on(
+    ctx: &PlaybackContext,
+    ids: &[i64],
+) -> AppResult<Option<ShuffleOrder>> {
+    let shuffled_in = lock_state(&ctx.player_state).queue.shuffled_in();
+    match shuffled_in {
+        Some(mode) => read_order(ctx, mode, ids).await.map(Some),
+        None => Ok(None),
+    }
+}
+
+/// `mode` with what the library says about `ids`.
+async fn read_order(
+    ctx: &PlaybackContext,
+    mode: ShuffleMode,
+    ids: &[i64],
+) -> AppResult<ShuffleOrder> {
+    Ok(match mode {
+        ShuffleMode::AnyOrder => ShuffleOrder::AnyOrder,
+        ShuffleMode::SpreadArtists => {
+            let credits = queries::track::credited_artists(&ctx.db, ids).await?;
+            ShuffleOrder::SpreadArtists(TrackArtists::new(credits))
+        }
+    })
+}
+
+async fn save(ctx: &PlaybackContext, shuffle: Shuffle) -> AppResult<()> {
+    let paths = Arc::clone(&ctx.paths);
+    tokio::task::spawn_blocking(move || {
+        mutate_settings(&paths, |s| {
+            s.queue.shuffle_enabled = shuffle.enabled;
+            s.queue.shuffle_mode = shuffle.mode;
+        })
+    })
+    .await
+    .map_err(|e| AppError::io("save shuffle join", e))?
+}
+
+#[cfg(test)]
+#[path = "tests/shuffle_tests.rs"]
+mod tests;

@@ -14,10 +14,12 @@ use tokio::sync::watch;
 use crate::ui::util::{clamp_i64_to_i32, len_as_i32, opt_shared};
 use tunebirch_core::entities::track::TrackSummary;
 use tunebirch_core::player::now_playing::RadioNowPlaying;
-use tunebirch_core::player::status::PlaybackStatus;
+use tunebirch_core::player::status::{PlaybackStatus, ShuffleMode};
 use tunebirch_core::player::view_model::{PlayerViewModel, PositionTick, QueueViewModel};
 use tunebirch_thumbnails::cover_thumbs::CoverThumbs;
-use tunebirch_ui::{AppWindow, Player, PlayerVm, QueueVm, RadioVm, TrackSummaryRow};
+use tunebirch_ui::{
+    AppWindow, Player, PlayerVm, QueueVm, RadioVm, ShuffleMode as SlintShuffleMode, TrackSummaryRow,
+};
 
 /// How near a reported position has to land to a held seek target to release it. The seek's own
 /// echo carries the target exactly; the slack keeps a target the state adjusts from pinning the
@@ -361,9 +363,24 @@ pub fn to_slint_queue_vm(qvm: &QueueViewModel) -> QueueVm {
         length: len_as_i32(qvm.ids.len()),
         current_index: qvm.queue_index,
         shuffle: qvm.shuffle_enabled,
+        shuffle_mode: to_slint_shuffle_mode(qvm.shuffle_mode),
         repeat_mode: SharedString::from(qvm.repeat_mode.as_str()),
         has_next: qvm.has_next,
         has_previous: qvm.has_previous,
+    }
+}
+
+fn to_slint_shuffle_mode(mode: ShuffleMode) -> SlintShuffleMode {
+    match mode {
+        ShuffleMode::AnyOrder => SlintShuffleMode::AnyOrder,
+        ShuffleMode::SpreadArtists => SlintShuffleMode::SpreadArtists,
+    }
+}
+
+pub(in crate::ui) fn from_slint_shuffle_mode(mode: SlintShuffleMode) -> ShuffleMode {
+    match mode {
+        SlintShuffleMode::AnyOrder => ShuffleMode::AnyOrder,
+        SlintShuffleMode::SpreadArtists => ShuffleMode::SpreadArtists,
     }
 }
 

@@ -17,6 +17,7 @@ pub(crate) mod order_keys;
 mod ranking;
 mod scope_facts;
 mod search_text;
+mod shuffle_groups;
 mod write;
 
 pub use credits::*;
@@ -31,6 +32,7 @@ pub use lookup::*;
 pub use ranking::*;
 pub use scope_facts::*;
 pub use search_text::*;
+pub use shuffle_groups::*;
 pub use write::*;
 
 /// `ids` as the JSON array `json_each` reads, so a set of any size is one bind.

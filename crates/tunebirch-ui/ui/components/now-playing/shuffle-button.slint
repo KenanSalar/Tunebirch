@@ -1,0 +1,58 @@
+import { Theme } from "../../theme.slint";
+import { Player } from "../../globals/player.slint";
+import { ShortcutAction } from "../../globals/shortcuts.slint";
+import { IconButton } from "../icon-button.slint";
+import { PopupFit } from "../popup-fit.slint";
+import { PopupFocus } from "../popup-focus.slint";
+import { ShuffleFlyout } from "shuffle-flyout.slint";
+
+// The bar's shuffle button. A click turns shuffle on and off, and a hold or a right-click opens the
+// modes above it.
+export component ShuffleButton inherits Rectangle {
+    in property <length> diameter;
+    in property <length> icon-size;
+
+    width: btn.width;
+    height: btn.height;
+
+    btn := IconButton {
+        icon: "shuffle";
+        press-shrink: true;
+        diameter: root.diameter;
+        icon-size: root.icon-size;
+        active: Player.queue.shuffle;
+        force-bg: pop.is-open;
+        hold-delay: Player.hold-delay;
+        // The button keeps its hover until the hold is let go, which would leave the pill beside
+        // the menu.
+        tooltip-text: pop.is-open ? "" : Player.shuffle-tooltip;
+        tooltip-action: ShortcutAction.shuffle;
+        accessible-label: Player.shuffle-label;
+        accessible-checkable: true;
+        accessible-checked: self.active;
+        clicked => { Player.toggle-shuffle(); }
+        held => { pop.show(); }
+        right-clicked => { pop.show(); }
+    }
+
+    pop := PopupWindow {
+        property <length> min-w: 160px;
+
+        width: max(self.min-w, flyout.rows-w) + flyout.gutter;
+        // The bar is the window's foot, so the room is all above the button.
+        height: min(flyout.rows-h, PopupFit.room-above(root.absolute-position.y - Theme.popup-gap));
+        x: btn.width - self.width;
+        y: -self.height - Theme.popup-gap;
+        close-policy: close-on-click-outside;
+
+        PopupFocus {
+            close => { pop.close(); }
+
+            flyout := ShuffleFlyout {
+                width: 100%;
+                height: 100%;
+                picked => { pop.close(); }
+            }
+        }
+    }
+}

@@ -24,7 +24,8 @@ Paths are under `crates/tunebirch-ui/ui/components/` unless stated.
 - **Menus.** `context-menu.slint` holds every right-click menu's parts (`ContextMenuPopup`,
   `MenuItem`, `FavoriteMenuItem`, `MenuFlyout`, `CopyField`, `ContextClick`,
   `ContextMenuMetrics`); `track-list/track-context-menu.slint` is the row menu; `RatingMenuRow` is
-  the rating entry in it and in the bar's overflow menu.
+  the rating entry in it and in the bar's overflow menu. `now-playing/shuffle-button.slint`'s
+  `ShuffleButton` is a button whose hold and right-click open its menu (`IconButton.right-clicked`).
 - **Pills and chips.** `ActionPill` holding `PillButton`s and `PillDivider`s, `IconButton` outside
   a chip, `SortPillRow` for a row of sort pills, and `SortMenuPopup` for a sort sharing its row with
   other pills. A row handed `compact-t` closes its labels when short of room, so a new pill in one
@@ -101,9 +102,9 @@ Paths are under `crates/tunebirch-ui/ui/components/` unless stated.
 - **A control states its role, enabled state and press in its component**, and the mount adds what
   the component can't know: the name, and for an `IconButton` whether it toggles. An `IconButton` or
   a `PillButton` without text is named by its `tooltip-text`; one with no tooltip, or whose tooltip
-  words a state (Repeat excepted, below) or a hold, takes an `accessible-label`. A `Text` or an
-  `Image` inside a named control is `accessible-role: none`, as `MaterialIcon` and `Tooltip` already
-  are.
+  words a state (Repeat and Shuffle excepted, below) or a hold, takes an `accessible-label`. A `Text`
+  or an `Image` inside a named control is `accessible-role: none`, as `MaterialIcon` and `Tooltip`
+  already are.
 - **A button that runs a `ShortcutAction` hands it to its tooltip**, as `tooltip-action`, or as an
   `action` beside the label it publishes for a `TooltipFrame`. A button that only looks like one
   hands none: the miniplayer's Full Player sits where Maximize does.
@@ -162,10 +163,11 @@ Paths are under `crates/tunebirch-ui/ui/components/` unless stated.
   condition itself.
 - **A toggle keeps one name and says its state through `accessible-checkable` and
   `accessible-checked`**, and so does what one click opens and the next closes, never
-  `accessible-expanded` (`slint-pitfalls.md`'s Accessibility). Repeat has a mode to say as well, so
-  its tooltip stays its name and it is checked while on. A heart's name is "In Favorites", several
-  catalogs translating "Favorite" as the action. A button drawn as its next action (Play and Pause,
-  the sidebar's Expand and Collapse) is named for it and carries no state.
+  `accessible-expanded` (`slint-pitfalls.md`'s Accessibility). Repeat and Shuffle have a mode to
+  say as well, so `Player.repeat-label` and `Player.shuffle-label` are their names and they are
+  checked while on. A heart's name is "In Favorites", several catalogs translating "Favorite" as the
+  action. A button drawn as its next action (Play and Pause, the sidebar's Expand and Collapse) is
+  named for it and carries no state.
 - **Sorting** goes through `next_sort`, `persist_view_sort` and `persisted_sort`, and a view whose
   natural order is a synthetic field (`"position"`) through `next_sort_with_natural`. Where the
   order *is* the page, `sortable: false` instead. A sorted control's arrow and its spoken

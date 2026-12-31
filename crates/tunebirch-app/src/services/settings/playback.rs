@@ -8,7 +8,7 @@ use serde::{Deserialize, Serialize};
 use super::EqData;
 use tunebirch_core::entities::correction::Correction;
 use tunebirch_core::entities::device_map::DeviceMap;
-use tunebirch_core::player::status::RepeatMode;
+use tunebirch_core::player::status::{RepeatMode, ShuffleMode};
 use tunebirch_engine::player::engine::backend::OutputChoice;
 use tunebirch_playback::player::playback::crossfade::DEFAULT_CROSSFADE_MS;
 use tunebirch_playback::player::playback::output::convert::Resampler;
@@ -303,11 +303,16 @@ impl Default for VisualizerFlags {
 #[serde(default)]
 pub struct QueueFlags {
     pub shuffle_enabled: bool,
+    pub shuffle_mode: ShuffleMode,
     pub repeat_mode: RepeatMode,
 }
 
 impl Default for QueueFlags {
     fn default() -> Self {
-        Self { shuffle_enabled: false, repeat_mode: RepeatMode::Off }
+        Self {
+            shuffle_enabled: false,
+            shuffle_mode: ShuffleMode::default(),
+            repeat_mode: RepeatMode::Off,
+        }
     }
 }

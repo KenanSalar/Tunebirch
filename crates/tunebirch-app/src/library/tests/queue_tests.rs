@@ -34,92 +34,12 @@ fn make_summary(id: i64) -> Arc<TrackSummary> {
     })
 }
 
-#[test]
-fn shuffle_inline_empty_queue_noop() {
-    let mut state = PlayerState::default();
-    shuffle_inline(&mut state);
-    assert!(!state.queue.shuffle_enabled);
-}
-
-#[test]
-fn shuffle_inline_single_track() {
-    let mut state = PlayerState::default();
-    state.queue.add_tracks(&[1]);
-    state.queue.current_index = Some(0);
-
-    shuffle_inline(&mut state);
-
-    assert!(state.queue.shuffle_enabled);
-    assert_eq!(state.queue.current_id(), Some(1));
-}
-
-#[test]
-fn shuffle_inline_keeps_current_at_front() {
-    let mut state = PlayerState::default();
-    state.queue.add_tracks(&(1..=10).collect::<Vec<i64>>());
-    state.queue.current_index = Some(5); // Track 6 is current
-
-    shuffle_inline(&mut state);
-
-    assert_eq!(state.queue.current_id(), Some(6));
-}
-
-#[test]
-fn shuffle_inline_enables_shuffle_flag() {
-    let mut state = PlayerState::default();
-    state.queue.add_tracks(&[1, 2, 3]);
-    state.queue.current_index = Some(0);
-
-    assert!(!state.queue.shuffle_enabled);
-    shuffle_inline(&mut state);
-    assert!(state.queue.shuffle_enabled);
-}
-
-#[test]
-fn shuffle_inline_all_indices_present() -> Result<(), AppError> {
-    let mut state = PlayerState::default();
-    let count: i64 = 20;
-    state.queue.add_tracks(&(1..=count).collect::<Vec<i64>>());
-    state.queue.current_index = Some(0);
-
-    shuffle_inline(&mut state);
-
-    let play_order = state.queue.play_ids();
-    let expected_len =
-        usize::try_from(count).map_err(|_| AppError::validation_msg("count negative"))?;
-    assert_eq!(play_order.len(), expected_len);
-
-    let mut ids: Vec<i64> = play_order.to_vec();
-    ids.sort_unstable();
-    let expected: Vec<i64> = (1..=count).collect();
-    assert_eq!(ids, expected);
-    Ok(())
-}
-
-#[test]
-fn shuffle_unshuffle_roundtrip() {
-    let mut state = PlayerState::default();
-    let original_ids: Vec<i64> = (1..=5).collect();
-    state.queue.add_tracks(&original_ids);
-    state.queue.current_index = Some(0);
-
-    shuffle_inline(&mut state);
-    assert!(state.queue.shuffle_enabled);
-
-    state.queue.unshuffle();
-    assert!(!state.queue.shuffle_enabled);
-
-    assert_eq!(state.queue.play_ids().to_vec(), original_ids);
-}
-
 // --- The transport doors ---------------------------------------------------
 //
-// Driven through the workers under `queue_{set_shuffle,toggle_shuffle,cycle_repeat,set_repeat}`
-// rather than by rebuilding their bodies over a bare `PlayerState`, which is what the tests these
-// replaced did: none of the three ever called the door it was named after, so an instrumented run
-// reported all three doors never executed while all three tests passed. What the doors add over
-// the queue methods `tunebirch-engine` already pins is the branch they pick and the value they hand
-// `persist_{shuffle,repeat}`, so that is what these assert.
+// Driven through the workers under `queue_{cycle_repeat,set_repeat}` rather than by rebuilding
+// their bodies over a bare `PlayerState`. What the doors add over the queue methods
+// `tunebirch-engine` already pins is the branch they pick and the value they hand
+// `persist_repeat`, so that is what these assert.
 
 fn seated_queue(count: i64) -> (PlayerStateHandle, PlayerSinks) {
     let player_state = PlayerStateHandle::default();
@@ -129,65 +49,6 @@ fn seated_queue(count: i64) -> (PlayerStateHandle, PlayerSinks) {
         s.queue.current_index = Some(0);
     });
     (player_state, sinks)
-}
-
-fn queue_version(player_state: &PlayerStateHandle) -> u64 {
-    lock_state(player_state).queue.version
-}
-
-/// `queue.version` is the witness rather than the play order: re-shuffling five tracks lands on
-/// the same permutation often enough that an order comparison would pass at random, and the
-/// version is what `with_state_emit` gates the queue re-emit on anyway.
-#[test]
-fn a_shuffle_asked_for_twice_reorders_once() {
-    let (player_state, sinks) = seated_queue(5);
-    set_shuffle(&player_state, &sinks, true);
-    let after_first = queue_version(&player_state);
-
-    set_shuffle(&player_state, &sinks, true);
-
-    assert_eq!(
-        queue_version(&player_state),
-        after_first,
-        "the Shuffle pill is pressed twice by a caller that already asked for it, and a second \
-         reorder throws away the position the listener was at"
-    );
-}
-
-/// The one input where the request and the outcome disagree, and the reason the door answers with
-/// the state: `persist_shuffle` takes this value, so a version returning `enabled` writes a
-/// shuffle into `settings.json` that the next launch restores over a queue nothing reordered.
-#[test]
-fn shuffling_an_empty_queue_answers_that_nothing_was_shuffled() {
-    let (player_state, sinks) = seated_queue(0);
-
-    let settled = set_shuffle(&player_state, &sinks, true);
-
-    assert!(!settled, "an empty queue has no order to shuffle, so the request cannot be granted");
-}
-
-/// Pins the door's `false` arm. The shuffled order is arranged by hand rather than by asking for
-/// one, so nothing here depends on the RNG having moved anything: a version clearing the flag
-/// without calling `unshuffle` leaves the queue reversed, and gets caught every run instead of
-/// once in a hundred and twenty.
-#[test]
-fn turning_shuffle_off_puts_the_queue_back_in_the_order_it_was_added() {
-    let (player_state, sinks) = seated_queue(5);
-    with_state_emit(&player_state, &sinks, |s| s.queue.apply_shuffle_order(&[4, 3, 2, 1, 0]));
-
-    set_shuffle(&player_state, &sinks, false);
-
-    let state = lock_state(&player_state);
-    assert!(!state.queue.shuffle_enabled, "the request was `false`");
-    assert_eq!(state.queue.play_ids().to_vec(), (1..=5).collect::<Vec<i64>>());
-}
-
-#[test]
-fn the_toggle_flips_whichever_way_shuffle_is_currently_pointing() {
-    let (player_state, sinks) = seated_queue(5);
-
-    assert!(toggle_shuffle(&player_state, &sinks), "a queue in order shuffles");
-    assert!(!toggle_shuffle(&player_state, &sinks), "a shuffled queue goes back in order");
 }
 
 /// The answer is what `persist_repeat` writes, so reporting the mode it left rather than the one

@@ -1319,10 +1319,9 @@ msgid "Play"
 msgstr "Putar"
 
 #: ui/components/grid/card-context-menu.slint
-#: ui/components/mini-player/mini-controls.slint
 #: ui/components/now-playing/overflow-menu.slint ui/globals/shortcut-text.slint
-#: ui/layout/now-playing-bar.slint ui/views/favorites-view.slint
-#: ui/views/my-library/tab-pills.slint ui/views/recently-played-view.slint
+#: ui/views/favorites-view.slint ui/views/my-library/tab-pills.slint
+#: ui/views/recently-played-view.slint
 #: ui/views/settings/overflow-menu-section.slint
 msgid "Shuffle"
 msgstr "Acak"
@@ -1572,18 +1571,9 @@ msgstr "Favorit"
 msgid "Unfavorite"
 msgstr "Hapus Favorit"
 
-#: ui/components/mini-player/mini-controls.slint
-#: ui/layout/now-playing-bar.slint
-msgid "Shuffle: off"
-msgstr "Acak: nonaktif"
-
-#: ui/components/mini-player/mini-controls.slint
-#: ui/layout/now-playing-bar.slint
-msgid "Shuffle: on"
-msgstr "Acak: aktif"
-
 #: ui/components/now-playing/flyout-presets.slint
 #: ui/components/now-playing/overflow-menu.slint
+#: ui/components/now-playing/shuffle-flyout.slint
 #: ui/components/now-playing/visualizer-flyout.slint
 #: ui/components/settings/startup-controls.slint
 msgid "Off"
@@ -1784,6 +1774,16 @@ msgstr "Putar (tahan untuk berhenti)"
 #: ui/components/now-playing/seek-row.slint
 msgid "Position"
 msgstr "Posisi"
+
+#. Translators: a shuffle mode, every song having the same chance
+#: ui/components/now-playing/shuffle-flyout.slint
+msgid "Any order"
+msgstr "Urutan bebas"
+
+#. Translators: a shuffle mode that keeps an artist's songs apart
+#: ui/components/now-playing/shuffle-flyout.slint
+msgid "Spread out artists"
+msgstr "Sebar artis"
 
 #: ui/components/now-playing/sleep-timer-flyout.slint
 msgid "Start"
@@ -2849,6 +2849,23 @@ msgstr "Ulangi: semua"
 #: ui/globals/player.slint
 msgid "Repeat: one"
 msgstr "Ulangi: satu"
+
+#: ui/globals/player.slint
+msgid "Shuffle: off"
+msgstr "Acak: nonaktif"
+
+#: ui/globals/player.slint
+msgid "Shuffle: spread out artists"
+msgstr "Acak: sebar artis"
+
+#: ui/globals/player.slint
+msgid "Shuffle: any order"
+msgstr "Acak: urutan bebas"
+
+#. Translators: {} is a button's state, such as "Shuffle: off"
+#: ui/globals/player.slint
+msgid "{} (hold or right-click to choose)"
+msgstr "{} (tahan atau klik kanan untuk memilih)"
 
 #. Translators: the area with the playback controls, for screen readers
 #: ui/globals/player.slint

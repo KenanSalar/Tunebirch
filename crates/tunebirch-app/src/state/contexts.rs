@@ -1,4 +1,5 @@
-//! [`PlaybackContext`], the one dependency slice of [`AppState`], taken by `library::playback::*`.
+//! [`PlaybackContext`], the one dependency slice of [`AppState`], taken by `library::playback` and
+//! `library::shuffle`.
 //!
 //! No second context exists: elsewhere in `library` a function takes the one field it reads or the
 //! whole state, and a struct between the two would only rename one of them. The context owns its
@@ -6,6 +7,8 @@
 //! into an `async move` without a lifetime to satisfy.
 
 use std::sync::{Arc, OnceLock};
+
+use tokio::sync::Mutex;
 
 use tunebirch_core::config::Paths;
 use tunebirch_core::utils::online_switch::{OnlineSwitch, Radio};
@@ -16,7 +19,7 @@ use tunebirch_store::database::DbPool;
 
 use super::{AppState, Signal};
 
-/// Dependency slice consumed by `library::playback::*`.
+/// Dependency slice consumed by `library::playback` and `library::shuffle`.
 #[derive(Clone)]
 pub struct PlaybackContext {
     pub(crate) player_state: Arc<PlayerStateHandle>,
@@ -32,6 +35,8 @@ pub struct PlaybackContext {
     pub(crate) radio_enabled: OnlineSwitch<Radio>,
     /// [`AppState::output_changed`], carried so the one function that aims the engine bumps it.
     pub(crate) output_changed: Signal,
+    /// [`AppState::shuffle_turn`].
+    pub(crate) shuffle_turn: Arc<Mutex<()>>,
 }
 
 impl PlaybackContext {
@@ -66,6 +71,7 @@ impl AppState {
             http: self.http_client_cell(),
             radio_enabled: self.radio_enabled.clone(),
             output_changed: self.output_changed.clone(),
+            shuffle_turn: self.shuffle_turn.clone(),
         }
     }
 }

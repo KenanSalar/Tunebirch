@@ -6,7 +6,7 @@ use slint::ComponentHandle;
 
 use crate::ui::callbacks::index_persist::IndexPersist;
 use crate::ui::callbacks::macros::spawn_logged;
-use crate::ui::callbacks::spawn_play_then_shuffle;
+use crate::ui::callbacks::spawn_play_shuffled;
 use crate::ui::model_diff::clear_vec_model;
 use crate::ui::recently_played::{
     self as recently_played_ui_mod, RecentlyPlayedTab, RecentlyPlayedUi,
@@ -47,7 +47,7 @@ pub(super) fn wire(ui: &AppWindow, state: &AppState, rp_ui: &Arc<RecentlyPlayedU
         let weak = weak.clone();
         g.on_shuffle_most_played(move || {
             let Some(ui) = weak.upgrade() else { return };
-            spawn_play_then_shuffle(
+            spawn_play_shuffled(
                 &s,
                 "recently_played::shuffle_most_played",
                 recently_played_ui_mod::most_played_ids(&ui),

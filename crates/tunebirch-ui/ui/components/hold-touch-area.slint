@@ -1,3 +1,5 @@
+import { ContextClick } from "context-menu.slint";
+
 // A click target that can also be held, shared so the line between a click and a hold is drawn in
 // one place. A press held past `hold-delay` fires `held(0)`, then `held(n)` every `repeat-interval`
 // for as long as it lasts, and its release makes no click. Size it at the mount: a component root
@@ -20,6 +22,8 @@ export component HoldTouchArea {
 
     callback clicked();
     callback held(int /*step*/);
+    // For a menu, `ContextClick`'s rule deciding when.
+    callback right-clicked();
     // The inner area's own, so a host that takes the wheel answers on the area that tracks the
     // hover. Unhandled, it rejects and the wheel reaches whatever scrolls underneath.
     callback scroll-event(PointerScrollEvent) -> EventResult;
@@ -53,6 +57,9 @@ export component HoldTouchArea {
                 root.hold-fired = false;
                 root.repeats = 0;
                 root.pressed-at = animation-tick();
+            }
+            if (ContextClick.raises-menu(ev, self.mouse-x, self.mouse-y, self.width, self.height)) {
+                root.right-clicked();
             }
         }
         // `clicked` rather than Up: it runs first, so it still reads this press's flag, and only

@@ -1336,10 +1336,9 @@ msgid "Play"
 msgstr "Lejátszás"
 
 #: ui/components/grid/card-context-menu.slint
-#: ui/components/mini-player/mini-controls.slint
 #: ui/components/now-playing/overflow-menu.slint ui/globals/shortcut-text.slint
-#: ui/layout/now-playing-bar.slint ui/views/favorites-view.slint
-#: ui/views/my-library/tab-pills.slint ui/views/recently-played-view.slint
+#: ui/views/favorites-view.slint ui/views/my-library/tab-pills.slint
+#: ui/views/recently-played-view.slint
 #: ui/views/settings/overflow-menu-section.slint
 msgid "Shuffle"
 msgstr "Keverés"
@@ -1589,18 +1588,9 @@ msgstr "Kedvenc"
 msgid "Unfavorite"
 msgstr "Eltávolítás a kedvencek közül"
 
-#: ui/components/mini-player/mini-controls.slint
-#: ui/layout/now-playing-bar.slint
-msgid "Shuffle: off"
-msgstr "Keverés: ki"
-
-#: ui/components/mini-player/mini-controls.slint
-#: ui/layout/now-playing-bar.slint
-msgid "Shuffle: on"
-msgstr "Keverés: be"
-
 #: ui/components/now-playing/flyout-presets.slint
 #: ui/components/now-playing/overflow-menu.slint
+#: ui/components/now-playing/shuffle-flyout.slint
 #: ui/components/now-playing/visualizer-flyout.slint
 #: ui/components/settings/startup-controls.slint
 msgid "Off"
@@ -1801,6 +1791,16 @@ msgstr "Lejátszás (tartsd lenyomva a leállításhoz)"
 #: ui/components/now-playing/seek-row.slint
 msgid "Position"
 msgstr "Pozíció"
+
+#. Translators: a shuffle mode, every song having the same chance
+#: ui/components/now-playing/shuffle-flyout.slint
+msgid "Any order"
+msgstr "Tetszőleges sorrend"
+
+#. Translators: a shuffle mode that keeps an artist's songs apart
+#: ui/components/now-playing/shuffle-flyout.slint
+msgid "Spread out artists"
+msgstr "Előadók szétosztása"
 
 #: ui/components/now-playing/sleep-timer-flyout.slint
 msgid "Start"
@@ -2885,6 +2885,23 @@ msgstr "Ismétlés: összes"
 #: ui/globals/player.slint
 msgid "Repeat: one"
 msgstr "Ismétlés: egy szám"
+
+#: ui/globals/player.slint
+msgid "Shuffle: off"
+msgstr "Keverés: ki"
+
+#: ui/globals/player.slint
+msgid "Shuffle: spread out artists"
+msgstr "Keverés: előadók szétosztása"
+
+#: ui/globals/player.slint
+msgid "Shuffle: any order"
+msgstr "Keverés: tetszőleges sorrend"
+
+#. Translators: {} is a button's state, such as "Shuffle: off"
+#: ui/globals/player.slint
+msgid "{} (hold or right-click to choose)"
+msgstr "{} (tartsd lenyomva vagy kattints jobb gombbal a választáshoz)"
 
 #. Translators: the area with the playback controls, for screen readers
 #: ui/globals/player.slint

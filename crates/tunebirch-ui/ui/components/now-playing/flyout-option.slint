@@ -56,6 +56,8 @@ export component FlyoutOption inherits Rectangle {
             accessible-role: none;
         }
         VerticalLayout {
+            // Kept without the tick, so a popup sized off its rows is as wide whichever is ticked.
+            width: 16px;
             alignment: center;
             // The empty branch holds the box, so every row is the same height.
             if root.active: MaterialIcon {

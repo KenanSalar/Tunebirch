@@ -45,10 +45,7 @@ fn wire_transport(actions: &CardActions<'_>, state: &AppState) {
                 &kind,
                 &ids,
                 |state, track_ids| async move {
-                    // Spawns its own task; reused rather than re-derived so the random start slot and
-                    // the set-don't-toggle rule stay stated once.
-                    super::spawn_play_then_shuffle(&state, "card shuffle", track_ids);
-                    Ok(())
+                    library::shuffle::play_shuffled(&state.playback_ctx(), track_ids).await
                 },
             );
         });

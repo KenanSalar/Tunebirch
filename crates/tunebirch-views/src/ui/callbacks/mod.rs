@@ -23,11 +23,10 @@ mod updater;
 
 use std::sync::Arc;
 
-use rand::RngExt;
 use slint::{ComponentHandle, Model, ModelRc};
 
 use crate::ui::nav_history::{self, Direction};
-use crate::ui::shell::bridge::hold_seek;
+use crate::ui::shell::bridge::{from_slint_shuffle_mode, hold_seek};
 use tunebirch_app::library;
 use tunebirch_app::services::settings::ViewSort;
 use tunebirch_app::services::view_state::ViewStateData;
@@ -105,29 +104,10 @@ impl DialogClaim {
     }
 }
 
-/// Replaces the queue with `ids` from a random slot, then turns shuffle on: the header Shuffle
-/// pill. Random because the shuffle anchors the current track at the front, so a head start
-/// opens every press on the same song; a set rather than a toggle because the pill means "on",
-/// and a toggle racing the transport's button would turn it off.
-pub(super) fn spawn_play_then_shuffle(state: &AppState, tag: &'static str, ids: Vec<i64>) {
-    // `random_range` panics on an empty range, and a filter matching nothing leaves the pill
-    // live, the header gating on the unfiltered count.
-    if ids.is_empty() {
-        return;
-    }
-    let start = rand::rng().random_range(..ids.len());
+/// The Shuffle pill of a page showing `ids`.
+pub(super) fn spawn_play_shuffled(state: &AppState, tag: &'static str, ids: Vec<i64>) {
     let state = state.clone();
-    state.runtime.clone().spawn(async move {
-        if let Err(e) =
-            library::playback::player_play_tracks(&state.playback_ctx(), ids, Some(start)).await
-        {
-            log::warn!("{tag} play: {}", describe(&e));
-            return;
-        }
-        if let Err(e) = library::queue::queue_set_shuffle(&state, true) {
-            log::warn!("{tag} shuffle: {}", describe(&e));
-        }
-    });
+    spawn_logged!(state, tag, library::shuffle::play_shuffled(&state.playback_ctx(), ids));
 }
 
 /// Resolves a sort click: the field already sorted on flips direction, another starts in its
@@ -198,6 +178,7 @@ pub fn wire_all(ui: &AppWindow, state: &AppState) {
 
     let player = ui.global::<Player>();
     wire_transport(&player, state);
+    wire_shuffle(&player, state);
     wire_seek(ui, state);
     wire_set_volume(&player, state);
     wire_step_volume(&player, state);
@@ -230,14 +211,30 @@ fn wire_transport(player: &Player<'_>, state: &AppState) {
         library::playback::commit_player_settings
     );
     wire_pb!(player, on_toggle_mute, state, "toggle_mute", library::playback::player_toggle_mute);
-    wire_sync!(
-        player,
-        on_toggle_shuffle,
-        state,
-        "toggle_shuffle",
-        library::queue::queue_toggle_shuffle
-    );
     wire_sync!(player, on_cycle_repeat, state, "cycle_repeat", library::queue::queue_cycle_repeat);
+}
+
+fn wire_shuffle(player: &Player<'_>, state: &AppState) {
+    wire_pb!(player, on_toggle_shuffle, state, "toggle_shuffle", library::shuffle::toggle);
+    {
+        let s = state.clone();
+        player.on_shuffle_off(move || {
+            let s = s.clone();
+            spawn_logged!(
+                s,
+                "shuffle_off",
+                library::shuffle::set_enabled(&s.playback_ctx(), false)
+            );
+        });
+    }
+    {
+        let s = state.clone();
+        player.on_pick_shuffle(move |mode| {
+            let s = s.clone();
+            let mode = from_slint_shuffle_mode(mode);
+            spawn_logged!(s, "pick_shuffle", library::shuffle::pick_mode(&s.playback_ctx(), mode));
+        });
+    }
 }
 
 fn wire_seek(ui: &AppWindow, state: &AppState) {

@@ -1,13 +1,15 @@
 mod removal;
+mod shuffle;
 
 use std::sync::{Arc, OnceLock};
 
-use tunebirch_core::player::status::RepeatMode;
+use tunebirch_core::player::status::{RepeatMode, ShuffleMode};
 use tunebirch_core::utils::block_move;
 
 use super::types::PersistableQueue;
 
 pub use removal::{ClearedQueue, PruneOutcome, QueueCut};
+pub use shuffle::{ShuffleOrder, TrackArtists};
 
 /// Slots before the current one whose records the window holds: the one Previous lands on, and the
 /// one before that, which Automatic `ReplayGain` reads as its neighbour when Previous starts it.
@@ -52,6 +54,8 @@ pub struct QueueState {
     /// does [`Self::replace`] hold what it takes.
     hand_edited: bool,
     pub shuffle_enabled: bool,
+    /// The mode picked last, which shuffle comes back on in.
+    pub shuffle_mode: ShuffleMode,
     pub repeat_mode: RepeatMode,
     /// Bumped on every mutation, so `with_state_emit` publishes the queue only when it moved.
     pub version: u64,
@@ -72,6 +76,7 @@ impl Default for QueueState {
             seats: 0,
             hand_edited: false,
             shuffle_enabled: false,
+            shuffle_mode: ShuffleMode::default(),
             repeat_mode: RepeatMode::Off,
             version: 0,
             play_ids: OnceLock::new(),
@@ -429,59 +434,6 @@ impl QueueState {
     fn row_before(&self) -> Option<usize> {
         let from = if self.playing_left { self.upcoming_from() } else { self.current_index? };
         from.checked_sub(1)
-    }
-
-    /// Begin shuffle: returns (`track_count`, `current_track_index`) for the shell to generate random indices.
-    pub fn begin_shuffle(&self) -> (usize, Option<usize>) {
-        (self.play_order.len(), self.current_index)
-    }
-
-    /// `indices` permutes positions in `play_order`, not in `tracks`, the current track first.
-    pub fn apply_shuffle_order(&mut self, indices: &[usize]) {
-        let new_play_order: Vec<usize> =
-            indices.iter().filter_map(|&i| self.play_order.get(i).copied()).collect();
-        self.play_order = new_play_order;
-        self.shuffled();
-    }
-
-    /// [`Self::apply_shuffle_order`] in place with the caller's RNG, sparing both index vectors.
-    /// `anchor_to_current` swaps the current track to the front so playback carries on from it.
-    pub fn shuffle_play_order_in_place<R: rand::Rng + ?Sized>(
-        &mut self,
-        rng: &mut R,
-        anchor_to_current: bool,
-    ) {
-        use rand::seq::SliceRandom;
-        if self.play_order.is_empty() {
-            return;
-        }
-        let pinned = if anchor_to_current { self.current_slot() } else { None };
-        self.play_order.shuffle(rng);
-        if let Some(new_pos) = pinned.and_then(|slot| self.play_index_of_slot(slot)) {
-            self.play_order.swap(0, new_pos);
-        }
-        self.shuffled();
-    }
-
-    /// The current row leads a fresh shuffle, except a gap left at the end, after which the queue
-    /// still ends.
-    fn shuffled(&mut self) {
-        if !self.playing_left || self.current_index.is_some() {
-            self.current_index = Some(0);
-        }
-        self.shuffle_enabled = true;
-        self.order_changed();
-    }
-
-    pub fn unshuffle(&mut self) {
-        let current = self.current_slot();
-        self.play_order.clone_from(&self.original_order);
-
-        if let Some(pos) = current.and_then(|slot| self.play_index_of_slot(slot)) {
-            self.current_index = Some(pos);
-        }
-        self.shuffle_enabled = false;
-        self.order_changed();
     }
 
     pub fn cycle_repeat_mode(&mut self) {
