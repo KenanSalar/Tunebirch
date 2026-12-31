@@ -1,5 +1,4 @@
-//! Turning the queue's shuffle on and off, and where the current row lands. An order that takes more
-//! than a random draw has a file of its own.
+//! Turning the queue's shuffle on and off, and where the current row lands.
 
 mod spread;
 
@@ -63,11 +62,10 @@ impl QueueState {
         self.shuffled();
     }
 
-    /// The current row leads a fresh shuffle, except a gap left at the end, after which the queue
-    /// still ends.
+    /// The current row leads a fresh shuffle. None stays none: the playing track can be in no row,
+    /// its queue cleared or its gap at the end, and a first row made current would be skipped.
     fn shuffled(&mut self) {
-        let past_the_end = self.playing_left && self.current_index.is_none();
-        if !self.is_empty() && !past_the_end {
+        if self.current_index.is_some() {
             self.current_index = Some(0);
         }
         self.shuffle_enabled = true;

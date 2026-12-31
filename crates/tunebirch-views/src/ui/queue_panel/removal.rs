@@ -6,7 +6,6 @@ use std::rc::Rc;
 use async_compat::Compat;
 use slint::ComponentHandle;
 
-use crate::ui::callbacks::macros::spawn_logged;
 use crate::ui::paged_rows::queue_rows::QueueRows;
 use crate::ui::undo::{Removal, UndoWindow};
 use tunebirch_app::library;
@@ -31,7 +30,10 @@ impl QueueCutUndo {
 
     /// No refresh owed: the panel and Up Next follow the queue's publish.
     pub fn restore(self, state: &AppState) {
-        library::queue::queue_restore_cuts(state, self.cuts);
+        let ctx = state.playback_ctx();
+        state.runtime.spawn(async move {
+            library::queue::queue_restore_cuts(&ctx, self.cuts).await;
+        });
     }
 }
 
@@ -46,7 +48,10 @@ impl QueueClearUndo {
     }
 
     pub fn restore(self, state: &AppState) {
-        library::queue::queue_restore_cleared(state, self.cleared);
+        let ctx = state.playback_ctx();
+        state.runtime.spawn(async move {
+            library::queue::queue_restore_cleared(&ctx, self.cleared).await;
+        });
     }
 }
 
@@ -58,12 +63,10 @@ pub struct QueueReplaceUndo {
 impl QueueReplaceUndo {
     /// On the runtime, as the transport's calls are: resuming starts a track, opening its file.
     pub fn restore(self, state: &AppState) {
-        let state = state.clone();
-        spawn_logged!(
-            state,
-            "queue: undo a replace",
-            library::queue::queue_restore_replaced(&state.playback_ctx(), self.replaced)
-        );
+        let ctx = state.playback_ctx();
+        state.runtime.spawn(async move {
+            library::queue::queue_restore_replaced(&ctx, self.replaced).await;
+        });
     }
 }
 

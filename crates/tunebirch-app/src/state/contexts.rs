@@ -1,5 +1,4 @@
-//! [`PlaybackContext`], the one dependency slice of [`AppState`], taken by `library::playback` and
-//! `library::shuffle`.
+//! [`PlaybackContext`], the one dependency slice of [`AppState`], for the transport and shuffle.
 //!
 //! No second context exists: elsewhere in `library` a function takes the one field it reads or the
 //! whole state, and a struct between the two would only rename one of them. The context owns its
@@ -19,7 +18,7 @@ use tunebirch_store::database::DbPool;
 
 use super::{AppState, Signal};
 
-/// Dependency slice consumed by `library::playback` and `library::shuffle`.
+/// What the transport, shuffle and the queue's undos take in place of [`AppState`].
 #[derive(Clone)]
 pub struct PlaybackContext {
     pub(crate) player_state: Arc<PlayerStateHandle>,

@@ -61,7 +61,7 @@ pub enum ShuffleMode {
     /// Every song has the same chance to come next.
     #[default]
     AnyOrder,
-    /// Songs crediting the same artist are kept apart wherever the list allows.
+    /// Each artist's songs are spread out over the list.
     SpreadArtists,
 }
 

@@ -24,7 +24,7 @@ use tunebirch_store::database::{DbPool, queries};
 use super::import::{ImportFilesResult, import_and_summarize};
 use super::keyset::existing_in_order;
 use super::playback::player_play_tracks;
-use super::shuffle::order_while_on;
+use super::shuffle::order_for_undo;
 
 pub async fn queue_import_files(
     state: &AppState,
@@ -145,9 +145,20 @@ pub fn queue_remove(state: &AppState, entries: &[QueueEntry]) -> Option<QueueCut
 }
 
 /// Puts back a run of removals, playback untouched: the removals never touched it.
-pub fn queue_restore_cuts(state: &AppState, cuts: Vec<QueueCut>) {
+pub async fn queue_restore_cuts(ctx: &PlaybackContext, cuts: Vec<QueueCut>) {
     log::debug!("queue: undo {} removal(s)", cuts.len());
-    with_state_emit(&state.player_state, &state.sinks, |s| s.restore_queue_cuts(cuts));
+    let _turn = ctx.shuffle_turn.lock().await;
+    // Only an emptied queue is shuffled again, so any other undo skips the library read.
+    let was_emptied = lock_state(&ctx.player_state).queue.is_empty();
+    let order = if was_emptied {
+        let ids: Vec<i64> = cuts.iter().flat_map(QueueCut::track_ids).collect();
+        order_for_undo(ctx, &ids).await
+    } else {
+        None
+    };
+    with_state_emit(&ctx.player_state, &ctx.sinks, |s| {
+        s.restore_queue_cuts(cuts, order.as_ref(), &mut rand::rng());
+    });
 }
 
 /// Moves the play-order slots `rows` together to `to`, counted once they have left: one dragged
@@ -169,21 +180,23 @@ pub fn queue_clear(state: &AppState) -> Option<ClearedQueue> {
 }
 
 /// Puts back a run of clears, ahead of anything queued since.
-pub fn queue_restore_cleared(state: &AppState, cleared: Vec<ClearedQueue>) {
+pub async fn queue_restore_cleared(ctx: &PlaybackContext, cleared: Vec<ClearedQueue>) {
     log::debug!("queue: undo {} clear(s)", cleared.len());
-    with_state_emit(&state.player_state, &state.sinks, |s| s.restore_cleared_queue(cleared));
+    let _turn = ctx.shuffle_turn.lock().await;
+    let mut ids = lock_state(&ctx.player_state).queue.play_ids().to_vec();
+    ids.extend(cleared.iter().flat_map(ClearedQueue::track_ids));
+    let order = order_for_undo(ctx, &ids).await;
+    with_state_emit(&ctx.player_state, &ctx.sinks, |s| {
+        s.restore_cleared_queue(cleared, order.as_ref(), &mut rand::rng());
+    });
 }
 
 /// Puts back the queue a play replaced, and what was playing over it.
-pub async fn queue_restore_replaced(
-    ctx: &PlaybackContext,
-    replaced: ReplacedQueue,
-) -> Result<(), AppError> {
+pub async fn queue_restore_replaced(ctx: &PlaybackContext, replaced: ReplacedQueue) {
     log::debug!("queue: undo a replace");
     let _turn = ctx.shuffle_turn.lock().await;
-    let order = order_while_on(ctx, replaced.track_ids()).await?;
+    let order = order_for_undo(ctx, replaced.track_ids()).await;
     ctx.emit_and_execute(|s| s.restore_replaced_queue(replaced, order.as_ref(), &mut rand::rng()));
-    Ok(())
 }
 
 /// Play the queue's track at `index`, fetching first the records around it the window lacks: a

@@ -69,7 +69,7 @@ fn an_undone_cut_puts_back_the_rows_and_the_row_lit_as_playing() -> Result<(), A
         let before = shown(&q);
         let held = cut(&mut q, cut_at)?;
 
-        q.restore_cuts(vec![held]);
+        q.restore_cuts(vec![held], None, &mut rand::rng());
 
         assert_eq!(shown(&q), before, "{what}");
     }
@@ -84,7 +84,7 @@ fn an_undone_cut_under_shuffle_puts_back_both_orders() -> Result<(), AppError> {
     q.apply_shuffle_order(&[4, 2, 0, 3, 1]);
     let held = cut(&mut q, &[1, 3])?;
 
-    q.restore_cuts(vec![held]);
+    q.restore_cuts(vec![held], None, &mut rand::rng());
 
     let shuffled = q.play_ids().to_vec();
     q.unshuffle();
@@ -99,7 +99,7 @@ fn a_run_of_cuts_undone_together_puts_the_queue_back_whole() -> Result<(), AppEr
     let first = cut(&mut q, &[1])?;
     let second = cut(&mut q, &[2])?;
 
-    q.restore_cuts(vec![first, second]);
+    q.restore_cuts(vec![first, second], None, &mut rand::rng());
 
     assert_eq!(shown(&q), (FIVE.to_vec(), Some(0)));
     Ok(())
@@ -112,7 +112,7 @@ fn a_cut_made_shuffled_comes_back_in_insertion_order_after_an_unshuffle() -> Res
     let held = cut(&mut q, &[0])?;
     q.unshuffle();
 
-    q.restore_cuts(vec![held]);
+    q.restore_cuts(vec![held], None, &mut rand::rng());
 
     assert_eq!(q.play_ids().to_vec(), FIVE);
     Ok(())
@@ -124,7 +124,7 @@ fn an_undo_after_the_next_row_started_keeps_that_row_playing() -> Result<(), App
     let held = cut(&mut q, &[2])?;
     q.advance();
 
-    q.restore_cuts(vec![held]);
+    q.restore_cuts(vec![held], None, &mut rand::rng());
 
     assert_eq!((q.current_id(), q.playing_index()), (Some(4), Some(3)));
     Ok(())
@@ -138,7 +138,7 @@ fn an_undo_after_the_gap_closed_with_nothing_seated_lights_the_removed_row() -> 
     let held = cut(&mut q, &[2])?;
     q.close_gap();
 
-    q.restore_cuts(vec![held]);
+    q.restore_cuts(vec![held], None, &mut rand::rng());
 
     assert_eq!((q.current_id(), q.playing_index()), (Some(3), Some(2)));
     Ok(())
@@ -150,11 +150,11 @@ fn an_entry_a_removal_took_names_nothing_once_its_row_is_back() -> Result<(), Ap
     let rows: [(&str, RemoveAndUndo); 2] = [
         ("a cut", |q, entry| {
             let held = q.cut(&[entry]).into_iter().collect();
-            q.restore_cuts(held);
+            q.restore_cuts(held, None, &mut rand::rng());
         }),
         ("a clear", |q, _| {
             let held = q.take_cleared().into_iter().collect();
-            q.restore_cleared(held);
+            q.restore_cleared(held, None, &mut rand::rng());
         }),
     ];
     for (what, remove_and_undo) in rows {
@@ -287,7 +287,7 @@ fn an_undone_clear_comes_back_ahead_of_what_was_queued_since() {
     let held = q.take_cleared();
     q.add_tracks(&[7]);
 
-    q.restore_cleared(held.into_iter().collect());
+    q.restore_cleared(held.into_iter().collect(), None, &mut rand::rng());
 
     assert_eq!(shown(&q), (vec![1, 2, 3, 7], Some(1)));
 }
@@ -299,7 +299,7 @@ fn a_run_of_clears_undone_together_comes_back_oldest_first() {
     q.add_tracks(&[5, 6]);
     let second = q.take_cleared();
 
-    q.restore_cleared(first.into_iter().chain(second).collect());
+    q.restore_cleared(first.into_iter().chain(second).collect(), None, &mut rand::rng());
 
     assert_eq!(q.play_ids().to_vec(), [1, 2, 5, 6]);
 }
@@ -312,7 +312,7 @@ fn an_undone_clear_over_a_gap_at_the_end_plays_what_was_queued_since() -> Result
     let held = q.take_cleared();
     q.add_tracks(&[7]);
 
-    q.restore_cleared(held.into_iter().collect());
+    q.restore_cleared(held.into_iter().collect(), None, &mut rand::rng());
 
     assert_eq!((q.playing_index(), q.peek_next()), (None, Some(7)));
     Ok(())
@@ -370,7 +370,7 @@ fn a_play_holds_the_queue_it_replaces_only_where_it_was_built_by_hand() {
             || {
                 let mut q = queue_of(&[7, 8]);
                 let held = q.take_cleared().into_iter().collect();
-                q.restore_cleared(held);
+                q.restore_cleared(held, None, &mut rand::rng());
                 q
             },
             true,

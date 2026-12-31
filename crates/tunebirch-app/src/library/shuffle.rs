@@ -1,6 +1,5 @@
-//! Every command that changes shuffle. A mode can need the library read before it can order the
-//! queue, so each command holds [`PlaybackContext::shuffle_turn`] from what it decides on to the
-//! change and its save, and two quick presses land in turn.
+//! Every command that changes shuffle. Each holds [`PlaybackContext::shuffle_turn`] through its
+//! save too, so two quick presses reach the player and `settings.json` in the same order.
 
 use std::sync::Arc;
 
@@ -8,7 +7,7 @@ use rand::RngExt;
 
 use crate::services::settings::mutate_settings;
 use crate::state::PlaybackContext;
-use tunebirch_core::error::{AppError, AppResult};
+use tunebirch_core::error::{AppError, AppResult, describe};
 use tunebirch_core::player::status::ShuffleMode;
 use tunebirch_engine::player::engine::queue::{QueueState, ShuffleOrder, TrackArtists};
 use tunebirch_engine::player::engine::state::{lock_state, with_state_emit};
@@ -16,7 +15,6 @@ use tunebirch_store::database::queries;
 
 use super::playback::{queueable, start_queue};
 
-/// Whether shuffle is on, and the mode it is on in or comes back on in.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 struct Shuffle {
     enabled: bool,
@@ -60,7 +58,7 @@ async fn change(ctx: &PlaybackContext, wanted: impl FnOnce(Shuffle) -> Shuffle) 
     if next.enabled {
         let order = read_order(ctx, next.mode, &queued).await?;
         with_state_emit(&ctx.player_state, &ctx.sinks, |s| {
-            s.queue.shuffle(&order, &mut rand::rng());
+            s.shuffle_queue(&order, &mut rand::rng());
         });
     } else {
         with_state_emit(&ctx.player_state, &ctx.sinks, |s| s.queue.unshuffle());
@@ -102,6 +100,15 @@ pub(super) async fn order_while_on(
         Some(mode) => read_order(ctx, mode, ids).await.map(Some),
         None => Ok(None),
     }
+}
+
+/// [`order_while_on`] for an undo, which puts its rows back as they were held rather than lose them
+/// to a failed read.
+pub(super) async fn order_for_undo(ctx: &PlaybackContext, ids: &[i64]) -> Option<ShuffleOrder> {
+    order_while_on(ctx, ids).await.unwrap_or_else(|e| {
+        log::warn!("queue: undo without shuffling again: {}", describe(&e));
+        None
+    })
 }
 
 /// `mode` with what the library says about `ids`.

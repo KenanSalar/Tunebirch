@@ -33,7 +33,7 @@ tokio.workspace = true
 tokio-util.workspace = true
 async-compat.workspace = true
 parking_lot.workspace = true
-# Shuffle-all picks its starting row here.
+# A smart playlist's random pick is drawn again on each open.
 rand.workspace = true
 image.workspace = true
 lru.workspace = true

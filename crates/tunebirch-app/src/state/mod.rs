@@ -69,8 +69,8 @@ pub struct AppState {
     /// `tasks::audio_health` and read by the output's reopen.
     pub(crate) audio_health: Arc<AudioStreamHealth>,
     pub(crate) sinks: Arc<PlayerSinks>,
-    /// Held from the read a shuffle goes by to the shuffle itself, by a play as well, so neither a
-    /// second press nor a play lands between the two. Taken ahead of the player's own locks.
+    /// Held from the read a shuffle goes by to the shuffle itself, by a play and a queue undo as
+    /// well, so nothing else shuffles between the two. Taken ahead of the player's own locks.
     pub(crate) shuffle_turn: Arc<tokio::sync::Mutex<()>>,
     pub(crate) position_tx: watch::Sender<Option<PositionTick>>,
     pub(crate) signal_path_tx: watch::Sender<Option<SignalPath>>,

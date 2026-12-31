@@ -851,6 +851,7 @@ fn a_track_queued_twice_inside_the_window_is_named_once() {
 #[test]
 fn the_window_follows_the_play_order() {
     let mut q = make_queue(5);
+    q.seat(4);
     q.apply_shuffle_order(&[4, 3, 2, 1, 0]);
 
     assert_eq!(q.window_ids(), vec![5, 4, 3, 2]);

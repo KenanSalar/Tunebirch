@@ -201,8 +201,8 @@ Built in two parts, each with its own hand test: A is steps 1 to 7, B is 8 and 9
 5. `library/shuffle.rs`: off, on in the last mode, a picked mode, and the toggle. The commands move out
    of `library/queue.rs` and become async. The save is awaited under the lock, so two can't land in the
    wrong order.
-6. A play with shuffle on, a page's Shuffle button and the undo of a replaced queue all go through it.
-   An empty queue turns on too.
+6. A play with shuffle on, a page's Shuffle button and the undo of a replaced, cleared or emptied queue
+   all go through it. An empty queue turns on too.
 7. The menu. **Tried first: opening it while the button is held.** Slint's source says the release still
    goes to the button and doesn't close the menu (`i-slint-core/input.rs`, `handle_mouse_grab`), but
    nothing in Tunebirch opens a popup during a press yet. Then the button with its menu above it, the
@@ -226,7 +226,8 @@ Check by hand:
 - **Orders:** a playlist mostly by two artists, one mostly by one artist, the whole library, one song,
   songs with guests, songs without tags. Off again restores the list. Switching modes mid-song.
 - **Every way in:** the page buttons, a card's menu, a double-click with shuffle on, files opened from
-  outside, undo after a replaced queue, media keys and the desktop's controls, an empty queue first.
+  outside, undo after a replaced queue, undo after Clear or removing every row with the mode changed in
+  between, media keys and the desktop's controls, an empty queue first.
 - **The button:** click, hold, hold and drag off, right-click, right-click with the menu open, touch.
 - **The key:** tap, hold, tap twice fast, another key set, two keys in a row, typing "s" in Search, with
   a dialog open, in the miniplayer, switching windows while holding. On macOS, whether holding a letter
