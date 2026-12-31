@@ -55,9 +55,8 @@ async fn shuffling_an_empty_queue_turns_on_and_is_saved() -> AppResult<()> {
     Ok(())
 }
 
-/// The shuffled order is arranged by hand rather than by asking for one, so nothing here depends on
-/// the RNG having moved anything: a version clearing the flag without calling `unshuffle` leaves the
-/// queue reversed, and gets caught every run instead of once in a hundred and twenty.
+/// The shuffled order is arranged by hand, so nothing here depends on the RNG having moved anything:
+/// clearing the flag without calling `unshuffle` leaves the queue reversed on every run.
 #[tokio::test]
 async fn turning_shuffle_off_puts_the_queue_back_in_the_order_it_was_added() -> AppResult<()> {
     let fx = queued(5).await?;

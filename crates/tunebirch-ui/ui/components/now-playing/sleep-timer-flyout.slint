@@ -7,9 +7,8 @@ import { FlyoutDivider, FlyoutOption } from "flyout-option.slint";
 import { SleepPresets } from "flyout-presets.slint";
 import { FlyoutStepper } from "flyout-stepper.slint";
 
-// Quick presets over a custom ±stepper. It lives *inside* the overflow menu's one PopupWindow, the
-// app nesting no popups, left of the menu column, one flyout showing at a time. The host places it;
-// this renders the rows and emits the pick.
+// Quick presets over a custom ±stepper, drawn *inside* the overflow menu's one PopupWindow, the app
+// nesting no popups.
 export component SleepTimerFlyout inherits PopupSurface {
     // Armed duration in seconds (0 = none), from `Player.sleep-timer-total-seconds`.
     in property <int> active-total-seconds;

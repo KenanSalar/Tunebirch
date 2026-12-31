@@ -1,4 +1,4 @@
-//! [`PlaybackContext`], the one dependency slice of [`AppState`], for the transport and shuffle.
+//! [`PlaybackContext`], the one dependency slice of [`AppState`].
 //!
 //! No second context exists: elsewhere in `library` a function takes the one field it reads or the
 //! whole state, and a struct between the two would only rename one of them. The context owns its

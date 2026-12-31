@@ -178,8 +178,8 @@ impl PlayerState {
         self.source.as_mut().and_then(PlaybackSource::track_mut)
     }
 
-    /// Shuffles the queue. With no track seated and no row current, the first becomes it, for Play
-    /// to start.
+    /// Shuffles the queue. With no track seated and no row current, the first row becomes current,
+    /// for Play to start.
     pub fn shuffle_queue<R: rand::Rng + ?Sized>(&mut self, order: &ShuffleOrder, rng: &mut R) {
         self.queue.shuffle(order, rng);
         let nothing_to_play = self.current_track().is_none() && self.queue.current_index.is_none();

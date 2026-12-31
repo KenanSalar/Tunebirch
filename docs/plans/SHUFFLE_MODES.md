@@ -4,9 +4,11 @@ Status: approved, Phase 1 built and hand-tested on Linux, except touch, Orca and
 a real mouse on Wayland. B's keys were simulated, on Wayland and XWayland. Phase 2 built, measured, and
 tested on Wayland by simulated clicks, its levels and fades read off a recording. Phase 3 built and
 tested on Wayland by simulated clicks and keys, in every language and with Orca, except touch and the
-Signal Path row, which needs exclusive output. Windows and macOS are not checked. Each phase waits for
-its own go and is ticked here in its own change. The files and lines below hold at `43b6612d`. They were
-read, the database reads were timed, and the artist order was tried in a throwaway program.
+Signal Path row, which needs exclusive output. On Windows 11 the held key, both menus and what Narrator
+says were checked by simulated keys and clicks, except touch and, again, the Signal Path row. In
+Narrator's scan mode `S` doesn't reach the app. macOS is not checked. Each phase waits for its own go and
+is ticked here in its own change. The files and lines below hold at `43b6612d`. They were read, the
+database reads were timed, and the artist order was tried in a throwaway program.
 
 - [x] Phase 1: the shuffle menu and Spread out artists
   - [x] A: the new order and the menu on the button (steps 1 to 7)
