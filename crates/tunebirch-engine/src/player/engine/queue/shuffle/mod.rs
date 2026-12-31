@@ -1,14 +1,16 @@
 //! Turning the queue's shuffle on and off, and where the current row lands.
 
+mod albums;
 mod spread;
 
-use rand::Rng;
 use rand::seq::SliceRandom;
+use rand::{Rng, RngExt};
 
 use tunebirch_core::player::status::ShuffleMode;
 
 use super::QueueState;
 
+pub use albums::TrackAlbums;
 pub use spread::TrackArtists;
 
 /// A [`ShuffleMode`] with what it has to know about the queued songs, so none is applied without
@@ -17,6 +19,7 @@ pub use spread::TrackArtists;
 pub enum ShuffleOrder {
     AnyOrder,
     SpreadArtists(TrackArtists),
+    Albums(TrackAlbums),
 }
 
 impl ShuffleOrder {
@@ -24,6 +27,18 @@ impl ShuffleOrder {
         match self {
             Self::AnyOrder => ShuffleMode::AnyOrder,
             Self::SpreadArtists(_) => ShuffleMode::SpreadArtists,
+            Self::Albums(_) => ShuffleMode::Albums,
+        }
+    }
+
+    /// The index in `ids` a list shuffled from scratch starts at, `None` for an empty one. The song
+    /// there leads the shuffle, so a fixed one would open every shuffle of a list.
+    pub fn random_start<R: Rng + ?Sized>(&self, ids: &[i64], rng: &mut R) -> Option<usize> {
+        match self {
+            Self::AnyOrder | Self::SpreadArtists(_) => {
+                (!ids.is_empty()).then(|| rng.random_range(..ids.len()))
+            }
+            Self::Albums(albums) => albums::random_first_song(ids, albums, rng),
         }
     }
 }
@@ -34,40 +49,48 @@ impl QueueState {
         self.shuffle_enabled.then_some(self.shuffle_mode)
     }
 
-    /// Shuffles the whole queue, the current row leading so playback carries on from it. An empty
-    /// queue turns on too, for the next play to come shuffled.
+    /// Shuffles the whole queue, the current row leading, or its album, so playback carries on from
+    /// it. An empty queue turns on too, for the next play to come shuffled.
     pub fn shuffle<R: Rng + ?Sized>(&mut self, order: &ShuffleOrder, rng: &mut R) {
+        let current = self.current_slot();
         match order {
-            ShuffleOrder::AnyOrder => self.shuffle_at_random(rng),
+            ShuffleOrder::AnyOrder => self.shuffle_at_random(current, rng),
             ShuffleOrder::SpreadArtists(artists) => {
                 self.play_order = spread::play_order(self, artists, rng);
             }
+            ShuffleOrder::Albums(albums) => {
+                self.play_order = albums::play_order(self, albums, rng);
+            }
         }
         self.shuffle_mode = order.mode();
-        self.shuffled();
+        self.shuffled_from(current);
     }
 
-    fn shuffle_at_random<R: Rng + ?Sized>(&mut self, rng: &mut R) {
-        let current = self.current_slot();
+    fn shuffle_at_random<R: Rng + ?Sized>(&mut self, current: Option<usize>, rng: &mut R) {
         self.play_order.shuffle(rng);
         if let Some(landed) = current.and_then(|slot| self.play_index_of_slot(slot)) {
             self.play_order.swap(0, landed);
         }
     }
 
-    /// Shuffles into an order the caller names: `indices` permutes positions in `play_order`, not
-    /// in `tracks`, the current track first.
-    pub fn apply_shuffle_order(&mut self, indices: &[usize]) {
-        self.play_order = indices.iter().filter_map(|&i| self.play_order.get(i).copied()).collect();
-        self.shuffled();
+    /// Takes the order `arranged` shuffled the same ids into, in the same mode, this queue still
+    /// having them in their own. For a caller that needs the order before it locks this one.
+    pub fn shuffle_as(&mut self, arranged: &Self) {
+        self.apply_shuffle_order(&arranged.play_order);
     }
 
-    /// The current row leads a fresh shuffle. None stays none: the playing track can be in no row,
-    /// its queue cleared or its gap at the end, and a first row made current would be skipped.
-    fn shuffled(&mut self) {
-        if self.current_index.is_some() {
-            self.current_index = Some(0);
-        }
+    /// Shuffles into an order the caller names: `indices` permutes positions in `play_order`, not
+    /// in `tracks`.
+    pub fn apply_shuffle_order(&mut self, indices: &[usize]) {
+        let current = self.current_slot();
+        self.play_order = indices.iter().filter_map(|&i| self.play_order.get(i).copied()).collect();
+        self.shuffled_from(current);
+    }
+
+    /// Keeps the row in the slot `current` current. None stays none: the playing track can be in no
+    /// row, its queue cleared or its gap at the end, and a first row made current would be skipped.
+    fn shuffled_from(&mut self, current: Option<usize>) {
+        self.current_index = current.and_then(|slot| self.play_index_of_slot(slot));
         self.shuffle_enabled = true;
         self.order_changed();
     }

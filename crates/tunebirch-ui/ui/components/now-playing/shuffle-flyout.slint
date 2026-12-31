@@ -51,5 +51,11 @@ export component ShuffleFlyout inherits PopupSurface {
             mode: ShuffleMode.spread-artists;
             picked => { root.picked(); }
         }
+
+        ModeOption {
+            label: @tr("Albums");
+            mode: ShuffleMode.albums;
+            picked => { root.picked(); }
+        }
     }
 }

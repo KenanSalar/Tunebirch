@@ -15,7 +15,7 @@ use tunebirch_core::player::now_playing::RadioNowPlaying;
 use tunebirch_core::player::status::PlaybackStatus;
 use tunebirch_core::utils::event_bridge::EventBridge;
 use tunebirch_engine::player::engine::backend::{OutputChoice, PlaybackEngine};
-use tunebirch_engine::player::engine::queue::{ShuffleOrder, window_slots};
+use tunebirch_engine::player::engine::queue::{QueueState, ShuffleOrder};
 use tunebirch_engine::player::engine::state::{
     PlayerAction, PlayerState, ReplacedQueue, TrackEndStop, lock_state, with_state_emit,
 };
@@ -46,7 +46,7 @@ static REPLACED_QUEUES: EventBridge<ReplacedQueue> = EventBridge::new();
 /// Replace the queue with `track_ids` and start at `start_index` (`None` = head). Every browsing
 /// surface starts playback here, so the queue is always the list the user was looking at, and a
 /// queue built by hand that it replaces goes out over [`REPLACED_QUEUES`]. With shuffle on, the rest
-/// is shuffled behind the chosen track.
+/// is shuffled around the chosen track.
 pub async fn player_play_tracks(
     ctx: &PlaybackContext,
     track_ids: Vec<i64>,
@@ -84,7 +84,7 @@ pub(super) async fn queueable(
     Ok(queued)
 }
 
-/// Makes `queued` the queue and plays its row at `start`, the rest shuffled behind it where `order`
+/// Makes `queued` the queue and plays its row at `start`, the rest shuffled around it where `order`
 /// is given: a freshly seeded `play_order` is the identity, so a lit shuffle button would otherwise
 /// walk the list straight through. `original_order` stays as seeded, so turning shuffle off restores
 /// display order.
@@ -96,19 +96,22 @@ pub(super) async fn start_queue(
     start: usize,
     order: Option<&ShuffleOrder>,
 ) -> Result<(), AppError> {
-    // Fetched here so neither the start nor an immediate skip waits on the window task; under
-    // shuffle the task fetches the new neighbours.
-    let wraps = lock_state(&ctx.player_state).queue.repeat_mode.wraps();
-    let near: Vec<i64> = window_slots(queued.len(), Some(start), wraps)
-        .filter_map(|slot| queued.get(slot).copied())
-        .collect();
-    let records =
-        queries::track::get_track_summaries_by_ids(&ctx.db, near).await?.into_iter().map(Arc::new);
+    // Shuffled ahead of the player's queue, so the records fetched are the ones either side of the
+    // start as it will play: Automatic ReplayGain reads them, and an immediate skip needs one.
+    let mut arranged = QueueState::restored(queued.to_vec(), Some(start));
+    arranged.repeat_mode = lock_state(&ctx.player_state).queue.repeat_mode;
+    if let Some(order) = order {
+        arranged.shuffle(order, &mut rand::rng());
+    }
+    let records = queries::track::get_track_summaries_by_ids(&ctx.db, arranged.window_ids())
+        .await?
+        .into_iter()
+        .map(Arc::new);
     let mut replaced = None;
     ctx.emit_and_execute(|s| {
         replaced = s.replace_queue(queued, start);
-        if let Some(order) = order {
-            s.queue.shuffle(order, &mut rand::rng());
+        if order.is_some() {
+            s.queue.shuffle_as(&arranged);
         }
         s.window.seat(&s.queue.window_ids(), records);
 

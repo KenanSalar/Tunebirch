@@ -132,18 +132,19 @@ impl TrackReplayGain {
 
 /// The tracks either side of one in play order, which is all Automatic reads.
 pub struct PlayOrder<'a> {
-    pub shuffled: bool,
+    /// Shuffled in a mode that takes albums apart.
+    pub songs_mixed: bool,
     pub before: Option<&'a TrackSummary>,
     pub after: Option<&'a TrackSummary>,
 }
 
 impl PlayOrder<'_> {
     /// Album levels while `track` continues an album run with either neighbour, a run's first and
-    /// last tracks included, and shuffle is off: a shuffled album still steps forward about every
-    /// other track.
+    /// last tracks included, and its songs aren't mixed: a mixed album still steps forward about
+    /// every other track.
     #[must_use]
     pub fn pair_for(&self, track: &TrackSummary) -> GainPair {
-        let in_album_order = !self.shuffled
+        let in_album_order = !self.songs_mixed
             && (self.before.is_some_and(|before| continues_run(before, track))
                 || self.after.is_some_and(|after| continues_run(track, after)));
         if in_album_order { GainPair::Album } else { GainPair::Track }

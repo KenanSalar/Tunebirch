@@ -3,13 +3,13 @@
 
 use std::sync::Arc;
 
-use rand::RngExt;
-
 use crate::services::settings::mutate_settings;
 use crate::state::PlaybackContext;
 use tunebirch_core::error::{AppError, AppResult, describe};
 use tunebirch_core::player::status::ShuffleMode;
-use tunebirch_engine::player::engine::queue::{QueueState, ShuffleOrder, TrackArtists};
+use tunebirch_engine::player::engine::queue::{
+    QueueState, ShuffleOrder, TrackAlbums, TrackArtists,
+};
 use tunebirch_engine::player::engine::state::{lock_state, with_state_emit};
 use tunebirch_store::database::queries;
 
@@ -67,20 +67,19 @@ async fn change(ctx: &PlaybackContext, wanted: impl FnOnce(Shuffle) -> Shuffle) 
     save(ctx, next).await
 }
 
-/// Replaces the queue with `track_ids`, shuffled in the mode picked last, from a random song: the
-/// current one leads a shuffle, so starting at the head would open every press on the same song.
-/// It turns shuffle on where it was off, and does nothing with no ids, a page's Shuffle staying
-/// live over a filter that matches nothing.
+/// Replaces the queue with `track_ids`, shuffled in the mode picked last, from that mode's
+/// [`random_start`](ShuffleOrder::random_start). It turns shuffle on where it was off, and does
+/// nothing with no ids, a page's Shuffle staying live over a filter that matches nothing.
 pub async fn play_shuffled(ctx: &PlaybackContext, track_ids: Vec<i64>) -> AppResult<()> {
     if track_ids.is_empty() {
         return Ok(());
     }
     let queued = queueable(ctx, &track_ids).await?;
-    let start = rand::rng().random_range(..queued.len());
 
     let _turn = ctx.shuffle_turn.lock().await;
     let before = Shuffle::of(&lock_state(&ctx.player_state).queue);
     let order = read_order(ctx, before.mode, &queued).await?;
+    let start = order.random_start(&queued, &mut rand::rng()).unwrap_or_default();
     start_queue(ctx, &queued, start, Some(&order)).await?;
 
     if before.enabled {
@@ -122,6 +121,10 @@ async fn read_order(
         ShuffleMode::SpreadArtists => {
             let credits = queries::track::credited_artists(&ctx.db, ids).await?;
             ShuffleOrder::SpreadArtists(TrackArtists::new(credits))
+        }
+        ShuffleMode::Albums => {
+            let albums = queries::track::albums_in_order(&ctx.db, ids).await?;
+            ShuffleOrder::Albums(TrackAlbums::new(albums))
         }
     })
 }

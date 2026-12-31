@@ -1279,9 +1279,10 @@ msgstr "Diubah"
 msgid "BLAKE3"
 msgstr "BLAKE3"
 
-#: ui/components/grid/album-grid.slint ui/views/my-library-view.slint
-#: ui/views/my-library/artist-detail.slint ui/views/my-library/tab-pills.slint
-#: ui/views/search-view.slint
+#: ui/components/grid/album-grid.slint
+#: ui/components/now-playing/shuffle-flyout.slint
+#: ui/views/my-library-view.slint ui/views/my-library/artist-detail.slint
+#: ui/views/my-library/tab-pills.slint ui/views/search-view.slint
 msgid "Albums"
 msgstr "Album"
 
@@ -2857,6 +2858,11 @@ msgstr "Acak: nonaktif"
 #: ui/globals/player.slint
 msgid "Shuffle: spread out artists"
 msgstr "Acak: sebar artis"
+
+#. Translators: whole albums, in random order
+#: ui/globals/player.slint
+msgid "Shuffle: albums"
+msgstr "Acak: album"
 
 #: ui/globals/player.slint
 msgid "Shuffle: any order"

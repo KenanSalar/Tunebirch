@@ -201,7 +201,7 @@ fn album_track(number: i32) -> TrackSummary {
 }
 
 #[test]
-fn album_levels_need_shuffle_off_and_a_neighbour_continuing_the_run() {
+fn album_levels_need_unmixed_songs_and_a_neighbour_continuing_the_run() {
     let (two, three, four) = (album_track(2), album_track(3), album_track(4));
     let single = numbered(Some(OTHER_ALBUM), None, Some(1));
     let rows = [
@@ -211,10 +211,10 @@ fn album_levels_need_shuffle_off_and_a_neighbour_continuing_the_run() {
         ("before a step back", false, None, Some(&two), GainPair::Track),
         ("between other albums' tracks", false, Some(&single), Some(&single), GainPair::Track),
         ("with no neighbours", false, None, None, GainPair::Track),
-        ("inside a run, shuffled", true, Some(&two), Some(&four), GainPair::Track),
+        ("inside a run, mixed", true, Some(&two), Some(&four), GainPair::Track),
     ];
-    for (what, shuffled, before, after, expected) in rows {
-        let pair = PlayOrder { shuffled, before, after }.pair_for(&three);
+    for (what, songs_mixed, before, after, expected) in rows {
+        let pair = PlayOrder { songs_mixed, before, after }.pair_for(&three);
 
         assert_eq!(pair, expected, "{what}");
     }
@@ -232,7 +232,7 @@ fn a_run_stays_on_one_album_id() {
     for (what, earlier_album, later_album, expected) in rows {
         let earlier = numbered(earlier_album, None, Some(1));
         let later = numbered(later_album, None, Some(2));
-        let order = PlayOrder { shuffled: false, before: Some(&earlier), after: None };
+        let order = PlayOrder { songs_mixed: false, before: Some(&earlier), after: None };
 
         assert_eq!(order.pair_for(&later), expected, "{what}");
     }
@@ -253,7 +253,7 @@ fn only_a_known_step_back_breaks_a_run() {
     for (what, (earlier_disc, earlier_number), (later_disc, later_number), expected) in rows {
         let earlier = numbered(Some(ALBUM), earlier_disc, earlier_number);
         let later = numbered(Some(ALBUM), later_disc, later_number);
-        let order = PlayOrder { shuffled: false, before: Some(&earlier), after: None };
+        let order = PlayOrder { songs_mixed: false, before: Some(&earlier), after: None };
 
         assert_eq!(order.pair_for(&later), expected, "{what}");
     }

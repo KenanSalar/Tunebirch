@@ -1,15 +1,16 @@
 # Plan: two more ways to shuffle, and an overflow menu that stays open (#206)
 
 Status: approved, Phase 1 built and hand-tested on Linux, except touch, Orca and holding the button with
-a real mouse on Wayland. B's keys were simulated, on Wayland and XWayland; Windows and macOS are not
-checked. Each phase waits for its own go and is ticked here in its own change. The files and lines below
-hold at `43b6612d`. They were read, the database reads were timed, and the artist order was tried in a
-throwaway program.
+a real mouse on Wayland. B's keys were simulated, on Wayland and XWayland. Phase 2 built, measured, and
+tested on Wayland by simulated clicks, its levels and fades read off a recording. Windows and macOS are
+not checked. Each phase waits for its own go and is ticked here in its own change. The files and lines
+below hold at `43b6612d`. They were read, the database reads were timed, and the artist order was tried
+in a throwaway program.
 
 - [x] Phase 1: the shuffle menu and Spread out artists
   - [x] A: the new order and the menu on the button (steps 1 to 7)
   - [x] B: holding the key (steps 8 and 9)
-- [ ] Phase 2: Albums
+- [x] Phase 2: Albums
 - [ ] Phase 3: the overflow menu
 - [ ] Phase 4: Tests
 
@@ -97,7 +98,7 @@ A list plays only what is in it: three songs of an album in a playlist play toge
 
 ## Decisions
 
-The first ten are product choices. Say so if you want another.
+The first eleven are product choices. Say so if you want another.
 
 - **Every credited artist counts.** A song by A with B stays apart from A's songs and from B's. On a
   compilation each song's own artists count, not the album's "Various Artists". A song without an
@@ -111,6 +112,8 @@ The first ten are product choices. Say so if you want another.
   queue, the album would be split.
 - **An album is what its page shows**, order included. Two artists' "Greatest Hits" stay two albums, and
   a compilation stays one. A song with no album counts as one of its own.
+- **An album queued twice plays through twice**, one copy after the other. By track number alone, each
+  song would play twice in a row.
 - **Switching modes shuffles the whole queue again around the playing song**, as off and on does today.
   Picking the ticked mode again changes nothing.
 - **Shuffle can be turned on with an empty queue**, by the menu and by a click. The next list you play
@@ -242,27 +245,46 @@ Check by hand:
 
 1. `ShuffleMode::Albums` and its row in the menu.
 2. `shuffle_groups.rs` reads the albums, their songs in the album page's order. A file from outside the
-   library is grouped by its album and album artist tags.
+   library is grouped by its album and album artist tags, or by album and folder without an album
+   artist: the song's own artist would split an album at each guest.
 3. The album order: albums at random, the playing one first and whole, the playing row wherever its song
    sits in it. With the playing song taken out of the queue, the row that took its place counts.
 4. A page's Shuffle picks a random album, each with the same chance, and starts at its first song.
 5. ReplayGain: only a shuffle that mixes songs rules out album levels. Albums is judged by its
-   neighbours, as an unshuffled queue is.
+   neighbours, as an unshuffled queue is. A play is shuffled before the songs around its start are
+   fetched: they were the list's neighbours, not the album's, so the first song would have played at its
+   track level and the second at the album's.
 6. Crossfade: two songs with an album entry are on one album when it is the same entry. Names are
    compared only where one has none. This also stops the fade inside compilations without shuffle, for
    anyone who has crossfade on.
 7. Measured on the test library in a release build: a double-click in Songs until it plays, in each
    mode, and memory before and after. Albums may take up to 100 ms longer than Any order, and memory has
    to come back.
-8. Tests this breaks, fixed here: none known. The songs in `crossfade_tests.rs` have no album entry, so
-   they are still compared by name, and `transport_tests.rs` shuffles in Any order.
+8. Tests this breaks, fixed here: `replaygain_tests.rs`, for a renamed field. The songs in
+   `crossfade_tests.rs` have no album entry, so they are still compared by name, and
+   `transport_tests.rs` shuffles in Any order.
 9. Docs: README's queue and crossfade lines, and the doc comments on `pair_for` and `same_album`.
+
+Measured in a release build, a double-click in Songs over the test library's 51,023 songs, 8 runs each.
+The times include the simulated double-click, so only the differences count:
+
+| Mode | Until it plays | Memory after a play |
+|---|---|---|
+| Any order | 408 ms | 45 to 52 MiB |
+| Spread out artists | 438 ms | 46 to 53 MiB |
+| Albums | 460 ms | 49 to 52 MiB |
+
+- Memory is the process's own (`RssAnon`): 41 MiB before the first play, 44 MiB once idle for 100 s after
+  the last, with the library still queued. At its peak a play in Albums takes about 5 MiB more than one
+  in Any order.
+- An album from outside the library still fades between its songs where a guest is credited: with no
+  album entry, crossfade goes by the song's artist (step 6).
 
 Check by hand: the whole library on Albums; an album with two discs; a compilation; on and off in the
 middle of an album; Previous from its middle; Repeat all over the end; a playlist with parts of albums;
 Shuffle on an album, an artist with one album, and a genre; an album opened from Downloads; Play Next in
-the middle of an album; ReplayGain on Automatic and crossfade on, through an album and across to the
-next.
+the middle of an album; an album queued twice; ReplayGain on Automatic and crossfade on, from the first
+song of an album through it and across to the next.
 
 ## Phase 3: the overflow menu
 

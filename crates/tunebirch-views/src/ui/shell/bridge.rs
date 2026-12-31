@@ -374,6 +374,7 @@ fn to_slint_shuffle_mode(mode: ShuffleMode) -> SlintShuffleMode {
     match mode {
         ShuffleMode::AnyOrder => SlintShuffleMode::AnyOrder,
         ShuffleMode::SpreadArtists => SlintShuffleMode::SpreadArtists,
+        ShuffleMode::Albums => SlintShuffleMode::Albums,
     }
 }
 
@@ -381,6 +382,7 @@ pub(in crate::ui) fn from_slint_shuffle_mode(mode: SlintShuffleMode) -> ShuffleM
     match mode {
         SlintShuffleMode::AnyOrder => ShuffleMode::AnyOrder,
         SlintShuffleMode::SpreadArtists => ShuffleMode::SpreadArtists,
+        SlintShuffleMode::Albums => ShuffleMode::Albums,
     }
 }
 

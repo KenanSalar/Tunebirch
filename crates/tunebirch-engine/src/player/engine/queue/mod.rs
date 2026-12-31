@@ -9,7 +9,7 @@ use tunebirch_core::utils::block_move;
 use super::types::PersistableQueue;
 
 pub use removal::{ClearedQueue, PruneOutcome, QueueCut};
-pub use shuffle::{ShuffleOrder, TrackArtists};
+pub use shuffle::{ShuffleOrder, TrackAlbums, TrackArtists};
 
 /// Slots before the current one whose records the window holds: the one Previous lands on, and the
 /// one before that, which Automatic `ReplayGain` reads as its neighbour when Previous starts it.
@@ -96,11 +96,7 @@ pub fn current_index_from_i32(idx: i32) -> Option<usize> {
 /// The play-order slots of a queue of `len` whose records the window holds around `current`: the
 /// two before it, it and the three after, wrapping where `wraps` as `previous` and `advance_skip`
 /// do. With nothing current the next slot is the first.
-pub fn window_slots(
-    len: usize,
-    current: Option<usize>,
-    wraps: bool,
-) -> impl Iterator<Item = usize> {
+fn window_slots(len: usize, current: Option<usize>, wraps: bool) -> impl Iterator<Item = usize> {
     let span = i64::try_from(len).unwrap_or(0);
     let current = current.and_then(|ci| i64::try_from(ci).ok()).unwrap_or(-1);
     (-WINDOW_BEHIND..=WINDOW_AHEAD).filter_map(move |offset| {

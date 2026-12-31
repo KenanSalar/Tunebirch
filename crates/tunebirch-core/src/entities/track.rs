@@ -30,7 +30,7 @@ pub struct TrackSummary {
     pub title: String,
     pub artist: Option<String>,
     pub album: Option<String>,
-    /// What Automatic `ReplayGain` matches an album run on, since two albums can share a title.
+    /// How Automatic `ReplayGain` and the crossfade tell albums apart, two sharing a title or not.
     pub album_id: Option<i64>,
     pub duration_ms: i64,
     pub artwork_path: Option<String>,
