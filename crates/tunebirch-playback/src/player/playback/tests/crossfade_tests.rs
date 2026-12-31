@@ -233,8 +233,7 @@ fn same_album_needs_a_present_album_tag() {
 fn same_album_distinguishes_albums_and_artists() {
     let a = track(Some("Kid A"), Some("Radiohead"));
     assert!(!same_album(&a, &track(Some("Amnesiac"), Some("Radiohead"))));
-    // A shared album title across different artists (compilations, "Greatest
-    // Hits") is not the same album.
+    // By tags, a shared title across different artists (two "Greatest Hits") is not one album.
     assert!(!same_album(&a, &track(Some("Kid A"), Some("Someone Else"))));
     assert!(!same_album(&a, &track(None, Some("Radiohead"))));
 }

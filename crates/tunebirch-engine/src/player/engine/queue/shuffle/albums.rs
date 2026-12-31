@@ -67,7 +67,7 @@ pub(super) fn play_order<R: Rng + ?Sized>(
 ) -> Vec<usize> {
     let current = queue.current_slot();
     let others = queue.play_order.iter().copied().filter(|&slot| Some(slot) != current);
-    // Counted first, the current row is its track's first copy, so the rest of its album follows.
+    // Counted first, so the current row falls in the album's first pass, not a repeat of it.
     let queued = current.into_iter().chain(others).map(|slot| (slot, queue.tracks[slot]));
 
     let songs = by_album(queued, albums);

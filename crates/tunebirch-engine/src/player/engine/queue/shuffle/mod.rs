@@ -73,9 +73,10 @@ impl QueueState {
         }
     }
 
-    /// Takes the order `arranged` shuffled the same ids into, in the same mode, this queue still
-    /// having them in their own. For a caller that needs the order before it locks this one.
+    /// Takes the order and the mode `arranged` was shuffled into, for a caller that needs the order
+    /// before it locks this queue, which holds the same ids, not shuffled yet.
     pub fn shuffle_as(&mut self, arranged: &Self) {
+        self.shuffle_mode = arranged.shuffle_mode;
         self.apply_shuffle_order(&arranged.play_order);
     }
 
