@@ -1558,7 +1558,6 @@ msgid "Pin on Top"
 msgstr "Mindig felül"
 
 #: ui/components/mini-player/mini-controls.slint
-#: ui/components/now-playing/overflow-menu.slint
 #: ui/layout/now-playing-bar.slint
 msgid "Unpin from Top"
 msgstr "Ne legyen mindig felül"
@@ -1576,15 +1575,12 @@ msgstr "Albumháttér: be"
 msgid "Album Backdrop"
 msgstr "Albumháttér"
 
-#: ui/components/mini-player/mini-controls.slint
-#: ui/components/now-playing/overflow-menu.slint ui/globals/shortcut-text.slint
+#: ui/components/mini-player/mini-controls.slint ui/globals/shortcut-text.slint
 #: ui/layout/now-playing-bar.slint
-#: ui/views/settings/overflow-menu-section.slint
 msgid "Favorite"
 msgstr "Kedvenc"
 
 #: ui/components/mini-player/mini-controls.slint
-#: ui/components/now-playing/overflow-menu.slint
 #: ui/layout/now-playing-bar.slint
 msgid "Unfavorite"
 msgstr "Eltávolítás a kedvencek közül"
@@ -1761,6 +1757,13 @@ msgstr "Szám vége"
 #: ui/components/now-playing/overflow-menu.slint
 msgid "On"
 msgstr "Be"
+
+#. Translators: lit while the song is a favorite, so not worded as adding it
+#: ui/components/now-playing/overflow-menu.slint
+#: ui/views/settings/overflow-menu-section.slint
+msgctxt "toggle"
+msgid "Favorite"
+msgstr "Kedvenc"
 
 #: ui/components/now-playing/overflow-menu.slint ui/globals/shortcut-text.slint
 #: ui/views/settings/overflow-menu-section.slint

@@ -16,7 +16,7 @@ export component SpeedFlyout inherits PopupSurface {
     callback step(int);
     callback commit(int);
 
-    // Follows the player until the first step writes it, so a change from outside shows while idle.
+    // Follows the player until a step or a pick writes it, so a change from outside shows while idle.
     property <int> pending-percent: root.current-percent;
 
     col := PopupColumn {
@@ -26,7 +26,10 @@ export component SpeedFlyout inherits PopupSurface {
         for p in SpeedPresets.list: FlyoutOption {
             label: SpeedPresets.label(p);
             active: p == root.current-percent;
-            clicked => { root.pick(p); }
+            clicked => {
+                root.pending-percent = p;
+                root.pick(p);
+            }
         }
 
         FlyoutDivider {}

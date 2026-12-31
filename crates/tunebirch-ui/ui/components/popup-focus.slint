@@ -13,12 +13,14 @@ export component PopupFocus inherits FocusScope {
     callback flyout-exited();
     // Ahead of a move to the last entry, for a `ListView` that hasn't built it yet.
     callback end-asked();
+    // The host opened the popup with a flyout up, whose entries the keyboard then starts on.
+    in property <bool> starts-in-flyout;
 
     focus-on-click: false;
     focus-on-tab-navigation: KeyboardFocus.aim == KeyboardAim.holder;
 
     init => {
-        KeyboardFocus.menu-part = MenuPart.menu;
+        KeyboardFocus.menu-part = root.starts-in-flyout ? MenuPart.flyout : MenuPart.menu;
         self.focus();
         // Opened with the pointer, no entry is marked until the first arrow.
         if (KeyboardFocus.ring-shown) {

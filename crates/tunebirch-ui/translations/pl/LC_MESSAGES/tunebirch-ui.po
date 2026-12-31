@@ -1571,7 +1571,6 @@ msgid "Pin on Top"
 msgstr "Przypnij na wierzchu"
 
 #: ui/components/mini-player/mini-controls.slint
-#: ui/components/now-playing/overflow-menu.slint
 #: ui/layout/now-playing-bar.slint
 msgid "Unpin from Top"
 msgstr "Odepnij z wierzchu"
@@ -1589,15 +1588,12 @@ msgstr "Tło z albumu: wł."
 msgid "Album Backdrop"
 msgstr "Tło z albumu"
 
-#: ui/components/mini-player/mini-controls.slint
-#: ui/components/now-playing/overflow-menu.slint ui/globals/shortcut-text.slint
+#: ui/components/mini-player/mini-controls.slint ui/globals/shortcut-text.slint
 #: ui/layout/now-playing-bar.slint
-#: ui/views/settings/overflow-menu-section.slint
 msgid "Favorite"
 msgstr "Ulubione"
 
 #: ui/components/mini-player/mini-controls.slint
-#: ui/components/now-playing/overflow-menu.slint
 #: ui/layout/now-playing-bar.slint
 msgid "Unfavorite"
 msgstr "Usuń z ulubionych"
@@ -1774,6 +1770,13 @@ msgstr "Koniec utworu"
 #: ui/components/now-playing/overflow-menu.slint
 msgid "On"
 msgstr "Wł."
+
+#. Translators: lit while the song is a favorite, so not worded as adding it
+#: ui/components/now-playing/overflow-menu.slint
+#: ui/views/settings/overflow-menu-section.slint
+msgctxt "toggle"
+msgid "Favorite"
+msgstr "Ulubione"
 
 #: ui/components/now-playing/overflow-menu.slint ui/globals/shortcut-text.slint
 #: ui/views/settings/overflow-menu-section.slint

@@ -562,7 +562,7 @@ there, never in the `.slint`.
 
 - **Orca speaks every change of the focused control's `accessible-description` and Narrator none.**
   So Orca reads a countdown bound there each second: freeze one that moves by itself
-  (`OverflowMenu.sleep-left-at-open`). Bind there what a press should be heard to change, and show it
+  (`OverflowMenu.spoken-sleep-left`). Bind there what a press should be heard to change, and show it
   in a `Text` that is a live region on Windows only, or Orca says it twice (`FlyoutStepper`).
 
 - **Narrator says a slider's value as a percentage of its range**, 3 of 5 stars as "60%", whatever

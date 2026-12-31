@@ -381,7 +381,7 @@ Settings ▸ Keyboard lists every action and changes its keys. An action takes a
 | Seek to 0–90% | `0`–`9` |
 | Mute | `M` |
 | Favorite current track | `L` |
-| Shuffle, or choose how it shuffles while Shuffle is in the player bar | `S`, or hold `S` |
+| Shuffle, or choose how it shuffles | `S`, or hold `S` |
 | Repeat mode | `R` |
 | Queue panel | `Q` |
 | Select or deselect the row or card with the ring | `Ctrl+Space` (`⌃Space` on macOS) |

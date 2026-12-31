@@ -8,7 +8,6 @@ import { Queue } from "queue.slint";
 import { Search } from "search.slint";
 import { MiniPlayer, WindowChrome } from "shell.slint";
 import { ShortcutAction } from "shortcuts.slint";
-import { Settings } from "../settings.slint";
 
 // What each shortcut does, and where it stands down. Rust picks the action and calls in here.
 export global ShortcutActions {
@@ -37,10 +36,9 @@ export global ShortcutActions {
     }
 
     // Whether holding the key does something else, `run` then left to its release. Shuffle's opens
-    // the menu on the bar's button, so only where that button is mounted.
+    // the modes in the player bar, which the miniplayer hides.
     public pure function has-hold(action: ShortcutAction) -> bool {
-        return action == ShortcutAction.shuffle && !KeyboardFocus.modal-open
-            && !MiniPlayer.active && !Settings.overflow-shuffle;
+        return action == ShortcutAction.shuffle && !KeyboardFocus.modal-open && !MiniPlayer.active;
     }
 
     public function run-held(action: ShortcutAction) -> bool {

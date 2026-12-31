@@ -2,16 +2,17 @@
 
 Status: approved, Phase 1 built and hand-tested on Linux, except touch, Orca and holding the button with
 a real mouse on Wayland. B's keys were simulated, on Wayland and XWayland. Phase 2 built, measured, and
-tested on Wayland by simulated clicks, its levels and fades read off a recording. Windows and macOS are
-not checked. Each phase waits for its own go and is ticked here in its own change. The files and lines
-below hold at `43b6612d`. They were read, the database reads were timed, and the artist order was tried
-in a throwaway program.
+tested on Wayland by simulated clicks, its levels and fades read off a recording. Phase 3 built and
+tested on Wayland by simulated clicks and keys, in every language and with Orca, except touch and the
+Signal Path row, which needs exclusive output. Windows and macOS are not checked. Each phase waits for
+its own go and is ticked here in its own change. The files and lines below hold at `43b6612d`. They were
+read, the database reads were timed, and the artist order was tried in a throwaway program.
 
 - [x] Phase 1: the shuffle menu and Spread out artists
   - [x] A: the new order and the menu on the button (steps 1 to 7)
   - [x] B: holding the key (steps 8 and 9)
 - [x] Phase 2: Albums
-- [ ] Phase 3: the overflow menu
+- [x] Phase 3: the overflow menu
 - [ ] Phase 4: Tests
 
 All of it ships in one PR, which you open once every phase has landed on `feat/shuffle-modes`. Phase 1
@@ -57,7 +58,7 @@ correcting or adding:
 | Turning Albums on "plays the rest of that album first" | Every shuffle puts the playing song in the first row (`queue/mod.rs:449`). An album's earlier songs then need a place (Decisions) |
 | The Shuffle buttons on pages "start a random album" | They play a random song, then turn shuffle on in a second step (`callbacks/mod.rs:112`). The album has to be known before the first note |
 | What the overflow menu keeps open | The list leaves out Signal Path, which opens Settings, and Equalizer and ReplayGain, which open dialogs. Those have to close it |
-| (missing) | **Staying open uncovers three faults that closing hides.** After a preset, the speed stepper keeps its old number (`speed-flyout.slint:20`). The sleep row is read out as it was when the menu opened (`overflow-menu.slint:104`). And a label that changes length moves the menu (`overflow-menu.slint:111`) |
+| (missing) | **Staying open uncovers four faults that closing hides.** After a preset, the speed stepper keeps its old number (`speed-flyout.slint:20`). The sleep row is read out as it was when the menu opened (`overflow-menu.slint:104`). A label that changes length moves the menu (`overflow-menu.slint:111`). And a row is lit for as long as its choices are open (`overflow-menu.slint:170`), so it stays lit after picking Off |
 | (missing) | **Picking a mode with an empty queue would do nothing**, an empty queue refusing to shuffle (`queue/mod.rs:455`) |
 | (missing) | **Files opened from outside the library have no album or artist entry.** An album opened from Downloads would be mixed up under Albums. They are matched by their tags instead |
 | (missing) | **Songs without an artist tag all share one "Unknown Artist"** (221 in the test library) and would be kept apart as if one person sang them |
@@ -98,7 +99,7 @@ A list plays only what is in it: three songs of an album in a playlist play toge
 
 ## Decisions
 
-The first eleven are product choices. Say so if you want another.
+The first thirteen are product choices. Say so if you want another.
 
 - **Every credited artist counts.** A song by A with B stays apart from A's songs and from B's. On a
   compilation each song's own artists count, not the album's "Various Artists". A song without an
@@ -124,6 +125,12 @@ The first eleven are product choices. Say so if you want another.
 - **In the overflow menu, Favorite and Pin on Top keep one label and light up**, as Repeat and Queue do.
   A row that turns into "Unfavorite" under the pointer changes the menu's width while it is open. The
   Shuffle row shows no mode name for the same reason; it is lit, and its choices have the tick.
+  Favorite is a string of its own there: five catalogs word the tooltip's as "Add to favorites".
+- **A row whose choices are open keeps its hover fill, and is lit only while what it stands for is on.**
+  Speed has no on and off, so its row is only filled.
+- **The menu gives way in a narrow window.** Holding room for the longest sleep time makes it wider for
+  good, and with the shuffle choices beside it some languages no longer fit the narrowest full window. A
+  label too long then ends in "…"; wider windows show it whole.
 - **Shuffle commands wait their turn.** Each holds one async lock from its read to its change, so a
   second press sees what the first one did. A play takes it too, or the mode could change between its
   read and its start.
@@ -288,22 +295,25 @@ song of an album through it and across to the next.
 
 ## Phase 3: the overflow menu
 
-1. **The three faults first**, each seen with the menu kept open: the stepper follows a picked preset;
+1. **The four faults first**, each seen with the menu kept open: the stepper follows a picked preset;
    the sleep row's words are taken again when a timer is picked; the menu keeps its width, Speed and
-   Sleep timer holding room for their longest value.
+   Sleep timer holding room for their longest value; an open row is filled rather than lit.
 2. Shuffle's row opens the choices beside the menu, as Speed does.
 3. Picking a speed, a sleep timer or a mode, and clicking Repeat, Favorite or Pin on Top, leaves the menu
    up. Queue, Signal Path, Equalizer and ReplayGain still close it. So do Escape, a click outside and
    switching windows.
 4. Holding the key opens the menu with the choices showing and the keyboard in them. Popups start the
-   keyboard on their first entry today, so `PopupFocus` learns to start in the flyout.
+   keyboard on their first entry today, so `PopupFocus` learns to start in the flyout. In a short window
+   the menu opens scrolled to Shuffle's row, or nothing would say what the choices belong to.
 5. Tests this breaks, fixed here: none known. No test reads this menu's structure.
-6. Docs: README's `S` row, now without the exception; `PopupFocus` in `ui-patterns.md`.
+6. Docs: README's `S` row, now without the exception; `PopupFocus` and Shuffle's row in
+   `ui-patterns.md`.
 
 Check by hand: Repeat off to one in one visit; Shuffle and Repeat both moved in; every row clicked twice;
 step the speed, then pick a preset; pick a timer and let Orca read the row; arrows into and out of each
 flyout; holding the key with the menu already open; a station playing; the shortest window, where the
-menu scrolls; every button moved in; German.
+menu scrolls; every button moved in; German, and Greek in the narrowest full window; Pin on Top, which
+may take the focus and close the menu.
 
 ## Phase 4: Tests
 

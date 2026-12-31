@@ -117,7 +117,7 @@ export component OverflowMenuSection inherits Rectangle {
                     OverflowCheckCell {
                         id: "favorite";
                         icon: "favorite";
-                        label: @tr("Favorite");
+                        label: @tr("toggle" => "Favorite");
                         checked <=> Settings.overflow-favorite;
                         toggled => { Settings.overflow-buttons-changed(self.id, self.checked); }
                     }

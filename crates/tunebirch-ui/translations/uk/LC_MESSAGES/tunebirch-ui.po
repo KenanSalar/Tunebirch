@@ -1571,7 +1571,6 @@ msgid "Pin on Top"
 msgstr "Поверх усіх вікон"
 
 #: ui/components/mini-player/mini-controls.slint
-#: ui/components/now-playing/overflow-menu.slint
 #: ui/layout/now-playing-bar.slint
 msgid "Unpin from Top"
 msgstr "Не поверх усіх вікон"
@@ -1589,15 +1588,12 @@ msgstr "Фон з обкладинки: увімк."
 msgid "Album Backdrop"
 msgstr "Фон з обкладинки"
 
-#: ui/components/mini-player/mini-controls.slint
-#: ui/components/now-playing/overflow-menu.slint ui/globals/shortcut-text.slint
+#: ui/components/mini-player/mini-controls.slint ui/globals/shortcut-text.slint
 #: ui/layout/now-playing-bar.slint
-#: ui/views/settings/overflow-menu-section.slint
 msgid "Favorite"
 msgstr "Обране"
 
 #: ui/components/mini-player/mini-controls.slint
-#: ui/components/now-playing/overflow-menu.slint
 #: ui/layout/now-playing-bar.slint
 msgid "Unfavorite"
 msgstr "Прибрати з обраного"
@@ -1774,6 +1770,13 @@ msgstr "Кінець треку"
 #: ui/components/now-playing/overflow-menu.slint
 msgid "On"
 msgstr "Увімк."
+
+#. Translators: lit while the song is a favorite, so not worded as adding it
+#: ui/components/now-playing/overflow-menu.slint
+#: ui/views/settings/overflow-menu-section.slint
+msgctxt "toggle"
+msgid "Favorite"
+msgstr "Обране"
 
 #: ui/components/now-playing/overflow-menu.slint ui/globals/shortcut-text.slint
 #: ui/views/settings/overflow-menu-section.slint

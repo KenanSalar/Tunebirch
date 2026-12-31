@@ -8,7 +8,6 @@ component ModeOption inherits FlyoutOption {
     in property <ShuffleMode> mode;
     callback picked();
 
-    in-flyout: false;
     active: Player.queue.shuffle && Player.queue.shuffle_mode == root.mode;
     clicked => {
         Player.pick-shuffle(root.mode);
@@ -16,11 +15,13 @@ component ModeOption inherits FlyoutOption {
     }
 }
 
-// Off over one row per shuffle mode. The host sizes and places it, and closes it on `picked`.
+// Off over one row per shuffle mode. The host sizes and places it, and may close it on `picked`.
 export component ShuffleFlyout inherits PopupSurface {
-    out property <length> rows-w: col.rows-w;
+    // Off where the list is a popup of its own.
+    in property <bool> in-flyout: true;
+    // Its rows and the scroll gutter, for the host to bind `width` to.
+    out property <length> fitted-w: max(160px, col.rows-w) + col.gutter;
     out property <length> rows-h: col.rows-h;
-    out property <length> gutter: col.gutter;
 
     callback picked();
 
@@ -29,7 +30,7 @@ export component ShuffleFlyout inherits PopupSurface {
         height: 100%;
 
         FlyoutOption {
-            in-flyout: false;
+            in-flyout: root.in-flyout;
             label: @tr("Off");
             active: !Player.queue.shuffle;
             clicked => {
@@ -39,6 +40,7 @@ export component ShuffleFlyout inherits PopupSurface {
         }
 
         ModeOption {
+            in-flyout: root.in-flyout;
             // Translators: a shuffle mode, every song having the same chance
             label: @tr("Any order");
             mode: ShuffleMode.any-order;
@@ -46,6 +48,7 @@ export component ShuffleFlyout inherits PopupSurface {
         }
 
         ModeOption {
+            in-flyout: root.in-flyout;
             // Translators: a shuffle mode that keeps an artist's songs apart
             label: @tr("Spread out artists");
             mode: ShuffleMode.spread-artists;
@@ -53,6 +56,7 @@ export component ShuffleFlyout inherits PopupSurface {
         }
 
         ModeOption {
+            in-flyout: root.in-flyout;
             label: @tr("Albums");
             mode: ShuffleMode.albums;
             picked => { root.picked(); }

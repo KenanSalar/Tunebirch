@@ -165,9 +165,9 @@ Paths are under `crates/tunebirch-ui/ui/components/` unless stated.
   `accessible-checked`**, and so does what one click opens and the next closes, never
   `accessible-expanded` (`slint-pitfalls.md`'s Accessibility). Repeat and Shuffle have a mode to
   say as well, so `Player.repeat-label` and `Player.shuffle-label` are their names and they are
-  checked while on. A heart's name is "In Favorites", several catalogs translating "Favorite" as the
-  action. A button drawn as its next action (Play and Pause, the sidebar's Expand and Collapse) is
-  named for it and carries no state.
+  checked while on, but for Shuffle's row in the overflow menu, which opens a flyout. A heart's name
+  is "In Favorites", several catalogs translating "Favorite" as the action. A button drawn as its next
+  action (Play and Pause, the sidebar's Expand and Collapse) is named for it and carries no state.
 - **Sorting** goes through `next_sort`, `persist_view_sort` and `persisted_sort`, and a view whose
   natural order is a synthetic field (`"position"`) through `next_sort_with_natural`. Where the
   order *is* the page, `sortable: false` instead. A sorted control's arrow and its spoken
@@ -216,7 +216,8 @@ Paths are under `crates/tunebirch-ui/ui/components/` unless stated.
 - **`DialogOverlay.place-keyboard` decides where a dialog opens**, and no body focuses anything
   itself. A search box that can come after its dialog joins `search-box-shown` there.
 - **A flyout is mounted after its menu, its entries `in-flyout`**, and its host closes it on
-  `flyout-exited`: the keyboard steps forward into it from the row that opens it.
+  `flyout-exited`: the keyboard steps forward into it from the row that opens it, or starts there
+  where the host opens the popup with it up (`PopupFocus.starts-in-flyout`).
 - **A new detail view** is a `view_id::*` const, a seed fn, and its id saved on open and close
   through `callbacks::track_detail::persist_open_id`, or `set_last_detail_id` where it is no
   `TrackDetail`.

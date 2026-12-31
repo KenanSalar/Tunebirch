@@ -1561,7 +1561,6 @@ msgid "Pin on Top"
 msgstr "Üste Sabitle"
 
 #: ui/components/mini-player/mini-controls.slint
-#: ui/components/now-playing/overflow-menu.slint
 #: ui/layout/now-playing-bar.slint
 msgid "Unpin from Top"
 msgstr "Üst Sabitlemeyi Kaldır"
@@ -1579,15 +1578,12 @@ msgstr "Albüm arka planı: açık"
 msgid "Album Backdrop"
 msgstr "Albüm arka planı"
 
-#: ui/components/mini-player/mini-controls.slint
-#: ui/components/now-playing/overflow-menu.slint ui/globals/shortcut-text.slint
+#: ui/components/mini-player/mini-controls.slint ui/globals/shortcut-text.slint
 #: ui/layout/now-playing-bar.slint
-#: ui/views/settings/overflow-menu-section.slint
 msgid "Favorite"
 msgstr "Favoriye Ekle"
 
 #: ui/components/mini-player/mini-controls.slint
-#: ui/components/now-playing/overflow-menu.slint
 #: ui/layout/now-playing-bar.slint
 msgid "Unfavorite"
 msgstr "Favoriden Çıkar"
@@ -1764,6 +1760,13 @@ msgstr "Parça sonu"
 #: ui/components/now-playing/overflow-menu.slint
 msgid "On"
 msgstr "Açık"
+
+#. Translators: lit while the song is a favorite, so not worded as adding it
+#: ui/components/now-playing/overflow-menu.slint
+#: ui/views/settings/overflow-menu-section.slint
+msgctxt "toggle"
+msgid "Favorite"
+msgstr "Favori"
 
 #: ui/components/now-playing/overflow-menu.slint ui/globals/shortcut-text.slint
 #: ui/views/settings/overflow-menu-section.slint
