@@ -280,7 +280,7 @@ export global Player {
     callback shuffle-off();
     // Turns shuffle on as well.
     callback pick-shuffle(ShuffleMode);
-    // Bumped by holding the shuffle key, for the one of `ShuffleButton` and `OverflowMenu` in charge.
+    // Bumped by holding the shuffle key, for `ShuffleButton`, or `OverflowMenu` with Shuffle in it.
     in-out property <int> shuffle-menu-tick: 0;
     callback cycle-repeat();
     callback toggle-favorite();

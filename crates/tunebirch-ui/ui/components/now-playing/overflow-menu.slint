@@ -150,7 +150,7 @@ export component OverflowMenu inherits Rectangle {
 
     pop := PopupWindow {
         // The widest row, the surface border and the scroll gutter. Capped, a label past it eliding:
-        // Slint shifts a popup wider than the window right, which would take the menu off its edge.
+        // Slint shifts a popup reaching past the window's left edge right, off its trigger.
         property <length> menu-w: min(
             max(156px, col.rows-w + 2px) + col.gutter,
             PopupFit.room-left(root.absolute-position.x + btn.width) - root.left-col-w - root.gap);

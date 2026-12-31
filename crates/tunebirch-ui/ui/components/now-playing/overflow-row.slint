@@ -16,7 +16,7 @@ export component OverflowRow inherits Rectangle {
     // solid when active.
     in property <bool> filled;
     in property <bool> button-enabled: true;
-    // Empty means unrendered. The label column stretches, so these dock right.
+    // Unrendered when empty, unless room is held for it. The label stretches, so these dock right.
     in property <string> trailing-text;
     // The longest texts the value can come to, for one that changes while the menu is up: the row
     // holds room for the widest, so the menu keeps its width.
