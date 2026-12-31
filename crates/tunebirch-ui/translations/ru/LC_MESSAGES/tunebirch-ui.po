@@ -1307,9 +1307,10 @@ msgstr "Изменён"
 msgid "BLAKE3"
 msgstr "BLAKE3"
 
-#: ui/components/grid/album-grid.slint ui/views/my-library-view.slint
-#: ui/views/my-library/artist-detail.slint ui/views/my-library/tab-pills.slint
-#: ui/views/search-view.slint
+#: ui/components/grid/album-grid.slint
+#: ui/components/now-playing/shuffle-flyout.slint
+#: ui/views/my-library-view.slint ui/views/my-library/artist-detail.slint
+#: ui/views/my-library/tab-pills.slint ui/views/search-view.slint
 msgid "Albums"
 msgstr "Альбомы"
 
@@ -1349,10 +1350,9 @@ msgid "Play"
 msgstr "Воспроизвести"
 
 #: ui/components/grid/card-context-menu.slint
-#: ui/components/mini-player/mini-controls.slint
 #: ui/components/now-playing/overflow-menu.slint ui/globals/shortcut-text.slint
-#: ui/layout/now-playing-bar.slint ui/views/favorites-view.slint
-#: ui/views/my-library/tab-pills.slint ui/views/recently-played-view.slint
+#: ui/views/favorites-view.slint ui/views/my-library/tab-pills.slint
+#: ui/views/recently-played-view.slint
 #: ui/views/settings/overflow-menu-section.slint
 msgid "Shuffle"
 msgstr "Перемешать"
@@ -1571,7 +1571,6 @@ msgid "Pin on Top"
 msgstr "Поверх всех окон"
 
 #: ui/components/mini-player/mini-controls.slint
-#: ui/components/now-playing/overflow-menu.slint
 #: ui/layout/now-playing-bar.slint
 msgid "Unpin from Top"
 msgstr "Не поверх всех окон"
@@ -1589,31 +1588,19 @@ msgstr "Фон из обложки: вкл."
 msgid "Album Backdrop"
 msgstr "Фон из обложки"
 
-#: ui/components/mini-player/mini-controls.slint
-#: ui/components/now-playing/overflow-menu.slint ui/globals/shortcut-text.slint
+#: ui/components/mini-player/mini-controls.slint ui/globals/shortcut-text.slint
 #: ui/layout/now-playing-bar.slint
-#: ui/views/settings/overflow-menu-section.slint
 msgid "Favorite"
 msgstr "Избранное"
 
 #: ui/components/mini-player/mini-controls.slint
-#: ui/components/now-playing/overflow-menu.slint
 #: ui/layout/now-playing-bar.slint
 msgid "Unfavorite"
 msgstr "Убрать из избранного"
 
-#: ui/components/mini-player/mini-controls.slint
-#: ui/layout/now-playing-bar.slint
-msgid "Shuffle: off"
-msgstr "Перемешивание: выкл."
-
-#: ui/components/mini-player/mini-controls.slint
-#: ui/layout/now-playing-bar.slint
-msgid "Shuffle: on"
-msgstr "Перемешивание: вкл."
-
 #: ui/components/now-playing/flyout-presets.slint
 #: ui/components/now-playing/overflow-menu.slint
+#: ui/components/now-playing/shuffle-flyout.slint
 #: ui/components/now-playing/visualizer-flyout.slint
 #: ui/components/settings/startup-controls.slint
 msgid "Off"
@@ -1784,6 +1771,13 @@ msgstr "Конец трека"
 msgid "On"
 msgstr "Вкл."
 
+#. Translators: lit while the song is a favorite, so not worded as adding it
+#: ui/components/now-playing/overflow-menu.slint
+#: ui/views/settings/overflow-menu-section.slint
+msgctxt "toggle"
+msgid "Favorite"
+msgstr "Избранное"
+
 #: ui/components/now-playing/overflow-menu.slint ui/globals/shortcut-text.slint
 #: ui/views/settings/overflow-menu-section.slint
 msgid "Repeat"
@@ -1814,6 +1808,16 @@ msgstr "Воспроизвести (удерживайте, чтобы оста�
 #: ui/components/now-playing/seek-row.slint
 msgid "Position"
 msgstr "Позиция"
+
+#. Translators: a shuffle mode, every song having the same chance
+#: ui/components/now-playing/shuffle-flyout.slint
+msgid "Any order"
+msgstr "Любой порядок"
+
+#. Translators: a shuffle mode that keeps an artist's songs apart
+#: ui/components/now-playing/shuffle-flyout.slint
+msgid "Spread out artists"
+msgstr "Чередовать исполнителей"
 
 #: ui/components/now-playing/sleep-timer-flyout.slint
 msgid "Start"
@@ -2917,6 +2921,28 @@ msgstr "Повтор: все"
 #: ui/globals/player.slint
 msgid "Repeat: one"
 msgstr "Повтор: один трек"
+
+#: ui/globals/player.slint
+msgid "Shuffle: off"
+msgstr "Перемешивание: выкл."
+
+#: ui/globals/player.slint
+msgid "Shuffle: spread out artists"
+msgstr "Перемешивание: чередовать исполнителей"
+
+#. Translators: whole albums, in random order
+#: ui/globals/player.slint
+msgid "Shuffle: albums"
+msgstr "Перемешивание: альбомы"
+
+#: ui/globals/player.slint
+msgid "Shuffle: any order"
+msgstr "Перемешивание: любой порядок"
+
+#. Translators: {} is a button's state, such as "Shuffle: off"
+#: ui/globals/player.slint
+msgid "{} (hold or right-click to choose)"
+msgstr "{} (удерживайте или щёлкните правой кнопкой, чтобы выбрать)"
 
 #. Translators: the area with the playback controls, for screen readers
 #: ui/globals/player.slint

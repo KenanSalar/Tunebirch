@@ -16,8 +16,11 @@ export component OverflowRow inherits Rectangle {
     // solid when active.
     in property <bool> filled;
     in property <bool> button-enabled: true;
-    // Empty means unrendered. The label column stretches, so these dock right.
+    // Unrendered when empty, unless room is held for it. The label stretches, so these dock right.
     in property <string> trailing-text;
+    // The longest texts the value can come to, for one that changes while the menu is up: the row
+    // holds room for the widest, so the menu keeps its width.
+    in property <[string]> trailing-widest;
     in property <string> trailing-icon;
     in property <bool> submenu;
     in property <bool> submenu-open;
@@ -31,7 +34,10 @@ export component OverflowRow inherits Rectangle {
 
     height: FlyoutMetrics.menu-row-h;
     border-radius: Theme.radius-sm;
-    background: touch.has-hover && root.button-enabled ? Theme.surface1 : transparent;
+    // Held while the flyout is up, `active` saying only whether what the row stands for is on.
+    background: root.submenu-open || (touch.has-hover && root.button-enabled)
+        ? Theme.surface1
+        : transparent;
     animate background { duration: Theme.dur-fast; easing: ease-in-out; enabled: !Theme.recoloring; }
 
     accessible-role: button;
@@ -53,6 +59,18 @@ export component OverflowRow inherits Rectangle {
         pressed => { root.click(); }
     }
 
+    // Pinned at `x`/`y`, which keeps it out of the row's layout info.
+    ruler := VerticalLayout {
+        x: 0;
+        y: 0;
+        visible: false;
+        for widest in root.trailing-widest: Text {
+            text: widest;
+            font-size: Theme.font-size-md;
+            accessible-role: none;
+        }
+    }
+
     HorizontalLayout {
         padding-left: Theme.pad-sm;
         padding-right: Theme.pad-sm;
@@ -72,9 +90,12 @@ export component OverflowRow inherits Rectangle {
             text: root.label;
             color: (root.active ? Theme.accent : Theme.text).transparentize(1.0 - root.fade);
             font-size: Theme.font-size-md;
+            overflow: elide;
             accessible-role: none;
         }
-        if root.trailing-text != "": Text {
+        if root.trailing-text != "" || root.trailing-widest.length > 0: Text {
+            min-width: max(self.preferred-width, ruler.preferred-width);
+            horizontal-alignment: right;
             text: root.trailing-text;
             color: (root.active ? Theme.accent : Theme.subtext0).transparentize(1.0 - root.fade);
             font-size: Theme.font-size-md;

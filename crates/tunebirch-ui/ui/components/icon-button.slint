@@ -68,6 +68,7 @@ export component IconButton inherits Rectangle {
 
     callback clicked();
     callback held(int /*step*/);
+    callback right-clicked();
     // Only this button's own area can take the wheel and keep its hover.
     callback scroll-event(PointerScrollEvent) -> EventResult;
 
@@ -172,6 +173,7 @@ export component IconButton inherits Rectangle {
         repeat-interval: root.repeat-interval;
         clicked => { root.click(); }
         held(step) => { root.held(step); }
+        right-clicked => { root.right-clicked(); }
         scroll-event(event) => { return root.scroll-event(event); }
     }
 

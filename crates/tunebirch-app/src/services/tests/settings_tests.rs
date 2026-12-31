@@ -2,6 +2,7 @@ use std::time::Duration;
 
 use tunebirch_core::error::AppError;
 use tunebirch_core::player::levels::MAX_VOLUME;
+use tunebirch_core::player::status::ShuffleMode;
 use tunebirch_engine::player::engine::backend::OutputChoice;
 use tunebirch_playback::player::playback::output::convert::Resampler;
 use tunebirch_playback::player::playback::output::{
@@ -335,6 +336,17 @@ fn a_settings_file_from_before_the_silence_switch_skips_silence() -> Result<(), 
             .map_err(json_err)?;
 
     assert!(crossfade.crossfade_skip_silence);
+    Ok(())
+}
+
+/// A shipped file predates the modes, and its shuffle has to go on ordering as it did.
+#[test]
+fn a_settings_file_from_before_the_shuffle_modes_shuffles_in_any_order() -> Result<(), AppError> {
+    let queue: QueueFlags =
+        serde_json::from_str(r#"{"shuffle_enabled": true, "repeat_mode": "all"}"#)
+            .map_err(json_err)?;
+
+    assert_eq!((queue.shuffle_enabled, queue.shuffle_mode), (true, ShuffleMode::AnyOrder));
     Ok(())
 }
 

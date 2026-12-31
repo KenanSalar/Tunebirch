@@ -30,7 +30,10 @@ impl QueueCutUndo {
 
     /// No refresh owed: the panel and Up Next follow the queue's publish.
     pub fn restore(self, state: &AppState) {
-        library::queue::queue_restore_cuts(state, self.cuts);
+        let ctx = state.playback_ctx();
+        state.runtime.spawn(async move {
+            library::queue::queue_restore_cuts(&ctx, self.cuts).await;
+        });
     }
 }
 
@@ -45,7 +48,10 @@ impl QueueClearUndo {
     }
 
     pub fn restore(self, state: &AppState) {
-        library::queue::queue_restore_cleared(state, self.cleared);
+        let ctx = state.playback_ctx();
+        state.runtime.spawn(async move {
+            library::queue::queue_restore_cleared(&ctx, self.cleared).await;
+        });
     }
 }
 
@@ -57,9 +63,9 @@ pub struct QueueReplaceUndo {
 impl QueueReplaceUndo {
     /// On the runtime, as the transport's calls are: resuming starts a track, opening its file.
     pub fn restore(self, state: &AppState) {
-        let state = state.clone();
-        state.runtime.clone().spawn(async move {
-            library::queue::queue_restore_replaced(&state, self.replaced);
+        let ctx = state.playback_ctx();
+        state.runtime.spawn(async move {
+            library::queue::queue_restore_replaced(&ctx, self.replaced).await;
         });
     }
 }

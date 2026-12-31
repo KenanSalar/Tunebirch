@@ -1307,9 +1307,10 @@ msgstr "Zmodyfikowano"
 msgid "BLAKE3"
 msgstr "BLAKE3"
 
-#: ui/components/grid/album-grid.slint ui/views/my-library-view.slint
-#: ui/views/my-library/artist-detail.slint ui/views/my-library/tab-pills.slint
-#: ui/views/search-view.slint
+#: ui/components/grid/album-grid.slint
+#: ui/components/now-playing/shuffle-flyout.slint
+#: ui/views/my-library-view.slint ui/views/my-library/artist-detail.slint
+#: ui/views/my-library/tab-pills.slint ui/views/search-view.slint
 msgid "Albums"
 msgstr "Albumy"
 
@@ -1349,10 +1350,9 @@ msgid "Play"
 msgstr "Odtwórz"
 
 #: ui/components/grid/card-context-menu.slint
-#: ui/components/mini-player/mini-controls.slint
 #: ui/components/now-playing/overflow-menu.slint ui/globals/shortcut-text.slint
-#: ui/layout/now-playing-bar.slint ui/views/favorites-view.slint
-#: ui/views/my-library/tab-pills.slint ui/views/recently-played-view.slint
+#: ui/views/favorites-view.slint ui/views/my-library/tab-pills.slint
+#: ui/views/recently-played-view.slint
 #: ui/views/settings/overflow-menu-section.slint
 msgid "Shuffle"
 msgstr "Losowo"
@@ -1571,7 +1571,6 @@ msgid "Pin on Top"
 msgstr "Przypnij na wierzchu"
 
 #: ui/components/mini-player/mini-controls.slint
-#: ui/components/now-playing/overflow-menu.slint
 #: ui/layout/now-playing-bar.slint
 msgid "Unpin from Top"
 msgstr "Odepnij z wierzchu"
@@ -1589,31 +1588,19 @@ msgstr "Tło z albumu: wł."
 msgid "Album Backdrop"
 msgstr "Tło z albumu"
 
-#: ui/components/mini-player/mini-controls.slint
-#: ui/components/now-playing/overflow-menu.slint ui/globals/shortcut-text.slint
+#: ui/components/mini-player/mini-controls.slint ui/globals/shortcut-text.slint
 #: ui/layout/now-playing-bar.slint
-#: ui/views/settings/overflow-menu-section.slint
 msgid "Favorite"
 msgstr "Ulubione"
 
 #: ui/components/mini-player/mini-controls.slint
-#: ui/components/now-playing/overflow-menu.slint
 #: ui/layout/now-playing-bar.slint
 msgid "Unfavorite"
 msgstr "Usuń z ulubionych"
 
-#: ui/components/mini-player/mini-controls.slint
-#: ui/layout/now-playing-bar.slint
-msgid "Shuffle: off"
-msgstr "Losowo: wył."
-
-#: ui/components/mini-player/mini-controls.slint
-#: ui/layout/now-playing-bar.slint
-msgid "Shuffle: on"
-msgstr "Losowo: wł."
-
 #: ui/components/now-playing/flyout-presets.slint
 #: ui/components/now-playing/overflow-menu.slint
+#: ui/components/now-playing/shuffle-flyout.slint
 #: ui/components/now-playing/visualizer-flyout.slint
 #: ui/components/settings/startup-controls.slint
 msgid "Off"
@@ -1784,6 +1771,13 @@ msgstr "Koniec utworu"
 msgid "On"
 msgstr "Wł."
 
+#. Translators: lit while the song is a favorite, so not worded as adding it
+#: ui/components/now-playing/overflow-menu.slint
+#: ui/views/settings/overflow-menu-section.slint
+msgctxt "toggle"
+msgid "Favorite"
+msgstr "Ulubione"
+
 #: ui/components/now-playing/overflow-menu.slint ui/globals/shortcut-text.slint
 #: ui/views/settings/overflow-menu-section.slint
 msgid "Repeat"
@@ -1814,6 +1808,16 @@ msgstr "Odtwórz (przytrzymaj, aby zatrzymać)"
 #: ui/components/now-playing/seek-row.slint
 msgid "Position"
 msgstr "Pozycja"
+
+#. Translators: a shuffle mode, every song having the same chance
+#: ui/components/now-playing/shuffle-flyout.slint
+msgid "Any order"
+msgstr "Dowolna kolejność"
+
+#. Translators: a shuffle mode that keeps an artist's songs apart
+#: ui/components/now-playing/shuffle-flyout.slint
+msgid "Spread out artists"
+msgstr "Rozdziel wykonawców"
 
 #: ui/components/now-playing/sleep-timer-flyout.slint
 msgid "Start"
@@ -2917,6 +2921,28 @@ msgstr "Powtarzanie: wszystkie"
 #: ui/globals/player.slint
 msgid "Repeat: one"
 msgstr "Powtarzanie: jeden utwór"
+
+#: ui/globals/player.slint
+msgid "Shuffle: off"
+msgstr "Losowo: wył."
+
+#: ui/globals/player.slint
+msgid "Shuffle: spread out artists"
+msgstr "Losowo: rozdziel wykonawców"
+
+#. Translators: whole albums, in random order
+#: ui/globals/player.slint
+msgid "Shuffle: albums"
+msgstr "Losowo: albumy"
+
+#: ui/globals/player.slint
+msgid "Shuffle: any order"
+msgstr "Losowo: dowolna kolejność"
+
+#. Translators: {} is a button's state, such as "Shuffle: off"
+#: ui/globals/player.slint
+msgid "{} (hold or right-click to choose)"
+msgstr "{} (przytrzymaj lub kliknij prawym przyciskiem, aby wybrać)"
 
 #. Translators: the area with the playback controls, for screen readers
 #: ui/globals/player.slint

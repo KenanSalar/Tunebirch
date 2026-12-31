@@ -407,22 +407,52 @@ fn peek_next_one_returns_current() -> Result<(), AppError> {
 
 // ── shuffle ─────────────────────────────────────────────────────────
 
+/// `q` shuffled in any order from the row at `current`.
+fn shuffled_from(mut q: QueueState, current: Option<usize>) -> QueueState {
+    q.current_index = current;
+    q.shuffle(&ShuffleOrder::AnyOrder, &mut rand::rng());
+    q
+}
+
+/// Shuffle waits for the next play, and a current row in an empty queue would name nothing.
 #[test]
-fn begin_shuffle_returns_len_and_current() {
-    let mut q = make_queue(5);
-    q.current_index = Some(2);
-    let (len, current) = q.begin_shuffle();
-    assert_eq!(len, 5);
-    assert_eq!(current, Some(2));
+fn shuffling_an_empty_queue_turns_on_with_no_current_row() {
+    let q = shuffled_from(QueueState::default(), None);
+
+    assert_eq!((q.shuffle_enabled, q.current_index), (true, None));
 }
 
 #[test]
-fn begin_shuffle_no_current() {
-    let q = make_queue(3);
-    // current_index is None by default after add_tracks (we didn't set it).
-    let (len, current) = q.begin_shuffle();
-    assert_eq!(len, 3);
-    assert_eq!(current, None);
+fn shuffling_one_track_keeps_it_current() {
+    let q = shuffled_from(make_queue(1), Some(0));
+
+    assert_eq!((q.shuffle_enabled, q.current_id()), (true, Some(1)));
+}
+
+#[test]
+fn a_shuffle_keeps_the_current_track_current() {
+    let q = shuffled_from(make_queue(10), Some(5));
+
+    assert_eq!(q.current_id(), Some(6));
+}
+
+#[test]
+fn a_shuffle_keeps_every_track_once() {
+    let q = shuffled_from(make_queue(20), Some(0));
+
+    let mut ids = q.play_ids().to_vec();
+    ids.sort_unstable();
+    assert_eq!(ids, (1..=20).collect::<Vec<i64>>());
+}
+
+#[test]
+fn an_unshuffle_undoes_a_shuffle() {
+    let mut q = shuffled_from(make_queue(5), Some(0));
+
+    q.unshuffle();
+
+    assert!(!q.shuffle_enabled);
+    assert_eq!(*q.play_ids(), [1, 2, 3, 4, 5]);
 }
 
 #[test]
@@ -505,7 +535,7 @@ fn shuffled_three() -> QueueState {
     q
 }
 
-/// Two tracks playing the second, which an anchored shuffle can only put first, whatever the draw.
+/// Two tracks playing the second, which a shuffle can only put first, whatever the draw.
 fn on_the_second_of_two() -> QueueState {
     let mut q = make_queue(2);
     q.current_index = Some(1);
@@ -546,9 +576,9 @@ fn every_change_to_the_order_publishes_the_new_order() {
         ("clear", make_queue(3), QueueState::clear, &[]),
         ("apply_shuffle_order", make_queue(3), |q| q.apply_shuffle_order(&[2, 0, 1]), &[3, 1, 2]),
         (
-            "shuffle_play_order_in_place",
+            "shuffle",
             on_the_second_of_two(),
-            |q| q.shuffle_play_order_in_place(&mut rand::rng(), true),
+            |q| q.shuffle(&ShuffleOrder::AnyOrder, &mut rand::rng()),
             &[2, 1],
         ),
         ("unshuffle", shuffled_three(), QueueState::unshuffle, &[1, 2, 3]),
@@ -821,6 +851,7 @@ fn a_track_queued_twice_inside_the_window_is_named_once() {
 #[test]
 fn the_window_follows_the_play_order() {
     let mut q = make_queue(5);
+    q.seat(4);
     q.apply_shuffle_order(&[4, 3, 2, 1, 0]);
 
     assert_eq!(q.window_ids(), vec![5, 4, 3, 2]);

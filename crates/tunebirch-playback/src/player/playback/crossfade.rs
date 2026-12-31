@@ -84,9 +84,14 @@ pub fn is_unity_target(target: f32) -> bool {
     (target - 1.0).abs() < UNITY_EPSILON
 }
 
-/// Requires an album, or two `None`s comparing equal would never crossfade an untagged library.
+/// Whether both are on one album: by the library's id where both have one, since an album's tracks
+/// often credit different artists, else by tags, which need an album: two `None`s comparing equal
+/// would never crossfade an untagged library.
 #[must_use]
 pub fn same_album(a: &TrackSummary, b: &TrackSummary) -> bool {
+    if let (Some(a), Some(b)) = (a.album_id, b.album_id) {
+        return a == b;
+    }
     a.album.is_some() && a.album == b.album && a.artist == b.artist
 }
 

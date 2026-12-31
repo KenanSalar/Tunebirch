@@ -336,10 +336,14 @@ export struct PlayerVm {
     has_previous: bool,
 }
 
+// `tunebirch_core`'s `ShuffleMode`.
+export enum ShuffleMode { any-order, spread-artists, albums }
+
 export struct QueueVm {
     length: int,
     current_index: int,
     shuffle: bool,
+    shuffle_mode: ShuffleMode,
     repeat_mode: string,
     has_next: bool,
     has_previous: bool,

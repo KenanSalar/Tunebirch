@@ -1,0 +1,65 @@
+import { Player } from "../../globals/player.slint";
+import { ShuffleMode } from "../../models.slint";
+import { PopupColumn } from "../popup-column.slint";
+import { PopupSurface } from "../popup-surface.slint";
+import { FlyoutOption } from "flyout-option.slint";
+
+component ModeOption inherits FlyoutOption {
+    in property <ShuffleMode> mode;
+    callback picked();
+
+    active: Player.queue.shuffle && Player.queue.shuffle_mode == root.mode;
+    clicked => {
+        Player.pick-shuffle(root.mode);
+        root.picked();
+    }
+}
+
+// Off over one row per shuffle mode. The host sizes and places it, and may close it on `picked`.
+export component ShuffleFlyout inherits PopupSurface {
+    // Off where the list is a popup of its own.
+    in property <bool> in-flyout: true;
+    // Its rows and the scroll gutter, for the host to bind `width` to.
+    out property <length> fitted-w: max(160px, col.rows-w) + col.gutter;
+    out property <length> rows-h: col.rows-h;
+
+    callback picked();
+
+    col := PopupColumn {
+        width: 100%;
+        height: 100%;
+
+        FlyoutOption {
+            in-flyout: root.in-flyout;
+            label: @tr("Off");
+            active: !Player.queue.shuffle;
+            clicked => {
+                Player.shuffle-off();
+                root.picked();
+            }
+        }
+
+        ModeOption {
+            in-flyout: root.in-flyout;
+            // Translators: a shuffle mode, every song having the same chance
+            label: @tr("Any order");
+            mode: ShuffleMode.any-order;
+            picked => { root.picked(); }
+        }
+
+        ModeOption {
+            in-flyout: root.in-flyout;
+            // Translators: a shuffle mode that keeps an artist's songs apart
+            label: @tr("Spread out artists");
+            mode: ShuffleMode.spread-artists;
+            picked => { root.picked(); }
+        }
+
+        ModeOption {
+            in-flyout: root.in-flyout;
+            label: @tr("Albums");
+            mode: ShuffleMode.albums;
+            picked => { root.picked(); }
+        }
+    }
+}

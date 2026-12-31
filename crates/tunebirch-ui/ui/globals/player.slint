@@ -1,4 +1,4 @@
-import { PlayerVm, QueueVm, TrackMetaRow } from "../models.slint";
+import { PlayerVm, QueueVm, ShuffleMode, TrackMetaRow } from "../models.slint";
 import { Settings } from "../settings.slint";
 import { TrackSpeech } from "track-speech.slint";
 
@@ -57,6 +57,17 @@ export global Player {
         ? @tr("Repeat: off")
         : (root.queue.repeat_mode == "one" ? @tr("Repeat: one") : @tr("Repeat: all"));
 
+    out property <string> shuffle-label: !root.queue.shuffle
+        ? @tr("Shuffle: off")
+        : (root.queue.shuffle_mode == ShuffleMode.spread-artists
+            ? @tr("Shuffle: spread out artists")
+            : (root.queue.shuffle_mode == ShuffleMode.albums
+                // Translators: whole albums, in random order
+                ? @tr("Shuffle: albums")
+                : @tr("Shuffle: any order")));
+    // Translators: {} is a button's state, such as "Shuffle: off"
+    out property <string> shuffle-tooltip: @tr("{} (hold or right-click to choose)", root.shuffle-label);
+
     // Translators: the area with the playback controls, for screen readers
     out property <string> region-label: @tr("Player");
 
@@ -85,8 +96,9 @@ export global Player {
     property <int> seek-run-window-ticks: 3;
 
     property <bool> can-scan: root.vm.has_track && root.duration-ms > 0;
-    // Longer than a slow click, so an ordinary one never turns into a scan.
-    out property <duration> scan-hold: root.can-scan ? 500ms : 0ms;
+    // Longer than a slow click, so an ordinary one never turns into a hold.
+    out property <duration> hold-delay: 500ms;
+    out property <duration> scan-hold: root.can-scan ? root.hold-delay : 0ms;
     // Long enough to hear each burst, short enough to read as one sweep.
     out property <duration> scan-interval: 250ms;
     // A refill keeps the timer's phase, so a window of n ticks can lapse n - 1 ticks after its
@@ -263,7 +275,13 @@ export global Player {
     callback set-playback-speed(int /*percent*/);
     callback commit-playback-speed(int /*percent*/);
     callback toggle-mute();
+    // Off, or on in `queue.shuffle_mode`, the mode picked last.
     callback toggle-shuffle();
+    callback shuffle-off();
+    // Turns shuffle on as well.
+    callback pick-shuffle(ShuffleMode);
+    // Bumped by holding the shuffle key, for `ShuffleButton`, or `OverflowMenu` with Shuffle in it.
+    in-out property <int> shuffle-menu-tick: 0;
     callback cycle-repeat();
     callback toggle-favorite();
     callback set-current-rating(int /*rating*/);

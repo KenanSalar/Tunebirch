@@ -10,7 +10,7 @@ use crate::ui::callbacks::macros::wire_row_flag;
 use crate::ui::callbacks::track_list::{
     play_displayed, wire_queue_actions, wire_row_selection, wire_toggle_column,
 };
-use crate::ui::callbacks::{collect_track_ids, spawn_play_then_shuffle};
+use crate::ui::callbacks::{collect_track_ids, spawn_play_shuffled};
 use crate::ui::recently_played::{
     self as recently_played_ui_mod, RecentlyPlayedTab, RecentlyPlayedUi,
 };
@@ -89,6 +89,6 @@ fn wire_shuffle(g: &RecentlyPlayed<'_>, state: &AppState, rp_ui: &Arc<RecentlyPl
     let s = state.clone();
     let ru = rp_ui.clone();
     g.on_shuffle_all(move || {
-        spawn_play_then_shuffle(&s, "recently_played::shuffle_all", ru.filtered_track_ids());
+        spawn_play_shuffled(&s, "recently_played::shuffle_all", ru.filtered_track_ids());
     });
 }

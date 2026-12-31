@@ -17,6 +17,7 @@ import { VolumePopup } from "../components/now-playing/volume-popup.slint";
 import { OverflowMenu } from "../components/now-playing/overflow-menu.slint";
 import { PlayButton } from "../components/now-playing/play-button.slint";
 import { QueueButton } from "../components/now-playing/queue-button.slint";
+import { ShuffleButton } from "../components/now-playing/shuffle-button.slint";
 import { QualityChip } from "../components/quality-chip.slint";
 import { SignalPathUi } from "../globals/signal-path.slint";
 
@@ -333,18 +334,9 @@ export component NowPlayingBar inherits Rectangle {
                     accessible-checked: self.active;
                     clicked => { Player.cycle-repeat(); }
                 }
-                if !Settings.overflow-shuffle: IconButton {
-                    icon: "shuffle";
-                    press-shrink: true;
+                if !Settings.overflow-shuffle: ShuffleButton {
                     diameter: root.btn-d;
                     icon-size: root.btn-icon-d;
-                    active: Player.queue.shuffle;
-                    tooltip-text: Player.queue.shuffle ? @tr("Shuffle: on") : @tr("Shuffle: off");
-                    tooltip-action: ShortcutAction.shuffle;
-                    accessible-label: @tr("Shuffle");
-                    accessible-checkable: true;
-                    accessible-checked: self.active;
-                    clicked => { Player.toggle-shuffle(); }
                 }
                 if !Settings.overflow-favorite: IconButton {
                     icon: Player.vm.track.is_favorite ? "favorite" : "favorite_border";

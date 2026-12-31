@@ -13,12 +13,14 @@ export component PopupFocus inherits FocusScope {
     callback flyout-exited();
     // Ahead of a move to the last entry, for a `ListView` that hasn't built it yet.
     callback end-asked();
+    // The host opened the popup with a flyout up, whose entries the keyboard then starts on.
+    in property <bool> starts-in-flyout;
 
     focus-on-click: false;
     focus-on-tab-navigation: KeyboardFocus.aim == KeyboardAim.holder;
 
     init => {
-        KeyboardFocus.menu-part = MenuPart.menu;
+        KeyboardFocus.menu-part = root.starts-in-flyout ? MenuPart.flyout : MenuPart.menu;
         self.focus();
         // Opened with the pointer, no entry is marked until the first arrow.
         if (KeyboardFocus.ring-shown) {
@@ -72,6 +74,9 @@ export component PopupFocus inherits FocusScope {
         root.flyout-exited();
     }
 
+    // Until then a repeat is of a key held since before the popup opened, which may have opened it.
+    property <bool> heard-press;
+
     capture-key-pressed(event) => {
         if (event.text == KeyboardFocus.check-key) {
             return accept;
@@ -81,6 +86,10 @@ export component PopupFocus inherits FocusScope {
             self.focus();
             return accept;
         }
+        if (event.repeat && !root.heard-press) {
+            return accept;
+        }
+        root.heard-press = true;
         KeyboardFocus.show-ring-for(event);
         // Ahead of a text field, which takes it for its cursor. ↑ stays the field's, so one held
         // through the list stops there.

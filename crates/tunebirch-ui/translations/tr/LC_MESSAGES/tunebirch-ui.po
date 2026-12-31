@@ -1298,9 +1298,10 @@ msgstr "Değiştirilme"
 msgid "BLAKE3"
 msgstr "BLAKE3"
 
-#: ui/components/grid/album-grid.slint ui/views/my-library-view.slint
-#: ui/views/my-library/artist-detail.slint ui/views/my-library/tab-pills.slint
-#: ui/views/search-view.slint
+#: ui/components/grid/album-grid.slint
+#: ui/components/now-playing/shuffle-flyout.slint
+#: ui/views/my-library-view.slint ui/views/my-library/artist-detail.slint
+#: ui/views/my-library/tab-pills.slint ui/views/search-view.slint
 msgid "Albums"
 msgstr "Albümler"
 
@@ -1339,10 +1340,9 @@ msgid "Play"
 msgstr "Çal"
 
 #: ui/components/grid/card-context-menu.slint
-#: ui/components/mini-player/mini-controls.slint
 #: ui/components/now-playing/overflow-menu.slint ui/globals/shortcut-text.slint
-#: ui/layout/now-playing-bar.slint ui/views/favorites-view.slint
-#: ui/views/my-library/tab-pills.slint ui/views/recently-played-view.slint
+#: ui/views/favorites-view.slint ui/views/my-library/tab-pills.slint
+#: ui/views/recently-played-view.slint
 #: ui/views/settings/overflow-menu-section.slint
 msgid "Shuffle"
 msgstr "Karıştır"
@@ -1561,7 +1561,6 @@ msgid "Pin on Top"
 msgstr "Üste Sabitle"
 
 #: ui/components/mini-player/mini-controls.slint
-#: ui/components/now-playing/overflow-menu.slint
 #: ui/layout/now-playing-bar.slint
 msgid "Unpin from Top"
 msgstr "Üst Sabitlemeyi Kaldır"
@@ -1579,31 +1578,19 @@ msgstr "Albüm arka planı: açık"
 msgid "Album Backdrop"
 msgstr "Albüm arka planı"
 
-#: ui/components/mini-player/mini-controls.slint
-#: ui/components/now-playing/overflow-menu.slint ui/globals/shortcut-text.slint
+#: ui/components/mini-player/mini-controls.slint ui/globals/shortcut-text.slint
 #: ui/layout/now-playing-bar.slint
-#: ui/views/settings/overflow-menu-section.slint
 msgid "Favorite"
 msgstr "Favoriye Ekle"
 
 #: ui/components/mini-player/mini-controls.slint
-#: ui/components/now-playing/overflow-menu.slint
 #: ui/layout/now-playing-bar.slint
 msgid "Unfavorite"
 msgstr "Favoriden Çıkar"
 
-#: ui/components/mini-player/mini-controls.slint
-#: ui/layout/now-playing-bar.slint
-msgid "Shuffle: off"
-msgstr "Karıştır: kapalı"
-
-#: ui/components/mini-player/mini-controls.slint
-#: ui/layout/now-playing-bar.slint
-msgid "Shuffle: on"
-msgstr "Karıştır: açık"
-
 #: ui/components/now-playing/flyout-presets.slint
 #: ui/components/now-playing/overflow-menu.slint
+#: ui/components/now-playing/shuffle-flyout.slint
 #: ui/components/now-playing/visualizer-flyout.slint
 #: ui/components/settings/startup-controls.slint
 msgid "Off"
@@ -1774,6 +1761,13 @@ msgstr "Parça sonu"
 msgid "On"
 msgstr "Açık"
 
+#. Translators: lit while the song is a favorite, so not worded as adding it
+#: ui/components/now-playing/overflow-menu.slint
+#: ui/views/settings/overflow-menu-section.slint
+msgctxt "toggle"
+msgid "Favorite"
+msgstr "Favori"
+
 #: ui/components/now-playing/overflow-menu.slint ui/globals/shortcut-text.slint
 #: ui/views/settings/overflow-menu-section.slint
 msgid "Repeat"
@@ -1804,6 +1798,16 @@ msgstr "Çal (durdurmak için basılı tut)"
 #: ui/components/now-playing/seek-row.slint
 msgid "Position"
 msgstr "Konum"
+
+#. Translators: a shuffle mode, every song having the same chance
+#: ui/components/now-playing/shuffle-flyout.slint
+msgid "Any order"
+msgstr "Herhangi bir sıra"
+
+#. Translators: a shuffle mode that keeps an artist's songs apart
+#: ui/components/now-playing/shuffle-flyout.slint
+msgid "Spread out artists"
+msgstr "Sanatçıları dağıt"
 
 #: ui/components/now-playing/sleep-timer-flyout.slint
 msgid "Start"
@@ -2895,6 +2899,28 @@ msgstr "Tekrarla: tümü"
 #: ui/globals/player.slint
 msgid "Repeat: one"
 msgstr "Tekrarla: bir"
+
+#: ui/globals/player.slint
+msgid "Shuffle: off"
+msgstr "Karıştır: kapalı"
+
+#: ui/globals/player.slint
+msgid "Shuffle: spread out artists"
+msgstr "Karıştır: sanatçıları dağıt"
+
+#. Translators: whole albums, in random order
+#: ui/globals/player.slint
+msgid "Shuffle: albums"
+msgstr "Karıştır: albümler"
+
+#: ui/globals/player.slint
+msgid "Shuffle: any order"
+msgstr "Karıştır: herhangi bir sıra"
+
+#. Translators: {} is a button's state, such as "Shuffle: off"
+#: ui/globals/player.slint
+msgid "{} (hold or right-click to choose)"
+msgstr "{} (seçmek için basılı tut veya sağ tıkla)"
 
 #. Translators: the area with the playback controls, for screen readers
 #: ui/globals/player.slint

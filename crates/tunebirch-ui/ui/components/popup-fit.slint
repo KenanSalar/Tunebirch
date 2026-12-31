@@ -27,6 +27,10 @@ export global PopupFit {
         return window-y - WindowChrome.edge-clearance;
     }
 
+    pure public function room-left(window-x: length) -> length {
+        return window-x - WindowChrome.shell-x - WindowChrome.edge-clearance;
+    }
+
     // `below-y` is where a popup below the control would start and `above-y` where one above would
     // end. Below unless it doesn't fit and above has more room, so a short window never puts a
     // popup over the control that opened it.

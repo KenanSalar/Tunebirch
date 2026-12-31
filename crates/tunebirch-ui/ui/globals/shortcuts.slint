@@ -125,7 +125,9 @@ export global Shortcuts {
     callback capture(KeyEvent) -> bool;
     // What the focused item left.
     callback press(KeyEvent) -> bool;
-    // Forgets the first key of two, and ends a recording, answering whether there was one. The
+    // A key went down or up. The winit filter fires it ahead of the key itself (`shortcuts/hold.rs`).
+    callback key-moved();
+    // Forgets a key waiting or held, and ends a recording, answering whether there was one. The
     // winit filter fires it: a mouse press, a touch or a lost window focus reaches no key handler.
     callback stop-waiting() -> bool;
     // Bumped by a field giving up the keyboard, for `ShortcutScope` to take it: left with nothing,

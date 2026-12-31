@@ -164,11 +164,9 @@ export component MiniTimeline inherits HorizontalLayout {
         z: root.lifted;
         icon: "shuffle";
         active: Player.queue.shuffle;
-        tooltip-text: Player.queue.shuffle
-            ? @tr("Shuffle: on") : @tr("Shuffle: off");
+        tooltip-text: Player.shuffle-label;
         tooltip-action: ShortcutAction.shuffle;
         tooltip-side: TooltipSide.right;
-        accessible-label: @tr("Shuffle");
         accessible-checkable: true;
         accessible-checked: self.active;
         clicked => { Player.toggle-shuffle(); }

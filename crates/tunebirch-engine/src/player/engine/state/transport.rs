@@ -8,7 +8,7 @@ use crate::player::engine::backend::TrackStart;
 use crate::player::engine::types::PlaybackSource;
 use tunebirch_core::entities::track::TrackSummary;
 use tunebirch_core::player::levels::{MAX_SPEED, MAX_VOLUME, MIN_SPEED, volume_to_amplitude};
-use tunebirch_core::player::status::PlaybackStatus;
+use tunebirch_core::player::status::{PlaybackStatus, ShuffleMode};
 use tunebirch_playback::player::playback::crossfade::CrossfadeDecision;
 use tunebirch_playback::player::playback::replaygain::{GainPair, PlayOrder, TrackReplayGain};
 
@@ -361,7 +361,7 @@ impl PlayerState {
         let [before, after] =
             self.queue.neighbours(row).map(|id| id.and_then(|id| self.record(id)));
         PlayOrder {
-            shuffled: self.queue.shuffle_enabled,
+            songs_mixed: self.queue.shuffled_in().is_some_and(ShuffleMode::takes_albums_apart),
             before: before.as_deref(),
             after: after.as_deref(),
         }

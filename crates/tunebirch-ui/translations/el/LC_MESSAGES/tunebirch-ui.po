@@ -1294,9 +1294,10 @@ msgstr "Τροποποιήθηκε"
 msgid "BLAKE3"
 msgstr "BLAKE3"
 
-#: ui/components/grid/album-grid.slint ui/views/my-library-view.slint
-#: ui/views/my-library/artist-detail.slint ui/views/my-library/tab-pills.slint
-#: ui/views/search-view.slint
+#: ui/components/grid/album-grid.slint
+#: ui/components/now-playing/shuffle-flyout.slint
+#: ui/views/my-library-view.slint ui/views/my-library/artist-detail.slint
+#: ui/views/my-library/tab-pills.slint ui/views/search-view.slint
 msgid "Albums"
 msgstr "Άλμπουμ"
 
@@ -1335,10 +1336,9 @@ msgid "Play"
 msgstr "Αναπαραγωγή"
 
 #: ui/components/grid/card-context-menu.slint
-#: ui/components/mini-player/mini-controls.slint
 #: ui/components/now-playing/overflow-menu.slint ui/globals/shortcut-text.slint
-#: ui/layout/now-playing-bar.slint ui/views/favorites-view.slint
-#: ui/views/my-library/tab-pills.slint ui/views/recently-played-view.slint
+#: ui/views/favorites-view.slint ui/views/my-library/tab-pills.slint
+#: ui/views/recently-played-view.slint
 #: ui/views/settings/overflow-menu-section.slint
 msgid "Shuffle"
 msgstr "Τυχαία σειρά"
@@ -1557,7 +1557,6 @@ msgid "Pin on Top"
 msgstr "Καρφίτσωμα στην κορυφή"
 
 #: ui/components/mini-player/mini-controls.slint
-#: ui/components/now-playing/overflow-menu.slint
 #: ui/layout/now-playing-bar.slint
 msgid "Unpin from Top"
 msgstr "Ξεκαρφίτσωμα από την κορυφή"
@@ -1575,31 +1574,19 @@ msgstr "Φόντο άλμπουμ: ενεργό"
 msgid "Album Backdrop"
 msgstr "Φόντο άλμπουμ"
 
-#: ui/components/mini-player/mini-controls.slint
-#: ui/components/now-playing/overflow-menu.slint ui/globals/shortcut-text.slint
+#: ui/components/mini-player/mini-controls.slint ui/globals/shortcut-text.slint
 #: ui/layout/now-playing-bar.slint
-#: ui/views/settings/overflow-menu-section.slint
 msgid "Favorite"
 msgstr "Προσθήκη στα αγαπημένα"
 
 #: ui/components/mini-player/mini-controls.slint
-#: ui/components/now-playing/overflow-menu.slint
 #: ui/layout/now-playing-bar.slint
 msgid "Unfavorite"
 msgstr "Αφαίρεση από τα αγαπημένα"
 
-#: ui/components/mini-player/mini-controls.slint
-#: ui/layout/now-playing-bar.slint
-msgid "Shuffle: off"
-msgstr "Τυχαία σειρά: ανενεργή"
-
-#: ui/components/mini-player/mini-controls.slint
-#: ui/layout/now-playing-bar.slint
-msgid "Shuffle: on"
-msgstr "Τυχαία σειρά: ενεργή"
-
 #: ui/components/now-playing/flyout-presets.slint
 #: ui/components/now-playing/overflow-menu.slint
+#: ui/components/now-playing/shuffle-flyout.slint
 #: ui/components/now-playing/visualizer-flyout.slint
 #: ui/components/settings/startup-controls.slint
 msgid "Off"
@@ -1770,6 +1757,13 @@ msgstr "Τέλος κομματιού"
 msgid "On"
 msgstr "Ενεργό"
 
+#. Translators: lit while the song is a favorite, so not worded as adding it
+#: ui/components/now-playing/overflow-menu.slint
+#: ui/views/settings/overflow-menu-section.slint
+msgctxt "toggle"
+msgid "Favorite"
+msgstr "Αγαπημένο"
+
 #: ui/components/now-playing/overflow-menu.slint ui/globals/shortcut-text.slint
 #: ui/views/settings/overflow-menu-section.slint
 msgid "Repeat"
@@ -1800,6 +1794,16 @@ msgstr "Αναπαραγωγή (κράτα πατημένο για διακοπ�
 #: ui/components/now-playing/seek-row.slint
 msgid "Position"
 msgstr "Θέση"
+
+#. Translators: a shuffle mode, every song having the same chance
+#: ui/components/now-playing/shuffle-flyout.slint
+msgid "Any order"
+msgstr "Οποιαδήποτε σειρά"
+
+#. Translators: a shuffle mode that keeps an artist's songs apart
+#: ui/components/now-playing/shuffle-flyout.slint
+msgid "Spread out artists"
+msgstr "Διασπορά καλλιτεχνών"
 
 #: ui/components/now-playing/sleep-timer-flyout.slint
 msgid "Start"
@@ -2885,6 +2889,28 @@ msgstr "Επανάληψη: όλα"
 #: ui/globals/player.slint
 msgid "Repeat: one"
 msgstr "Επανάληψη: ένα"
+
+#: ui/globals/player.slint
+msgid "Shuffle: off"
+msgstr "Τυχαία σειρά: ανενεργή"
+
+#: ui/globals/player.slint
+msgid "Shuffle: spread out artists"
+msgstr "Τυχαία σειρά: διασπορά καλλιτεχνών"
+
+#. Translators: whole albums, in random order
+#: ui/globals/player.slint
+msgid "Shuffle: albums"
+msgstr "Τυχαία σειρά: άλμπουμ"
+
+#: ui/globals/player.slint
+msgid "Shuffle: any order"
+msgstr "Τυχαία σειρά: οποιαδήποτε σειρά"
+
+#. Translators: {} is a button's state, such as "Shuffle: off"
+#: ui/globals/player.slint
+msgid "{} (hold or right-click to choose)"
+msgstr "{} (κράτα πατημένο ή κάνε δεξί κλικ για επιλογή)"
 
 #. Translators: the area with the playback controls, for screen readers
 #: ui/globals/player.slint

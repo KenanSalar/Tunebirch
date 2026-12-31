@@ -81,7 +81,7 @@ fn an_undone_play_returns_the_deck_to_what_it_held() -> Result<(), AppError> {
     for (what, held, expected) in rows {
         let (mut state, replaced) = played_over(held)?;
 
-        let actions = state.restore_replaced_queue(replaced, &mut rand::rng());
+        let actions = state.restore_replaced_queue(replaced, None, &mut rand::rng());
 
         assert_eq!(deck(&state, &actions), expected, "{what}");
     }
@@ -97,7 +97,7 @@ fn an_undone_play_over_a_start_waiting_on_its_record_leaves_that_row_to_play()
         state.queue.seat(1);
         state.start_queued(8, false, 0);
     })?;
-    state.restore_replaced_queue(replaced, &mut rand::rng());
+    state.restore_replaced_queue(replaced, None, &mut rand::rng());
 
     let play = resume_from_stopped(&mut state);
 

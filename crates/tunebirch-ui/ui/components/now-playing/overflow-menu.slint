@@ -15,14 +15,25 @@ import { PopupFit } from "../popup-fit.slint";
 import { PopupFocus } from "../popup-focus.slint";
 import { PopupSurface } from "../popup-surface.slint";
 import { OverflowRow } from "./overflow-row.slint";
+import { ShuffleFlyout } from "./shuffle-flyout.slint";
 import { SpeedFlyout } from "./speed-flyout.slint";
 import { SleepTimerFlyout } from "./sleep-timer-flyout.slint";
 import { FlyoutMetrics, SleepPresets, SpeedPresets } from "./flyout-presets.slint";
 import { EqualizerText } from "../settings/equalizer-controls.slint";
 import { ReplayGainText } from "../settings/replaygain-controls.slint";
 
-// The bar's overflow trigger and popup: five permanent rows, two opening a flyout, plus every
-// button the user routed here. Always mounted, Speed living nowhere else.
+enum OverflowFlyout {
+    none,
+    speed,
+    sleep,
+    shuffle,
+}
+
+// The bar's overflow trigger and popup: its permanent rows plus every button the user routed here,
+// Speed, Sleep timer and Shuffle opening a flyout. Always mounted, Speed living nowhere else.
+//
+// **What changes a setting leaves the menu up**, so several can be changed in one visit; what opens
+// something else closes it.
 //
 // The popup is sized for the menu column and the widest flyout up front, so opening one never
 // moves its origin, which Slint moves a frame after the content. It opens upward, cut to the room
@@ -33,18 +44,32 @@ export component OverflowMenu inherits Rectangle {
     width: btn.width;
     height: btn.height;
 
-    // One left column, so the two flyouts are mutually exclusive.
-    property <bool> speed-flyout-open: false;
-    property <bool> sleep-flyout-open: false;
+    property <OverflowFlyout> open-flyout: OverflowFlyout.none;
+
+    property <int> watched-shuffle-tick: Player.shuffle-menu-tick;
+    changed watched-shuffle-tick => {
+        if (Settings.overflow-shuffle) { root.open-with(OverflowFlyout.shuffle); }
+    }
+
+    // The flyout is set first: the popup reads it as it opens, to start the keyboard in it.
+    function open-with(flyout: OverflowFlyout) {
+        root.open-flyout = flyout;
+        root.reveal-y = flyout == OverflowFlyout.shuffle ? root.shuffle-row-y : 0px;
+        root.take-sleep-left();
+        pop.show();
+    }
 
     public function dismiss() {
         pop.close();
-        root.close-flyouts();
+        root.close-flyout();
     }
 
-    function close-flyouts() {
-        root.speed-flyout-open = false;
-        root.sleep-flyout-open = false;
+    function toggle-flyout(flyout: OverflowFlyout) {
+        root.open-flyout = root.open-flyout == flyout ? OverflowFlyout.none : flyout;
+    }
+
+    function close-flyout() {
+        root.open-flyout = OverflowFlyout.none;
     }
 
     // Both effects apply and persist live, so their dialogs end on Done alone.
@@ -68,9 +93,20 @@ export component OverflowMenu inherits Rectangle {
         + (Settings.overflow-queue ? 1 : 0)
         + ((SignalPathUi.chip-shown && Settings.overflow-quality) ? 1 : 0);
 
+    property <int> permanent-count: 5;
+
     // The width is the popup's, the only element that can read its descendants'.
     property <length> menu-h:
-        FlyoutMetrics.menu-row-h * (5 + root.overflow-count) + FlyoutMetrics.chrome-h;
+        FlyoutMetrics.menu-row-h * (root.permanent-count + root.overflow-count)
+        + FlyoutMetrics.chrome-h;
+
+    // The row the menu opens scrolled to, or a short window would show the modes the key opened
+    // without the row they belong to.
+    property <length> reveal-y;
+    property <length> shuffle-row-y: PopupFit.column-inset + FlyoutMetrics.menu-row-h * (
+        root.permanent-count
+        + (Settings.overflow-favorite ? 1 : 0)
+        + (Settings.overflow-repeat ? 1 : 0));
 
     // Wide enough for "0.25x" between the stepper's buttons. The presets, a divider and the stepper.
     property <length> flyout-w: 140px;
@@ -83,14 +119,24 @@ export component OverflowMenu inherits Rectangle {
     property <length> sleep-flyout-h:
         FlyoutMetrics.option-row-h * (SleepPresets.list.length + 2) + FlyoutMetrics.divider-h
         + FlyoutMetrics.chrome-h;
-    // The wider one plus its scroll gutter, so the popup keeps its box on a switch.
-    property <length> left-col-w: max(root.flyout-w, root.sleep-flyout-w) + PopupFit.scroll-gutter;
+    // Only the most it can take, its rows deciding once it is mounted: wide enough for "Spread out
+    // artists" in translation.
+    property <length> shuffle-flyout-max-w: 228px;
+    // The widest one plus its scroll gutter, so the popup keeps its box on a switch.
+    property <length> left-col-w:
+        max(root.flyout-w, root.sleep-flyout-w,
+            Settings.overflow-shuffle ? root.shuffle-flyout-max-w : 0px)
+        + PopupFit.scroll-gutter;
     property <length> gap: 8px;
 
     property <int> speed-percent: SpeedPresets.percent-of(Player.vm.playback_speed);
 
     // What the sleep row says. Bound live, a screen reader on the row would read out every second.
-    property <string> sleep-left-at-open;
+    property <string> spoken-sleep-left;
+
+    function take-sleep-left() {
+        root.spoken-sleep-left = Player.sleep-timer-remaining;
+    }
 
     btn := IconButton {
         icon: "more_vert";
@@ -99,16 +145,15 @@ export component OverflowMenu inherits Rectangle {
         icon-size: clamp(root.bar-w * 0.03, 18px, 20px);
         tooltip-text: @tr("More");
         force-bg: pop.is-open;
-        clicked => {
-            root.close-flyouts();
-            root.sleep-left-at-open = Player.sleep-timer-remaining;
-            pop.show();
-        }
+        clicked => { root.open-with(OverflowFlyout.none); }
     }
 
     pop := PopupWindow {
-        // The widest row, the surface border and the scroll gutter.
-        property <length> menu-w: max(156px, col.rows-w + 2px) + col.gutter;
+        // The widest row, the surface border and the scroll gutter. Capped, a label past it eliding:
+        // Slint shifts a popup reaching past the window's left edge right, off its trigger.
+        property <length> menu-w: min(
+            max(156px, col.rows-w + 2px) + col.gutter,
+            PopupFit.room-left(root.absolute-position.x + btn.width) - root.left-col-w - root.gap);
 
         // Both offsets cancel `self.width`, so the column stays pinned under the trigger.
         width: root.left-col-w + root.gap + self.menu-w;
@@ -120,10 +165,11 @@ export component OverflowMenu inherits Rectangle {
         close-policy: close-on-click-outside;
 
         PopupFocus {
+            starts-in-flyout: root.open-flyout != OverflowFlyout.none;
             close => {
                 root.dismiss();
             }
-            flyout-exited => { root.close-flyouts(); }
+            flyout-exited => { root.close-flyout(); }
 
             PopupDismissCatcher {
                 width: parent.width;
@@ -142,22 +188,21 @@ export component OverflowMenu inherits Rectangle {
                 col := PopupColumn {
                     width: 100%;
                     height: 100%;
+                    reveal-y: root.reveal-y;
+                    reveal-h: FlyoutMetrics.menu-row-h;
 
                     OverflowRow {
                         icon: "speed";
                         label: @tr("Speed");
                         trailing-text: SpeedPresets.label(root.speed-percent);
+                        trailing-widest: [SpeedPresets.widest-label];
                         trailing-icon: "chevron_left";
-                        active: root.speed-flyout-open;
                         // `build_set_speed_actions` pins a station at 1.0, any other ratio starving
                         // or overrunning a live source's buffer; this makes the refusal visible.
                         button-enabled: !Player.vm.has_station;
                         submenu: true;
-                        submenu-open: root.speed-flyout-open;
-                        clicked => {
-                            root.speed-flyout-open = !root.speed-flyout-open;
-                            root.sleep-flyout-open = false;
-                        }
+                        submenu-open: root.open-flyout == OverflowFlyout.speed;
+                        clicked => { root.toggle-flyout(OverflowFlyout.speed); }
                     }
 
                     OverflowRow {
@@ -166,19 +211,15 @@ export component OverflowMenu inherits Rectangle {
                         trailing-text: Player.vm.sleep_at_track_end
                             ? @tr("Track end")
                             : (Player.sleep-timer-total-seconds > 0 ? Player.sleep-timer-remaining : "");
+                        trailing-widest: [@tr("Track end"), "0:00:00"];
                         trailing-icon: "chevron_left";
-                        active: root.sleep-flyout-open
-                            || Player.sleep-timer-total-seconds > 0
-                            || Player.vm.sleep_at_track_end;
+                        active: Player.sleep-timer-total-seconds > 0 || Player.vm.sleep_at_track_end;
                         accessible-description:
                             Player.vm.sleep_at_track_end || Player.sleep-timer-total-seconds == 0
-                                ? self.trailing-text : root.sleep-left-at-open;
+                                ? self.trailing-text : root.spoken-sleep-left;
                         submenu: true;
-                        submenu-open: root.sleep-flyout-open;
-                        clicked => {
-                            root.sleep-flyout-open = !root.sleep-flyout-open;
-                            root.speed-flyout-open = false;
-                        }
+                        submenu-open: root.open-flyout == OverflowFlyout.sleep;
+                        clicked => { root.toggle-flyout(OverflowFlyout.sleep); }
                     }
 
                     OverflowRow {
@@ -203,7 +244,6 @@ export component OverflowMenu inherits Rectangle {
                         }
                     }
 
-                    // A star applies and leaves the menu up, so a pick can be corrected in place.
                     // Not an `OverflowRow`, so it takes that row's height and icon treatment itself.
                     RatingMenuRow {
                         row-height: FlyoutMetrics.menu-row-h;
@@ -219,14 +259,15 @@ export component OverflowMenu inherits Rectangle {
 
                     if Settings.overflow-favorite: OverflowRow {
                         icon: Player.vm.track.is_favorite ? "favorite" : "favorite_border";
-                        label: Player.vm.track.is_favorite ? @tr("Unfavorite") : @tr("Favorite");
+                        // Translators: lit while the song is a favorite, so not worded as adding it
+                        label: @tr("toggle" => "Favorite");
                         active: Player.vm.track.is_favorite;
                         filled: Player.vm.track.is_favorite;
                         button-enabled: Player.vm.has_track;
                         accessible-label: @tr("In Favorites");
                         accessible-checkable: true;
                         accessible-checked: self.active;
-                        clicked => { Player.toggle-favorite(); root.dismiss(); }
+                        clicked => { Player.toggle-favorite(); }
                     }
                     if Settings.overflow-repeat: OverflowRow {
                         icon: Player.queue.repeat_mode == "one" ? "repeat_one" : "repeat";
@@ -235,25 +276,26 @@ export component OverflowMenu inherits Rectangle {
                         accessible-label: Player.repeat-label;
                         accessible-checkable: true;
                         accessible-checked: self.active;
-                        clicked => { Player.cycle-repeat(); root.dismiss(); }
+                        clicked => { Player.cycle-repeat(); }
                     }
                     if Settings.overflow-shuffle: OverflowRow {
                         icon: "shuffle";
                         label: @tr("Shuffle");
+                        trailing-icon: "chevron_left";
                         active: Player.queue.shuffle;
-                        accessible-checkable: true;
-                        accessible-checked: self.active;
-                        clicked => { Player.toggle-shuffle(); root.dismiss(); }
+                        accessible-label: Player.shuffle-label;
+                        submenu: true;
+                        submenu-open: root.open-flyout == OverflowFlyout.shuffle;
+                        clicked => { root.toggle-flyout(OverflowFlyout.shuffle); }
                     }
                     if WindowChrome.always-on-top-supported && Settings.overflow-pin: OverflowRow {
                         icon: "push_pin";
-                        label: WindowChrome.always-on-top-active ? @tr("Unpin from Top") : @tr("Pin on Top");
+                        label: @tr("Pin on Top");
                         active: WindowChrome.always-on-top-active;
                         filled: WindowChrome.always-on-top-active;
-                        accessible-label: @tr("Pin on Top");
                         accessible-checkable: true;
                         accessible-checked: self.active;
-                        clicked => { WindowChrome.toggle-always-on-top(); root.dismiss(); }
+                        clicked => { WindowChrome.toggle-always-on-top(); }
                     }
                     if Settings.overflow-queue: OverflowRow {
                         icon: "queue_music";
@@ -275,21 +317,18 @@ export component OverflowMenu inherits Rectangle {
 
             // After the menu, whose rows step forward into them. Bottom-anchored with its column,
             // and right-aligned in the left one so the gap holds whichever flyout is wider.
-            if root.speed-flyout-open: SpeedFlyout {
+            if root.open-flyout == OverflowFlyout.speed: SpeedFlyout {
                 x: root.left-col-w - self.width;
                 y: parent.height - self.height;
                 width: root.flyout-w + self.gutter;
                 height: min(root.flyout-h, parent.height);
                 current-percent: root.speed-percent;
-                pick(percent) => {
-                    Player.commit-playback-speed(percent);
-                    root.dismiss();
-                }
+                pick(percent) => { Player.commit-playback-speed(percent); }
                 step(percent) => { Player.set-playback-speed(percent); }
                 commit(percent) => { Player.commit-playback-speed(percent); }
             }
 
-            if root.sleep-flyout-open: SleepTimerFlyout {
+            if root.open-flyout == OverflowFlyout.sleep: SleepTimerFlyout {
                 x: root.left-col-w - self.width;
                 y: parent.height - self.height;
                 width: root.sleep-flyout-w + self.gutter;
@@ -299,12 +338,19 @@ export component OverflowMenu inherits Rectangle {
                 track-end-unavailable: Player.vm.has_station;
                 pick(m) => {
                     Player.set-sleep-timer(m);
-                    root.dismiss();
+                    root.take-sleep-left();
                 }
                 start-custom(secs) => {
                     Player.set-sleep-timer-seconds(secs);
-                    root.dismiss();
+                    root.take-sleep-left();
                 }
+            }
+
+            if root.open-flyout == OverflowFlyout.shuffle: ShuffleFlyout {
+                x: root.left-col-w - self.width;
+                y: parent.height - self.height;
+                width: min(self.fitted-w, root.left-col-w);
+                height: min(self.rows-h, parent.height);
             }
         }
     }

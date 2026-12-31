@@ -8,7 +8,7 @@
 //! crate's `state_tests.rs`; what is left here is the layer above them.
 
 use super::*;
-use crate::services::settings::{SettingsData, read_settings, write_settings};
+use crate::services::settings::read_settings;
 use crate::state::fixtures::TestPlayback;
 use tunebirch_core::player::fixtures::test_station;
 use tunebirch_core::player::levels::{MAX_SPEED, MAX_VOLUME, MIN_SPEED};
@@ -484,18 +484,12 @@ async fn the_gapless_flag_round_trips_through_its_door() -> Result<(), AppError>
 
 // --- settings write-through ---
 
-/// A `settings.json` in the fixture's root for a write-through to read. Missing, it is answered
-/// with `SettingsData::default()`, which reads the environment the sibling suites mutate.
-fn seed_settings(fx: &TestPlayback) -> Result<(), AppError> {
-    write_settings(&fx.ctx.paths, &tunebirch_testkit::reading_env(SettingsData::default))
-}
-
 /// The mute the OS media key, the tray and the transport share has to outlive the session, so the
 /// toggle writes through rather than only publishing.
 #[tokio::test]
 async fn toggling_mute_writes_through_to_settings() -> Result<(), AppError> {
     let fx = TestPlayback::empty().await?;
-    seed_settings(&fx)?;
+    fx.seed_settings()?;
 
     player_toggle_mute(&fx.ctx).await?;
     assert!(read_settings(&fx.ctx.paths)?.playback.is_muted);
@@ -525,7 +519,7 @@ async fn a_committed_speed_lands_on_the_player_and_in_settings_alike() -> Result
     let rows = [(1.5, 1.5), (MAX_SPEED * 2.0, MAX_SPEED), (MIN_SPEED / 2.0, MIN_SPEED)];
     for (asked, landed) in rows {
         let fx = TestPlayback::empty().await?;
-        seed_settings(&fx)?;
+        fx.seed_settings()?;
 
         player_set_playback_speed_committed(&fx.ctx, asked).await?;
 

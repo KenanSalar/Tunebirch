@@ -3,7 +3,7 @@ use std::sync::Arc;
 use std::sync::atomic::{AtomicU8, Ordering};
 use std::sync::{MutexGuard, TryLockError};
 
-use super::queue::{ClearedQueue, QueueCut, QueueEntry, QueueState};
+use super::queue::{ClearedQueue, QueueCut, QueueEntry, QueueState, ShuffleOrder};
 use super::queue_window::TrackWindow;
 use super::sinks::PlayerSinks;
 use super::types::PlaybackSource;
@@ -178,6 +178,16 @@ impl PlayerState {
         self.source.as_mut().and_then(PlaybackSource::track_mut)
     }
 
+    /// Shuffles the queue. With no track seated and no row current, the first row becomes current,
+    /// for Play to start.
+    pub fn shuffle_queue<R: rand::Rng + ?Sized>(&mut self, order: &ShuffleOrder, rng: &mut R) {
+        self.queue.shuffle(order, rng);
+        let nothing_to_play = self.current_track().is_none() && self.queue.current_index.is_none();
+        if nothing_to_play && !self.queue.is_empty() {
+            self.queue.current_index = Some(0);
+        }
+    }
+
     /// Takes the queue rows `entries` name. A seated track whose row goes plays on, the row that
     /// took its place next.
     pub fn cut_queue(&mut self, entries: &[QueueEntry]) -> Option<QueueCut> {
@@ -186,13 +196,23 @@ impl PlayerState {
         cut
     }
 
-    pub fn restore_queue_cuts(&mut self, cuts: Vec<QueueCut>) {
-        self.queue.restore_cuts(cuts);
+    pub fn restore_queue_cuts<R: rand::Rng + ?Sized>(
+        &mut self,
+        cuts: Vec<QueueCut>,
+        order: Option<&ShuffleOrder>,
+        rng: &mut R,
+    ) {
+        self.queue.restore_cuts(cuts, order, rng);
         self.close_gap_unless_seated();
     }
 
-    pub fn restore_cleared_queue(&mut self, cleared: Vec<ClearedQueue>) {
-        self.queue.restore_cleared(cleared);
+    pub fn restore_cleared_queue<R: rand::Rng + ?Sized>(
+        &mut self,
+        cleared: Vec<ClearedQueue>,
+        order: Option<&ShuffleOrder>,
+        rng: &mut R,
+    ) {
+        self.queue.restore_cleared(cleared, order, rng);
         self.close_gap_unless_seated();
     }
 

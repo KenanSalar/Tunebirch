@@ -59,8 +59,8 @@ macro_rules! wire_sync {
     }};
 }
 
-/// Async wire for a `library::playback::*` function, its `&PlaybackContext` snapshotted inside
-/// the spawned future so no borrow is held across `.await`.
+/// Async wire for a `library::*` function taking `&PlaybackContext`, snapshotted inside the
+/// spawned future so no borrow is held across `.await`.
 macro_rules! wire_pb {
     ($target:expr, $method:ident, $state:expr, $label:literal, $libfn:path) => {{
         let s = $state.clone();

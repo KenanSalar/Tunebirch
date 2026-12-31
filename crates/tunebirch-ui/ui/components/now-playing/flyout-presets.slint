@@ -14,6 +14,8 @@ export global SpeedPresets {
     // Mirror `MIN_SPEED` and `MAX_SPEED` in `tunebirch-core`'s `player/levels.rs`.
     out property <int> min-percent: 25;
     out property <int> max-percent: 200;
+    // No label is longer, and the digits are all one width.
+    out property <string> widest-label: root.label(root.min-percent);
 
     public pure function percent-of(speed: float) -> int {
         round(speed * 100)

@@ -9,7 +9,7 @@ use super::{
     SlideKind, UpNextAnchor, classify_step, outgoing_row, play_order_move, upcoming_id_slice,
     upcoming_indices,
 };
-use tunebirch_core::player::status::RepeatMode;
+use tunebirch_core::player::status::{RepeatMode, ShuffleMode};
 use tunebirch_core::player::view_model::QueueViewModel;
 use tunebirch_engine::player::engine::queue::{QueueState, current_index_to_i32};
 use tunebirch_ui::QueueRow;
@@ -20,6 +20,7 @@ fn queue(len: i64, index: i32, repeat_mode: RepeatMode) -> QueueViewModel {
         queue_index: index,
         upcoming_from: usize::try_from(index + 1).unwrap_or(0),
         shuffle_enabled: false,
+        shuffle_mode: ShuffleMode::AnyOrder,
         repeat_mode,
         has_next: true,
         has_previous: true,
@@ -186,6 +187,7 @@ fn view_of(q: &QueueState) -> QueueViewModel {
         queue_index: current_index_to_i32(q.playing_index()),
         upcoming_from: q.upcoming_from(),
         shuffle_enabled: q.shuffle_enabled,
+        shuffle_mode: q.shuffle_mode,
         repeat_mode: q.repeat_mode,
         has_next: true,
         has_previous: true,

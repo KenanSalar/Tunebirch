@@ -125,19 +125,20 @@ Shrink the window and the full UI collapses into a mini-player that grows with i
 <summary><b>Playback</b>: gapless, crossfade, EQ, the queue, and the mini-player</summary>
 
 - Gapless, including the AAC encoder delay and padding read back from `iTunSMPB` or the MP4 edit list, and the trailing padding a Matroska file states. The equalizer, headphone correction and crossfeed run across the change as through one track
-- Crossfade (1–12 s) across two decks with a clip-safe ramp, fading from where one track's music ends into where the next one's begins so the silence between goes unheard, optionally skipped between same-album tracks, and under exclusive output too wherever the next track needs no change of device format
+- Crossfade (1–12 s) across two decks with a clip-safe ramp, fading from where one track's music ends into where the next one's begins so the silence between goes unheard, optionally skipped between tracks of one album, compilations included, and under exclusive output too wherever the next track needs no change of device format
 - Equalizer from the player bar's overflow menu or Settings ▸ Effects, with a preamp and a soft-knee limiter: ten bands (31 Hz – 16 kHz) with presets, or up to twenty parametric filters (peak, low shelf, high shelf) typed in or imported from a parametric EQ file. Each output device keeps its own curves, a device picked for the first time starting from the ones that were playing
 - Headphone correction under Settings ▸ Effects: pick your model from AutoEq's measured corrections, or import a parametric EQ file, and each output device keeps its own. The level comes down by the loudest boost of the correction and the equalizer together, or of a parametric curve alone, so a boost doesn't clip. Looking models up online is off until you switch it on, nothing contacting **github.com** until you do, and importing a file works without it
 - Crossfeed for headphones under Settings ▸ Effects, from subtle to strong: each ear hears a little of the other channel, as it would from speakers, so a hard-panned instrument reaches both ears. Each output device keeps its own, sound panned to the center passes through at its level, and mono and surround files are left as they are
 - ReplayGain in track, album or automatic mode, automatic keeping album levels while an album plays in order and track levels for everything else, with preamp and peak-based clip prevention, reached the same two ways. Tracks without loudness tags can be measured in the background, opt-in under Settings ▸ Effects, with albums measured as a whole and the files left unchanged
 - A queue with shuffle and repeat in a resizable side panel, which floats over the page once the window is too narrow to dock it. Playing from any list queues that list behind your pick
+- Shuffle in any order, with each artist's songs spread out over the list, or by whole albums
 - Drag tracks, albums, artists, genres, playlists, or files from your file manager into the queue or a playlist where you let go, and queue rows into an open playlist; a selection reorders together in the queue, Up Next, and the mini-player
-- Hold Previous or Next to scan through a track in audible jumps that grow the longer you hold, and hold Play/Pause to stop
+- Hold Previous or Next to scan through a track in audible jumps that grow the longer you hold, hold Play/Pause to stop, and hold or right-click Shuffle in the player bar, or hold its key, to choose how it shuffles
 - Full-screen Now Playing with an up-next list and a spectrum, mirrored, or waveform visualizer tinted to the album's own colors
 - Right-click the playing song in the player bar for the menu its row has in a list
 - Playback speed 0.25×–2.0×, a playback-linked sleep timer, resume on startup, media keys
 - Sample-rate conversion wherever a file's rate isn't the output's or the speed isn't 1×, band-limited or a CPU-light linear (the Windows default) under Settings ▸ Output. It carries across gapless track changes and is skipped where the rates already match
-- A responsive mini-player that rearranges as you resize, from a one-line strip to a column with Up Next or lyrics, and reopens as the mini-player if you closed Tunebirch from it
+- A responsive mini-player that rearranges as you resize, from a one-line strip to a column with Up Next or lyrics, shuffles in the mode picked in the full window, and reopens as the mini-player if you closed Tunebirch from it
 
 </details>
 
@@ -380,7 +381,7 @@ Settings ▸ Keyboard lists every action and changes its keys. An action takes a
 | Seek to 0–90% | `0`–`9` |
 | Mute | `M` |
 | Favorite current track | `L` |
-| Shuffle | `S` |
+| Shuffle, or choose how it shuffles | `S`, or hold `S` |
 | Repeat mode | `R` |
 | Queue panel | `Q` |
 | Select or deselect the row or card with the ring | `Ctrl+Space` (`⌃Space` on macOS) |

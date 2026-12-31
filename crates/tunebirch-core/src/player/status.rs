@@ -53,6 +53,30 @@ impl RepeatMode {
     }
 }
 
+/// How a shuffle orders the queue. Whether one is on is kept apart, so turning it back on brings
+/// back the mode picked last.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum ShuffleMode {
+    /// Every song has the same chance to come next.
+    #[default]
+    AnyOrder,
+    /// Each artist's songs are spread out over the list.
+    SpreadArtists,
+    /// Albums come in random order, each played through in its own.
+    Albums,
+}
+
+impl ShuffleMode {
+    /// Whether an album's songs end up scattered among the others.
+    pub fn takes_albums_apart(self) -> bool {
+        match self {
+            Self::AnyOrder | Self::SpreadArtists => true,
+            Self::Albums => false,
+        }
+    }
+}
+
 #[cfg(test)]
 #[path = "tests/status_tests.rs"]
 mod tests;
