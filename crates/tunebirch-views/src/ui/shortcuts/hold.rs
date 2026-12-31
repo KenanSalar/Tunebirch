@@ -25,7 +25,7 @@ pub(in crate::ui) fn note(event: &KeyEvent) {
     }
 }
 
-/// `None` for a press that never went through the filter, whose release wouldn't either.
+/// The key still down. A press sent past the filter has none, and no release to wait for.
 pub(super) fn key_down() -> Option<PhysicalKey> {
     DOWN.get()
 }
@@ -48,7 +48,7 @@ pub(super) struct Hold {
 }
 
 impl Hold {
-    /// Runs `held` unless the wait ends within `delay`.
+    /// Runs `held` after `delay`, unless the wait ends first.
     pub(super) fn start(&self, pressed: Pressed, delay: Duration, held: impl FnMut() + 'static) {
         self.pressed.set(Some(pressed));
         self.timer.start(TimerMode::SingleShot, delay, held);

@@ -205,8 +205,8 @@ Paths are under `crates/tunebirch-ui/ui/components/` unless stated.
   `globals/shortcuts.slint`, its words in `ShortcutText.action-name`, and an arm in `ShortcutActions`
   saying what it does and where it stands down. One that misses a part still builds
   (`shortcuts_tests.rs`), and so does a group left off the Keyboard page or the shortcut list. One
-  whose key does something else held says where in `ShortcutActions.has-hold` and what in `run-held`,
-  and there runs on the key's release (`shortcuts/hold.rs`).
+  whose key does something else held says where in `ShortcutActions.has-hold` and what in `run-held`
+  (`shortcuts/hold.rs`).
 - **A `changed` mirror in `FocusMirrors` on each view-mounting branch selector takes the keyboard
   back**, unless a control or an open modal has it; one unmounting a composite view also owes
   `CompositeScroll.reset()`.

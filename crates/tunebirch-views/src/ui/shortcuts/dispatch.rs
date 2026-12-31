@@ -1,4 +1,4 @@
-//! Slint's key events in, `ShortcutActions.run` out, with the timer behind a two-press shortcut.
+//! Slint's key events in, `ShortcutActions` out, with the timer behind a two-press shortcut.
 
 use std::cell::{Cell, RefCell};
 use std::rc::Rc;

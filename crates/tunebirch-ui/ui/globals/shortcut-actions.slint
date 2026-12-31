@@ -10,7 +10,7 @@ import { MiniPlayer, WindowChrome } from "shell.slint";
 import { ShortcutAction } from "shortcuts.slint";
 import { Settings } from "../settings.slint";
 
-// What each shortcut does, and where it stands down. Rust picks the action and calls `run`.
+// What each shortcut does, and where it stands down. Rust picks the action and calls in here.
 export global ShortcutActions {
     out property <int> seek-step-ms: 5000;
     out property <int> seek-leap-ms: 30000;
@@ -36,8 +36,8 @@ export global ShortcutActions {
             || root.run-window(action);
     }
 
-    // Whether holding the key does something else, `run` then waiting for it to be let go. Shuffle's
-    // opens the menu on the bar's button, so not where that button isn't mounted.
+    // Whether holding the key does something else, `run` then left to its release. Shuffle's opens
+    // the menu on the bar's button, so only where that button is mounted.
     public pure function has-hold(action: ShortcutAction) -> bool {
         return action == ShortcutAction.shuffle && !KeyboardFocus.modal-open
             && !MiniPlayer.active && !Settings.overflow-shuffle;

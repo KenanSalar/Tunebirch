@@ -1,6 +1,6 @@
 //! The winit `WindowEvent` filter, for what Slint sees too late or not at all: a left press the OS
 //! has to take over as a move or resize, a press a child took first, Mouse-4/5, the key behind a
-//! character, a key let go, one nothing would hear, the vendored fork's file drags, a wheel a nested
+//! character, a key nothing would hear, one let go, the vendored fork's file drags, a wheel a nested
 //! `ListView` would swallow, and the tick a Win32 drag parks. Each arm argues itself at its handler.
 
 use std::cell::Cell;
@@ -252,8 +252,8 @@ fn take_from_keyboard(weak: &slint::Weak<AppWindow>) -> bool {
     stop_key_wait(weak)
 }
 
-/// Drops the first key of a two-press shortcut once the user has turned to something else, and ends
-/// the recording of one, answering whether there was a recording. A press that ends one goes no
+/// Drops a key waiting for a second press or its release once the user turns to something else, and
+/// ends the recording of a shortcut, answering whether there was one. A press that ends one goes no
 /// further, as one outside an open popup doesn't: the row recorded for can change height with it,
 /// moving another button under the pointer.
 fn stop_key_wait(weak: &slint::Weak<AppWindow>) -> bool {
