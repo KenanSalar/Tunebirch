@@ -48,3 +48,25 @@ fn repeat_mode_is_read_and_written_by_its_settings_json_token() -> Result<(), Ap
     }
     Ok(())
 }
+
+/// Saved beside [`RepeatMode`]'s and as costly to rename.
+#[test]
+fn shuffle_mode_is_read_and_written_by_its_settings_json_token() -> Result<(), AppError> {
+    let rows = [
+        (ShuffleMode::AnyOrder, "any_order"),
+        (ShuffleMode::SpreadArtists, "spread_artists"),
+        (ShuffleMode::Albums, "albums"),
+    ];
+    for (mode, token) in rows {
+        let written = serde_json::to_value(mode).map_err(json_err)?;
+        let read: ShuffleMode =
+            serde_json::from_value(serde_json::json!(token)).map_err(json_err)?;
+
+        assert_eq!(
+            (written, read),
+            (serde_json::json!(token), mode),
+            "(written, read) for {token}"
+        );
+    }
+    Ok(())
+}

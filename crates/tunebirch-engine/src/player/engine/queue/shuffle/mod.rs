@@ -107,3 +107,7 @@ impl QueueState {
         self.order_changed();
     }
 }
+
+#[cfg(test)]
+#[path = "../../tests/shuffle_tests.rs"]
+mod tests;

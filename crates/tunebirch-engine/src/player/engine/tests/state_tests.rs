@@ -385,6 +385,42 @@ fn test_shuffle_unshuffle() {
     assert!(!state.queue.shuffle_enabled);
 }
 
+/// A row made current under a song that is in no row counts as the one playing, so Next skips it.
+#[test]
+fn a_shuffle_makes_the_first_row_current_only_where_nothing_plays() {
+    type Arrange = fn(&mut PlayerState);
+    let rows: [(&str, Arrange, Option<usize>); 4] = [
+        ("nothing started", |s| s.queue.add_tracks(&[1, 2, 3]), Some(0)),
+        (
+            "a song playing on over a queue filled since",
+            |s| {
+                play_track_inner(s, make_summary(9, "Playing", 100_000), None);
+                s.queue.add_tracks(&[1, 2, 3]);
+            },
+            None,
+        ),
+        (
+            "a song playing on with its row, the last, removed",
+            |s| {
+                s.queue.add_tracks(&[1, 2, 3]);
+                s.queue.seat(2);
+                play_track_inner(s, make_summary(3, "Playing", 100_000), None);
+                cut_rows(&mut s.queue, &[2]);
+            },
+            None,
+        ),
+        ("nothing queued", |_| {}, None),
+    ];
+    for (what, arrange, expected) in rows {
+        let mut state = PlayerState::default();
+        arrange(&mut state);
+
+        state.shuffle_queue(&ShuffleOrder::AnyOrder, &mut rand::rng());
+
+        assert_eq!(state.queue.current_index, expected, "{what}");
+    }
+}
+
 #[test]
 fn test_volume_is_capped_at_max_and_converts_to_amplitude() {
     // The ceiling is enforced when the level is stored, not inside

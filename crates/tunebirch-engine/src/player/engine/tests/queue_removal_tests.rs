@@ -4,9 +4,9 @@
 use std::collections::HashMap;
 
 use crate::player::engine::fixtures::{cut_rows, queue_of};
-use crate::player::engine::queue::{QueueCut, QueueEntry, QueueState};
+use crate::player::engine::queue::{QueueCut, QueueEntry, QueueState, ShuffleOrder, TrackAlbums};
 use tunebirch_core::error::AppError;
-use tunebirch_core::player::status::RepeatMode;
+use tunebirch_core::player::status::{RepeatMode, ShuffleMode};
 
 const FIVE: [i64; 5] = [1, 2, 3, 4, 5];
 
@@ -458,4 +458,123 @@ fn replace_ids_leaves_the_cursor_on_its_row() {
     q.replace_ids(&HashMap::from([(4, 9)]));
 
     assert_eq!((q.playing_index(), q.current_id()), (Some(2), Some(3)));
+}
+
+// ── undoing into a shuffle picked since ─────────────────────────────
+
+/// Takes every row, turns shuffle on in the given order, and undoes the taking.
+type EmptyAndUndo = fn(&mut QueueState, &ShuffleOrder);
+
+/// The queue every undo below puts back: tracks of [`two_albums`] scattered, the first playing.
+const SCATTERED: [i64; 4] = [3, 1, 4, 2];
+
+/// Tracks 1 and 2 on one album, 3 and 4 on another, so from track 3 one order is left.
+fn two_albums() -> ShuffleOrder {
+    ShuffleOrder::Albums(TrackAlbums::new(vec![(1, 1), (1, 2), (2, 3), (2, 4)]))
+}
+
+fn scattered() -> QueueState {
+    let mut q = queue_of(&SCATTERED);
+    q.seat(0);
+    q
+}
+
+/// [`SCATTERED`] as a shuffle in `mode` left it.
+fn scattered_in(mode: ShuffleMode) -> QueueState {
+    let mut q = queue_of(&[1, 2, 3, 4]);
+    q.apply_shuffle_order(&[2, 0, 3, 1]);
+    q.shuffle_mode = mode;
+    q.seat(0);
+    q
+}
+
+fn cut_whole(q: &mut QueueState, order: &ShuffleOrder) {
+    let held = cut_rows(q, &[0, 1, 2, 3]).into_iter().collect();
+    q.shuffle(order, &mut rand::rng());
+    q.restore_cuts(held, Some(order), &mut rand::rng());
+}
+
+fn cut_in_two_modes(q: &mut QueueState, order: &ShuffleOrder) {
+    let before = cut_rows(q, &[0, 1]);
+    q.shuffle(order, &mut rand::rng());
+    let since = cut_rows(q, &[0, 1]);
+    q.restore_cuts(before.into_iter().chain(since).collect(), Some(order), &mut rand::rng());
+}
+
+fn clear(q: &mut QueueState, order: &ShuffleOrder) {
+    let held = q.take_cleared().into_iter().collect();
+    q.shuffle(order, &mut rand::rng());
+    q.restore_cleared(held, Some(order), &mut rand::rng());
+}
+
+fn play_over(q: &mut QueueState, order: &ShuffleOrder) {
+    let held = q.replace(&[9], 0);
+    q.shuffle(order, &mut rand::rng());
+    if let Some(held) = held {
+        q.restore_replaced(held, Some(order), &mut rand::rng());
+    }
+}
+
+/// Put back as it was held, the queue would sit in an order the shuffle button doesn't name.
+#[test]
+fn an_undone_queue_is_shuffled_again_where_any_of_it_was_held_in_another_mode() {
+    let rows: [(&str, Built, EmptyAndUndo); 5] = [
+        ("every row removed, unshuffled", scattered, cut_whole),
+        (
+            "removed partly before the switch",
+            || scattered_in(ShuffleMode::AnyOrder),
+            cut_in_two_modes,
+        ),
+        ("cleared, unshuffled", scattered, clear),
+        ("cleared in any order", || scattered_in(ShuffleMode::AnyOrder), clear),
+        ("replaced by a play, unshuffled", scattered, play_over),
+    ];
+    for (what, build, empty_and_undo) in rows {
+        let mut q = build();
+
+        empty_and_undo(&mut q, &two_albums());
+
+        assert_eq!(shown(&q), (vec![3, 4, 1, 2], Some(0)), "{what}");
+    }
+}
+
+/// Held in the mode shuffle is on in, the queue keeps the order the listener was in, a row moved
+/// by hand included.
+#[test]
+fn an_undone_queue_held_in_the_same_mode_keeps_its_order() {
+    let rows: [(&str, EmptyAndUndo); 3] =
+        [("every row removed", cut_whole), ("cleared", clear), ("replaced by a play", play_over)];
+    for (what, empty_and_undo) in rows {
+        let mut q = scattered_in(ShuffleMode::Albums);
+
+        empty_and_undo(&mut q, &two_albums());
+
+        assert_eq!(shown(&q), (SCATTERED.to_vec(), Some(0)), "{what}");
+    }
+}
+
+#[test]
+fn a_row_put_back_among_others_takes_its_own_place_whatever_the_mode() -> Result<(), AppError> {
+    let mut q = scattered();
+    let held = cut(&mut q, &[1])?;
+    q.shuffle(&two_albums(), &mut rand::rng());
+
+    q.restore_cuts(vec![held], Some(&two_albums()), &mut rand::rng());
+
+    assert_eq!(shown(&q), (SCATTERED.to_vec(), Some(0)));
+    Ok(())
+}
+
+/// Shuffled again, the queue would put the song started since ahead of what comes back.
+#[test]
+fn a_clear_undone_after_a_song_started_is_not_shuffled_again() {
+    let mut q = scattered();
+    let held = q.take_cleared();
+    q.shuffle(&two_albums(), &mut rand::rng());
+    q.add_tracks(&[7]);
+    q.seat(0);
+
+    q.restore_cleared(held.into_iter().collect(), Some(&two_albums()), &mut rand::rng());
+
+    assert_eq!(shown(&q), (vec![3, 1, 4, 2, 7], Some(4)));
 }

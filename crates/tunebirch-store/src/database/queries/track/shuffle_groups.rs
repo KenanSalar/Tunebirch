@@ -71,3 +71,7 @@ pub async fn albums_in_order(db: &DbPool, ids: &[i64]) -> Result<Vec<(i64, i64)>
     })
     .await
 }
+
+#[cfg(test)]
+#[path = "../tests/shuffle_groups_tests.rs"]
+mod tests;

@@ -238,6 +238,22 @@ fn same_album_distinguishes_albums_and_artists() {
     assert!(!same_album(&a, &track(None, Some("Radiohead"))));
 }
 
+/// Going by the artist as well, a compilation fades between its own songs.
+#[test]
+fn same_album_goes_by_the_library_where_both_tracks_have_an_album_there() {
+    let on =
+        |album_id, artist| TrackSummary { album_id, ..track(Some("Greatest Hits"), Some(artist)) };
+    let rows = [
+        ("one album, two artists", on(Some(1), "Her"), on(Some(1), "Him"), true),
+        ("two albums, one title and artist", on(Some(1), "Her"), on(Some(2), "Her"), false),
+        ("one from outside, the same tags", on(Some(1), "Her"), on(None, "Her"), true),
+        ("one from outside, another artist", on(Some(1), "Her"), on(None, "Him"), false),
+    ];
+    for (what, current, next, expected) in rows {
+        assert_eq!(same_album(&current, &next), expected, "{what}");
+    }
+}
+
 // --- joint -----------------------------------------------------------------
 
 /// Track `track` of a cue sheet over `path`, from `start` to `end` in cue frames.

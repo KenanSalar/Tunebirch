@@ -103,6 +103,7 @@ fn a_repeat_request_lands_on_the_mode_it_names_rather_than_the_next_one() {
 
 use tempfile::TempDir;
 use tunebirch_core::player::fixtures::test_station;
+use tunebirch_core::player::status::ShuffleMode;
 use tunebirch_engine::player::engine::types::PersistableQueue;
 use tunebirch_store::database::queries::fixtures::{fetch_one, insert_test_track};
 
@@ -133,6 +134,7 @@ fn plan_of(
 fn seeded_paths(shuffle_enabled: bool) -> Result<(TempDir, Arc<Paths>), AppError> {
     let (tmp, paths) = seeded_root_with(|s| {
         s.queue.shuffle_enabled = shuffle_enabled;
+        s.queue.shuffle_mode = ShuffleMode::Albums;
         s.queue.repeat_mode = RepeatMode::All;
     })?;
     Ok((tmp, Arc::new(paths)))
@@ -298,6 +300,7 @@ async fn a_restored_queue_turns_shuffle_off_in_the_state_and_in_the_file() -> Re
 
     assert!(!plan.queue.shuffle_enabled, "a restored queue comes back unshuffled");
     assert!(!read_settings(&paths)?.queue.shuffle_enabled, "and the file agrees");
+    assert_eq!(plan.queue.shuffle_mode, ShuffleMode::Albums, "the next toggle is in the old mode");
     assert_eq!(plan.queue.repeat_mode, RepeatMode::All, "repeat is not shuffle's business");
     Ok(())
 }

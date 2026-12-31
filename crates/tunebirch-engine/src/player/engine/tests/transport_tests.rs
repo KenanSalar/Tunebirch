@@ -103,20 +103,34 @@ fn baked_pair(actions: &[PlayerAction]) -> Option<GainPair> {
 
 type Decide = fn(&mut PlayerState) -> Option<GainPair>;
 
-/// Every way onto a track reads its neighbours and the shuffle flag.
+/// The pair a Next from track 1 bakes under a shuffle in `mode` that left the album in order.
+fn next_shuffled_in(state: &mut PlayerState, mode: ShuffleMode) -> Option<GainPair> {
+    start_row(state, 0);
+    state.queue.apply_shuffle_order(&[0, 1, 2, 3]);
+    state.queue.shuffle_mode = mode;
+    baked_pair(&state.build_next_actions())
+}
+
+/// Every way onto a track reads its neighbours and whether a shuffle mixed them.
 #[test]
 fn a_start_takes_album_levels_only_inside_an_album_run_in_order() {
-    let rows: [(&str, Decide, GainPair); 6] = [
+    let rows: [(&str, Decide, GainPair); 8] = [
         ("a pick inside the run", |s| baked_pair(&start_row(s, 1)), GainPair::Album),
         ("a pick of the single after it", |s| baked_pair(&start_row(s, 3)), GainPair::Track),
         (
-            "a Next under a shuffle that kept the album's order",
-            |s| {
-                start_row(s, 0);
-                s.queue.apply_shuffle_order(&[0, 1, 2, 3]);
-                baked_pair(&s.build_next_actions())
-            },
+            "a Next shuffled in any order",
+            |s| next_shuffled_in(s, ShuffleMode::AnyOrder),
             GainPair::Track,
+        ),
+        (
+            "a Next with artists spread out",
+            |s| next_shuffled_in(s, ShuffleMode::SpreadArtists),
+            GainPair::Track,
+        ),
+        (
+            "a Next shuffled by albums",
+            |s| next_shuffled_in(s, ShuffleMode::Albums),
+            GainPair::Album,
         ),
         (
             "Previous from the single back into the run",

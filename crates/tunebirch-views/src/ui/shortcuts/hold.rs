@@ -72,3 +72,7 @@ impl Hold {
         DOWN.set(None);
     }
 }
+
+#[cfg(test)]
+#[path = "tests/hold_tests.rs"]
+mod tests;
