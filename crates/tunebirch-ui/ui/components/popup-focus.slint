@@ -72,6 +72,9 @@ export component PopupFocus inherits FocusScope {
         root.flyout-exited();
     }
 
+    // Until then a repeat is of a key held since before the popup opened, which may have opened it.
+    property <bool> heard-press;
+
     capture-key-pressed(event) => {
         if (event.text == KeyboardFocus.check-key) {
             return accept;
@@ -81,6 +84,10 @@ export component PopupFocus inherits FocusScope {
             self.focus();
             return accept;
         }
+        if (event.repeat && !root.heard-press) {
+            return accept;
+        }
+        root.heard-press = true;
         KeyboardFocus.show-ring-for(event);
         // Ahead of a text field, which takes it for its cursor. ↑ stays the field's, so one held
         // through the list stops there.

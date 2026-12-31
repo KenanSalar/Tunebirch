@@ -6,14 +6,17 @@ import { PopupFit } from "../popup-fit.slint";
 import { PopupFocus } from "../popup-focus.slint";
 import { ShuffleFlyout } from "shuffle-flyout.slint";
 
-// The bar's shuffle button. A click turns shuffle on and off, and a hold or a right-click opens the
-// modes above it.
+// The bar's shuffle button. A click turns shuffle on and off, and a hold, a right-click or holding
+// the shuffle key opens the modes above it.
 export component ShuffleButton inherits Rectangle {
     in property <length> diameter;
     in property <length> icon-size;
 
     width: btn.width;
     height: btn.height;
+
+    property <int> watched-menu-tick: Player.shuffle-menu-tick;
+    changed watched-menu-tick => { pop.show(); }
 
     btn := IconButton {
         icon: "shuffle";

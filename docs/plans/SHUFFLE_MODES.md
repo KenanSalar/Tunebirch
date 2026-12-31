@@ -1,13 +1,14 @@
 # Plan: two more ways to shuffle, and an overflow menu that stays open (#206)
 
-Status: approved, Phase 1 A built and hand-tested on Linux, except touch, Orca and holding the button
-with a real mouse on Wayland. Each phase waits for its own go and is ticked here in its own change. The
-files and lines below hold at `43b6612d`. They were read, the database reads were timed, and the artist
-order was tried in a throwaway program.
+Status: approved, Phase 1 built and hand-tested on Linux, except touch, Orca and holding the button with
+a real mouse on Wayland. B's keys were simulated, on Wayland and XWayland; Windows and macOS are not
+checked. Each phase waits for its own go and is ticked here in its own change. The files and lines below
+hold at `43b6612d`. They were read, the database reads were timed, and the artist order was tried in a
+throwaway program.
 
-- [ ] Phase 1: the shuffle menu and Spread out artists
+- [x] Phase 1: the shuffle menu and Spread out artists
   - [x] A: the new order and the menu on the button (steps 1 to 7)
-  - [ ] B: holding the key (steps 8 and 9)
+  - [x] B: holding the key (steps 8 and 9)
 - [ ] Phase 2: Albums
 - [ ] Phase 3: the overflow menu
 - [ ] Phase 4: Tests
@@ -214,6 +215,9 @@ Built in two parts, each with its own hand test: A is steps 1 to 7, B is 8 and 9
    window focus drops it. The miniplayer, an open dialog and the welcome card have no menu, so there the
    key acts as today. A key that is also the first of two waits for the second as today, then opens the
    menu if it is still down. With Shuffle in the overflow menu, the key only toggles until Phase 3.
+   `PopupFocus` drops the repeats of a key held since before its popup opened, or an arrow set for
+   Shuffle would run through the menu. A key that never went through the winit filter, as the MCP
+   server's don't, has no release to wait for and toggles at once.
 9. The key opens the menu through a counter in `Player` that the button watches, as the volume keys
    reach their readout.
 10. Tests this breaks, fixed here: `library/tests/queue_tests.rs` (the commands move and turn async, and

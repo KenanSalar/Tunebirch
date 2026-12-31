@@ -2,16 +2,18 @@
 
 use std::cell::{Cell, RefCell};
 use std::rc::Rc;
+use std::time::Duration;
 
 use slint::language::KeyEvent;
 use slint::{ComponentHandle, Timer, TimerMode, Weak};
 
 use super::convert::{press_of, slint_action};
+use super::hold::{self, Hold, Pressed};
 use tunebirch_app::state::AppState;
 use tunebirch_core::shortcuts::action::ShortcutAction;
 use tunebirch_core::shortcuts::press::{Key, Modifiers, Press};
 use tunebirch_core::shortcuts::resolver::{Followed, Resolved, Resolver, SEQUENCE_WAIT};
-use tunebirch_ui::{AppWindow, ShortcutActions};
+use tunebirch_ui::{AppWindow, Player, ShortcutActions};
 
 pub(super) struct Dispatcher {
     app: Weak<AppWindow>,
@@ -20,6 +22,7 @@ pub(super) struct Dispatcher {
     /// Borrowed as briefly.
     resolver: RefCell<Resolver>,
     wait: Timer,
+    hold: Hold,
     last_press: Cell<LastPress>,
 }
 
@@ -30,8 +33,8 @@ enum LastPress {
     Unused,
     /// It ran an action by itself, which its repeats may run again.
     Ran,
-    /// It waits for a second press, was one, or was recorded. Its repeats are no presses of their
-    /// own, or holding the key just given to an action would start running it.
+    /// It waits for a second press or its release, was a second press, or was recorded. Its repeats
+    /// run nothing, or holding the key just given to an action would start running it.
     Taken,
 }
 
@@ -42,6 +45,7 @@ impl Dispatcher {
             state,
             resolver: RefCell::default(),
             wait: Timer::default(),
+            hold: Hold::default(),
             last_press: Cell::new(LastPress::Unused),
         }
     }
@@ -80,19 +84,27 @@ impl Dispatcher {
             .is_some_and(|press| !runs_over_a_field(press) && self.resolve(press, event.repeat))
     }
 
+    /// Runs the action of a key let go before its hold was up.
+    pub(super) fn key_moved(&self) {
+        if let Some(action) = self.hold.let_go() {
+            self.run(action);
+        }
+    }
+
     pub(super) fn stop_waiting(&self) {
         self.wait.stop();
         self.resolver.borrow_mut().cancel();
+        self.hold.cancel();
     }
 
     /// Ends the wait, running the pair `press` completes or else the waiting press alone, and answers
     /// whether it was the pair.
-    fn completes_a_pair(&self, press: Press) -> bool {
+    fn completes_a_pair(self: &Rc<Self>, press: Press) -> bool {
         self.wait.stop();
         let followed = self.resolver.borrow_mut().follow(&self.state.shortcuts.picked(), press);
         match followed {
             Followed::Completed(action) => {
-                self.run(action);
+                self.begin(action);
                 true
             }
             Followed::Apart(alone) => {
@@ -111,13 +123,7 @@ impl Dispatcher {
         let resolved = self.resolver.borrow_mut().press(&self.state.shortcuts.picked(), press);
         let came_to = match resolved {
             Resolved::Unbound => LastPress::Unused,
-            Resolved::Run(action) => {
-                if self.run(action) {
-                    LastPress::Ran
-                } else {
-                    LastPress::Unused
-                }
-            }
+            Resolved::Run(action) => self.begin(action),
             Resolved::Waiting => {
                 self.start_waiting();
                 LastPress::Taken
@@ -125,6 +131,30 @@ impl Dispatcher {
         };
         self.last_press.set(came_to);
         came_to != LastPress::Unused
+    }
+
+    /// Runs `action`, or leaves it to the key's release where holding the key does something else.
+    fn begin(self: &Rc<Self>, action: ShortcutAction) -> LastPress {
+        if self.starts_a_hold(action) {
+            return LastPress::Taken;
+        }
+        if self.run(action) { LastPress::Ran } else { LastPress::Unused }
+    }
+
+    fn starts_a_hold(self: &Rc<Self>, action: ShortcutAction) -> bool {
+        let Some(key) = hold::key_down() else { return false };
+        let Some(ui) = self.app.upgrade() else { return false };
+        if !ui.global::<ShortcutActions>().invoke_has_hold(slint_action(action)) {
+            return false;
+        }
+        let delay = Duration::from_millis(ui.global::<Player>().get_hold_delay().unsigned_abs());
+        let dispatcher = Rc::downgrade(self);
+        self.hold.start(Pressed { key, action }, delay, move || {
+            let Some(dispatcher) = dispatcher.upgrade() else { return };
+            dispatcher.hold.finish();
+            dispatcher.run_held(action);
+        });
+        true
     }
 
     /// A held key whose action doesn't repeat is used wherever its press was, or the field that press
@@ -141,12 +171,18 @@ impl Dispatcher {
     }
 
     fn start_waiting(self: &Rc<Self>) {
+        let key = hold::key_down();
         let dispatcher = Rc::downgrade(self);
         self.wait.start(TimerMode::SingleShot, SEQUENCE_WAIT, move || {
             let Some(dispatcher) = dispatcher.upgrade() else { return };
             let alone =
                 dispatcher.resolver.borrow_mut().expire(&dispatcher.state.shortcuts.picked());
-            if alone.is_some_and(|action| dispatcher.run(action)) {
+            let Some(action) = alone else { return };
+            // The wait outlasts a hold, so a key still down has been held.
+            if key.is_some_and(hold::is_down) && dispatcher.run_held(action) {
+                return;
+            }
+            if dispatcher.run(action) {
                 dispatcher.last_press.set(LastPress::Ran);
             }
         });
@@ -156,6 +192,12 @@ impl Dispatcher {
         self.app
             .upgrade()
             .is_some_and(|ui| ui.global::<ShortcutActions>().invoke_run(slint_action(action)))
+    }
+
+    fn run_held(&self, action: ShortcutAction) -> bool {
+        self.app
+            .upgrade()
+            .is_some_and(|ui| ui.global::<ShortcutActions>().invoke_run_held(slint_action(action)))
     }
 }
 

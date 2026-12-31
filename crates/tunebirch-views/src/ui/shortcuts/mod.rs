@@ -4,6 +4,7 @@
 
 mod convert;
 mod dispatch;
+pub(super) mod hold;
 pub(super) mod letter;
 mod page;
 mod rows;
@@ -36,6 +37,8 @@ pub fn install(app: &AppWindow, state: &AppState) {
     });
     let pressing = Rc::clone(&dispatcher);
     shortcuts.on_press(move |event| pressing.press(&event));
+    let holding = Rc::clone(&dispatcher);
+    shortcuts.on_key_moved(move || holding.key_moved());
     shortcuts.on_stop_waiting(move || {
         dispatcher.stop_waiting();
         page.finish_recording()

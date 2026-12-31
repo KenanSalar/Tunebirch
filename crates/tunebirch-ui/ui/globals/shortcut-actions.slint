@@ -8,6 +8,7 @@ import { Queue } from "queue.slint";
 import { Search } from "search.slint";
 import { MiniPlayer, WindowChrome } from "shell.slint";
 import { ShortcutAction } from "shortcuts.slint";
+import { Settings } from "../settings.slint";
 
 // What each shortcut does, and where it stands down. Rust picks the action and calls `run`.
 export global ShortcutActions {
@@ -33,6 +34,19 @@ export global ShortcutActions {
 
         return root.run-playback(action) || root.run-in-list(action) || root.run-queue(action)
             || root.run-window(action);
+    }
+
+    // Whether holding the key does something else, `run` then waiting for it to be let go. Shuffle's
+    // opens the menu on the bar's button, so not where that button isn't mounted.
+    public pure function has-hold(action: ShortcutAction) -> bool {
+        return action == ShortcutAction.shuffle && !KeyboardFocus.modal-open
+            && !MiniPlayer.active && !Settings.overflow-shuffle;
+    }
+
+    public function run-held(action: ShortcutAction) -> bool {
+        if (!root.has-hold(action)) { return false; }
+        Player.shuffle-menu-tick += 1;
+        return true;
     }
 
     // Ahead of the queue, which was clicked last but isn't where the ring is.

@@ -1,7 +1,7 @@
 //! The winit `WindowEvent` filter, for what Slint sees too late or not at all: a left press the OS
 //! has to take over as a move or resize, a press a child took first, Mouse-4/5, the key behind a
-//! character, a key nothing would hear, the vendored fork's file drags, a wheel a nested `ListView`
-//! would swallow, and the tick a Win32 drag parks. Each arm argues itself at its handler.
+//! character, a key let go, one nothing would hear, the vendored fork's file drags, a wheel a nested
+//! `ListView` would swallow, and the tick a Win32 drag parks. Each arm argues itself at its handler.
 
 use std::cell::Cell;
 use std::path::PathBuf;
@@ -27,7 +27,7 @@ use tunebirch_ui::{
 
 use crate::ui::keyboard_focus;
 use crate::ui::nav_history::{self, Direction};
-use crate::ui::shortcuts::letter;
+use crate::ui::shortcuts::{hold, letter};
 
 use super::drag_region::{DoublePress, PressAction};
 use super::file_drop::{self, DropTargets};
@@ -299,10 +299,16 @@ fn walked_by(button: MouseButton) -> Option<Direction> {
 }
 
 fn on_key(weak: &slint::Weak<AppWindow>, event: &KeyEvent) -> EventResult {
-    if event.state == ElementState::Pressed {
-        if let Some(ui) = weak.upgrade() {
+    let pressed = event.state == ElementState::Pressed;
+    hold::note(event);
+    if let Some(ui) = weak.upgrade() {
+        // First, so a key this press lets go of acts ahead of it.
+        ui.global::<Shortcuts>().invoke_key_moved();
+        if pressed {
             keyboard_focus::ensure_holder(&ui);
         }
+    }
+    if pressed {
         letter::note(event);
     }
     EventResult::Propagate
