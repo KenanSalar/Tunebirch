@@ -1,7 +1,7 @@
 //! The visualizer's spectrum: a window off the ring into the per-band bar heights the UI draws.
 //! Pure DSP over slices, unit-tested directly: a Hann window, two real FFTs (no one window serves
-//! both ends), a geometric band per bar, a tilt, a decibel compression, then peak-follow smoothing.
-//! Only a new sample rate or band count allocates.
+//! both ends), a geometric band per bar, a tilt, decibels under the loudest band of late, then
+//! peak-follow smoothing. Only a new sample rate or band count allocates.
 //!
 //! The tuning constants are set against each band's p90 over real tracks, never the mean, which a
 //! track with nothing in a band drags to zero.
@@ -11,6 +11,7 @@ use std::sync::Arc;
 use realfft::num_complex::Complex;
 use realfft::{RealFftPlanner, RealToComplex};
 
+use super::bars::level_at;
 use super::dsp::{VISUALIZER_DECAY, db_to_linear, index_to_f32, linear_to_db};
 
 /// ~46 ms at 44.1 kHz: long enough for bass, short enough to stay in step with what you hear.
@@ -32,11 +33,19 @@ const MIN_HZ: f32 = 50.0;
 /// [`BAND_FREQS`]: tunebirch_core::entities::equalizer::BAND_FREQS
 const MAX_HZ: f32 = 16_000.0;
 
-/// Empty-bar level. With [`CEILING_DB`] it sets how much quiet detail shows.
-const FLOOR_DB: f32 = -75.0;
+/// How far under the ceiling a bar is empty, which sets how much quiet detail shows.
+const RANGE_DB: f32 = 50.0;
 
-/// Below full scale, which only a lone bass tone nears, or the top of every bar's travel is waste.
-const CEILING_DB: f32 = -15.0;
+/// How far the ceiling comes down a frame once the music is quieter than it. Faster and the bars of
+/// a quiet passage swell while it plays; slower and a quiet track after a loud one starts small.
+const CEILING_FALL_DB: f32 = 0.05;
+
+/// As low as the ceiling goes, or the noise of a near-silent passage would fill the strip.
+const LOWEST_CEILING_DB: f32 = -40.0;
+
+/// As high as it goes, or one corrupt sample in a float file would empty every bar until the
+/// ceiling had fallen back.
+const HIGHEST_CEILING_DB: f32 = 0.0;
 
 /// Music is roughly pink, so an untilted display leans bass. Small because [`band_magnitude`]'s
 /// RSS already tilts ~3 dB/octave, and the sum is what has to land near 5 dB/octave.
@@ -123,23 +132,35 @@ pub fn band_edges(bands: usize, fft_size: usize, sample_rate: f32) -> Box<[f32]>
         .collect()
 }
 
-/// [`FLOOR_DB`] to [`CEILING_DB`] across the bar. Silence short-circuits before the logarithm,
+/// The [`RANGE_DB`] under `ceiling_db` across the bar. Silence short-circuits before the logarithm,
 /// the only way `-inf` could reach the bars.
 #[must_use]
-pub fn level_from_magnitude(magnitude: f32) -> f32 {
+pub fn level_from_magnitude(magnitude: f32, ceiling_db: f32) -> f32 {
     if magnitude <= 0.0 {
         return 0.0;
     }
-    ((linear_to_db(magnitude) - FLOOR_DB) / (CEILING_DB - FLOOR_DB)).clamp(0.0, 1.0)
+    (1.0 + (linear_to_db(magnitude) - ceiling_db) / RANGE_DB).clamp(0.0, 1.0)
 }
 
-/// The tilt at each band's geometric centre, its midpoint on the log axis, times what narrower bands
-/// lose in energy, or music would draw lower the more of them share it. A lone tone loses nothing,
-/// so it draws taller instead.
+/// The ceiling after a frame of `magnitudes`: up to the loudest at once, down by
+/// [`CEILING_FALL_DB`], from [`LOWEST_CEILING_DB`] to [`HIGHEST_CEILING_DB`]. Under a fixed one the
+/// bars shrink with a quiet recording, or with what `ReplayGain` and a preamp take off ahead of the
+/// tap.
+#[must_use]
+pub fn follow_loudest(ceiling_db: f32, magnitudes: &[f32]) -> f32 {
+    let loudest = magnitudes.iter().copied().fold(0.0, f32::max);
+    let fallen = ceiling_db - CEILING_FALL_DB;
+    let ceiling = if loudest > 0.0 { fallen.max(linear_to_db(loudest)) } else { fallen };
+    ceiling.clamp(LOWEST_CEILING_DB, HIGHEST_CEILING_DB)
+}
+
+/// The tilt at each band's geometric centre, its midpoint on the log axis, times the energy the band
+/// loses to being narrower than at [`TUNED_BANDS`]. The lowest bands are under a bin wide and lose
+/// less or none, so without it they stand too tall beside the rest on a wide strip.
 #[must_use]
 pub fn band_gains(edges: &[f32], fft_size: usize, sample_rate: f32) -> Box<[f32]> {
     let bands = edges.len().saturating_sub(1);
-    let narrowing = (index_to_f32(bands) / index_to_f32(TUNED_BANDS)).sqrt();
+    let density = index_to_f32(bands) / index_to_f32(TUNED_BANDS);
     edges
         .iter()
         .zip(edges.iter().skip(1))
@@ -147,6 +168,9 @@ pub fn band_gains(edges: &[f32], fft_size: usize, sample_rate: f32) -> Box<[f32]
             let lo_hz = bin_to_hz(lo, fft_size, sample_rate);
             let hi_hz = bin_to_hz(hi, fft_size, sample_rate);
             let octaves = ((lo_hz * hi_hz).sqrt() / TILT_PIVOT_HZ).log2();
+            // Under a bin wide a band reads one bin's worth, so narrowing it further loses nothing.
+            let width = hi - lo;
+            let narrowing = ((width * density).max(1.0) / width.max(1.0)).sqrt();
             narrowing * db_to_linear(TILT_DB_PER_OCTAVE * octaves)
         })
         .collect()
@@ -177,8 +201,8 @@ fn band_magnitude(spectrum: &[Complex<f32>], lo: f32, hi: f32) -> f32 {
     toward_next.mul_add(far - near, near)
 }
 
-/// Fold `spectrum` into one 0..1 level per band of `edges`, written to `out`. `edges` holds one
-/// entry more than there are bands; `gains` one per band.
+/// Fold `spectrum` into one weighted magnitude per band of `edges`, written to `out`. `edges` holds
+/// one entry more than there are bands; `gains` one per band.
 pub fn bands_from_spectrum(
     spectrum: &[Complex<f32>],
     edges: &[f32],
@@ -189,7 +213,7 @@ pub fn bands_from_spectrum(
     let pairs = edges.iter().zip(edges.iter().skip(1));
     let mut bands = 0;
     for ((slot, (&lo, &hi)), &gain) in out.iter_mut().zip(pairs).zip(gains) {
-        *slot = level_from_magnitude(band_magnitude(spectrum, lo, hi) * scale * gain);
+        *slot = band_magnitude(spectrum, lo, hi) * scale * gain;
         bands += 1;
     }
     // Bands no edge pair or gain reached read as silence.
@@ -277,6 +301,8 @@ pub struct SpectrumAnalyzer {
     /// Per-band gains, and the sample rate every map above was built for.
     gains: Box<[f32]>,
     mapped_rate: u32,
+    /// The level of a full bar, by [`follow_loudest`].
+    ceiling_db: f32,
     /// This frame's band levels, and the smoothed ones the caller draws.
     raw: Box<[f32]>,
     levels: Box<[f32]>,
@@ -294,6 +320,7 @@ impl SpectrumAnalyzer {
             crossover: 0,
             gains: Box::default(),
             mapped_rate: 0,
+            ceiling_db: LOWEST_CEILING_DB,
             raw: Box::default(),
             levels: Box::default(),
         }
@@ -340,25 +367,27 @@ impl SpectrumAnalyzer {
         &self.levels
     }
 
-    /// A no-op unless the rate changed, once a track at most, or the strip was resized.
+    /// A no-op unless the rate or the band count changed.
     fn remap(&mut self, sample_rate: u32, bands: usize) {
         if sample_rate == self.mapped_rate && bands == self.levels.len() {
             return;
         }
         if bands != self.levels.len() {
-            // From silence, which doesn't show: `ATTACK` lands each bar on this frame's level.
+            // By place, so a bar on its way down keeps falling while the strip is resized.
+            self.levels = (0..bands).map(|band| level_at(&self.levels, band, bands)).collect();
             self.raw = vec![0.0; bands].into_boxed_slice();
-            self.levels = vec![0.0; bands].into_boxed_slice();
         }
         let rate = rate_to_f32(sample_rate);
         self.bass.remap(bands, rate);
         self.main.remap(bands, rate);
         self.crossover = crossover_band(&self.main.edges);
-        self.gains = band_gains(&self.main.edges, self.main.input.len(), rate);
+        // Off the finer bins, where a band is under one only if neither transform resolves it.
+        self.gains = band_gains(&self.bass.edges, self.bass.input.len(), rate);
         self.mapped_rate = sample_rate;
     }
 
-    /// Read each half of the display off the transform that resolves it.
+    /// Read each half of the display off the transform that resolves it, then both against the one
+    /// ceiling.
     fn fold_bands(&mut self) {
         let split = self.crossover.min(self.raw.len());
         let (low, high) = self.raw.split_at_mut(split);
@@ -377,6 +406,11 @@ impl SpectrumAnalyzer {
             self.main.scale,
             high,
         );
+
+        self.ceiling_db = follow_loudest(self.ceiling_db, &self.raw);
+        for band in &mut self.raw {
+            *band = level_from_magnitude(*band, self.ceiling_db);
+        }
     }
 }
 

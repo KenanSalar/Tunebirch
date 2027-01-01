@@ -1,9 +1,10 @@
 # Plan: twice the bars in the visualizer, drawn with less work each
 
-Status: approved, Phase 1 done. Phase 2 waits for your go. Each phase is ticked here in its own change. The
+Status: approved, Phases 1 and 1.5 done. Phase 2 waits for your go. Each phase is ticked here in its own change. The
 files and lines below hold at `c2fdd2f8`.
 
 - [x] Phase 1: The bar count follows the strip's width
+- [x] Phase 1.5: Bar heights follow the music
 - [ ] Phase 2: Bars drawn as joined outlines, in whole pixels
 - [ ] Phase 3: Tests
 
@@ -18,10 +19,13 @@ Today Bars and Mirrored always draw 64 bars. A wider window only makes each one 
 After Phase 1 both styles draw 3 px bars with 2 px gaps, as many as fit: **128 at full width**, 96 on a
 480 px strip. Below 320 px there are fewer than today (40 on the narrowest, 200 px), each wider than now.
 
+After Phase 1.5 the bars stand lower and differ more from each other, where loud music filled the strip nearly
+edge to edge. They keep their height with ReplayGain or a preamp turning the music down.
+
 After Phase 2 nothing looks different. Each bar costs less to draw.
 
-What keeps working: the strip's size and place, the three styles and both pickers, bar heights, the fall on
-pause, the tray and minimize gates, the seek bar, the Waveform style (untouched).
+What keeps working: the strip's size and place, the three styles and both pickers, the fall on pause, the tray
+and minimize gates, the seek bar, the Waveform style (untouched).
 
 ## What carries over from the seek bar
 
@@ -46,8 +50,12 @@ The first two are product choices. Say so if you want another.
   Phase 1.
 - **The strip stays at most 640 px wide.** Wider would add bars the bass can't fill: at 128 bars and
   44.1 kHz, the 19 below 117 Hz are already narrower than one bin of the long FFT.
-- **Heights stay as tuned.** A band half as wide holds half the energy, 3 dB less, so bars would shrink as
-  the window grows. Each band's gain takes `sqrt(bands / 64)`. A single pure tone reads up to 3 dB taller.
+- **Heights follow the music** (Phase 1.5). The top of the scale is the loudest band of late rather than a
+  fixed -15 dB, and a bar is empty 50 dB under it rather than 60. So whatever lifts or lowers every band alike
+  cancels out, and a single pure tone fills its bar at any count.
+- **The bass keeps its height beside the rest.** A band half as wide holds half the energy, 3 dB less, except
+  the lowest ones: under a bin of the long FFT a band reads one bin's worth however narrow it is. Left alone
+  they would stand up to 3 dB too tall on a wide strip, so each band's gain gives back only what it lost.
 - **The crossover rule is unchanged, and this is the trade to look at.** More bars means more of them too
   narrow for the short FFT: at 44.1 kHz the 186 ms window reaches up to 467 Hz instead of 228 Hz (50 of 128
   bars, today 17 of 64). If drums look late there, it is one threshold in `crossover_band`.
@@ -64,7 +72,7 @@ The first two are product choices. Say so if you want another.
 | File | Owns |
 |---|---|
 | `playback/bars.rs` | The bar width, the count for a strip, a level by its place, the outline |
-| `playback/spectrum.rs` | Bands for the count it is asked for, and the gain that keeps heights level |
+| `playback/spectrum.rs` | Bands for the count it is asked for, the gain that keeps the bass level with the rest, and the ceiling they are read under |
 | `views/visualizer/mod.rs` | The count last drawn, handed from the figure to the tick |
 | `views/seek_bars.rs` | Loses its bar width and its own by-place lookup |
 | `ui/globals/audio.slint`, `ui/views/now-playing-view.slint` | Lose `band-count`; the strip's cap is a plain 640 px |
@@ -124,6 +132,32 @@ Check by hand: Bars and Mirrored at full width and on the narrowest window, a dr
 a bass line, heights against today's at both widths, a sidebar drag and a window resize while playing and
 while paused, maximize, pause and resume, style switches, a 96 kHz file, 125% and 150% scaling, a theme
 change, the seek bar's bars unchanged.
+
+## Phase 1.5: Bar heights follow the music
+
+1. `spectrum.rs`: `bands_from_spectrum` gives magnitudes, `follow_loudest` moves the ceiling to the loudest of
+   them at once and lets it fall 1.5 dB a second, and `level_from_magnitude` reads each band over the 50 dB
+   under it. No new-track signal from the audio thread: the fall covers a change of track. The ceiling stays
+   between -40 dB, for near-silence, and 0 dB, for a corrupt sample in a float file, which nothing clamps
+   ahead of the tap while no effect runs.
+2. Measured on 48 library tracks, 25 s of each at 83 bars, through the app's own analyzer and a copy of its
+   maths that matched it bar for bar:
+
+   | | Typical bar, loud music | Typical bar, vocal | Nearly empty bars, vocal |
+   |---|---|---|---|
+   | -75 to -15 dB, as it was | 68% | 51% | 8% |
+   | -60 to -10 dB, fixed | 52% | 32% | 19% |
+   | Following, 50 dB | 55% | 34% | 18% |
+   | -60 to -10 dB, fixed, music 9 dB down | 35% | 16% | 29% |
+   | Following, 50 dB, music 9 dB down | 55% | 34% | 18% |
+
+   So the range is what lowers the bars, and following keeps them there when something ahead of the tap turns
+   the music down. It costs 210 instructions on the 219,650 of one analysis at 128 bands, and no memory.
+3. Tests this breaks, fixed here: `spectrum_tests.rs`, where a level takes its ceiling and a band is a
+   magnitude.
+
+Check by hand: a loud track, a vocal one, a quiet passage and a fade-out, a loud track into a quiet one, silence,
+pause and resume, ReplayGain on and off.
 
 ## Phase 2: Bars drawn as joined outlines, in whole pixels
 

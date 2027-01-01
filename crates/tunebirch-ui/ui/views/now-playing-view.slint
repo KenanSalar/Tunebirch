@@ -51,8 +51,8 @@ export component NowPlayingView inherits Rectangle {
     // reserving the full height leaves empty backdrop under it.
     property <length> cover-h: clamp(root.content-width, root.cover-min, root.cover-size);
 
-    // Each bar is a band, and a wider strip's bass bars would be narrower than the analysis can
-    // tell apart, moving as one block.
+    // Each bar is a band, and a wider strip packs more of the bass bands into one bin of the
+    // analysis, where they move as one block.
     property <length> strip-w-max: 640px;
 
     // Three quarters of the column, so the strip reads as the base of the cover, title and chips,

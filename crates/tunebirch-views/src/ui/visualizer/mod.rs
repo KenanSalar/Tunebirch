@@ -72,7 +72,7 @@ impl Session {
         Self { figure: Figure::for_style(style), frames: FrameWatch::new() }
     }
 
-    /// One frame. On a steady strip nothing here allocates except the one `SharedString` the trace
+    /// One frame. In a steady state nothing here allocates except the one `SharedString` the trace
     /// has to be handed to Slint as.
     fn advance(&mut self, viz: &VisualizerShared, tick: Tick) -> Frame {
         if !self.figure.draws(tick.style) {
@@ -162,7 +162,7 @@ impl Figure {
                 path: String::with_capacity(MAX_COLUMNS * 2 * 20),
             }
         } else {
-            // A fraction of the trace's size, grown to fit by the first figure and kept there.
+            // A fraction of the trace's size, grown to fit the widest figure yet and kept there.
             Self::Bars {
                 analyzer: Box::new(SpectrumAnalyzer::new(FFT_SIZE)),
                 path: String::new(),

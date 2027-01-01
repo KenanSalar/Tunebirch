@@ -85,11 +85,10 @@ fn rows(path: &str, strip: StripGeometry) -> Vec<(f32, f32)> {
         .collect()
 }
 
-/// The widths step across a count's boundary, a bar fitting only once the strip has room for the
-/// whole of it.
+/// 127 and 128 px straddle a count: a bar is added only once the strip has room for all of it.
 #[test]
 fn every_bar_is_as_wide_as_every_other_and_ends_inside_the_strip() {
-    // (logical width, scale, bars, bar, gap, left margin, right margin), in device pixels.
+    // (logical width, scale, bar count, then bar, gap, left and right margin in device pixels).
     let cases = [
         (3.0, 1.0, 1, 3.0, 2.0, 0.0, 0.0),
         (127.0, 1.0, 25, 3.0, 2.0, 2.0, 2.0),

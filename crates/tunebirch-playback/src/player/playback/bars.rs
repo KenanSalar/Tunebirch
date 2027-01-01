@@ -38,7 +38,7 @@ pub struct StripGeometry {
     pub scale: f32,
 }
 
-/// A bar and the gap after it before the pixel grid rounds them, which set how many a strip seats.
+// In logical pixels. Together they set how many bars a strip seats.
 const BAR_WIDTH_PX: f32 = 3.0;
 const BAR_GAP_PX: f32 = 2.0;
 
@@ -142,7 +142,6 @@ pub fn write_bar_path(levels: &[f32], strip: StripGeometry, anchor: BarAnchor, o
     let count = bars_across(strip);
     let pitch = BarPitch::at_scale(strip.scale);
     let span = pitch.length() * index_to_f32(count) - pitch.gap;
-    // What the last whole pitch leaves over goes to the two ends.
     let origin = horizontal.first + ((horizontal.pixels() - span) * 0.5).round();
     let rows = anchor.usable_rows(vertical.pixels(), pitch.bar);
     // A silent bar rests as a square mark rather than vanishing.

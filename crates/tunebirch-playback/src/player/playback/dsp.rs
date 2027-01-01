@@ -107,7 +107,7 @@ pub(crate) fn db_to_linear(db: f32) -> f32 {
     10.0_f32.powf(db / 20.0)
 }
 
-/// Silence has no decibel value, so both callers guard the domain first.
+/// Silence has no decibel value, so every caller guards the domain first.
 pub(crate) fn linear_to_db(lin: f32) -> f32 {
     20.0 * lin.log10()
 }

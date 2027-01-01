@@ -121,9 +121,8 @@ fn the_resting_figure_is_what_a_decayed_trace_settles_to() {
 
 #[test]
 fn resting_bars_stand_at_their_floor_rather_than_collapsing() {
-    // Rest is a strip with no levels behind it, and the floor is the only thing between that
-    // and one that draws nothing at all. It is also the one term needing a measured strip, so
-    // what has to hold is that a measured rest says something a sizeless one doesn't.
+    // Rest is a strip with no levels behind it, which still has to draw every bar a measured
+    // strip seats, where a sizeless one draws nothing.
     const MEASURED: StripGeometry =
         StripGeometry { x: 0.0, y: 0.0, width: 600.0, height: 56.0, scale: 1.0 };
     const UNMEASURED: StripGeometry =

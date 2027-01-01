@@ -9,6 +9,9 @@ use tunebirch_testkit::UNBOUNDED;
 
 // --- helpers -----------------------------------------------------------------
 
+/// A ceiling to read levels under where the test isn't about following one.
+const CEILING_DB: f32 = -15.0;
+
 /// Fill both of an analyzer's windows with the same sine.
 fn fill_both(analyzer: &mut SpectrumAnalyzer, freq_hz: f32, sample_rate: f32, amplitude: f32) {
     let (bass, main) = analyzer.windows_mut();
@@ -163,7 +166,7 @@ fn more_bands_than_bins_stays_in_range() {
 // --- band_gains --------------------------------------------------------------
 
 #[test]
-fn there_is_one_tilt_gain_per_band() {
+fn there_is_one_gain_per_band() {
     for rate in RATES {
         let edges = band_edges(TUNED_BANDS, FFT_SIZE, rate);
         let gains = band_gains(&edges, FFT_SIZE, rate);
@@ -176,7 +179,7 @@ fn there_is_one_tilt_gain_per_band() {
 }
 
 #[test]
-fn no_edges_yield_no_tilt_gains() {
+fn no_edges_yield_no_gains() {
     assert!(band_gains(&[], FFT_SIZE, 44_100.0).is_empty());
     // One edge describes no band, so it has no gain either.
     assert!(band_gains(&[4.0], FFT_SIZE, 44_100.0).is_empty());
@@ -209,10 +212,12 @@ fn the_tilt_cuts_the_bass_lifts_the_treble_and_spares_the_pivot() {
 
 #[test]
 fn the_tilt_is_the_stated_number_of_db_per_octave() {
-    // Edges an octave apart, so consecutive gains differ by exactly one octave.
+    // Edges an octave apart, so consecutive gains differ by exactly one octave. On the long window,
+    // where all three bands span enough bins to be corrected for their count alike.
     let rate = 44_100.0;
-    let bin = |hz: f32| hz_to_bin(hz, FFT_SIZE, rate);
-    let gains = band_gains(&[bin(250.0), bin(500.0), bin(1000.0), bin(2000.0)], FFT_SIZE, rate);
+    let bin = |hz: f32| hz_to_bin(hz, BASS_FFT_SIZE, rate);
+    let gains =
+        band_gains(&[bin(250.0), bin(500.0), bin(1000.0), bin(2000.0)], BASS_FFT_SIZE, rate);
     assert_eq!(gains.len(), 3);
     for pair in gains.windows(2) {
         if let [prev, next] = pair {
@@ -288,24 +293,23 @@ fn linear_to_db_reference_points() {
 #[test]
 fn silence_maps_to_a_zero_level() {
     // The guard that keeps `log10(0)` out of the bars.
-    approx(level_from_magnitude(0.0), 0.0);
-    approx(level_from_magnitude(-1.0), 0.0);
+    approx(level_from_magnitude(0.0, CEILING_DB), 0.0);
+    approx(level_from_magnitude(-1.0, CEILING_DB), 0.0);
 }
 
 #[test]
 fn the_ceiling_maps_to_a_full_level() {
-    approx(level_from_magnitude(db_to_linear(CEILING_DB)), 1.0);
-    // Anything louder clamps rather than overshooting the bar — including full
-    // scale, which now sits above the ceiling rather than on it.
-    approx(level_from_magnitude(1.0), 1.0);
-    approx(level_from_magnitude(4.0), 1.0);
+    approx(level_from_magnitude(db_to_linear(CEILING_DB), CEILING_DB), 1.0);
+    // Anything louder clamps rather than overshooting the bar.
+    approx(level_from_magnitude(1.0, CEILING_DB), 1.0);
+    approx(level_from_magnitude(4.0, CEILING_DB), 1.0);
 }
 
 #[test]
 fn the_floor_maps_to_a_zero_level() {
-    approx(level_from_magnitude(db_to_linear(FLOOR_DB)), 0.0);
+    approx(level_from_magnitude(db_to_linear(CEILING_DB - RANGE_DB), CEILING_DB), 0.0);
     // Halfway up the bar is halfway between the two ends, not half the floor.
-    approx(level_from_magnitude(db_to_linear(f32::midpoint(FLOOR_DB, CEILING_DB))), 0.5);
+    approx(level_from_magnitude(db_to_linear(CEILING_DB - RANGE_DB / 2.0), CEILING_DB), 0.5);
 }
 
 // --- bands_from_spectrum -----------------------------------------------------
@@ -324,7 +328,7 @@ fn a_band_reads_the_energy_of_the_bins_it_covers() {
     let mut out = [0.0; 2];
     bands_from_spectrum(&spectrum, &[1.0, 3.0, 6.0], &[1.0, 1.0], 1.0, &mut out);
     // Root-sum-square over the two bins, not the louder of them.
-    approx(out[0], level_from_magnitude(0.25_f32.hypot(1.0)));
+    approx(out[0], 0.25_f32.hypot(1.0));
     // ...and nothing leaks into the silent band.
     approx(out[1], 0.0);
 }
@@ -364,38 +368,29 @@ fn broadband_energy_accumulates_across_a_wider_band() {
 }
 
 #[test]
-fn a_bands_tilt_gain_scales_its_level() {
-    // Quiet enough that neither reading clamps at the ceiling.
-    let quiet = db_to_linear(-40.0);
-    let spectrum = [Complex::new(0.0, 0.0), Complex::new(quiet, 0.0), Complex::new(quiet, 0.0)];
+fn a_bands_gain_scales_its_magnitude() {
+    let spectrum = [Complex::new(0.0, 0.0), Complex::new(0.5, 0.0), Complex::new(0.5, 0.0)];
     let mut plain = [0.0; 1];
     bands_from_spectrum(&spectrum, &[1.0, 2.0], &[1.0], 1.0, &mut plain);
     let mut lifted = [0.0; 1];
     bands_from_spectrum(&spectrum, &[1.0, 2.0], &[2.0], 1.0, &mut lifted);
-    // A ×2 gain is +6 dB, which on this scale is a fixed fraction of the bar.
-    approx(lifted[0] - plain[0], 6.020_6 / (CEILING_DB - FLOOR_DB));
+    approx(lifted[0], 2.0 * plain[0]);
 }
 
 #[test]
 fn a_band_narrower_than_a_bin_interpolates_between_its_neighbours() {
-    // Bin 1 is silent, bin 2 is loud — but quiet enough that neither reading
-    // clamps at the ceiling. A band sitting entirely between them has no bin of
+    // Bin 1 is silent, bin 2 is loud. A band sitting entirely between them has no bin of
     // its own, so it must read the slope rather than seize either.
-    let loud = db_to_linear(-45.0);
-    let spectrum = [Complex::new(0.0, 0.0), Complex::new(0.0, 0.0), Complex::new(loud, 0.0)];
-    let quarter = level_from_magnitude(0.25 * loud);
-    let half = level_from_magnitude(0.5 * loud);
+    let spectrum = [Complex::new(0.0, 0.0), Complex::new(0.0, 0.0), Complex::new(1.0, 0.0)];
 
     // Centre 1.25 -> a quarter of the way from bin 1 to bin 2.
     let mut out = [0.0; 1];
     bands_from_spectrum(&spectrum, &[1.2, 1.3], &[1.0], 1.0, &mut out);
-    approx(out[0], quarter);
+    approx(out[0], 0.25);
 
-    // Centre 1.5 -> halfway. Strictly louder than the band below it, which is the
-    // property the old whole-bin snapping destroyed: both would have read bin 1.
+    // Centre 1.5 -> halfway, where snapping to whole bins would read bin 1 for both.
     bands_from_spectrum(&spectrum, &[1.45, 1.55], &[1.0], 1.0, &mut out);
-    approx(out[0], half);
-    assert!(half > quarter, "adjacent sub-bin bands must slope, not step");
+    approx(out[0], 0.5);
 }
 
 #[test]
@@ -415,8 +410,9 @@ fn bands_beyond_the_edges_read_as_silence() {
     // Three edges describe two bands, leaving two output slots unclaimed. The top
     // edge stays on the last bin, as `band_edges`' clamp guarantees in production.
     bands_from_spectrum(&spectrum, &[1.0, 2.0, 3.0], &[1.0, 1.0], 1.0, &mut out);
-    approx(out[0], 1.0);
-    approx(out[1], 1.0);
+    // Two full bins each, the edge they share counted in both.
+    approx(out[0], std::f32::consts::SQRT_2);
+    approx(out[1], std::f32::consts::SQRT_2);
     // Stale heights left in the tail would freeze on screen.
     approx(out[2], 0.0);
     approx(out[3], 0.0);
@@ -514,8 +510,6 @@ fn both_windows_are_filled_from_one_read_of_the_newest_samples() {
 fn a_sine_lands_in_the_band_containing_its_frequency() {
     let rate = 44_100;
     let mut analyzer = SpectrumAnalyzer::new(FFT_SIZE);
-    // Well under the ceiling on purpose: a full-scale tone clamps its whole
-    // neighbourhood at 1.0, and the tie would leave `loudest` picking the first.
     fill_both(&mut analyzer, 1_000.0, rate_to_f32(rate), db_to_linear(-25.0));
     let levels = analyzer.analyze(rate, TUNED_BANDS);
 
@@ -528,7 +522,8 @@ fn a_sine_lands_in_the_band_containing_its_frequency() {
     });
     assert_eq!(holds_tone, Some(peak_band));
 
-    assert!(peak_level > 0.5, "expected a tall bar, got {peak_level}");
+    // The loudest band sets the ceiling, so its bar is full...
+    approx(peak_level, 1.0);
     // ...and the rest of the display stays down.
     assert!(levels[0] < 0.2, "bass leaked from a 1 kHz tone: {}", levels[0]);
 }
