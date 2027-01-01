@@ -1,5 +1,5 @@
 //! Reads how loud the playing track and the one after it are along their length, for the seek bar to
-//! draw, and keeps the last few. Switched off, it holds nothing and waits on the switch alone.
+//! draw, and keeps the last few. Switched off, it holds nothing and ignores the player.
 //!
 //! What to read is asked of the player on each of its publishes rather than taken from the queue's:
 //! a start that waited for its record and a return from a station change what plays and leave the
@@ -145,7 +145,7 @@ impl Envelopes {
         let Some(reading) = &mut self.reading else {
             return std::future::pending().await;
         };
-        // The sender goes unsent only where the thread panicked, which reads as a file that won't.
+        // Dropped unsent only by a panicked thread, which counts as a file that won't read.
         let outcome = (&mut reading.outcome).await.unwrap_or(Ok(None));
         if let Ok(envelope) = outcome {
             self.held.put(reading.audio.clone(), envelope.map(Arc::new));
@@ -160,7 +160,7 @@ fn read(audio: &TrackAudio, stop: &CancellationToken) -> Outcome {
     let took = started.elapsed();
     match &outcome {
         Ok(Some(_)) => log::debug!("Seek bars: read {audio} ({took:?})"),
-        // `read_envelope` has logged why.
+        // `read_envelope` has logged any failure to open or finish it.
         Ok(None) => {}
         Err(Stopped) => log::debug!("Seek bars: stopped reading {audio} ({took:?})"),
     }

@@ -120,8 +120,8 @@ pub struct AppState {
     pub loudness: Arc<LoudnessControl>,
     /// The whole track drawn on the seek bar: its switch, and the playing track's envelope.
     pub seek_bars: Arc<SeekBarsControl>,
-    /// Bumped by `tasks::queue_window` after each fetch, which seats the next track's record
-    /// without publishing the player.
+    /// Bumped by `tasks::queue_window` after every pass, since seating the next track's record
+    /// publishes no player.
     pub(crate) queue_window_filled: Signal,
     pub(crate) play_count_flush: PlayCountFlush,
     pub(crate) watcher: Arc<parking_lot::Mutex<FolderWatcher>>,

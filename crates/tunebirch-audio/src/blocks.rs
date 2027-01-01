@@ -1,4 +1,4 @@
-//! A track's decoder read off the deck a block at a time, for what is measured rather than played.
+//! A track's decoder read a block at a time, for what is measured rather than played.
 //! A stop is asked for ahead of each block, so a block's length bounds how long one waits.
 
 use std::time::Duration;
@@ -28,7 +28,7 @@ impl Blocks {
         Self::of_frames(decoder, usize::try_from(frames).unwrap_or(usize::MAX))
     }
 
-    /// The next block in whole interleaved frames, the last one short. `None` once it has ended.
+    /// The next block in whole interleaved frames, the last maybe short. `None` once it has ended.
     pub(crate) fn next_block(
         &mut self,
         stop: &impl Fn() -> bool,

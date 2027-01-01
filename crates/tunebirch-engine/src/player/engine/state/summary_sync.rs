@@ -72,8 +72,8 @@ pub fn window_ungained(state: &PlayerStateHandle) -> Vec<i64> {
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct PlayingAndNext {
     pub playing: Option<TrackAudio>,
-    /// `None` too while the window has yet to hold its record. The playing one again under
-    /// `RepeatMode::One`.
+    /// `None` at the queue's end and while the window has yet to hold its record. The playing one
+    /// again under `RepeatMode::One`.
     pub next: Option<TrackAudio>,
 }
 

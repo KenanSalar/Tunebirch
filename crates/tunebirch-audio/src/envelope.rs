@@ -15,8 +15,8 @@ use crate::player::source::file_decode::FileDecoder;
 /// What one level is taken over: finer than a bar on all but the shortest tracks.
 const STRETCH: Duration = Duration::from_millis(100);
 
-/// Reads `track` through. `None` where the file won't open or read to its end, a shape cut short
-/// putting every bar in the wrong place. `stop` is asked between stretches.
+/// Reads `track` through. `None` for an empty one, or where the file won't open or read to its end,
+/// a shape cut short putting every bar in the wrong place. `stop` is asked between stretches.
 pub fn read_envelope(
     track: &TrackAudio,
     stop: impl Fn() -> bool,

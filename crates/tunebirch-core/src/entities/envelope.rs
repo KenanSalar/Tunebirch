@@ -14,7 +14,7 @@ pub struct TrackEnvelope {
 
 impl TrackEnvelope {
     /// `None` for a track with nothing in it. A stretch that isn't finite counts as silence: a
-    /// float file can hold any bit pattern, and one NaN would spread through every average.
+    /// float file can hold any bit pattern, and one NaN would spoil every average taking it in.
     pub fn new(mut mean_squares: Vec<f32>) -> Option<Self> {
         if mean_squares.is_empty() {
             return None;

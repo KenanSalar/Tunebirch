@@ -32,7 +32,7 @@ impl SeekBarsControl {
         self.enabled.subscribe()
     }
 
-    /// Wakes a subscriber only for another envelope, the task asking on every player publish.
+    /// Wakes a subscriber only for another envelope, the task publishing on every wake.
     pub(crate) fn publish(&self, envelope: Option<Arc<TrackEnvelope>>) {
         self.playing.send_if_modified(|held| {
             let same = match (&*held, &envelope) {
