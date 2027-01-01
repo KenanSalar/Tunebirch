@@ -164,3 +164,21 @@ export global Visualizer {
         float /*strip height, logical px*/,
     ) -> string;
 }
+
+// The whole track drawn on the seek bar. `set-enabled` applies at once and persists.
+export global SeekBars {
+    in-out property <bool> enabled;
+    // Whether the playing track has bars, stand-ins while it is read included. The strip mounts on
+    // this rather than on a figure, which depends on the strip's width and would loop the layout.
+    in property <bool> has-bars;
+    // Moves with the heights the bars are to have.
+    in property <int> generation;
+
+    callback set-enabled(bool);
+    pure callback figure(
+        int /*generation*/,
+        float /*how far the heights still are from this generation's, 0 once there*/,
+        float /*strip width, logical px*/,
+        float /*strip height, logical px*/,
+    ) -> string;
+}

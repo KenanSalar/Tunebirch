@@ -4075,6 +4075,14 @@ msgid "Choose how the visualizer draws the audio"
 msgstr "Pilih cara visualizer menggambar audio"
 
 #: ui/views/settings/animations-section.slint
+msgid "Seek Bar Visualizer"
+msgstr "Visualizer Bilah Progres"
+
+#: ui/views/settings/animations-section.slint
+msgid "Show how loud the track is along its length"
+msgstr "Tampilkan kenyaringan lagu di sepanjang durasinya"
+
+#: ui/views/settings/animations-section.slint
 #: ui/views/settings/appearance-section.slint
 msgid "None"
 msgstr "Tidak ada"

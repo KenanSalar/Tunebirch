@@ -2,8 +2,8 @@ import { Visualizer } from "../../globals/audio.slint";
 import { Player } from "../../globals/player.slint";
 
 // One bar per band, bass left. Every band is one figure rather than one element: FemtoVG builds
-// and tessellates a path per element every frame, caching none of it. `spectrum::write_bar_path`
-// writes it and owns the anchor, so Mirrored mounts this same `Path`.
+// and tessellates a path per element every frame, caching none of it. `bars::write_bar_path` writes
+// it and owns the anchor, so Mirrored mounts this same `Path`.
 //
 // No `animate`: Rust has already smoothed the heights, and easing a smoothed value phase-lags.
 export component SpectrumBars inherits Rectangle {

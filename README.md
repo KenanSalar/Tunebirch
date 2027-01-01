@@ -135,6 +135,7 @@ Shrink the window and the full UI collapses into a mini-player that grows with i
 - Drag tracks, albums, artists, genres, playlists, or files from your file manager into the queue or a playlist where you let go, and queue rows into an open playlist; a selection reorders together in the queue, Up Next, and the mini-player
 - Hold Previous or Next to scan through a track in audible jumps that grow the longer you hold, hold Play/Pause to stop, and hold or right-click Shuffle in the player bar, or hold its key, to choose how it shuffles
 - Full-screen Now Playing with an up-next list and a spectrum, mirrored, or waveform visualizer tinted to the album's own colors
+- A seek bar that can draw the whole track as bars, each as tall as the music is loud there, in the player bar and the mini-player. Off until you switch it on under Settings ▸ Appearance
 - Right-click the playing song in the player bar for the menu its row has in a list
 - Playback speed 0.25×–2.0×, a playback-linked sleep timer, resume on startup, media keys
 - Sample-rate conversion wherever a file's rate isn't the output's or the speed isn't 1×, band-limited or a CPU-light linear (the Windows default) under Settings ▸ Output. It carries across gapless track changes and is skipped where the rates already match

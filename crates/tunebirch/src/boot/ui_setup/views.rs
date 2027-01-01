@@ -207,6 +207,8 @@ pub fn install_library_settings_and_friends(
     ui::replaygain::install_replaygain(app, state)
         .map_err(|e| tunebirch_core::error::AppError::io("replaygain install", e))?;
     ui::visualizer::install_visualizer(app, state);
+    ui::seek_bars::install(app, state)
+        .map_err(|e| tunebirch_core::error::AppError::io("seek_bars install", e))?;
     ui::sleep_timer::install_sleep_timer(app, state);
     ui::settings::scrobbling_settings::install_scrobbling(app, state);
     ui::settings::discord_settings::install_discord(app, state);

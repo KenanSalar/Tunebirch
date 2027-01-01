@@ -4149,6 +4149,14 @@ msgid "Choose how the visualizer draws the audio"
 msgstr "Görselleştiricinin sesi nasıl çizeceğini seçin"
 
 #: ui/views/settings/animations-section.slint
+msgid "Seek Bar Visualizer"
+msgstr "İlerleme Çubuğu Görselleştiricisi"
+
+#: ui/views/settings/animations-section.slint
+msgid "Show how loud the track is along its length"
+msgstr "Parçanın ses düzeyini süresi boyunca göster"
+
+#: ui/views/settings/animations-section.slint
 #: ui/views/settings/appearance-section.slint
 msgid "None"
 msgstr "Yok"

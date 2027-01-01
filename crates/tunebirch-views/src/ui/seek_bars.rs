@@ -1,0 +1,145 @@
+//! The seek bar's strip of bars: the `SeekBars` global's seed, its switch, and the figure both seek
+//! rows draw. Reading the tracks is [`tunebirch_app::tasks::seek_bars`]'s.
+
+use std::cell::RefCell;
+use std::mem;
+use std::rc::Rc;
+use std::time::Duration;
+
+use async_compat::Compat;
+use slint::{ComponentHandle, EventLoopError, SharedString};
+use tokio::time::timeout;
+
+use crate::ui::settings_bind::read_or_default;
+use tunebirch_app::library;
+use tunebirch_app::state::{AppState, PlayingEnvelope};
+use tunebirch_playback::player::playback::bars::{
+    BarAnchor, StripGeometry, bars_across, write_bar_path,
+};
+use tunebirch_ui::{AppWindow, SeekBars};
+
+/// How wide a bar is before the pixel grid rounds it, which sets how many a strip seats.
+const BAR_WIDTH_PX: f32 = 3.0;
+
+/// How long the last track's bars stand in for one still being read, before they drop to rest. Long
+/// enough that a song's move straight to their own heights, short enough that a track taking longer
+/// isn't drawn as another.
+const HELD_FOR: Duration = Duration::from_secs(1);
+
+/// What the strip draws, which trails the playing track by up to [`HELD_FOR`].
+type Shown = Rc<RefCell<PlayingEnvelope>>;
+
+pub fn install(ui: &AppWindow, state: &AppState) -> Result<(), EventLoopError> {
+    let enabled = read_or_default(state, "seek bars").visualizer.seek_bars_enabled;
+    ui.global::<SeekBars>().set_enabled(enabled);
+
+    let shown = Shown::default();
+    wire_figure(ui, &shown);
+    wire_set_enabled(ui, state);
+    follow_playing_track(ui, state, &shown)
+}
+
+/// Laid out from the strip's own corner rather than the window's: the strip is drawn into a texture
+/// that lands on whole device pixels wherever the row stands.
+fn wire_figure(ui: &AppWindow, shown: &Shown) {
+    let shown = Rc::clone(shown);
+    let heights = RefCell::new(BarHeights::default());
+    let weak = ui.as_weak();
+    ui.global::<SeekBars>().on_figure(move |generation, to_go, width, height| {
+        let scale = weak.upgrade().map_or(1.0, |ui| ui.window().scale_factor());
+        let strip = StripGeometry { x: 0.0, y: 0.0, width, height, scale };
+        let count = bars_across(strip, BAR_WIDTH_PX);
+        let target = match &*shown.borrow() {
+            PlayingEnvelope::Read(envelope) => envelope.bar_levels(count),
+            PlayingEnvelope::Reading | PlayingEnvelope::Unavailable => vec![0.0; count],
+        };
+        let mut path = String::new();
+        let mut heights = heights.borrow_mut();
+        let levels = heights.approach(target, generation, to_go);
+        write_bar_path(levels, strip, BarAnchor::ExactCentre, &mut path);
+        SharedString::from(path)
+    });
+}
+
+/// The bars' heights on their way from one generation's to the next's.
+#[derive(Default)]
+struct BarHeights {
+    generation: i32,
+    /// How far this generation had to go as it began: more than one where it cut another short.
+    distance: f32,
+    from: Vec<f32>,
+    drawn: Vec<f32>,
+}
+
+impl BarHeights {
+    /// `target` with `to_go` left of the way there, off the heights drawn as `generation` began.
+    fn approach(&mut self, mut target: Vec<f32>, generation: i32, to_go: f32) -> &[f32] {
+        if generation != self.generation {
+            self.generation = generation;
+            self.distance = to_go;
+            self.from = mem::take(&mut self.drawn);
+        }
+        // A strip that mounts on a generation is there already.
+        if self.distance > 0.0 {
+            let left = (to_go / self.distance).clamp(0.0, 1.0);
+            let count = target.len();
+            for (i, level) in target.iter_mut().enumerate() {
+                // By place along the track, the window resizing in between.
+                let from = self.from.get(i * self.from.len() / count).copied().unwrap_or(0.0);
+                *level += (from - *level) * left;
+            }
+        }
+        self.drawn = target;
+        &self.drawn
+    }
+}
+
+/// The Settings toggle two-way binds `enabled`, so that half has landed.
+fn wire_set_enabled(ui: &AppWindow, state: &AppState) {
+    let state = state.clone();
+    ui.global::<SeekBars>().on_set_enabled(move |on| {
+        state.seek_bars.set_enabled(on);
+        state.persist_blocking("persist seek_bars_enabled", move |paths| {
+            library::settings::set_seek_bars_enabled(paths, on)
+        });
+    });
+}
+
+fn follow_playing_track(
+    ui: &AppWindow,
+    state: &AppState,
+    shown: &Shown,
+) -> Result<(), EventLoopError> {
+    let mut playing = state.seek_bars.subscribe_playing();
+    let shown = Rc::clone(shown);
+    let weak = ui.as_weak();
+    slint::spawn_local(Compat::new(async move {
+        loop {
+            let next = playing.borrow_and_update().clone();
+            let can_hold = matches!(next, PlayingEnvelope::Reading)
+                && matches!(*shown.borrow(), PlayingEnvelope::Read(_));
+            if can_hold && let Ok(changed) = timeout(HELD_FOR, playing.changed()).await {
+                if changed.is_err() {
+                    break;
+                }
+                continue;
+            }
+
+            let Some(ui) = weak.upgrade() else { break };
+            show(&ui, &shown, next);
+            drop(ui);
+            if playing.changed().await.is_err() {
+                break;
+            }
+        }
+    }))
+    .map(|_| ())
+}
+
+fn show(ui: &AppWindow, shown: &Shown, next: PlayingEnvelope) {
+    let has_bars = !matches!(next, PlayingEnvelope::Unavailable);
+    shown.replace(next);
+    let seek_bars = ui.global::<SeekBars>();
+    seek_bars.set_generation(seek_bars.get_generation().wrapping_add(1));
+    seek_bars.set_has_bars(has_bars);
+}

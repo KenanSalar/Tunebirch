@@ -14,6 +14,9 @@ export component SliderTrack inherits Rectangle {
     in property <brush> track-color: Theme.surface1;
     // Volume's max-end dot, mirroring the vertical popup's.
     in property <bool>  show-max-stop: false;
+    // The bars, the thumb and its mask. Off where the host draws the value its own way through
+    // `@children`, and every press then jumps, there being no thumb to grab.
+    in property <bool>  plain-look: true;
 
     // Gated on movement, so a no-move grab doesn't flip the host into drag mode.
     out property <bool>  dragging: touch.dragging;
@@ -42,7 +45,8 @@ export component SliderTrack inherits Rectangle {
     private property <length> stop-d: 4px;
     private property <length> stop-margin: 3px;
 
-    private property <float>  frac: clamp(root.shown-value, 0, 1);
+    // The drag's value while there is one.
+    out property <float>  frac: clamp(root.shown-value, 0, 1);
     private property <length> track-cy: root.height / 2;
     // Off the *rest* thumb width, not the animated one, which would pin one edge at the extremes and
     // make the press shrink lopsided. The mask hides the pixel of overflow past the ends.
@@ -53,7 +57,7 @@ export component SliderTrack inherits Rectangle {
 
     animate thumb-w { duration: 200ms; easing: cubic-bezier(0.2, 0, 0, 1); }
 
-    Rectangle {
+    if root.plain-look: Rectangle {
         x: 0;
         y: root.track-cy - root.track-h / 2;
         width: root.active-w;
@@ -62,7 +66,7 @@ export component SliderTrack inherits Rectangle {
         background: root.is-disabled ? Theme.overlay0 : root.fill-color;
     }
 
-    Rectangle {
+    if root.plain-look: Rectangle {
         x: root.thumb-cx;
         y: root.track-cy - root.track-h / 2;
         width: root.inactive-w;
@@ -82,7 +86,7 @@ export component SliderTrack inherits Rectangle {
     }
 
     // The seam mask: after the bars, before the thumb.
-    Rectangle {
+    if root.plain-look: Rectangle {
         x: root.thumb-cx - root.thumb-bg-w / 2;
         y: root.track-cy - root.thumb-bg-h / 2;
         width: root.thumb-bg-w;
@@ -91,7 +95,9 @@ export component SliderTrack inherits Rectangle {
         background: root.seam-mask-color;
     }
 
-    Rectangle {
+    @children
+
+    if root.plain-look: Rectangle {
         // Snapped, not eased: easing off the position ticks phase-lags the source and repaints
         // everything the thumb overlaps for the length of the curve, once per tick.
         x: root.thumb-x;
@@ -107,6 +113,7 @@ export component SliderTrack inherits Rectangle {
         enabled: !root.is-disabled;
         thumb-center: root.thumb-cx;
         grab-half: root.thumb-bg-w / 2;
+        grabs-thumb: root.plain-look;
         changed(v) => { root.changed(v); }
         committed(v) => { root.committed(v); }
         scroll-event(event) => { return root.scroll-event(event); }

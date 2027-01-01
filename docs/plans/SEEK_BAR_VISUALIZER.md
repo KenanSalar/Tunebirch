@@ -1,11 +1,11 @@
 # Plan: the whole track drawn on the seek bar (#108)
 
-Status: approved, Phase 1 done. Each phase waits for its own go and is ticked here in its own
+Status: approved, Phases 1 and 2 done. Each phase waits for its own go and is ticked here in its own
 change. The files and lines below hold at `1d847f9f`. They were read, and the bar heights were tried on
-48 library tracks; nothing of Phase 2 was built, and decode times are the issue's own.
+48 library tracks.
 
 - [x] Phase 1: Reading how loud a track is along its length
-- [ ] Phase 2: The bars and their switch
+- [x] Phase 2: The bars and their switch
 - [ ] Phase 3: Tests
 
 All of it ships in one PR, which you open once every phase has landed on `feat/waveform-seek-bar`.
@@ -25,9 +25,12 @@ After Phase 2:
   by default.
 - With it on, the seek bar is a strip of still, centred bars, each as tall as the track is loud there.
   The played part is in the accent colour, the rest in the track colour.
-- The handle, both time labels, clicking, dragging and the keyboard work as they do now.
-- A track picked by hand shows the plain bar until it's read. The next one in the queue is normally
-  ready when it starts.
+- There is no handle: where the colour changes is where the track is. The plain bar keeps its own.
+- Both time labels, dragging and the keyboard work as they do now. A click always seeks, where beside the
+  plain bar's handle it grabs that instead.
+- At a track change each bar moves from its old height to its new one, up or down. For a track picked by
+  hand they wait as they are until it's read, and shrink to their smallest if that takes over a second.
+  The next one in the queue is normally ready at its start.
 
 What keeps working: the visualizer on Now Playing, the volume and Settings sliders (they share the seek
 bar's slider), radio's row, playback. Switched off, no file is read, no shape is held and the same
@@ -42,7 +45,7 @@ up, its choice of averages over peaks included. These points need correcting or 
 |---|---|
 | "the same centre-anchored bars the visualizer draws" | The writer can be shared: `write_bar_path` with `BarAnchor::Centre` takes any levels (`spectrum.rs:445`). **The height scale can't.** Mirrored is in dB (`spectrum.rs:129`), which over a whole track gives the solid block the issue warns of. Heights here are linear |
 | "one bar every few pixels" | The live strip has a fixed 64 bands and only fattens them (`spectrum.rs:24`). A count from the width is new, and has to be worked out in device pixels: `band_pitch` rounds the pitch down and parks the rest at both ends (`spectrum.rs:499`), which at 125% scaling would leave a 1000 px strip about 20 px short on each side |
-| "the handle [stays] exactly where it is" | It does, but it is 4 px wide in the accent colour, so among accent bars it vanishes. The seam mask hides that only on a plain background: over the miniplayer's artwork it is transparent (`mini-player.slint:53`). The bars need a real gap around the handle |
+| "the handle [stays] exactly where it is" | On the plain bar only. The bars show the position themselves by where the colour changes, so a handle among them repeats it. Your decision, once Phase 2 was built |
 | "drawn again with every frame of the window" | True of a `Path`: FemtoVG parses the string and issues a draw call per bar on every frame, 30 times a second under the visualizer. **It can be avoided** with `cache-rendering-hint` (Decisions) |
 | "anything else that can't be seeked" | Radio is the only such source (`types.rs:54`) and its row isn't mounted. A track with no known length disables the slider (`seek-row.slint:51`), so that one keeps the plain bar too |
 | (missing) | **When the queue moves, the next track's record may not be loaded yet.** `tasks/queue_window.rs:71-74` is the one place that knows it is |
@@ -64,7 +67,7 @@ library tracks of 1 to 10 minutes, 300 bars each against the track's loudest, de
 
 So averages on a linear scale, with no curve on top.
 
-Still open from the issue, and measured in Phase 2: a slow drive, drawing cost beside the visualizer,
+Open from the issue and measured in Phase 2 (its step 7): a slow drive, drawing cost beside the visualizer,
 memory on and off.
 
 ## What is held, and where
@@ -74,27 +77,38 @@ memory on and off.
 | Envelope | Mean square per 100 ms, averaged down to at most 2048 values | up to 8 KB | the last 8 tracks, in memory |
 | Bar heights | Root of the average over each bar's stretch, divided by the loudest bar | a few hundred values | while the string is built |
 | Bar string | One SVG path | about 35 bytes a bar | while the row is mounted |
-| Textures | The strip drawn twice, played and unplayed | width × 20 px × 4 bytes each, on the GPU | while the row is mounted |
+| Textures | The strip drawn twice, played and unplayed | width × 28 px × 4 bytes each, on the GPU | while the row is mounted |
 
 ## Decisions
 
 The first five are product choices. Say so if you want another.
 
 - **The switch reads "Seek Bar Visualizer"**, with "Show how loud the track is along its length".
-- **Bars start at 3 px with a 2 px gap, 20 px tall.** The handle stays taller at 24 px. You settle the
-  spacing on a real window in Phase 2; it is one constant.
-- **A 6 px gap stays clear on each side of the handle**, as wide as today's seam.
-- **No fade from the plain bar to the bars.** They swap in one frame.
-- **A file that fails to read keeps the plain bar**, without a message. It isn't tried again while it is
+- **Bars start at 3 px with a 2 px gap, 28 px tall.** 28 px is what the miniplayer's row has anyway beside
+  its buttons, so neither player moves. You settle the spacing on a real window in Phase 2; it is one constant.
+- **Every bar is centred on the same point to the pixel** (`BarAnchor::ExactCentre`), one row given up where
+  the height and the bar width aren't both odd or both even. Mirrored keeps its own half-pixel lean.
+- **No handle and no gap among the bars.** The plain bar, the volume and the Settings sliders keep theirs.
+- **The bar look stays while a track is being read**, where the issue has the plain slider show until then.
+  Seen in the app, that slider was up for a split second on every song picked by hand and looked like a bug.
+  The bars rest at their smallest instead, so the task tells "being read" from "can't be read".
+- **Each bar moves from its old height to its new one over 0.2 s**, up or down, from wherever it is when a
+  change cuts another short. The old heights are held while the new track is read, so a song makes one move
+  rather than a shrink and a growth, but for a second at most: a long file would show the wrong song's bars.
+- **A file that fails to read goes to the plain bar**, without a message. It isn't tried again while it is
   among the last 8.
 - **The bars are drawn once into a texture (`cache-rendering-hint`).** Slint redraws it only when
   something inside changes (`render_layer`, `i-slint-core/item_rendering.rs`), and the element's position
   isn't inside, so a position tick or a visualizer frame costs two textured rectangles instead of
-  hundreds of draw calls. Nothing in this tree uses the hint yet, so Phase 2 starts by proving it.
+  hundreds of draw calls. Nothing else in this tree uses the hint, so Phase 2 counts the redraws. Counted,
+  every position tick did redraw it: the elapsed label was measured by its text, and re-laying the row marks
+  the bars' width changed at the same value. Both labels now have a width of their own.
 - **The string depends on width, height and scale only.** The texture lands on whole pixels wherever the
   row stands, so unlike the live strip a sidebar drag rebuilds nothing.
-- **Played and unplayed are two clips, not a gradient.** A plain clip is free; a gradient with moving
-  stops builds a texture per position (`slint-pitfalls.md`, Rendering cost).
+- **The played bars are drawn over all of them, under one clip.** Both copies start at the same place, so
+  they can't round to different pixels, as a second clip moved along with the position would at 125%, 150%
+  and 175%. A plain clip is free; a gradient with moving stops builds a texture per position
+  (`slint-pitfalls.md`, Rendering cost).
 - **One read at a time, on its own low-priority thread.** The playing track goes first. A track left
   behind is told to stop, and the next read starts once it has. `spawn_blocking` can't be cancelled
   and isn't for CPU work (`tokio.md`).
@@ -119,16 +133,16 @@ The first five are product choices. Say so if you want another.
 | `audio/envelope.rs` (new) | `read_envelope(track, stop)`: one mean square per 100 ms |
 | `app/state/seek_bars.rs` (new) | `SeekBarsControl`: the switch and the playing track's envelope |
 | `app/tasks/seek_bars.rs` (new) | The worker: what to read next, the thread, the last 8 |
-| `playback/bars.rs` (new) | `write_bar_path` and its geometry, moved, plus `bars_across(width, scale, pitch)` |
+| `playback/bars.rs` (new) | `write_bar_path` and its geometry, moved, plus `bars_across(strip, bar_width)` |
 | `views/seek_bars.rs` (new) | The `SeekBars` global: seed, subscription, the bar string, the switch |
-| `ui/components/now-playing/seek-bars-strip.slint` (new) | The two clips and their cached `Path`s |
+| `ui/components/now-playing/seek-bars-strip.slint` (new) | The two cached `Path`s and the clip over the played one |
 | `ui/globals/audio.slint` | The `SeekBars` global, beside `Visualizer` |
-| `ui/components/slider-track.slint` | `plain-track` (default true) and a `@children` slot under the handle |
+| `ui/components/slider-track.slint` | `plain-look` (default true) and a `@children` slot for a look that replaces it |
 | `ui/components/now-playing/seek-row.slint` | Mounts the strip in that slot |
 | `ui/views/settings/animations-section.slint` | The switch's row |
 | `app/services/settings/playback.rs` | `seek_bars_enabled` in `VisualizerFlags`, default false |
 
-The slider keeps the handle, the pointer and the keyboard and never hears of envelopes, so its other two
+The slider keeps the pointer and the keyboard and never hears of envelopes, so its other two
 mounts change nothing. Both seek bars get the look from the one `SeekRow`. #211's chapter marks can go in
 the same slot, over either look.
 
@@ -144,7 +158,7 @@ Line cap (700): `spectrum.rs` (528) loses about 150 lines. `settings.slint` (669
 
 Ideas only: fooyin, strawberry and sonora are GPLv3, rox and nori AGPLv3.
 - **strawberry** `src/waveform/waveformproxystyle.cpp:281-302`: draws the strip once per colour and clips the two
-  at the playhead. Taken. The plain slider stands in until it's ready. Taken.
+  at the playhead. Taken. The plain slider stands in until it's ready. Not taken, once seen (Decisions).
 - **fooyin** `src/plugins/wavebar/waveformgenerator.cpp:209-222`: seeks to the cue track's offset and asks for a
   stop between buffers. Taken. Ignores clicks until there is data. Not taken: seeking never depends on it.
 - **rox** `crates/rox-design/src/tokens.rs:28-29`: 3 px bars, 2 px gaps. Taken as the starting point. Curves
@@ -188,17 +202,17 @@ new next, and set back to false nothing is read.
 
 ## Phase 2: The bars and their switch
 
-1. **The cached strip first, since the drawing cost rests on it**: the strip with fixed heights in the
-   player bar. Seen: crisp bars at 100% and at a fractional scale, no shift by a pixel as the split
-   moves, and the `Path` not redrawn on a position tick. The hint goes on the `Path` itself, as Slint ignores
-   it on a component's root. If it doesn't hold, the strip draws uncached and step 7 decides whether
-   fewer bars are needed.
+1. **The cached strip, since the drawing cost rests on it.** Seen in the running app: crisp bars at 100% and
+   at a fractional scale, no shift by a pixel as the split moves, and the `Path` not redrawn on a position
+   tick, counted as calls to `render_into_layer` under gdb (Slint's own layer count skips a texture it
+   reuses). If it doesn't hold, the hint is one line to drop, and step 7 decides whether fewer bars are needed.
 2. `playback/bars.rs` out of `spectrum.rs`, then `bars_across`: a whole device-pixel pitch first, then as many
    bars as fit, so the ends are short by less than one bar.
-3. `SliderTrack`: `plain-track` gates the two bars and the seam mask, and `@children` sits before the handle.
-4. The strip: the played clip ends 6 px before the handle's centre, the rest starts 6 px after it, on a
-   whole pixel. It pins `x` and `y`, which keeps it out of the slider's own size. It mounts on
-   `SeekBars.ready` and not on the string, which depends on the width and could loop the layout.
+3. `SliderTrack`: `plain-look` gates the two bars, the handle and its mask, and with it off every press seeks.
+4. The strip: all the bars in the track colour, and over them the played ones, clipped at the position. The
+   clip reaches a pixel past the bars, or the texture's rounded position would shave a row off the loudest.
+   The mount pins `x` and `y`, which keeps the strip out of the slider's own size. It mounts on
+   `SeekBars.has-bars` and not on the string, which depends on the width and could loop the layout.
 5. `views/seek_bars.rs`: the string comes from a `pure callback` with a generation, like `bars-figure`
    (`audio.slint:158`). It needs no geometry timer and no `changed` handler, which `SeekRow` can't have.
    The scale factor is a tracked property, so a move to another monitor redraws.
@@ -207,19 +221,34 @@ new next, and set back to false nothing is read.
 7. Measured on the 51,012-track dev library, release builds of `main` and of this branch: CPU and GPU with the
    visualizer running and the switch on, anonymous memory on and off after the settle, and the wait for a
    hand-picked track on a USB or network drive. **The limits: no measurable CPU over the switch being off,
-   and under 1 MB of memory.**
+   and under 1 MB of memory.** Both met, same song, same view, at 144 Hz:
+
+   | | `main` | Switch off | Seek bar on |
+   |---|---|---|---|
+   | Playlist view, CPU of one core (3 to 4 runs of 50 s) | 0.41% | 0.39% | 0.40% |
+   | Playlist view, anonymous memory | 36.4 MiB | 36.7 MiB | 36.7 MiB |
+   | Beside the visualizer, UI thread's instructions per second (3 runs of 40 s) | 215 M | 212 M | 211 M |
+   | Beside the visualizer, UI thread's CPU | 2.55% | 2.56% | 2.52% |
+   | Beside the visualizer, anonymous memory | 37.7 MiB | 38.2 MiB | 37.7 MiB |
+
+   GPU load shows no rise over a noisy 0.5 to 3.2%; GPU memory is about 2 MiB higher in the playlist view. A
+   seek is heard after 82 to 83 ms here and 83 to 85 ms on `main` (medians of two runs of 20), and one made
+   while the track is still being read after 60 to 112 ms, against 64 to 111 ms. A song reads in about 0.15 s and
+   a two-hour MP3 in 5.2 s. The slow drives were imitated by limiting the app's read speed: a 9 MB song takes
+   0.37 s at 30 MB/s and a 3 MB one 0.8 s at 5 MB/s, so past about 4 MB on such a share the bars rest first.
 8. Spacing and height settled with you on a real window, both rows, before the numbers are final.
 9. Tests this breaks, fixed here: the `write_bar_path` cases move from `spectrum_tests.rs` to `bars_tests.rs`, and
    `visualizer_tests.rs` imports from the new module.
 10. Docs: `ui-patterns.md` gains the strip and the slider's slot; `slint-pitfalls.md` gains what
-    `cache-rendering-hint` redraws on and that a component root ignores it; README's feature list gains a
-    line; the comments in `spectrum-bars.slint` and `animations-section.slint` that name what moved.
+    `cache-rendering-hint` redraws on; README's feature list gains a line; the comments in
+    `spectrum-bars.slint` and `animations-section.slint` that name what moved.
 
 Check by hand: a quiet intro and a loud middle, a track of silence (a row of square marks), a very short
 and a two-hour file, a cue album track by track, drag, click, arrow keys and wheel, a hand-picked track
-(plain, then bars), radio and back, the switch on and off mid-track and after a restart, sidebar drag and
-window resize, a Material You colour change, the miniplayer with and without its artwork background, light
-and dark themes, the narrowest window, German, and the volume and preamp sliders unchanged.
+(the old bars, then its own), a file that can't be read (plain), radio and back, the switch on and off
+mid-track and after a restart, sidebar drag and window resize, a Material You colour change, the
+miniplayer with and without its artwork background, light and dark themes, the narrowest window, German,
+and the volume and preamp sliders unchanged.
 
 ## Phase 3: Tests
 

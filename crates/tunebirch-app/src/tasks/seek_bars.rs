@@ -13,7 +13,7 @@ use lru::LruCache;
 use tokio::sync::oneshot;
 use tokio_util::sync::CancellationToken;
 
-use crate::state::AppState;
+use crate::state::{AppState, PlayingEnvelope};
 use crate::tasks::TaskSpawner;
 use tunebirch_audio::blocks::Stopped;
 use tunebirch_audio::envelope::read_envelope;
@@ -42,11 +42,14 @@ pub fn spawn(spawner: &TaskSpawner, state: &AppState) {
             let enabled = *enabled_rx.borrow_and_update();
             if enabled {
                 let wanted = playing_and_next(&player_state);
-                seek_bars.publish(wanted.playing.as_ref().and_then(|audio| envelopes.get(audio)));
+                let playing = wanted.playing.clone();
+                // Ahead of the publish: a read that can't start is held as one that failed, and
+                // nothing wakes the task again to say so.
                 envelopes.read_missing(wanted);
+                seek_bars.publish(playing.map_or_default(|audio| envelopes.state_of(&audio)));
             } else {
                 envelopes.clear();
-                seek_bars.publish(None);
+                seek_bars.publish(PlayingEnvelope::Unavailable);
             }
 
             let changed = tokio::select! {
@@ -90,8 +93,12 @@ impl Envelopes {
         Self { held: LruCache::new(HELD_TRACKS), reading: None, shutdown }
     }
 
-    fn get(&mut self, audio: &TrackAudio) -> Option<Arc<TrackEnvelope>> {
-        self.held.get(audio)?.clone()
+    fn state_of(&mut self, audio: &TrackAudio) -> PlayingEnvelope {
+        match self.held.get(audio) {
+            Some(Some(envelope)) => PlayingEnvelope::Read(Arc::clone(envelope)),
+            Some(None) => PlayingEnvelope::Unavailable,
+            None => PlayingEnvelope::Reading,
+        }
     }
 
     fn clear(&mut self) {

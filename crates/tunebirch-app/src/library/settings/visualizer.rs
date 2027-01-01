@@ -18,3 +18,9 @@ pub fn set_visualizer_style(paths: &Paths, style: String) -> Result<(), AppError
         settings.visualizer.viz_style = style;
     })
 }
+
+pub fn set_seek_bars_enabled(paths: &Paths, enabled: bool) -> Result<(), AppError> {
+    services::settings::mutate_settings(paths, move |settings| {
+        settings.visualizer.seek_bars_enabled = enabled;
+    })
+}

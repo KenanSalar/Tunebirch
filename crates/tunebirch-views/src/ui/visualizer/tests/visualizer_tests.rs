@@ -121,8 +121,6 @@ fn the_resting_figure_is_what_a_decayed_trace_settles_to() {
 
 #[test]
 fn resting_bars_stand_at_their_floor_rather_than_collapsing() {
-    use tunebirch_playback::player::playback::spectrum::write_bar_path;
-
     // Rest is every band at zero, and the floor is the only thing between that and a strip
     // that draws nothing at all. It is also the one term needing a measured strip, so what
     // has to hold is that a measured rest says something a sizeless one doesn't.

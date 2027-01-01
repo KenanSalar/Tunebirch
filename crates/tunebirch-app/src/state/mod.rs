@@ -16,7 +16,7 @@ pub mod signal;
 pub use contexts::PlaybackContext;
 pub use loudness::{LoudnessControl, MeasurePhase, MeasureProgress};
 pub use scan::{ScanControl, ScanPhase, ScanProgressTick};
-pub use seek_bars::SeekBarsControl;
+pub use seek_bars::{PlayingEnvelope, SeekBarsControl};
 pub use signal::{Hold, HoldCount, Shadowed, Signal};
 
 use crate::services::search_history::SearchHistoryState;

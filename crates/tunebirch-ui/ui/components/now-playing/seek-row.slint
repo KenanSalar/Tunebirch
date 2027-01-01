@@ -1,7 +1,33 @@
 import { Theme } from "../../theme.slint";
 import { Player } from "../../globals/player.slint";
+import { SeekBars } from "../../globals/audio.slint";
 import { SliderTrack } from "../slider-track.slint";
 import { SpokenSlider } from "../spoken-slider.slint";
+import { SeekBarsStrip } from "seek-bars-strip.slint";
+
+// A time beside the track, in a box its text has no part in sizing. One measured by the text
+// re-lays the row at every position tick, which redraws the bars even at an unchanged width.
+component TimeLabel inherits Rectangle {
+    in property <int> ms;
+    in property <brush> ink;
+    in property <TextHorizontalAlignment> side;
+
+    // Room for an hour-long position from the start, or for a ten-hour one, so the track doesn't
+    // shift as the readout grows.
+    width: Player.duration-ms < 10 * 60 * 60 * 1000 ? 40px : 48px;
+
+    Text {
+        x: 0;
+        y: 0;
+        width: root.width;
+        height: root.height;
+        text: Theme.format-duration(root.ms);
+        color: root.ink;
+        font-size: 11px;
+        horizontal-alignment: root.side;
+        vertical-alignment: center;
+    }
+}
 
 // The bar's and the miniplayer's timeline. One component because the elapsed label is easy to get
 // subtly wrong: it follows the thumb through a drag and holds a committed seek until the engine
@@ -16,27 +42,21 @@ export component SeekRow inherits HorizontalLayout {
     // Whatever is painted behind the row; `SliderTrack` says why.
     in property <brush> seam-mask-color: Theme.mantle;
 
-    // An hour-long position's width, so the track doesn't shift as the readout grows.
-    private property <length> label-width: 40px;
-    private property <length> label-font-size: 11px;
-
     // A committed seek shows where it's going, not the stale position until it lands.
     private property <int> settled-ms:
         Player.seek_pending_ms >= 0 ? Player.seek_pending_ms : Player.position-ms;
+
+    private property <bool> is-seekable: Player.vm.has_track && Player.duration-ms > 0;
+    private property <bool> bars-shown: root.is-seekable && SeekBars.has-bars;
 
     spacing: Theme.pad-sm;
     // The track's default stretch would take a column's surplus and float mid-slot.
     vertical-stretch: 0;
 
-    Text {
-        text: Theme.format-duration(slider.dragging
-            ? round(slider.drag-value * Player.duration-ms)
-            : root.settled-ms);
-        color: root.label-color;
-        font-size: root.label-font-size;
-        min-width: root.label-width;
-        horizontal-alignment: right;
-        vertical-alignment: center;
+    TimeLabel {
+        ms: slider.dragging ? round(slider.drag-value * Player.duration-ms) : root.settled-ms;
+        ink: root.label-color;
+        side: right;
     }
 
     SpokenSlider {
@@ -48,8 +68,10 @@ export component SeekRow inherits HorizontalLayout {
         step: 5;
         holds-while-focused: true;
         held-reading <=> Player.spoken-secs;
-        is-disabled: !Player.vm.has_track || Player.duration-ms <= 0;
+        is-disabled: !root.is-seekable;
         ring-ink: root.fill-color;
+        // The bars run up to the edge.
+        ring-inset: root.bars-shown ? -Theme.pad-xs : 0px;
         moved-to(seconds) => { Player.seek-to(round(seconds * 1000)); }
         // Both as the seek keys do, so a held one doesn't reopen the track at every repeat.
         stepped-by(seconds) => { Player.bump-seek(round(seconds * 1000)); }
@@ -61,21 +83,32 @@ export component SeekRow inherits HorizontalLayout {
             fill-color: root.fill-color;
             track-color: root.track-color;
             seam-mask-color: root.seam-mask-color;
+            plain-look: !root.bars-shown;
+            // The height of the buttons beside the row in the miniplayer, whose artwork a taller
+            // one would shrink.
+            min-height: root.bars-shown ? 28px : 24px;
 
             committed(v) => {
                 if (Player.duration-ms > 0) {
                     Player.seek-to(round(v * Player.duration-ms));
                 }
             }
+
+            if root.bars-shown: SeekBarsStrip {
+                x: 0;
+                y: -self.bleed;
+                width: slider.width;
+                height: slider.height + 2 * self.bleed;
+                played: slider.frac;
+                played-color: root.fill-color;
+                rest-color: root.track-color;
+            }
         }
     }
 
-    Text {
-        text: Theme.format-duration(Player.duration-ms);
-        color: root.label-color;
-        font-size: root.label-font-size;
-        min-width: root.label-width;
-        horizontal-alignment: left;
-        vertical-alignment: center;
+    TimeLabel {
+        ms: Player.duration-ms;
+        ink: root.label-color;
+        side: left;
     }
 }

@@ -1,0 +1,72 @@
+import { Theme } from "../../theme.slint";
+import { SeekBars } from "../../globals/audio.slint";
+
+component BarsFigure inherits Path {
+    // The box Rust normalizes into; without one the path's own bounds fill the element.
+    viewbox-x: 0;
+    viewbox-y: 0;
+    viewbox-width: 1;
+    viewbox-height: 1;
+    fit: fill;
+
+    // `write_bar_path` puts every edge on a pixel boundary.
+    anti-alias: false;
+
+    // A texture, or FemtoVG tessellates every bar again on each frame of the window. It is redrawn
+    // once anything but this element's position is re-evaluated, to the same value too, so nothing
+    // here may follow the playhead, the width by way of the row's layout included.
+    cache-rendering-hint: true;
+}
+
+// The whole track as bars, the played part drawn again over them in its own colour. Where that ends
+// is the position, so there is no thumb. A host pins `x` and `y`, which keeps the strip out of its
+// size, and gives it `bleed` more above and below than the bars should fill.
+export component SeekBarsStrip inherits Rectangle {
+    // How much of the track is played, 0..1.
+    in property <float> played;
+    // A translucent one lets `rest-color` through, unseen only where the two share a hue.
+    in property <brush> played-color;
+    in property <brush> rest-color;
+
+    // The bars' texture lands on a whole pixel and the clip over them doesn't, so one cut to them
+    // would shave a row off the loudest.
+    out property <length> bleed: 1px;
+
+    // Trails the generation, and the bars' heights with it.
+    private property <float> settled: SeekBars.generation;
+    animate settled { duration: Theme.dur-fast; easing: ease-out; }
+
+    private property <length> bars-h: root.height - 2 * root.bleed;
+    private property <string> figure: SeekBars.figure(
+        SeekBars.generation,
+        SeekBars.generation - root.settled,
+        root.width / 1px,
+        root.bars-h / 1px
+    );
+
+    BarsFigure {
+        x: 0;
+        y: root.bleed;
+        width: root.width;
+        height: root.bars-h;
+        commands: root.figure;
+        fill: root.rest-color;
+    }
+
+    Rectangle {
+        x: 0;
+        y: 0;
+        width: root.width * root.played;
+        height: root.height;
+        clip: true;
+
+        BarsFigure {
+            x: 0;
+            y: root.bleed;
+            width: root.width;
+            height: root.bars-h;
+            commands: root.figure;
+            fill: root.played-color;
+        }
+    }
+}

@@ -4135,6 +4135,14 @@ msgid "Choose how the visualizer draws the audio"
 msgstr "Elige cómo dibuja el audio el visualizador"
 
 #: ui/views/settings/animations-section.slint
+msgid "Seek Bar Visualizer"
+msgstr "Visualizador en la barra de progreso"
+
+#: ui/views/settings/animations-section.slint
+msgid "Show how loud the track is along its length"
+msgstr "Mostrar el volumen de la pista a lo largo de su duración"
+
+#: ui/views/settings/animations-section.slint
 #: ui/views/settings/appearance-section.slint
 msgid "None"
 msgstr "Ninguna"

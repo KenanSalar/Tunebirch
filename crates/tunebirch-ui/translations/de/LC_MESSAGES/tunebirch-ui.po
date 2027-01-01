@@ -4136,6 +4136,14 @@ msgid "Choose how the visualizer draws the audio"
 msgstr "Festlegen, wie die Visualisierung den Ton darstellt"
 
 #: ui/views/settings/animations-section.slint
+msgid "Seek Bar Visualizer"
+msgstr "Visualisierung in der Fortschrittsleiste"
+
+#: ui/views/settings/animations-section.slint
+msgid "Show how loud the track is along its length"
+msgstr "Anzeigen, wie laut der Titel an jeder Stelle ist"
+
+#: ui/views/settings/animations-section.slint
 #: ui/views/settings/appearance-section.slint
 msgid "None"
 msgstr "Keine"

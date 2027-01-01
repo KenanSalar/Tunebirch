@@ -26,9 +26,8 @@ use crate::ui::settings_bind::read_or_default;
 use crate::ui::shell::tray_bridge;
 use tunebirch_app::library;
 use tunebirch_app::state::AppState;
-use tunebirch_playback::player::playback::spectrum::{
-    self, BarAnchor, FFT_SIZE, NUM_BANDS, SpectrumAnalyzer, StripGeometry,
-};
+use tunebirch_playback::player::playback::bars::{BarAnchor, StripGeometry, write_bar_path};
+use tunebirch_playback::player::playback::spectrum::{FFT_SIZE, NUM_BANDS, SpectrumAnalyzer};
 use tunebirch_playback::player::playback::visualizer::{RING_CAP, VisualizerShared};
 use tunebirch_playback::player::playback::waveform::{self, MAX_COLUMNS, WaveformAnalyzer};
 use tunebirch_ui::{AppWindow, Visualizer};
@@ -332,13 +331,13 @@ fn wire_bars_figure(ui: &AppWindow, session: &SessionSlot) {
         let anchor = bar_anchor(style_index_from_i32(style_idx));
         let mut slot = session.borrow_mut();
         if let Some(Session { figure: Figure::Bars { analyzer, path, .. }, .. }) = slot.as_mut() {
-            spectrum::write_bar_path(analyzer.levels(), strip, anchor, path);
+            write_bar_path(analyzer.levels(), strip, anchor, path);
             return SharedString::from(path.as_str());
         }
         // No session before the first tick, and a trace one until a tick replaces it: the bars
         // at rest either way.
         let mut path = String::new();
-        spectrum::write_bar_path(&RESTING_LEVELS, strip, anchor, &mut path);
+        write_bar_path(&RESTING_LEVELS, strip, anchor, &mut path);
         SharedString::from(path.as_str())
     });
 }

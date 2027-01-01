@@ -4138,6 +4138,14 @@ msgid "Choose how the visualizer draws the audio"
 msgstr "Επιλέξτε πώς σχεδιάζει τον ήχο η οπτικοποίηση"
 
 #: ui/views/settings/animations-section.slint
+msgid "Seek Bar Visualizer"
+msgstr "Οπτικοποίηση στη γραμμή προόδου"
+
+#: ui/views/settings/animations-section.slint
+msgid "Show how loud the track is along its length"
+msgstr "Εμφάνιση της έντασης του κομματιού σε όλη τη διάρκειά του"
+
+#: ui/views/settings/animations-section.slint
 #: ui/views/settings/appearance-section.slint
 msgid "None"
 msgstr "Κανένα"

@@ -379,6 +379,15 @@ there, never in the `.slint`.
   `transform-scale`: `pixel_align_origin` acts only on a translate-only canvas, so a resized image
   would step in its own snap (`ArtworkImage`).
 
+- **`cache-rendering-hint: true` keeps an element in a texture that only what is read inside it
+  redraws.** `visit_layer` goes through the same `render_layer`, and the element's own `x` and `y` sit
+  on the `Layer` around it, so it moves for free while its width, colour or content redraws it: a
+  drawing that holds still while the window repaints (`seek-bars-strip.slint`). **A width marked dirty
+  counts at the same value**, so a sibling `Text` that is measured in the same row redraws it at every
+  change of its string: give that text a box of fixed size (`seek-row.slint`'s `TimeLabel`). A
+  `SLINT_DEBUG_PERFORMANCE` layer count can't show a redraw, a texture of the same size being reused
+  uncounted (`create_layer_target`): break on `render_into_layer`.
+
 - **FemtoVG antialiases every rounded fill, stroke and clip on its own, and the coverages of one
   curve stack**, so a corner drawn twice reads harder than its radius: a `background` under a
   rounded clip filled to the edge, a border over a separately rounded fill, a stroke ending on a
