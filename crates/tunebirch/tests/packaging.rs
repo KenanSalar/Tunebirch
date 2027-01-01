@@ -298,8 +298,6 @@ fn workflow_job_env<'a>(src: &'a str, job: &str, key: &str) -> Option<&'a str> {
 ///
 /// A pin rather than a comment because the comment already failed. The coverage bullet went on
 /// describing the gate as keeping *default* debug info for a whole commit after it stopped.
-/// `deploy-coverage.yml` leaves the skip denylist for the same reason `LICENSE` is absent from
-/// it: compiling nothing is not the same as being unexercised.
 #[test]
 fn the_two_workflows_disagree_about_debug_info_on_purpose() {
     const KEYS: [&str; 2] = ["CARGO_PROFILE_DEV_DEBUG", "CARGO_PROFILE_TEST_DEBUG"];
@@ -327,12 +325,6 @@ fn the_two_workflows_disagree_about_debug_info_on_purpose() {
             "deploy-coverage.yml must not pay for DWARF no report reads"
         );
     }
-
-    assert!(
-        !gate.contains("!.github/workflows/deploy-coverage.yml"),
-        "the skip denylist excludes deploy-coverage.yml again, so the edit that breaks \
-         this pin merges with the gate skipped"
-    );
 }
 
 /// `src` with every `<!-- … -->` block removed.
@@ -487,9 +479,6 @@ fn as_dep5_field_body(text: &str) -> String {
 /// **And every short name a stanza uses has to be defined.** DEP-5 resolves a `License:` field
 /// against a standalone paragraph of the same name; without one the stanza names a licence the
 /// file never states, which is a package whose copyright is unreadable rather than merely terse.
-///
-/// `LICENSE` compiles nothing and must still stay off `pr-validation.yml`'s skip denylist: a PR
-/// touching only that file would skip `test`, and the gate counts `skipped` as a pass.
 #[test]
 fn the_debian_copyright_quotes_the_licences_it_ships() {
     let root = Path::new(REPO_ROOT);

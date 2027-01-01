@@ -106,8 +106,7 @@ counts as empty while any one of its forms is.
 Every pull request runs **PR Validation**: a `cargo audit` advisory scan, a `cargo fmt`
 check, `clippy` with `-D warnings`, and the test suite on both Linux and Windows. The
 Windows job skips the one integration test that needs an audio device. The aggregate
-`pr-validation` check has to be green before a merge. Documentation-only changes skip
-all six.
+`pr-validation` check has to be green before a merge, for a documentation-only change too.
 
 The Windows job is the one that can go red on a change you tested green locally, and
 the usual cause is a path: build them with `Path::join` or `MAIN_SEPARATOR_STR` rather

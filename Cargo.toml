@@ -224,13 +224,13 @@ md5 = "0.8.1"
 
 # Serde / config
 serde = { version = "1.0.230", features = ["derive"] }
-serde_json = "1.0.157"
+serde_json = "1.0.158"
 # lrclib's word timings come only as a Lyricsfile, which is YAML; `serde_yaml` and `serde_yml` are
 # both published as deprecated. Read, never written.
 serde-saphyr = { version = "3.2.0", default-features = false, features = ["deserialize"] }
 # The default features, which flexi_logger turns on anyway: `ZonedDateTime::now` reads the system
 # zone through `tz-system`, and Windows, holding no copy of the tzdb, gets the bundled one.
-jiff = "1.1.1"
+jiff = "1.2.0"
 dirs = "7.0.0"
 
 # Logging / errors
@@ -239,7 +239,7 @@ log = "0.4.35"
 # and age rotation in one criterion and no background thread. `colors` pulls
 # `nu-ansi-term`, the only crate the swap adds against thirteen it retires.
 flexi_logger = { version = "0.32.1", default-features = false, features = ["colors"] }
-thiserror = "2.0.27"
+thiserror = "2.0.30"
 
 # Updater
 # `minisign-verify` is zero-dep and verify-only. `semver` powers `is_upgrade()`, so a
@@ -292,7 +292,7 @@ stats_alloc = "0.1.10"
 # the always-on-top probe) inside `runtime.block_on`, where tokio panics on a second.
 # Always-on-top uses `zbus::blocking::*` inside `spawn_blocking`; MPRIS serves on a
 # blocking connection and signals from a thread of its own.
-zbus = "5.19.2"
+zbus = "5.19.3"
 # Linux tray (StatusNotifierItem, no GTK); Windows/macOS take `tray-icon` below.
 # Defaults off: ksni's default `tokio` feature turns on `zbus/tokio` and walks into
 # the footgun above. `async-io` is mandatory (`compat` won't compile without an
@@ -433,6 +433,9 @@ opt-level = "s"
 
 # Line tables keep file:line in a backtrace and drop the variable records only a debugger
 # reads, which are most of what every link rewrites.
+#
+# CI's cache key leaves this file out. Run `gh cache delete --all` right before merging a
+# change to a dev profile, or `main` keeps its old cache and every PR rebuilds what changed.
 [profile.dev]
 debug = "line-tables-only"
 

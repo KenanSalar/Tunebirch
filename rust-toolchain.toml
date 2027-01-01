@@ -10,6 +10,10 @@
 # `rust-version`, `clippy.toml`'s `msrv` (which overrides the Cargo one) and
 # `README.md`'s prerequisites. A patch bump leaves the two minimums alone unless
 # the tree needs its fix.
+#
+# Cargo can also change its build folder in a way `rust-cache` prunes wrongly,
+# and the log still says "full match". Once `main` has saved a bump's cache, check
+# that the next PR compiles only our own crates, winit and what builds on it.
 [toolchain]
 channel = "1.100.1"
 components = ["clippy", "rustfmt", "llvm-tools-preview"]
