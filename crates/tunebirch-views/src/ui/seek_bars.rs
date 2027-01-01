@@ -22,8 +22,8 @@ use tunebirch_ui::{AppWindow, SeekBars};
 const BAR_WIDTH_PX: f32 = 3.0;
 
 /// How long the last track's bars stand in for one still being read, before they drop to rest. Long
-/// enough that a song's move straight to their own heights, short enough that a track taking longer
-/// isn't drawn as another.
+/// enough for a song's bars to move straight to the next one's, short enough that a track taking
+/// longer isn't drawn as another.
 const HELD_FOR: Duration = Duration::from_secs(1);
 
 /// What the strip draws, which trails the playing track by up to [`HELD_FOR`].

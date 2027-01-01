@@ -75,7 +75,7 @@ memory on and off.
 | Thing | Content | Size | Lives |
 |---|---|---|---|
 | Envelope | Mean square per 100 ms, averaged down to at most 2048 values | up to 8 KB | the last 8 tracks, in memory |
-| Bar heights | Root of the average over each bar's stretch, divided by the loudest bar | a few hundred values | while the string is built |
+| Bar heights | Root of the average over each bar's stretch, divided by the loudest bar | a few hundred values | two lists, the last drawn and the ones it moves from, kept once a strip has been drawn |
 | Bar string | One SVG path | about 35 bytes a bar | while the row is mounted |
 | Textures | The strip drawn twice, played and unplayed | width × 28 px × 4 bytes each, on the GPU | while the row is mounted |
 

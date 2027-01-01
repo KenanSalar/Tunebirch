@@ -1,4 +1,4 @@
-//! Tests for the bar figure's pixel grid, drawn at the live spectrum's band count.
+//! Tests for the bar figure: the pixel grid, the levels and the anchors.
 
 use super::*;
 use crate::player::playback::spectrum::NUM_BANDS;
@@ -87,8 +87,8 @@ fn rows(path: &str, strip: StripGeometry) -> Vec<(f32, f32)> {
 }
 
 /// A narrow strip caps the gap at half the pitch, and a capped gap spends less of the strip than
-/// the pitch was sized against, so an unchecked pitch runs the last band off the end at 126 px and
-/// a pixel short at 190.
+/// the pitch was sized against, so an unchecked pitch overruns the strip by a pixel at 126 px and
+/// at 190.
 #[test]
 fn every_band_is_as_wide_as_every_other_and_ends_inside_the_strip() {
     let silent = [0.0; NUM_BANDS];
@@ -194,7 +194,7 @@ fn a_level_outside_zero_to_one_is_clamped() {
 
 #[test]
 fn a_centred_bar_splits_its_height_about_the_middle() {
-    // A bar's height is its total in both anchorings, half of it either side of row 28.
+    // A bar's height is its total in every anchoring, half of it either side of row 28.
     let geometry = strip(40.0, 56.0, 1.0);
     let path = bar_path(&[0.5, 0.0, 1.0, 0.25], geometry, BarAnchor::Centre);
     assert_eq!(rows(&path, geometry), vec![(14.0, 42.0), (24.0, 32.0), (0.0, 56.0), (21.0, 35.0)]);
