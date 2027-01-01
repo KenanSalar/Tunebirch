@@ -26,6 +26,7 @@ pub fn spawn(spawner: &TaskSpawner, state: &AppState) {
     let engine = state.engine.clone();
     let playback = state.playback_ctx();
     let loudness = state.loudness.clone();
+    let filled = state.queue_window_filled.clone();
     let mut queue_rx = state.sinks.queue.subscribe();
     let mut awaited_rx = state.sinks.awaited_start.subscribe();
     let mut library_rx = state.library_changed.subscribe();
@@ -71,6 +72,7 @@ pub fn spawn(spawner: &TaskSpawner, state: &AppState) {
             if let Err(e) = fill_window(&db, &player_state, &sinks, fill).await {
                 log::warn!("Queue window fetch failed: {}", describe(&e));
             }
+            filled.bump();
             offer_queued(&player_state, &playback, &loudness);
             // Copied out before the start, which can publish on this same channel.
             let awaited = *awaited_rx.borrow();

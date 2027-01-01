@@ -6,7 +6,7 @@ use std::sync::Arc;
 
 use super::{PlayerStateHandle, lock_state, lock_state_mut, with_state_emit};
 use crate::player::engine::sinks::PlayerSinks;
-use tunebirch_core::entities::track::TrackSummary;
+use tunebirch_core::entities::track::{TrackAudio, TrackSummary};
 
 /// Applies a list-row edit (a heart, the stars) to the playing track where it is one of `ids`,
 /// skipping the emit in the common case where it isn't.
@@ -66,6 +66,27 @@ pub fn window_wanted(state: &PlayerStateHandle, fill: WindowFill) -> Vec<i64> {
 /// playing one, the two behind and those about to play.
 pub fn window_ungained(state: &PlayerStateHandle) -> Vec<i64> {
     lock_state(state).window.ungained()
+}
+
+/// The audio of the track on the deck and of the one the queue moves onto after it.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct PlayingAndNext {
+    pub playing: Option<TrackAudio>,
+    /// `None` too while the window has yet to hold its record. The playing one again under
+    /// `RepeatMode::One`.
+    pub next: Option<TrackAudio>,
+}
+
+/// Neither for a station or an empty deck, whatever the queue underneath holds.
+pub fn playing_and_next(state: &PlayerStateHandle) -> PlayingAndNext {
+    let s = lock_state(state);
+    let Some(playing) = s.current_track() else {
+        return PlayingAndNext::default();
+    };
+    PlayingAndNext {
+        playing: Some(playing.audio()),
+        next: s.next_record().map(|record| record.audio()),
+    }
 }
 
 /// Seats what the window task fetched against the queue as it stands now. Only a changed playing

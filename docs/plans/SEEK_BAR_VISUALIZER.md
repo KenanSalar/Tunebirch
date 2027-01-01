@@ -1,10 +1,10 @@
 # Plan: the whole track drawn on the seek bar (#108)
 
-Status: proposed, no phase started. Each phase waits for its own go and is ticked here in its own
+Status: approved, Phase 1 done. Each phase waits for its own go and is ticked here in its own
 change. The files and lines below hold at `1d847f9f`. They were read, and the bar heights were tried on
-48 library tracks; nothing was built, and decode times are the issue's own.
+48 library tracks; nothing of Phase 2 was built, and decode times are the issue's own.
 
-- [ ] Phase 1: Reading how loud a track is along its length
+- [x] Phase 1: Reading how loud a track is along its length
 - [ ] Phase 2: The bars and their switch
 - [ ] Phase 3: Tests
 
@@ -46,6 +46,7 @@ up, its choice of averages over peaks included. These points need correcting or 
 | "drawn again with every frame of the window" | True of a `Path`: FemtoVG parses the string and issues a draw call per bar on every frame, 30 times a second under the visualizer. **It can be avoided** with `cache-rendering-hint` (Decisions) |
 | "anything else that can't be seeked" | Radio is the only such source (`types.rs:54`) and its row isn't mounted. A track with no known length disables the slider (`seek-row.slint:51`), so that one keeps the plain bar too |
 | (missing) | **When the queue moves, the next track's record may not be loaded yet.** `tasks/queue_window.rs:71-74` is the one place that knows it is |
+| (missing) | **What plays can change without the queue moving**: a start that waited for its record (`tasks/queue_window.rs:78`), and a station or a return from one (`state/station.rs:19`). So what to read is asked of the player on each of its publishes |
 | (missing) | **ReplayGain's measuring can't supply this.** It is opt-in, skips tagged tracks and reads each file once ever |
 | (missing) | **A read can't be stopped while the file is opening**, or while an MP3 cue image is walked to its track. So reads never overlap, or skipping on a network drive would pile up threads |
 
@@ -116,7 +117,7 @@ The first five are product choices. Say so if you want another.
 | `core/entities/envelope.rs` (new) | `TrackEnvelope`: the cap of 2048, and `bar_levels(count)` |
 | `audio/blocks.rs` (new) | `Blocks`: a decoder read a block at a time with the stop check, and `Stopped` |
 | `audio/envelope.rs` (new) | `read_envelope(track, stop)`: one mean square per 100 ms |
-| `app/state/seek_bars.rs` (new) | `SeekBarsControl`: the switch, the tracks wanted, the playing track's envelope |
+| `app/state/seek_bars.rs` (new) | `SeekBarsControl`: the switch and the playing track's envelope |
 | `app/tasks/seek_bars.rs` (new) | The worker: what to read next, the thread, the last 8 |
 | `playback/bars.rs` (new) | `write_bar_path` and its geometry, moved, plus `bars_across(width, scale, pitch)` |
 | `views/seek_bars.rs` (new) | The `SeekBars` global: seed, subscription, the bar string, the switch |
@@ -156,29 +157,34 @@ Ideas only: fooyin, strawberry and sonora are GPLv3, rox and nori AGPLv3.
 ## Phase 1: Reading how loud a track is along its length
 
 1. `audio/blocks.rs`: `Blocks` and `Stopped`, with `loudness` and `silence` moved onto it. Their results stay
-   identical, which their existing tests hold.
+   identical, which their existing tests hold. The engine's `silence_scan.rs` and the loudness pass take
+   `Stopped` from there too.
 2. `TrackEnvelope` in core. One averaging function serves both the cap and the bars. A silent track gives
-   all zeros rather than dividing by zero, and a track shorter than its bars repeats values.
+   all zeros rather than dividing by zero, a track shorter than its bars repeats values, and a stretch
+   that isn't finite counts as silence, a float file being able to hold a NaN.
 3. `read_envelope` in audio. Anything but a clean finish (`Ended::Finished`) gives no envelope.
 4. The setting in `VisualizerFlags`, and `SeekBarsControl` on `AppState`, seeded from it at boot. The switch is
    a `watch<bool>`, so its value and the worker's wake are one thing.
 5. `playing_and_next(state)` beside `window_ungained` in the engine's `summary_sync.rs`: empty when a station or
-   nothing is on the deck, one track under Repeat One. `queue_window` hands it to the control after every
-   pass, next to `offer_queued`, whether the switch is on or not.
-6. The worker in `app/tasks/seek_bars.rs`, spawned in `boot/tasks.rs`. On every wake: publish the playing
+   nothing is on the deck, the playing track twice under Repeat One. `queue_window` bumps
+   `AppState::queue_window_filled` after every fetch, the next track's record landing without a player publish.
+6. The worker in `app/tasks/seek_bars.rs`, spawned in `boot/tasks.rs`. It wakes on the switch, a player publish,
+   that bump and the end of a read, and on the switch alone while off. On every wake: publish the playing
    track's envelope or nothing, then compare the running read with the first wanted track not held. Stop
    it if they differ, start one if none runs. Switched off, it stops the read and drops what it holds.
    The thread is `seek-bars`, lowered through `background_priority`. Needs `lru` in the app's manifest and `Hash`
    on `TrackAudio`.
 7. A debug log line per read: the track, how long it took, or that it was stopped.
-8. Tests this breaks, fixed here: the `Stopped` imports in `silence_tests.rs` and `loudness_tests.rs`.
+8. Test this breaks, fixed here: the `Stopped` import in `silence_tests.rs`.
 9. Docs: `unsafe-rust.md`'s `background_priority` row names the loudness pass alone; `audio/lib.rs`'s header lists
    what is measured off the decode; the app manifest's note on `tunebirch-audio`.
 
-Check by hand, with `seek_bars_enabled` set to true in the dev data folder's `settings.json` and the log open:
-a track start reads it and then the next, the next start reads only one more, going back reads nothing,
-ten quick skips stop the reads left behind, a cue track reads in a fraction of its whole file's time,
-radio reads nothing new, a shuffle toggle reads the new next, and set back to false nothing is read.
+Check by hand, with `seek_bars_enabled` and `verbose_logging` set to true in the dev data folder's
+`settings.json` and the log open: a track start reads it and then the next, the next start reads only one
+more, going back reads nothing, ten quick skips stop the reads left behind and read the track they land on,
+a cue track reads in a fraction of its whole file's time, radio reads nothing new, a launch with a station
+restored reads the library track once the station is stopped and play pressed, a shuffle toggle reads the
+new next, and set back to false nothing is read.
 
 ## Phase 2: The bars and their switch
 

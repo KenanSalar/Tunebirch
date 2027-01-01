@@ -8,7 +8,7 @@ use tunebirch_core::entities::loudness::REPLAYGAIN_REFERENCE_LUFS;
 use tunebirch_core::entities::track::TrackAudio;
 use tunebirch_core::error::describe;
 
-use crate::loudness::Stopped;
+use crate::blocks::{Blocks, Stopped};
 use crate::player::source::audio::{
     AudioSource, Sample, SampleRate, frames_in, frames_to_duration,
 };
@@ -83,23 +83,23 @@ pub fn music_end(
     let Some((decoder, from)) = open_at_tail(track) else {
         return Ok(None);
     };
-    let mut blocks = Blocks::new(decoder, floor);
+    let mut scan = Scan::new(decoder, floor);
     let mut music_until = None;
-    while let Some(block) = blocks.next_block(&stop)? {
+    while let Some(block) = scan.next_block(&stop)? {
         if block == Block::Music {
-            music_until = Some(blocks.frames_read);
+            music_until = Some(scan.frames_read);
         }
     }
 
     // A read cut short says nothing about where the file ends.
-    if blocks.decoder.ended() != Some(Ended::Finished) {
+    if scan.blocks.ended() != Some(Ended::Finished) {
         return Ok(None);
     }
     let Some(music_until) = music_until else {
         return Ok(None);
     };
-    let rate = blocks.rate;
-    if frames_to_duration(blocks.frames_read - music_until, rate) < MIN_SILENCE {
+    let rate = scan.rate;
+    if frames_to_duration(scan.frames_read - music_until, rate) < MIN_SILENCE {
         return Ok(None);
     }
     Ok(Some(frames_to_duration(frames_in(from, rate) + music_until, rate)))
@@ -116,15 +116,15 @@ pub fn music_start(
     let Some(decoder) = open(track) else {
         return Ok(None);
     };
-    let mut blocks = Blocks::new(decoder, floor);
-    let span = frames_in(SCAN_SPAN, blocks.rate);
+    let mut scan = Scan::new(decoder, floor);
+    let span = frames_in(SCAN_SPAN, scan.rate);
     let mut quiet = 0;
     while quiet < span {
-        match blocks.next_block(&stop)? {
+        match scan.next_block(&stop)? {
             None => return Ok(None),
-            Some(Block::Quiet) => quiet = blocks.frames_read,
+            Some(Block::Quiet) => quiet = scan.frames_read,
             Some(Block::Music) => {
-                let lead = frames_to_duration(quiet, blocks.rate);
+                let lead = frames_to_duration(quiet, scan.rate);
                 return Ok((lead >= MIN_SILENCE).then_some(lead));
             }
         }
@@ -139,37 +139,29 @@ enum Block {
 }
 
 /// A decoder read a [`BLOCK`] at a time and judged against a floor.
-struct Blocks {
-    decoder: FileDecoder,
+struct Scan {
+    blocks: Blocks,
     floor: Floor,
     rate: SampleRate,
     channels: usize,
-    block_frames: usize,
-    block: Vec<Sample>,
-    /// Through the last block handed out.
+    /// Through the last block judged.
     frames_read: u64,
 }
 
-impl Blocks {
+impl Scan {
     fn new(decoder: FileDecoder, floor: Floor) -> Self {
         let rate = decoder.sample_rate();
         let channels = usize::from(decoder.channels().get());
-        let block_frames = usize::try_from(frames_in(BLOCK, rate)).unwrap_or(usize::MAX);
-        let block = Vec::with_capacity(block_frames.saturating_mul(channels));
-        Self { decoder, floor, rate, channels, block_frames, block, frames_read: 0 }
+        Self { blocks: Blocks::lasting(decoder, BLOCK), floor, rate, channels, frames_read: 0 }
     }
 
     /// `None` once the decoder has ended.
     fn next_block(&mut self, stop: &impl Fn() -> bool) -> Result<Option<Block>, Stopped> {
-        if stop() {
-            return Err(Stopped);
-        }
-        self.decoder.fill_block(&mut self.block, self.block_frames);
-        if self.block.is_empty() {
+        let Some(samples) = self.blocks.next_block(stop)? else {
             return Ok(None);
-        }
-        self.frames_read += (self.block.len() / self.channels) as u64;
-        let heard = self.floor.hears(&self.block, self.channels);
+        };
+        self.frames_read += (samples.len() / self.channels) as u64;
+        let heard = self.floor.hears(samples, self.channels);
         Ok(Some(if heard { Block::Music } else { Block::Quiet }))
     }
 }

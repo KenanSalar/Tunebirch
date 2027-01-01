@@ -279,14 +279,16 @@ impl PausedDevice {
     }
 }
 
-/// Ships on, a flourish confined to Now Playing rather than anything you hear. `viz_enabled` only
-/// decides whether the strip mounts, the audio tap arming with the view on screen. `viz_style` is
-/// a key rather than a picker index, so reordering the styles repoints no install.
+/// The strip ships on, a flourish confined to Now Playing rather than anything you hear.
+/// `viz_enabled` only decides whether it mounts, the audio tap arming with the view on screen.
+/// `viz_style` is a key rather than a picker index, so reordering the styles repoints no install.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(default)]
 pub struct VisualizerFlags {
     pub viz_enabled: bool,
     pub viz_style: String,
+    /// Draws the whole track on the seek bar. Ships off, reading each track through to draw it.
+    pub seek_bars_enabled: bool,
 }
 
 /// The style a fresh install starts on and an unknown key reads as. `tunebirch-views`'
@@ -295,7 +297,11 @@ pub const DEFAULT_VIZ_STYLE: &str = "bars";
 
 impl Default for VisualizerFlags {
     fn default() -> Self {
-        Self { viz_enabled: true, viz_style: DEFAULT_VIZ_STYLE.to_owned() }
+        Self {
+            viz_enabled: true,
+            viz_style: DEFAULT_VIZ_STYLE.to_owned(),
+            seek_bars_enabled: false,
+        }
     }
 }
 

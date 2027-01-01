@@ -262,7 +262,7 @@ interprocess = "2.4.11"
 
 # Utilities
 rand = "0.10.5"
-lru = "0.19.2"
+lru = "0.19.4"
 # Atomic file writes (settings/queue/search-history persistence)
 tempfile = "3.27.0"
 # Several playlists export as one archive of `.m3u8` files. Deflate is the one method an

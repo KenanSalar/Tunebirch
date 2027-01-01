@@ -7,7 +7,7 @@ use std::time::Duration;
 use tempfile::TempDir;
 
 use super::{Floor, music_end, music_start};
-use crate::loudness::Stopped;
+use crate::blocks::Stopped;
 use crate::player::source::tests::helpers::pcm_wav;
 use tunebirch_core::entities::cue::{CueFrames, CueSpan};
 use tunebirch_core::entities::track::TrackAudio;

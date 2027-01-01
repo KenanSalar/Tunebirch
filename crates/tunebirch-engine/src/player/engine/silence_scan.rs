@@ -8,7 +8,7 @@ use std::time::{Duration, Instant};
 
 use parking_lot::Mutex;
 
-use tunebirch_audio::loudness::Stopped;
+use tunebirch_audio::blocks::Stopped;
 use tunebirch_audio::silence::{self, Floor};
 use tunebirch_core::entities::track::{TrackAudio, TrackSummary};
 use tunebirch_core::error::describe;

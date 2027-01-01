@@ -11,10 +11,12 @@ pub(crate) mod fixtures;
 pub mod loudness;
 mod player;
 pub mod scan;
+pub mod seek_bars;
 pub mod signal;
 pub use contexts::PlaybackContext;
 pub use loudness::{LoudnessControl, MeasurePhase, MeasureProgress};
 pub use scan::{ScanControl, ScanPhase, ScanProgressTick};
+pub use seek_bars::SeekBarsControl;
 pub use signal::{Hold, HoldCount, Shadowed, Signal};
 
 use crate::services::search_history::SearchHistoryState;
@@ -29,7 +31,7 @@ use tunebirch_core::entities::equalizer::EqSetting;
 use tunebirch_core::error::{AppError, AppResult, describe};
 use tunebirch_core::player::events::{MediaControlsSync, PlayerEvent};
 use tunebirch_core::player::levels::{MAX_SPEED, MAX_VOLUME, MIN_SPEED};
-use tunebirch_core::player::view_model::{PlayerViewModel, PositionTick, QueueViewModel};
+use tunebirch_core::player::view_model::PositionTick;
 use tunebirch_core::shortcuts::keymap::Keymap;
 use tunebirch_core::utils::online_switch::{
     ArtistPictures, AutoEq, LyricsLookup, OnlineSwitch, Radio,
@@ -116,6 +118,11 @@ pub struct AppState {
     pub scan: Arc<ScanControl>,
     /// The loudness pass over untagged tracks: its progress, and its stop, resume and wake.
     pub loudness: Arc<LoudnessControl>,
+    /// The whole track drawn on the seek bar: its switch, and the playing track's envelope.
+    pub seek_bars: Arc<SeekBarsControl>,
+    /// Bumped by `tasks::queue_window` after each fetch, which seats the next track's record
+    /// without publishing the player.
+    pub(crate) queue_window_filled: Signal,
     pub(crate) play_count_flush: PlayCountFlush,
     pub(crate) watcher: Arc<parking_lot::Mutex<FolderWatcher>>,
     /// Files this process just wrote (tag edits), so the watcher drops the `Modified` events of
@@ -213,10 +220,6 @@ impl AppState {
 
         let cover_cache: CoverCache = tunebirch_artwork::media::image::artwork::new_cover_cache();
 
-        let (vm_tx, _) = watch::channel::<Option<PlayerViewModel>>(None);
-        let (q_tx, _) = watch::channel::<Option<QueueViewModel>>(None);
-        let (position_tx, _) = watch::channel::<Option<PositionTick>>(None);
-        let (signal_path_tx, _) = watch::channel::<Option<SignalPath>>(None);
         let shutdown_token = CancellationToken::new();
         let scan = Arc::new(ScanControl::new(&shutdown_token));
 
@@ -225,10 +228,10 @@ impl AppState {
         let media_controls_sync: Arc<dyn MediaControlsSync> = mc_handle.clone();
 
         let sinks = Arc::new(PlayerSinks {
-            view_model: vm_tx,
-            queue: q_tx,
+            view_model: watch::Sender::new(None),
+            queue: watch::Sender::new(None),
             media_controls: Some(media_controls_sync),
-            awaited_start: watch::channel(None).0,
+            awaited_start: watch::Sender::new(None),
         });
 
         let (file_tx, file_rx) = mpsc::channel::<FileEvent>(256);
@@ -254,8 +257,8 @@ impl AppState {
             audio_health,
             sinks,
             shuffle_turn: Arc::default(),
-            position_tx,
-            signal_path_tx,
+            position_tx: watch::Sender::new(None),
+            signal_path_tx: watch::Sender::new(None),
             library_changed: Signal::new(),
             playing_lyrics_changed: Signal::new(),
             stats_changed: Signal::new(),
@@ -270,6 +273,8 @@ impl AppState {
             artwork_restoring: HoldCount::new(),
             scan,
             loudness: Arc::new(LoudnessControl::new()),
+            seek_bars: Arc::new(SeekBarsControl::new(settings.visualizer.seek_bars_enabled)),
+            queue_window_filled: Signal::new(),
             play_count_flush,
             watcher,
             self_writes: Arc::new(SelfWrites::default()),

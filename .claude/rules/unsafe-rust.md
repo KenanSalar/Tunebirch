@@ -40,7 +40,7 @@ because `dwm_titlebar.rs`'s first `#[allow]` sits on a function holding two of t
 | `crates/tunebirch-platform/…/dwm_titlebar.rs` | `DwmSetWindowAttribute` ×3 |
 | `crates/tunebirch-platform/…/registry.rs` | `RegGetValueW` (the DWM accent a window border takes, the Windows app mode, and the login entry and its `StartupApproved` mark), `RegSetKeyValueW` and `RegDeleteKeyValueW` (the login entry) |
 | `crates/tunebirch-platform/…/session_end.rs` | `SetWindowSubclass`, `DefSubclassProc` and `RemoveWindowSubclass` (the main window's subclass, which sees a session end) |
-| `crates/tunebirch-platform/…/background_priority.rs` | `GetCurrentThread` and `SetThreadPriority` (the loudness pass's threads, lowered to background mode for CPU and I/O together) |
+| `crates/tunebirch-platform/…/background_priority.rs` | `GetCurrentThread` and `SetThreadPriority` (the loudness pass's threads and the seek bar's read, lowered to background mode for CPU and I/O together) |
 | `crates/tunebirch-app/…/settings/data.rs` | `GetUserDefaultLocaleName` |
 | `crates/tunebirch-playback/…/output/mmcss.rs` | `AvSetMmThreadCharacteristicsW` and `AvRevertMmThreadCharacteristics` (the exclusive writer's MMCSS registration, reverted on the same thread) |
 | `crates/tunebirch-playback/…/output/endpoint_com.rs` | `CoCreateInstance`, `IMMDeviceEnumerator::GetDevice` and `IMMDevice::Activate` (reaching the endpoint interfaces `wasapi` doesn't wrap), `IDeviceTopology::GetConnector` and `IConnector::GetConnectorIdConnectedTo` (the hardware behind an endpoint), and the read and `CoTaskMemFree` of the string it hands back |
