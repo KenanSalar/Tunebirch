@@ -68,11 +68,9 @@ jobs:
         with:
           extra-packages: rpm
 
+      # No shared-key, so no cache: no other tag could read what this one saved.
       - uses: ./.github/actions/setup-rust
         with:
-          # Naming no image is safe: a tag can't restore another tag's caches, so this
-          # one only serves a re-run of its own tag, on the same runner label.
-          shared-key: rust-release-${{ inputs.kind }}
           target: ${{ inputs.target }}
 
       # `--locked` is honest on every platform: the winit fork is vendored at
@@ -103,7 +101,7 @@ jobs:
         shell: bash
         run: |
           bash packaging/build-rpm.sh
-          cp ~/rpmbuild/RPMS/${ARCH}/tunebirch-*.rpm .
+          cp ~/rpmbuild/RPMS/"${ARCH}"/tunebirch-*.rpm .
 
       # Compiled from source rather than taiki-e/install-action, whose manifest
       # stopped covering cargo-deb for aarch64_linux. The pin is not just

@@ -7,8 +7,8 @@ description: >-
 inputs:
   shared-key:
     description: >-
-      rust-cache shared-key. Empty means no cache, which is right for a job that
-      compiles nothing.
+      rust-cache shared-key. Only a run on `main` saves under it, so it is for a
+      job that runs there too. Empty means no cache.
     required: false
     default: ''
   target:
@@ -17,6 +17,13 @@ inputs:
       what covers a cross one.
     required: false
     default: ''
+
+outputs:
+  cache-hit:
+    description: >-
+      'true' when the restored cache was saved for these exact dependencies, so
+      building again would save nothing new.
+    value: ${{ steps.cache.outputs.cache-hit }}
 
 runs:
   using: composite
@@ -38,8 +45,14 @@ runs:
     # The action appends `os.type()` and `os.arch()` after the key, so a
     # Linux/Windows pair passing one key still gets two entries. It also hashes
     # every `CARGO_*` variable, so changing one costs a cold run per platform.
-    - uses: Swatinem/rust-cache@c19371144df3bb44fab255c43d04cbc2ab54d1c4 # v2.9.1
+    #
+    # Only `main` saves: a PR's or a tag's cache is readable from that ref alone,
+    # and its size evicts the ones every PR reads. No `cache-on-failure`: a
+    # cancelled run would save its half-built target under the final key, which
+    # every later run takes for a full match and so never replaces.
+    - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+      id: cache
       if: inputs.shared-key != ''
       with:
         shared-key: ${{ inputs.shared-key }}
-        cache-on-failure: true
+        save-if: ${{ github.ref == 'refs/heads/main' }}
