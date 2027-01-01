@@ -111,10 +111,12 @@ impl Envelopes {
     /// Reads the first of `wanted` not held, the playing track ahead of the next. A read under way
     /// for any other track is stopped, and its end wakes the task to start this one.
     fn read_missing(&mut self, wanted: PlayingAndNext) {
-        let missing = [wanted.playing, wanted.next]
-            .into_iter()
-            .flatten()
-            .find(|audio| !self.held.contains(audio));
+        let wanted = [wanted.playing, wanted.next];
+        // Or holding the playing track's read could drop the next one's, only to read it again.
+        for audio in wanted.iter().flatten() {
+            self.held.promote(audio);
+        }
+        let missing = wanted.into_iter().flatten().find(|audio| !self.held.contains(audio));
         if let Some(reading) = &self.reading {
             if missing.as_ref() != Some(&reading.audio) {
                 reading.stop.cancel();
