@@ -1,11 +1,12 @@
 # Plan: the whole track drawn on the seek bar (#108)
 
-Status: approved, Phases 1 and 2 done. Each phase waits for its own go and is ticked here in its own
+Status: approved, Phases 1 to 2.5 done. Each phase waits for its own go and is ticked here in its own
 change. The files and lines below hold at `1d847f9f`. They were read, and the bar heights were tried on
 48 library tracks.
 
 - [x] Phase 1: Reading how loud a track is along its length
 - [x] Phase 2: The bars and their switch
+- [x] Phase 2.5: The switch on the welcome card
 - [ ] Phase 3: Tests
 
 All of it ships in one PR, which you open once every phase has landed on `feat/waveform-seek-bar`.
@@ -31,6 +32,8 @@ After Phase 2:
 - At a track change each bar moves from its old height to its new one, up or down. For a track picked by
   hand they wait as they are until it's read, and shrink to their smallest if that takes over a second.
   The next one in the queue is normally ready at its start.
+
+After Phase 2.5, the welcome card's Appearance step ends with the same switch, so a new user meets it.
 
 What keeps working: the visualizer on Now Playing, the volume and Settings sliders (they share the seek
 bar's slider), radio's row, playback. Switched off, no file is read, no shape is held and the same
@@ -140,6 +143,8 @@ The first five are product choices. Say so if you want another.
 | `ui/components/slider-track.slint` | `plain-look` (default true) and a `@children` slot for a look that replaces it |
 | `ui/components/now-playing/seek-row.slint` | Mounts the strip in that slot |
 | `ui/views/settings/animations-section.slint` | The switch's row |
+| `ui/globals/seek-bars-text.slint` (new) | `SeekBarsText`: the words both of the switch's rows print |
+| `ui/components/onboarding/appearance-panel.slint` | The switch's row on the welcome card |
 | `app/services/settings/playback.rs` | `seek_bars_enabled` in `VisualizerFlags`, default false |
 
 The slider keeps the pointer and the keyboard and never hears of envelopes, so its other two
@@ -249,6 +254,24 @@ and a two-hour file, a cue album track by track, drag, click, arrow keys and whe
 mid-track and after a restart, sidebar drag and window resize, a Material You colour change, the
 miniplayer with and without its artwork background, light and dark themes, the narrowest window, German,
 and the volume and preamp sliders unchanged.
+
+## Phase 2.5: The switch on the welcome card
+
+- **It stands on the Appearance step**, where Settings has it too. The features step holds only what uses
+  the network.
+- **Installs that have seen the card aren't shown it again**: `ONBOARDING_VERSION` stays, as it did for the
+  Startup step.
+
+1. `SeekBarsText` takes the label and the description out of `animations-section.slint`, before the card
+   becomes their second reader.
+2. The row in `appearance-panel.slint`, on the same `SeekBars.enabled` and `set-enabled` as the Settings row,
+   so no Rust changes.
+3. The catalogs' source references, no text being new.
+4. Docs: README's first-run card and seek bar lines.
+
+Check by hand, the card opened from Settings, About: the row's divider in line with the others, the switch
+flipped with a track playing, the same state in Settings both ways round and after a restart, the Settings
+search for "seek bar", Tab from the accent dots and Space, a short window, German, a light theme.
 
 ## Phase 3: Tests
 

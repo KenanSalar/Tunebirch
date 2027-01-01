@@ -2925,6 +2925,14 @@ msgstr "Előző (tartsd lenyomva a visszatekeréshez)"
 msgid "Next (hold to fast-forward)"
 msgstr "Következő (tartsd lenyomva az előretekeréshez)"
 
+#: ui/globals/seek-bars-text.slint
+msgid "Seek Bar Visualizer"
+msgstr "Vizualizáció a folyamatsávon"
+
+#: ui/globals/seek-bars-text.slint
+msgid "Show how loud the track is along its length"
+msgstr "A szám hangosságának megjelenítése a teljes hosszán"
+
 #. Translators: the Ctrl key, as a keyboard labels it
 #: ui/globals/shortcut-text.slint
 msgid "Ctrl"
@@ -4135,14 +4143,6 @@ msgstr "Vizualizáció stílusa"
 #: ui/views/settings/animations-section.slint
 msgid "Choose how the visualizer draws the audio"
 msgstr "Válaszd ki, hogyan rajzolja ki a vizualizáció a hangot"
-
-#: ui/views/settings/animations-section.slint
-msgid "Seek Bar Visualizer"
-msgstr "Vizualizáció a folyamatsávon"
-
-#: ui/views/settings/animations-section.slint
-msgid "Show how loud the track is along its length"
-msgstr "A szám hangosságának megjelenítése a teljes hosszán"
 
 #: ui/views/settings/animations-section.slint
 #: ui/views/settings/appearance-section.slint

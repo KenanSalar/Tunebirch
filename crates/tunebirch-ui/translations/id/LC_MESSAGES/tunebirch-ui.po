@@ -2889,6 +2889,14 @@ msgstr "Sebelumnya (tahan untuk mundur)"
 msgid "Next (hold to fast-forward)"
 msgstr "Berikutnya (tahan untuk maju cepat)"
 
+#: ui/globals/seek-bars-text.slint
+msgid "Seek Bar Visualizer"
+msgstr "Visualizer Bilah Progres"
+
+#: ui/globals/seek-bars-text.slint
+msgid "Show how loud the track is along its length"
+msgstr "Tampilkan kenyaringan lagu di sepanjang durasinya"
+
 #. Translators: the Ctrl key, as a keyboard labels it
 #: ui/globals/shortcut-text.slint
 msgid "Ctrl"
@@ -4073,14 +4081,6 @@ msgstr "Gaya Visualizer"
 #: ui/views/settings/animations-section.slint
 msgid "Choose how the visualizer draws the audio"
 msgstr "Pilih cara visualizer menggambar audio"
-
-#: ui/views/settings/animations-section.slint
-msgid "Seek Bar Visualizer"
-msgstr "Visualizer Bilah Progres"
-
-#: ui/views/settings/animations-section.slint
-msgid "Show how loud the track is along its length"
-msgstr "Tampilkan kenyaringan lagu di sepanjang durasinya"
 
 #: ui/views/settings/animations-section.slint
 #: ui/views/settings/appearance-section.slint

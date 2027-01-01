@@ -99,7 +99,7 @@ Shrink the window and the full UI collapses into a mini-player that grows with i
 <details>
 <summary><b>Library</b>: scanning, search, playlists, and tag editing</summary>
 
-- A four-panel first-run card: add your Music folder or any other, pick the language, theme and accent, see every feature that reaches the network before you switch it on, and choose how Tunebirch starts (Start at Login, Resume on Startup, Close to Tray). Settings ▸ About reopens it
+- A four-panel first-run card: add your Music folder or any other, pick the language, theme, accent and whether the seek bar draws the whole track, see every feature that reaches the network before you switch it on, and choose how Tunebirch starts (Start at Login, Resume on Startup, Close to Tray). Settings ▸ About reopens it
 - Parallel folder scanning, live folder watching, and incremental re-scans
 - Artist pictures for the Artists grid, looked up on **deezer.com** by each artist's name after a scan. On by default, and switchable under Settings ▸ Library or on the first-run card; switched off, no name is sent and the pictures already saved stay
 - Cue sheets: a whole-disc rip with its `.cue` lists as the disc's tracks, each with its own title, artist and number, and a playlist holding the whole disc holds its tracks in its place. A FLAC carrying its cue sheet inside, as a `CUESHEET` tag or its own CUESHEET block, splits the same way. Opening the `.cue`, or dropping it on the queue, queues the disc in order, and Edit Tags on its tracks saves into the `.cue` itself, or into the FLAC's `CUESHEET` tag
@@ -135,7 +135,7 @@ Shrink the window and the full UI collapses into a mini-player that grows with i
 - Drag tracks, albums, artists, genres, playlists, or files from your file manager into the queue or a playlist where you let go, and queue rows into an open playlist; a selection reorders together in the queue, Up Next, and the mini-player
 - Hold Previous or Next to scan through a track in audible jumps that grow the longer you hold, hold Play/Pause to stop, and hold or right-click Shuffle in the player bar, or hold its key, to choose how it shuffles
 - Full-screen Now Playing with an up-next list and a spectrum, mirrored, or waveform visualizer tinted to the album's own colors
-- A seek bar that can draw the whole track as bars, each as tall as the music is loud there, in the player bar and the mini-player. Off until you switch it on under Settings ▸ Appearance
+- A seek bar that can draw the whole track as bars, each as tall as the music is loud there, in the player bar and the mini-player. Off until you switch it on under Settings ▸ Appearance or on the first-run card
 - Right-click the playing song in the player bar for the menu its row has in a list
 - Playback speed 0.25×–2.0×, a playback-linked sleep timer, resume on startup, media keys
 - Sample-rate conversion wherever a file's rate isn't the output's or the speed isn't 1×, band-limited or a CPU-light linear (the Windows default) under Settings ▸ Output. It carries across gapless track changes and is skipped where the rates already match

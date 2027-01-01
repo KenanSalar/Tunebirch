@@ -2923,6 +2923,14 @@ msgstr ""
 msgid "Next (hold to fast-forward)"
 msgstr ""
 
+#: ui/globals/seek-bars-text.slint
+msgid "Seek Bar Visualizer"
+msgstr ""
+
+#: ui/globals/seek-bars-text.slint
+msgid "Show how loud the track is along its length"
+msgstr ""
+
 #. Translators: the Ctrl key, as a keyboard labels it
 #: ui/globals/shortcut-text.slint
 msgid "Ctrl"
@@ -4132,14 +4140,6 @@ msgstr ""
 
 #: ui/views/settings/animations-section.slint
 msgid "Choose how the visualizer draws the audio"
-msgstr ""
-
-#: ui/views/settings/animations-section.slint
-msgid "Seek Bar Visualizer"
-msgstr ""
-
-#: ui/views/settings/animations-section.slint
-msgid "Show how loud the track is along its length"
 msgstr ""
 
 #: ui/views/settings/animations-section.slint

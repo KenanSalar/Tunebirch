@@ -1,6 +1,7 @@
 import { Settings } from "../../settings.slint";
 import { SettingsPage } from "../../globals/settings-page.slint";
 import { SeekBars, Visualizer } from "../../globals/audio.slint";
+import { SeekBarsText } from "../../globals/seek-bars-text.slint";
 import { SectionCard } from "../../components/settings/section-card.slint";
 import { SectionDivider } from "../../components/settings/section-divider.slint";
 import { SettingRowStacked } from "../../components/settings/setting-row-stacked.slint";
@@ -29,8 +30,6 @@ export component AnimationsSection inherits Rectangle {
     property <string> visualizer-desc: @tr("Show an audio visualizer on the Now Playing screen");
     property <string> viz-style-label: @tr("Visualizer Style");
     property <string> viz-style-desc: @tr("Choose how the visualizer draws the audio");
-    property <string> seek-bars-label: @tr("Seek Bar Visualizer");
-    property <string> seek-bars-desc: @tr("Show how loud the track is along its length");
 
     property <bool> show-anim: row-visible(anim-label, anim-desc);
     // One unit, so the style row's pair is a term too: left off, it is reachable only by scrolling.
@@ -39,7 +38,7 @@ export component AnimationsSection inherits Rectangle {
 
     // An `if` rather than `visible`, which would still claim the layout slot.
     property <bool> show-viz-style: root.show-visualizer && Visualizer.enabled;
-    property <bool> show-seek-bars: row-visible(seek-bars-label, seek-bars-desc);
+    property <bool> show-seek-bars: row-visible(SeekBarsText.label, SeekBarsText.desc);
 
     out property <bool> has-matches: show-anim || show-visualizer || show-seek-bars;
 
@@ -93,8 +92,8 @@ export component AnimationsSection inherits Rectangle {
 
         if root.show-seek-bars: SettingToggleRow {
             icon: "graphic_eq";
-            label: root.seek-bars-label;
-            description: root.seek-bars-desc;
+            label: SeekBarsText.label;
+            description: SeekBarsText.desc;
             checked <=> SeekBars.enabled;
             toggled(v) => { SeekBars.set-enabled(v); }
         }

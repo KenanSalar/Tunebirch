@@ -2889,6 +2889,14 @@ msgstr "Bài trước (giữ để tua lại)"
 msgid "Next (hold to fast-forward)"
 msgstr "Bài tiếp theo (giữ để tua nhanh)"
 
+#: ui/globals/seek-bars-text.slint
+msgid "Seek Bar Visualizer"
+msgstr "Sóng nhạc trên thanh tiến trình"
+
+#: ui/globals/seek-bars-text.slint
+msgid "Show how loud the track is along its length"
+msgstr "Hiện độ lớn âm thanh của bản nhạc theo suốt độ dài"
+
 #. Translators: the Ctrl key, as a keyboard labels it
 #: ui/globals/shortcut-text.slint
 msgid "Ctrl"
@@ -4073,14 +4081,6 @@ msgstr "Kiểu sóng nhạc"
 #: ui/views/settings/animations-section.slint
 msgid "Choose how the visualizer draws the audio"
 msgstr "Chọn cách hiển thị sóng nhạc"
-
-#: ui/views/settings/animations-section.slint
-msgid "Seek Bar Visualizer"
-msgstr "Sóng nhạc trên thanh tiến trình"
-
-#: ui/views/settings/animations-section.slint
-msgid "Show how loud the track is along its length"
-msgstr "Hiện độ lớn âm thanh của bản nhạc theo suốt độ dài"
 
 #: ui/views/settings/animations-section.slint
 #: ui/views/settings/appearance-section.slint

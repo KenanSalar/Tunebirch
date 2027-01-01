@@ -2923,6 +2923,14 @@ msgstr "Precedente (tieni premuto per riavvolgere)"
 msgid "Next (hold to fast-forward)"
 msgstr "Successivo (tieni premuto per avanzare velocemente)"
 
+#: ui/globals/seek-bars-text.slint
+msgid "Seek Bar Visualizer"
+msgstr "Visualizzatore nella barra di avanzamento"
+
+#: ui/globals/seek-bars-text.slint
+msgid "Show how loud the track is along its length"
+msgstr "Mostra il volume del brano lungo tutta la sua durata"
+
 #. Translators: the Ctrl key, as a keyboard labels it
 #: ui/globals/shortcut-text.slint
 msgid "Ctrl"
@@ -4133,14 +4141,6 @@ msgstr "Stile del visualizzatore"
 #: ui/views/settings/animations-section.slint
 msgid "Choose how the visualizer draws the audio"
 msgstr "Scegli come il visualizzatore disegna l'audio"
-
-#: ui/views/settings/animations-section.slint
-msgid "Seek Bar Visualizer"
-msgstr "Visualizzatore nella barra di avanzamento"
-
-#: ui/views/settings/animations-section.slint
-msgid "Show how loud the track is along its length"
-msgstr "Mostra il volume del brano lungo tutta la sua durata"
 
 #: ui/views/settings/animations-section.slint
 #: ui/views/settings/appearance-section.slint
