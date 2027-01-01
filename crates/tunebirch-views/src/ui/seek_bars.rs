@@ -14,7 +14,7 @@ use crate::ui::settings_bind::read_or_default;
 use tunebirch_app::library;
 use tunebirch_app::state::{AppState, PlayingEnvelope};
 use tunebirch_playback::player::playback::bars::{
-    BarAnchor, StripGeometry, bar_playhead, bars_across, level_at, write_bar_path,
+    BarAnchor, StripGeometry, bar_playhead, bars_across, level_at, write_bar_path, write_one_bar,
 };
 use tunebirch_ui::{AppWindow, SeekBars, SeekPlayhead};
 
@@ -31,38 +31,39 @@ pub fn install(ui: &AppWindow, state: &AppState) -> Result<(), EventLoopError> {
     ui.global::<SeekBars>().set_enabled(enabled);
 
     let shown = Shown::default();
-    wire_figure(ui, &shown);
-    wire_playhead(ui);
+    let heights = Rc::new(RefCell::new(BarHeights::of(&shown)));
+    wire_figure(ui, &heights);
+    wire_playhead(ui, &heights);
     wire_set_enabled(ui, state);
     follow_playing_track(ui, state, &shown)
 }
 
-fn wire_figure(ui: &AppWindow, shown: &Shown) {
-    let shown = Rc::clone(shown);
-    let heights = RefCell::new(BarHeights::default());
+fn wire_figure(ui: &AppWindow, heights: &Rc<RefCell<BarHeights>>) {
+    let heights = Rc::clone(heights);
     let weak = ui.as_weak();
     ui.global::<SeekBars>().on_figure(move |generation, to_go, width, height| {
         let strip = strip_geometry(&weak, width, height);
-        let count = bars_across(strip);
-        let target = match &*shown.borrow() {
-            PlayingEnvelope::Read(envelope) => envelope.bar_levels(count),
-            PlayingEnvelope::Reading | PlayingEnvelope::Unavailable => vec![0.0; count],
-        };
         let mut path = String::new();
         let mut heights = heights.borrow_mut();
-        let levels = heights.approach(target, generation, to_go);
+        let levels = heights.on_strip(strip, generation, to_go);
         write_bar_path(levels, strip, BarAnchor::ExactCentre, &mut path);
         SharedString::from(path)
     });
 }
 
-fn wire_playhead(ui: &AppWindow) {
+fn wire_playhead(ui: &AppWindow, heights: &Rc<RefCell<BarHeights>>) {
+    let heights = Rc::clone(heights);
     let weak = ui.as_weak();
-    ui.global::<SeekBars>().on_playhead(move |played, width, height| {
-        let playhead = bar_playhead(strip_geometry(&weak, width, height), played);
+    ui.global::<SeekBars>().on_playhead(move |played, generation, to_go, width, height| {
+        let strip = strip_geometry(&weak, width, height);
+        let playhead = bar_playhead(strip, played);
+        let mut path = String::new();
+        let mut heights = heights.borrow_mut();
+        let levels = heights.on_strip(strip, generation, to_go);
+        write_one_bar(playhead.playing_bar, levels, strip, BarAnchor::ExactCentre, &mut path);
         SeekPlayhead {
             played_end: playhead.played_end,
-            playing_end: playhead.playing_end,
+            playing_figure: SharedString::from(path),
             playing_share: playhead.playing_share,
         }
     });
@@ -75,9 +76,10 @@ fn strip_geometry(ui: &Weak<AppWindow>, width: f32, height: f32) -> StripGeometr
     StripGeometry { x: 0.0, y: 0.0, width, height, scale }
 }
 
-/// The bars' heights on their way from one generation's to the next's.
-#[derive(Default)]
+/// The bars' heights on their way from one generation's to the next's. The figure and the playhead
+/// share one, whichever asks second in a frame getting the same answer.
 struct BarHeights {
+    shown: Shown,
     generation: i32,
     /// How far this generation had to go as it began: more than one where it cut another short.
     distance: f32,
@@ -86,6 +88,26 @@ struct BarHeights {
 }
 
 impl BarHeights {
+    fn of(shown: &Shown) -> Self {
+        Self {
+            shown: Rc::clone(shown),
+            generation: 0,
+            distance: 0.0,
+            from: Vec::new(),
+            drawn: Vec::new(),
+        }
+    }
+
+    /// The heights of the bars `strip` seats, with `to_go` left of the way to `generation`'s.
+    fn on_strip(&mut self, strip: StripGeometry, generation: i32, to_go: f32) -> &[f32] {
+        let count = bars_across(strip);
+        let target = match &*self.shown.borrow() {
+            PlayingEnvelope::Read(envelope) => envelope.bar_levels(count),
+            PlayingEnvelope::Reading | PlayingEnvelope::Unavailable => vec![0.0; count],
+        };
+        self.approach(target, generation, to_go)
+    }
+
     /// `target` with `to_go` left of the way there, off the heights drawn as `generation` began.
     fn approach(&mut self, mut target: Vec<f32>, generation: i32, to_go: f32) -> &[f32] {
         if generation != self.generation {

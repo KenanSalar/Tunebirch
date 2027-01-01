@@ -13,42 +13,18 @@ component BarsFigure inherits Path {
     anti-alias: false;
 
     // A texture, or FemtoVG tessellates every bar again on each frame of the window. It is redrawn
-    // once anything but this element's position is re-evaluated, to the same value too, so nothing
-    // here may follow the playhead, the width by way of the row's layout included.
+    // once anything but this element's position is re-evaluated, to the same value too, so only the
+    // playing bar's figure and fill may follow the playhead, and no width through the row's layout.
     cache-rendering-hint: true;
 }
 
-// The bars as far as this element's right edge. Its left stays on the strip's, or the two textures
-// could round to different pixels.
-component BarsUpTo inherits Rectangle {
-    in property <string> figure;
-    in property <brush> ink;
-    // An opacity rather than an alpha in `ink`, which would redraw the texture at every change.
-    in property <float> strength: 1;
-    in property <length> strip-width;
-    in property <length> bleed;
-
-    clip: true;
-
-    BarsFigure {
-        x: 0;
-        y: root.bleed;
-        width: root.strip-width;
-        height: root.height - 2 * root.bleed;
-        commands: root.figure;
-        fill: root.ink;
-        opacity: root.strength;
-    }
-}
-
 // The whole track as bars, the played ones in their own colour and the bar playing blended toward
-// it as a whole. That bar is the position, so there is no thumb. A host pins `x` and `y`, which
-// keeps the strip out of its size, and gives it `bleed` more above and below than the bars should
-// fill.
+// it to mark the position, so there is no thumb. A host pins `x` and `y`, which keeps the strip out
+// of its size, and gives it `bleed` more above and below than the bars should fill.
 export component SeekBarsStrip inherits Rectangle {
     // How much of the track is played, 0..1.
     in property <float> played;
-    // Opaque, or the bars played through show the playing bar's layer under their own.
+    // A translucent one lets `rest-color` through, unseen only where the two share a hue.
     in property <brush> played-color;
     in property <brush> rest-color;
 
@@ -59,16 +35,22 @@ export component SeekBarsStrip inherits Rectangle {
     // Trails the generation, and the bars' heights with it.
     private property <float> settled: SeekBars.generation;
     animate settled { duration: Theme.dur-fast; easing: ease-out; }
+    private property <float> to-go: SeekBars.generation - root.settled;
 
     private property <length> bars-h: root.height - 2 * root.bleed;
     private property <string> figure: SeekBars.figure(
         SeekBars.generation,
-        SeekBars.generation - root.settled,
+        root.to-go,
         root.width / 1px,
         root.bars-h / 1px
     );
-    private property <SeekPlayhead> playhead:
-        SeekBars.playhead(root.played, root.width / 1px, root.bars-h / 1px);
+    private property <SeekPlayhead> playhead: SeekBars.playhead(
+        root.played,
+        SeekBars.generation,
+        root.to-go,
+        root.width / 1px,
+        root.bars-h / 1px
+    );
 
     BarsFigure {
         x: 0;
@@ -79,27 +61,32 @@ export component SeekBarsStrip inherits Rectangle {
         fill: root.rest-color;
     }
 
-    // Reaches back over the bars played through as well, which the next layer covers.
-    BarsUpTo {
+    // A figure of its own and not all the bars under a clip, which would lie under the played ones
+    // as well and show through a translucent colour.
+    BarsFigure {
         x: 0;
-        y: 0;
-        width: root.playhead.playing-end;
-        height: root.height;
-        figure: root.figure;
-        ink: root.played-color;
-        strength: root.playhead.playing-share;
-        strip-width: root.width;
-        bleed: root.bleed;
+        y: root.bleed;
+        width: root.width;
+        height: root.bars-h;
+        commands: root.playhead.playing-figure;
+        fill: root.played-color.transparentize(1 - root.playhead.playing-share);
     }
 
-    BarsUpTo {
+    // Clipped from the strip's own left edge, or the textures could round to different pixels.
+    Rectangle {
         x: 0;
         y: 0;
         width: root.playhead.played-end;
         height: root.height;
-        figure: root.figure;
-        ink: root.played-color;
-        strip-width: root.width;
-        bleed: root.bleed;
+        clip: true;
+
+        BarsFigure {
+            x: 0;
+            y: root.bleed;
+            width: root.width;
+            height: root.bars-h;
+            commands: root.figure;
+            fill: root.played-color;
+        }
     }
 }

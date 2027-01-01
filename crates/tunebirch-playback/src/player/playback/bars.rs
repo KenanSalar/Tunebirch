@@ -1,6 +1,8 @@
 //! A row of bars as one SVG figure, every edge on a whole device pixel: the live spectrum's and the
 //! seek bar's.
 
+use std::ops::Range;
+
 use super::dsp::{index_to_f32, push_fixed};
 
 /// Where a bar grows from.
@@ -131,9 +133,9 @@ impl BarRow {
         Self { count, first, pitch }
     }
 
-    /// The left edge of the bar that comes after `passed` others.
-    fn left_edge(&self, passed: f32) -> f32 {
-        self.first + passed * self.pitch.length()
+    /// The left edge of bar `bar`, or of where one more would stand.
+    fn left_edge(&self, bar: usize) -> f32 {
+        self.first + index_to_f32(bar) * self.pitch.length()
     }
 }
 
@@ -143,14 +145,14 @@ pub fn bars_across(strip: StripGeometry) -> usize {
     BarRow::seated_on(&horizontal, strip.scale).count
 }
 
-/// How far playback is along a strip's bars. Each end is in logical pixels from the strip's left
-/// edge and halfway into the gap after a bar, so a clip there cuts none.
+/// How far playback is along a strip's bars.
 #[derive(Clone, Copy, PartialEq, Debug, Default)]
 pub struct BarPlayhead {
-    /// Past the last bar played through.
+    /// In logical pixels from the strip's left edge, halfway into the gap after the last bar played
+    /// through, so a clip there cuts none.
     pub played_end: f32,
-    /// Past the bar playing.
-    pub playing_end: f32,
+    /// The bar playing, one past the last at the track's end.
+    pub playing_bar: usize,
     /// How much of the playing bar's stretch of the track is behind, from 0 up to 1.
     pub playing_share: f32,
 }
@@ -166,15 +168,17 @@ pub fn bar_playhead(strip: StripGeometry, played: f32) -> BarPlayhead {
     }
 
     let bars_played = played.clamp(0.0, 1.0) * index_to_f32(bars.count);
-    let whole_bars = bars_played.floor();
-    let end_after = |passed: f32| {
-        let mid_gap = bars.left_edge(passed) - bars.pitch.gap * 0.5;
-        (horizontal.normalize(mid_gap) * strip.width).max(0.0)
-    };
+    #[expect(
+        clippy::cast_possible_truncation,
+        clippy::cast_sign_loss,
+        reason = "a share of the count: whole, positive and no more than it"
+    )]
+    let playing_bar = bars_played.floor() as usize;
+    let mid_gap = bars.left_edge(playing_bar) - bars.pitch.gap * 0.5;
     BarPlayhead {
-        played_end: end_after(whole_bars),
-        playing_end: end_after(whole_bars + 1.0),
-        playing_share: bars_played - whole_bars,
+        played_end: (horizontal.normalize(mid_gap) * strip.width).max(0.0),
+        playing_bar,
+        playing_share: bars_played - index_to_f32(playing_bar),
     }
 }
 
@@ -188,6 +192,29 @@ pub fn level_at(levels: &[f32], bar: usize, count: usize) -> f32 {
 /// normalized to a constant viewbox so the count never crosses into Slint. No levels draw every bar
 /// at rest. One figure because `FemtoVG` tessellates a path per element per frame, caching none.
 pub fn write_bar_path(levels: &[f32], strip: StripGeometry, anchor: BarAnchor, out: &mut String) {
+    write_bars(0..bars_across(strip), levels, strip, anchor, out);
+}
+
+/// Bar `bar` of [`write_bar_path`]'s figure by itself, in the same place, or nothing past the last.
+pub fn write_one_bar(
+    bar: usize,
+    levels: &[f32],
+    strip: StripGeometry,
+    anchor: BarAnchor,
+    out: &mut String,
+) {
+    let last = bars_across(strip).min(bar + 1);
+    write_bars(bar..last, levels, strip, anchor, out);
+}
+
+/// Those of `strip`'s bars that `drawn` names, all of which it seats.
+fn write_bars(
+    drawn: Range<usize>,
+    levels: &[f32],
+    strip: StripGeometry,
+    anchor: BarAnchor,
+    out: &mut String,
+) {
     out.clear();
 
     // A strip not yet laid out draws nothing; the pass that sizes it asks again.
@@ -204,7 +231,7 @@ pub fn write_bar_path(levels: &[f32], strip: StripGeometry, anchor: BarAnchor, o
     let floor = bar_width.min(rows);
     let middle = vertical.first + rows * 0.5;
 
-    for i in 0..bars.count {
+    for i in drawn {
         let height = (level_at(levels, i, bars.count).clamp(0.0, 1.0) * rows).max(floor);
         let (top, bottom) = match anchor {
             BarAnchor::Baseline => (vertical.last - height, vertical.last),
@@ -219,7 +246,7 @@ pub fn write_bar_path(levels: &[f32], strip: StripGeometry, anchor: BarAnchor, o
         let top = top.round();
         // A bar at the floor can round both edges onto one row, which would draw nothing at all.
         let bottom = bottom.round().max(top + 1.0);
-        let left = bars.left_edge(index_to_f32(i));
+        let left = bars.left_edge(i);
         let right = left + bar_width;
 
         let (left, right) = (horizontal.normalize(left), horizontal.normalize(right));

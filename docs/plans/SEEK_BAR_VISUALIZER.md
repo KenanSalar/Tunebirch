@@ -84,7 +84,7 @@ memory on and off.
 | Envelope | Mean square per 100 ms, averaged down to at most 2048 values | up to 8 KB | the last 8 tracks, in memory |
 | Bar heights | Root of the average over each bar's stretch, divided by the loudest bar | a few hundred values | two lists, the last drawn and the ones it moves from, kept once a strip has been drawn |
 | Bar string | One SVG path | about 35 bytes a bar | while the row is mounted |
-| Textures | Four of the strip: unplayed, played, and two for the bar playing, whose opacity takes its own | width × 28 px × 4 bytes each, on the GPU | while the row is mounted |
+| Textures | Three of the strip: all the bars, the played ones, and the bar playing | width × 28 px × 4 bytes each, on the GPU | while the row is mounted |
 
 ## Decisions
 
@@ -109,13 +109,17 @@ The first five are product choices. Say so if you want another.
   isn't inside, so a position tick or a visualizer frame costs three textured rectangles instead of
   hundreds of draw calls. Nothing else in this tree uses the hint, so Phase 2 counts the redraws. Counted,
   every position tick did redraw it: the elapsed label was measured by its text, and re-laying the row marks
-  the bars' width changed at the same value. Both labels now have a width of their own.
+  the bars' width changed at the same value. Both labels now have a width of their own. The bar playing has a
+  texture to itself, and a tick redraws that one, a single rectangle.
 - **The string depends on width, height and scale only.** The texture lands on whole pixels wherever the
   row stands, so unlike the live strip a sidebar drag rebuilds nothing.
-- **The played bars are drawn over all of them, each layer under a clip from the strip's left edge.** So every
-  copy starts at the same place and they can't round to different pixels, as a clip moved along with the
-  position would at 125%, 150% and 175%. A plain clip is free; a gradient with moving stops builds a texture
-  per position (`slint-pitfalls.md`, Rendering cost).
+- **The played bars are drawn over all of them, under one clip from the strip's left edge.** So every copy
+  starts at the same place and they can't round to different pixels, as a clip moved along with the position
+  would at 125%, 150% and 175%. A plain clip is free; a gradient with moving stops builds a texture per
+  position (`slint-pitfalls.md`, Rendering cost).
+- **The bar playing is a figure of its own, faded through its colour** (Phase 2.6). Cut from all the bars by a
+  clip from the left edge, it would lie under the played ones too, and the miniplayer's colour is translucent on
+  the aurora: they would brighten as each bar filled and drop back at the next.
 - **The position is counted in bars, and the bar playing changes colour as a whole** (Phase 2.6). Measured in
   pixels, two fifths of the time went by in the gaps with nothing to colour. A bar's height stands for its gap's
   stretch of the track too, so its colour now covers the same stretch.
@@ -144,9 +148,9 @@ The first five are product choices. Say so if you want another.
 | `audio/envelope.rs` (new) | `read_envelope(track, stop)`: one mean square per 100 ms |
 | `app/state/seek_bars.rs` (new) | `SeekBarsControl`: the switch and the playing track's envelope |
 | `app/tasks/seek_bars.rs` (new) | The worker: what to read next, the thread, the last 8 |
-| `playback/bars.rs` (new) | `write_bar_path` and its geometry, moved, plus `bars_across(strip)` and `bar_playhead(strip, played)` |
+| `playback/bars.rs` (new) | `write_bar_path` and its geometry, moved, plus `bars_across(strip)`, `bar_playhead(strip, played)` and `write_one_bar` |
 | `views/seek_bars.rs` (new) | The `SeekBars` global: seed, subscription, the bar string, the playhead, the switch |
-| `ui/components/now-playing/seek-bars-strip.slint` (new) | The three cached `Path`s and the clips over the played two |
+| `ui/components/now-playing/seek-bars-strip.slint` (new) | The three cached `Path`s and the clip over the played one |
 | `ui/globals/audio.slint` | The `SeekBars` global, beside `Visualizer` |
 | `ui/components/slider-track.slint` | `plain-look` (default true) and a `@children` slot for a look that replaces it |
 | `ui/components/now-playing/seek-row.slint` | Mounts the strip in that slot |
@@ -289,13 +293,14 @@ followed the position in pixels, and a tick moves it by less than one there.
 
 1. `BarRow` in `bars.rs`: the count and the first bar's place, which `bars_across` and `write_bar_path` each
    worked out.
-2. `bar_playhead(strip, played)`: where the bars played through end, where the bar playing ends, and how much of
-   it is behind. Both ends stand halfway into a gap, so no clip touches a bar.
-3. The `playhead` callback, and a third layer in the strip for the bar playing, its opacity the share behind.
+2. `bar_playhead(strip, played)`: where the bars played through end, which bar is playing, and how much of it is
+   behind. The end stands halfway into a gap, so the clip touches no bar.
+3. `write_one_bar`, and the `playhead` callback, which hands over the bar playing as a figure at the heights
+   `figure` draws. A third layer in the strip draws it, as strong as the share behind.
 4. Docs: the `cache-rendering-hint` entry in `slint-pitfalls.md`.
 
-Check by hand: a track's start and end, drag and click, a track change, pause and resume, the miniplayer with and
-without its artwork background, a light theme, 125% and 150%.
+Check by hand: a track's start and end, drag and click, a track change, pause and resume, the miniplayer without
+its artwork background and with it, on the aurora and on the blurred cover, a light theme, 125% and 150%.
 
 ## Phase 3: Tests
 

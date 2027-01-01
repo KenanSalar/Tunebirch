@@ -163,10 +163,10 @@ export global Visualizer {
     ) -> string;
 }
 
-// How far playback is along the seek bar's bars, as `bars::BarPlayhead` has it.
+// How far playback is along the seek bar's bars: `bars::BarPlayhead`, its bar drawn by itself.
 export struct SeekPlayhead {
     played-end: length,
-    playing-end: length,
+    playing-figure: string,
     playing-share: float,
 }
 
@@ -188,6 +188,8 @@ export global SeekBars {
     ) -> string;
     pure callback playhead(
         float /*how much of the track is played, 0..1*/,
+        int /*generation*/,
+        float /*how far the heights still are, as `figure` takes it*/,
         float /*strip width, logical px*/,
         float /*strip height, logical px*/,
     ) -> SeekPlayhead;

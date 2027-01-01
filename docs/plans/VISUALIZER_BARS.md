@@ -177,8 +177,8 @@ close the rest.
 2. **The path in whole device pixels**, added once Phase 1 was measured. An edge is written as `0.4203` now, a
    fraction of the strip, and becomes `269`: shorter to write and to parse, with no rounding back onto the
    grid. The viewbox is then the strip's size in device pixels, which only Rust knows, so `bars-figure` and
-   the seek bar's `figure` hand it over with the string. Both strips set the same `Path` up the same way, so
-   that moves into one component first.
+   the seek bar's `figure` and `playhead` hand it over with the string. Both strips set the same `Path` up the
+   same way, so that moves into one component first.
 3. **Not one outline for all**: FemtoVG fills it as triangles reaching back to the first corner, so the area
    the GPU touches grows with the run's length. 16 is the starting value, tried against 8 and 32.
 4. Wound as now, lower edge first, and closed on a vertical edge or the axis, or FemtoVG takes it for a hole

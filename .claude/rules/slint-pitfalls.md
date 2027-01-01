@@ -386,10 +386,12 @@ there, never in the `.slint`.
   counts at the same value**, so a sibling `Text` that is measured in the same row redraws it at every
   change of its string: give that text a box of fixed size (`seek-row.slint`'s `TimeLabel`). A
   `SLINT_DEBUG_PERFORMANCE` layer count can't show a redraw, a texture of the same size being reused
-  uncounted (`create_layer_target`): break on `render_into_layer`. **A plain clip cuts the texture on
-  whole device pixels**, femtovg copying it past the scissor's soft edge (`render_unclipped_image_blit`),
-  so a clip moving by less than a pixel steps. An `opacity` below 1 on the element holds a second
-  texture, which a change of its value doesn't redraw.
+  uncounted (`create_layer_target`): break on `render_into_layer`. A plain clip cuts the texture on
+  whole device pixels, femtovg copying it past the scissor's soft edge (`render_unclipped_image_blit`),
+  so a clip moving by less than a pixel steps. Beside the hint an `opacity` has the `Layer` for a
+  child, so below 1 it holds a second texture even on a `Path`, which `opacity_layers.rs` doesn't
+  see. A change of its value redraws neither texture, where a change of the brush redraws the
+  drawing: fade a small figure through its brush.
 
 - **FemtoVG antialiases every rounded fill, stroke and clip on its own, and the coverages of one
   curve stack**, so a corner drawn twice reads harder than its radius: a `background` under a
