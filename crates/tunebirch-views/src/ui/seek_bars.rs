@@ -14,12 +14,9 @@ use crate::ui::settings_bind::read_or_default;
 use tunebirch_app::library;
 use tunebirch_app::state::{AppState, PlayingEnvelope};
 use tunebirch_playback::player::playback::bars::{
-    BarAnchor, StripGeometry, bars_across, write_bar_path,
+    BarAnchor, StripGeometry, bars_across, level_at, write_bar_path,
 };
 use tunebirch_ui::{AppWindow, SeekBars};
-
-/// How wide a bar is before the pixel grid rounds it, which sets how many a strip seats.
-const BAR_WIDTH_PX: f32 = 3.0;
 
 /// How long the last track's bars stand in for one still being read, before they drop to rest. Long
 /// enough for a song's bars to move straight to the next one's, short enough that a track taking
@@ -48,7 +45,7 @@ fn wire_figure(ui: &AppWindow, shown: &Shown) {
     ui.global::<SeekBars>().on_figure(move |generation, to_go, width, height| {
         let scale = weak.upgrade().map_or(1.0, |ui| ui.window().scale_factor());
         let strip = StripGeometry { x: 0.0, y: 0.0, width, height, scale };
-        let count = bars_across(strip, BAR_WIDTH_PX);
+        let count = bars_across(strip);
         let target = match &*shown.borrow() {
             PlayingEnvelope::Read(envelope) => envelope.bar_levels(count),
             PlayingEnvelope::Reading | PlayingEnvelope::Unavailable => vec![0.0; count],
@@ -84,9 +81,7 @@ impl BarHeights {
             let left = (to_go / self.distance).clamp(0.0, 1.0);
             let count = target.len();
             for (i, level) in target.iter_mut().enumerate() {
-                // By place along the track, the window resizing in between.
-                let from = self.from.get(i * self.from.len() / count).copied().unwrap_or(0.0);
-                *level += (from - *level) * left;
+                *level += (level_at(&self.from, i, count) - *level) * left;
             }
         }
         self.drawn = target;

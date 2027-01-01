@@ -1,7 +1,6 @@
 //! Tests for the bar figure: the pixel grid, the levels and the anchors.
 
 use super::*;
-use crate::player::playback::spectrum::NUM_BANDS;
 
 /// Far inside the half pixel an edge may drift before it crosses a coverage threshold, yet wider
 /// than the four-decimal quantization costs on the strips these tests draw (under 0.005 px).
@@ -86,32 +85,30 @@ fn rows(path: &str, strip: StripGeometry) -> Vec<(f32, f32)> {
         .collect()
 }
 
-/// A narrow strip caps the gap at half the pitch, and a capped gap spends less of the strip than
-/// the pitch was sized against, so an unchecked pitch overruns the strip by a pixel at 126 px and
-/// at 190.
+/// The widths step across a count's boundary, a bar fitting only once the strip has room for the
+/// whole of it.
 #[test]
-fn every_band_is_as_wide_as_every_other_and_ends_inside_the_strip() {
-    let silent = [0.0; NUM_BANDS];
-    // (logical width, scale, bar, gap, left margin, right margin), in device pixels.
+fn every_bar_is_as_wide_as_every_other_and_ends_inside_the_strip() {
+    // (logical width, scale, bars, bar, gap, left margin, right margin), in device pixels.
     let cases = [
-        (126.0, 1.0, 1.0, 0.0, 31.0, 31.0),
-        (127.0, 1.0, 1.0, 1.0, 0.0, 0.0),
-        (190.0, 1.0, 1.0, 1.0, 32.0, 31.0),
-        (191.0, 1.0, 2.0, 1.0, 0.0, 0.0),
-        (640.0, 1.0, 8.0, 2.0, 1.0, 1.0),
-        (126.0, 2.0, 2.0, 1.0, 31.0, 30.0),
-        (127.0, 2.0, 2.0, 2.0, 0.0, 0.0),
+        (3.0, 1.0, 1, 3.0, 2.0, 0.0, 0.0),
+        (127.0, 1.0, 25, 3.0, 2.0, 2.0, 2.0),
+        (128.0, 1.0, 26, 3.0, 2.0, 0.0, 0.0),
+        (640.0, 1.0, 128, 3.0, 2.0, 1.0, 1.0),
+        (640.0, 1.25, 133, 3.0, 3.0, 3.0, 2.0),
+        (640.0, 1.5, 120, 5.0, 3.0, 2.0, 1.0),
+        (640.0, 2.0, 128, 6.0, 4.0, 2.0, 2.0),
     ];
-    for (width, scale, bar, gap, left_margin, right_margin) in cases {
+    for (width, scale, bars, bar, gap, left_margin, right_margin) in cases {
         let geometry = strip(width, 56.0, scale);
-        let path = bar_path(&silent, geometry, BarAnchor::Baseline);
+        let path = bar_path(&[], geometry, BarAnchor::Baseline);
         assert_eq!(
             rhythm(&path, geometry),
             Rhythm {
-                widths: vec![bar; NUM_BANDS],
-                gaps: vec![gap; NUM_BANDS - 1],
+                widths: vec![bar; bars],
+                gaps: vec![gap; bars - 1],
                 left_margin,
-                right_margin,
+                right_margin
             },
             "a {width} px strip at scale {scale}"
         );
@@ -119,25 +116,8 @@ fn every_band_is_as_wide_as_every_other_and_ends_inside_the_strip() {
 }
 
 #[test]
-fn a_strip_with_fewer_pixels_than_bands_draws_nothing() {
-    let silent = [0.0; NUM_BANDS];
-    assert_eq!(bar_path(&silent, strip(63.0, 56.0, 1.0), BarAnchor::Baseline), "");
-}
-
-#[test]
-fn a_strip_with_a_pixel_per_band_draws_every_band_a_pixel_wide() {
-    let silent = [0.0; NUM_BANDS];
-    let geometry = strip(64.0, 56.0, 1.0);
-    let path = bar_path(&silent, geometry, BarAnchor::Baseline);
-    assert_eq!(
-        rhythm(&path, geometry),
-        Rhythm {
-            widths: vec![1.0; NUM_BANDS],
-            gaps: vec![0.0; NUM_BANDS - 1],
-            left_margin: 0.0,
-            right_margin: 0.0,
-        }
-    );
+fn a_strip_narrower_than_a_bar_draws_nothing() {
+    assert_eq!(bar_path(&[1.0], strip(2.0, 56.0, 1.0), BarAnchor::Baseline), "");
 }
 
 #[test]
@@ -148,7 +128,7 @@ fn an_undrawable_strip_empties_a_path_it_was_handed() {
         [strip(0.0, 56.0, 1.0), strip(600.0, 0.0, 1.0), strip(600.0, 56.0, f32::NAN)];
     for geometry in unmeasurable {
         let mut out = "M0.0000 1.0000 H1.0000 V0.0000 H0.0000Z".to_owned();
-        write_bar_path(&[0.5; NUM_BANDS], geometry, BarAnchor::Baseline, &mut out);
+        write_bar_path(&[0.5], geometry, BarAnchor::Baseline, &mut out);
         assert_eq!(out, "", "{geometry:?}");
     }
 }
@@ -177,34 +157,34 @@ fn every_edge_lands_on_the_device_pixel_grid() {
 }
 
 #[test]
-fn a_silent_band_rests_as_a_square_mark() {
+fn a_silent_bar_rests_as_a_square_mark() {
     let geometry = strip(640.0, 56.0, 1.0);
-    let path = bar_path(&[0.0; NUM_BANDS], geometry, BarAnchor::Baseline);
-    // The 8 px bars a 640 px strip seats.
-    assert_eq!(rows(&path, geometry), vec![(48.0, 56.0); NUM_BANDS]);
+    let path = bar_path(&[0.0; 128], geometry, BarAnchor::Baseline);
+    assert_eq!(rows(&path, geometry), vec![(53.0, 56.0); 128]);
 }
 
 #[test]
 fn a_level_outside_zero_to_one_is_clamped() {
-    // Four 8 px bars on a 56 px column: below zero and NaN rest at the floor, above one fills it.
-    let geometry = strip(40.0, 56.0, 1.0);
+    // Four 3 px bars on a 56 px column: below zero and NaN rest at the floor, above one fills it.
+    let geometry = strip(18.0, 56.0, 1.0);
     let path = bar_path(&[-1.0, f32::NAN, 2.0, f32::INFINITY], geometry, BarAnchor::Baseline);
-    assert_eq!(rows(&path, geometry), vec![(48.0, 56.0), (48.0, 56.0), (0.0, 56.0), (0.0, 56.0)]);
+    assert_eq!(rows(&path, geometry), vec![(53.0, 56.0), (53.0, 56.0), (0.0, 56.0), (0.0, 56.0)]);
 }
 
 #[test]
 fn a_centred_bar_splits_its_height_about_the_middle() {
-    // A bar's height is its total in every anchoring, half of it either side of row 28.
-    let geometry = strip(40.0, 56.0, 1.0);
+    // A bar's height is its total in every anchoring, half of it either side of row 28. The silent
+    // one's three rows can't split evenly, so it leans down by half of one.
+    let geometry = strip(18.0, 56.0, 1.0);
     let path = bar_path(&[0.5, 0.0, 1.0, 0.25], geometry, BarAnchor::Centre);
-    assert_eq!(rows(&path, geometry), vec![(14.0, 42.0), (24.0, 32.0), (0.0, 56.0), (21.0, 35.0)]);
+    assert_eq!(rows(&path, geometry), vec![(14.0, 42.0), (27.0, 30.0), (0.0, 56.0), (21.0, 35.0)]);
 }
 
 #[test]
-fn one_band_fills_the_strip() {
+fn a_bar_fills_a_strip_of_its_own_width() {
     // Lower edge first, then back along the top: the winding femtovg reads as solid.
     assert_eq!(
-        bar_path(&[1.0], strip(600.0, 56.0, 1.0), BarAnchor::Baseline),
+        bar_path(&[1.0], strip(3.0, 56.0, 1.0), BarAnchor::Baseline),
         "M0.0000 1.0000 H1.0000 V0.0000 H0.0000Z"
     );
 }

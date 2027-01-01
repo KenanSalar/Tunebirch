@@ -1,0 +1,180 @@
+# Plan: twice the bars in the visualizer, drawn with less work each
+
+Status: approved, Phase 1 done. Phase 2 waits for your go. Each phase is ticked here in its own change. The
+files and lines below hold at `c2fdd2f8`.
+
+- [x] Phase 1: The bar count follows the strip's width
+- [ ] Phase 2: Bars drawn as joined outlines, in whole pixels
+- [ ] Phase 3: Tests
+
+It lands on `feat/waveform-seek-bar`, since `bars.rs` exists only there. The Tests phase of
+`SEEK_BAR_VISUALIZER.md` comes after Phase 2, which changes the functions it would test.
+
+## Context: what changes for the user
+
+Today Bars and Mirrored always draw 64 bars. A wider window only makes each one fatter, up to 8 px with a
+2 px gap on a 640 px strip, while the seek bar below draws 3 px bars with the same gap.
+
+After Phase 1 both styles draw 3 px bars with 2 px gaps, as many as fit: **128 at full width**, 96 on a
+480 px strip. Below 320 px there are fewer than today (40 on the narrowest, 200 px), each wider than now.
+
+After Phase 2 nothing looks different. Each bar costs less to draw.
+
+What keeps working: the strip's size and place, the three styles and both pickers, bar heights, the fall on
+pause, the tray and minimize gates, the seek bar, the Waveform style (untouched).
+
+## What carries over from the seek bar
+
+| Seek bar | For the visualizer |
+|---|---|
+| Bar count from the width (`bars_across`) | **Yes**, Phase 1. The fixed 64 is the only reason bars get fat |
+| One shared bar writer | Already shared. **It can be cheaper for both**, Phase 2 |
+| Bars kept in a texture (`cache-rendering-hint`) | **No.** It saves only when the window repaints and the bars didn't change. Here each tick changes them, so it would add a texture pass per tick |
+| Track read ahead | No. A spectrum is of this moment |
+| `animate` between heights | No. Rust smooths already, and it would repaint at the display's rate instead of 30 Hz |
+| Linear heights | No. The dB scale is tuned for a live spectrum |
+
+**The bars are not the main cost.** FemtoVG repaints the whole window on every tick, and Phase 1 measured the
+split: 128 bars are about a fifth of the UI thread's work, the rest of the window the other four. So Phase 2
+is there to pay for the extra bars, not to promise a big drop.
+
+## Decisions
+
+The first two are product choices. Say so if you want another.
+
+- **Same bar as the seek bar, 3 px and a 2 px gap, one pair of constants.** Settled on a real window in
+  Phase 1.
+- **The strip stays at most 640 px wide.** Wider would add bars the bass can't fill: at 128 bars and
+  44.1 kHz, the 19 below 117 Hz are already narrower than one bin of the long FFT.
+- **Heights stay as tuned.** A band half as wide holds half the energy, 3 dB less, so bars would shrink as
+  the window grows. Each band's gain takes `sqrt(bands / 64)`. A single pure tone reads up to 3 dB taller.
+- **The crossover rule is unchanged, and this is the trade to look at.** More bars means more of them too
+  narrow for the short FFT: at 44.1 kHz the 186 ms window reaches up to 467 Hz instead of 228 Hz (50 of 128
+  bars, today 17 of 64). If drums look late there, it is one threshold in `crossover_band`.
+- **The figure decides the count and the tick analyses that many.** Only the figure knows the strip's exact
+  place on the pixel grid. For the one tick after a resize each bar takes the level at its place along the
+  old ones, as the seek bar's do between two songs.
+- **Joined outlines are kept only if they measure lower.**
+
+## Structure
+
+`playback/` is `crates/tunebirch-playback/src/player/playback/`, `views/` is `crates/tunebirch-views/src/ui/`,
+`ui/` is `crates/tunebirch-ui/ui/`.
+
+| File | Owns |
+|---|---|
+| `playback/bars.rs` | The bar width, the count for a strip, a level by its place, the outline |
+| `playback/spectrum.rs` | Bands for the count it is asked for, and the gain that keeps heights level |
+| `views/visualizer/mod.rs` | The count last drawn, handed from the figure to the tick |
+| `views/seek_bars.rs` | Loses its bar width and its own by-place lookup |
+| `ui/globals/audio.slint`, `ui/views/now-playing-view.slint` | Lose `band-count`; the strip's cap is a plain 640 px |
+
+Goes away: `bar_pitch` with its squeezing for narrow strips, `RESTING_LEVELS`, `set_band_count`, the
+`band-count` property, `NUM_BANDS` as a public constant. Every file stays under 500 lines.
+
+Memory: the analyzer's band buffers and the path string grow by a few KB, and leave with the strip as now.
+
+## Prior art
+
+Ideas only: rox is AGPLv3, strawberry and fooyin GPLv3.
+- **rox** `crates/rox-panels/src/spectrum.rs:736-737`: the count is the width over bar and gap. Taken, and the
+  same 3 px and 2 px (`crates/rox-design/src/tokens.rs:28-29`).
+- **strawberry** `src/analyzer/blockanalyzer.cpp:84`: the count from the width, at most 256. The cap is not
+  taken: the strip's own width bounds it.
+- **fooyin** `src/plugins/spectrum/spectrumsettings.h`: the band count is a setting. Not taken (Out of scope).
+
+## Phase 1: The bar count follows the strip's width
+
+1. `bars.rs`: the bar's width moves in from `seek_bars.rs:20`, so `bars_across` takes the strip alone.
+   `level_at(levels, bar, count)` is the lookup from `seek_bars.rs`'s `approach`, 0 where there are no levels.
+2. `write_bar_path` draws `bars_across(strip)` bars through `level_at`. An empty slice is then the resting
+   strip, and `bar_pitch` goes, every count now fitting.
+3. `spectrum.rs`: `analyze(sample_rate, bands)`, the band map rebuilt when either changes. `NUM_BANDS` becomes
+   the private `TUNED_BANDS`, the count the dB constants were set at, read by the new gain.
+4. `visualizer/mod.rs`: an `Rc<Cell<usize>>` written by `wire_bars_figure` and read by `wire_tick`, passed
+   through `Session::advance` and `frame::bars`.
+5. `audio.slint` and `now-playing-view.slint`: `band-count` out, `strip-w-max: 640px` with its new reason.
+6. Measured in release builds of `c2fdd2f8` and of this phase, on the 51,012-track dev library: the same
+   passage of one 48 kHz song, a 1600 x 1000 window at 100% on the 144 Hz screen, the strip at 640 px. Two
+   launches per case in alternating order, three windows of 20 s in each. Medians, with the range:
+
+   | | 64 bars | 128 bars |
+   |---|---|---|
+   | Mirrored, UI thread's instructions per second | 231 M (230 to 231) | 259 M (259 to 260) |
+   | Bars, UI thread's instructions per second | 230 M (230 to 231) | 259 M (259 to 260) |
+   | UI thread's CPU, of one core, both styles | 2.65% (2.60 to 2.68) | 2.77% (2.72 to 2.82) |
+   | Anonymous memory, both styles | 37.2 to 37.4 MiB | 37.2 to 37.4 MiB |
+
+   GPU load shows no difference over a noisy 0.5 to 4.6%, and GPU memory is 64 to 66 MiB in both. Where the
+   extra 28 M go, from one instruction profile of each build in Bars:
+
+   | | 64 bars | 128 bars |
+   |---|---|---|
+   | FemtoVG comparing each outline with all the others | 3.1 M | 11.2 M |
+   | Parsing the path's numbers | 6.9 M | 13.2 M |
+   | Writing the path's numbers | 7.4 M | 13.0 M |
+   | The rest of FemtoVG's path setup, for the whole window | 28.5 M | 32.1 M |
+   | The GPU driver, for the whole window | 39.6 M | 41.1 M |
+7. Tests this breaks, fixed here: `bars_tests.rs` (the 64-bar widths and the squeezed strips),
+   `spectrum_tests.rs` (`NUM_BANDS`, `analyze`), `visualizer_tests.rs` (the resting figure).
+8. Docs: the headers and doc comments of `spectrum.rs` and `bars.rs`, the note on the strip's cap, and the
+   `bars.rs` row in `SEEK_BAR_VISUALIZER.md`.
+
+Check by hand: Bars and Mirrored at full width and on the narrowest window, a drum-heavy track (the crossover),
+a bass line, heights against today's at both widths, a sidebar drag and a window resize while playing and
+while paused, maximize, pause and resume, style switches, a 96 kHz file, 125% and 150% scaling, a theme
+change, the seek bar's bars unchanged.
+
+## Phase 2: Bars drawn as joined outlines, in whole pixels
+
+`write_bar_path` closes a rectangle per bar, and FemtoVG looks for holes by comparing every outline of a path
+with every other (`contour_sides` in `path/cache.rs`), so that cost grows with the square of the count. Each
+outline is also a draw call (`concave_fill` in `renderer/opengl.rs`), which Phase 1 found to cost little.
+
+**What Phase 1's numbers say of it.** Joined outlines should remove nearly all of the 11 M, a little over a
+third of what the extra bars cost. They don't touch the other large part, the numbers, and there the two
+styles part: a joined bar takes four numbers in Bars and six in Mirrored, where both take five now. So step 1
+alone should land near 243 M in Bars and 253 M in Mirrored, over the limit in step 5. Step 2 is what could
+close the rest.
+
+1. Bars go out in runs of 16, each run one outline: along the bars' own axis to the last bar, then back around
+   each bar in turn. The stretch between two bars is walked both ways, so it encloses nothing. 128 bars
+   become 8 outlines.
+2. **The path in whole device pixels**, added once Phase 1 was measured. An edge is written as `0.4203` now, a
+   fraction of the strip, and becomes `269`: shorter to write and to parse, with no rounding back onto the
+   grid. The viewbox is then the strip's size in device pixels, which only Rust knows, so `bars-figure` and
+   the seek bar's `figure` hand it over with the string. Both strips set the same `Path` up the same way, so
+   that moves into one component first.
+3. **Not one outline for all**: FemtoVG fills it as triangles reaching back to the first corner, so the area
+   the GPU touches grows with the run's length. 16 is the starting value, tried against 8 and 32.
+4. Wound as now, lower edge first, and closed on a vertical edge or the axis, or FemtoVG takes it for a hole
+   (`slint-pitfalls.md`, Paths and gradients).
+5. Measured as in Phase 1, each step by itself. **Limits: no more instructions per second than the 64 bars'
+   230 M, GPU load and memory inside the spread.** A step that isn't lower than the one before doesn't land.
+   If 128 bars still cost more than 64 did, I bring you the numbers and you choose between wider bars and
+   the cost.
+6. Tests this breaks, fixed here: `path_bars` in `bars_tests.rs`, which reads one rectangle per `Z`, the
+   literal in its test of a lone bar, and the `Z` count in `visualizer_tests.rs`.
+7. Docs: `write_bar_path`'s own comment, and `unsafe-rust.md`'s note that both drawn styles write through
+   `push_fixed`, which only the trace does from step 2 on.
+
+Check by hand: both styles pixel for pixel against Phase 1 (paused screenshots at 100%, 125% and 150%), silence,
+a full-scale track, the seek bar at a track change and while seeking.
+
+## Phase 3: Tests
+
+## Out of scope
+
+- **Keeping the still panels beside the visualizer in textures.** This is the seek bar's trick aimed at what
+  doesn't move, and likely the larger saving: everything but the bars is about four fifths of the work. It
+  costs GPU memory, about 1.3 MB for a 420 x 800 px list at 100% and four times that at 200%, against your
+  rule that speed never costs memory.
+- A higher frame rate than 30 Hz, which would multiply the repaints.
+- A setting for the bar width or count. rox and fooyin have one; here it would be one more row.
+
+## Gates, every phase
+
+- `cargo fmt --all`, then `cargo clippy --all-targets --locked --workspace -- -D warnings`
+- `cargo test --locked --workspace`, any test the phase broke fixed in it
+- The comment audit in `code-style.md`
+- UI checks in the app through `cargo mcp`, on the dev data folder

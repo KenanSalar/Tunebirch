@@ -51,10 +51,9 @@ export component NowPlayingView inherits Rectangle {
     // reserving the full height leaves empty backdrop under it.
     property <length> cover-h: clamp(root.content-width, root.cover-min, root.cover-size);
 
-    // A per-band column pitch: the band count is fixed, so a wider strip only fattens each bar.
-    // Ten pixels, the 2px gap included, is where a resting mark stops reading as one. The count is
-    // read rather than restating `spectrum::NUM_BANDS`; the `max` covers boot.
-    property <length> strip-w-max: 10px * max(1, Visualizer.band-count);
+    // Each bar is a band, and a wider strip's bass bars would be narrower than the analysis can
+    // tell apart, moving as one block.
+    property <length> strip-w-max: 640px;
 
     // Three quarters of the column, so the strip reads as the base of the cover, title and chips,
     // floored at the cover because `content-width` goes negative at the window's minimum. Capped

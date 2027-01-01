@@ -38,7 +38,8 @@ pub struct StripGeometry {
     pub scale: f32,
 }
 
-/// Tight, or at the live spectrum's fixed band count the gaps eat the bars on a narrow window.
+/// A bar and the gap after it before the pixel grid rounds them, which set how many a strip seats.
+const BAR_WIDTH_PX: f32 = 3.0;
 const BAR_GAP_PX: f32 = 2.0;
 
 /// Enough that a normalized edge round-trips nearer its pixel than the half-pixel either side, or
@@ -83,34 +84,53 @@ impl GridAxis {
     }
 }
 
-/// How many bars about `bar_width` logical pixels wide `strip` seats, for a caller whose count
-/// follows its width. Counted in the whole-pixel pitch [`write_bar_path`] draws them at, or a
-/// fractional scale would leave a share of every pitch unused at the strip's two ends.
+/// A bar and the gap after it in whole device pixels, so every bar and every gap match.
+struct BarPitch {
+    bar: f32,
+    gap: f32,
+}
+
+impl BarPitch {
+    /// Rounded as one length, the bar taking what the gap leaves: rounded apart, the two can add up
+    /// to a pixel more at a fractional scale.
+    fn at_scale(scale: f32) -> Self {
+        let gap = (BAR_GAP_PX * scale).round().max(1.0);
+        let pitch = ((BAR_WIDTH_PX + BAR_GAP_PX) * scale).round();
+        Self { bar: (pitch - gap).max(1.0), gap }
+    }
+
+    fn length(&self) -> f32 {
+        self.bar + self.gap
+    }
+}
+
+/// How many bars `strip` seats, 0 before a layout pass has sized it.
 #[expect(
     clippy::cast_possible_truncation,
     clippy::cast_sign_loss,
-    reason = "a drawable strip's pixels over a pitch of at least one: whole, positive and far inside usize"
+    reason = "a drawable strip's pixels over a pitch of at least two: whole, positive and far inside usize"
 )]
-pub fn bars_across(strip: StripGeometry, bar_width: f32) -> usize {
+pub fn bars_across(strip: StripGeometry) -> usize {
     let horizontal = GridAxis::new(strip.x, strip.width, strip.scale);
     if !horizontal.is_drawable() {
         return 0;
     }
-    let gap = device_gap(strip.scale);
-    let pitch = ((bar_width + BAR_GAP_PX) * strip.scale).round().max(1.0);
+    let pitch = BarPitch::at_scale(strip.scale);
     // The last bar needs no gap after it.
-    ((horizontal.pixels() + gap) / pitch).floor() as usize
+    ((horizontal.pixels() + pitch.gap) / pitch.length()).floor() as usize
 }
 
-/// `levels` as one SVG figure of closed rectangles, normalized to a constant viewbox so the bar
-/// count never crosses into Slint, and empty while the strip has fewer device pixels than bars.
-/// One figure because `FemtoVG` tessellates a path per element per frame, caching none.
+/// The level of bar `bar` of `count`, by its place along `levels`: a resized strip draws before its
+/// levels are read again for the new count. 0 with no levels at all.
+pub fn level_at(levels: &[f32], bar: usize, count: usize) -> f32 {
+    levels.get(bar * levels.len() / count).copied().unwrap_or(0.0)
+}
+
+/// As many bars as `strip` seats, each at its [`level_at`], as one SVG figure of closed rectangles
+/// normalized to a constant viewbox so the count never crosses into Slint. No levels draw every bar
+/// at rest. One figure because `FemtoVG` tessellates a path per element per frame, caching none.
 pub fn write_bar_path(levels: &[f32], strip: StripGeometry, anchor: BarAnchor, out: &mut String) {
     out.clear();
-    if levels.is_empty() {
-        return;
-    }
-    let count = index_to_f32(levels.len());
 
     // A strip not yet laid out draws nothing; the pass that sizes it asks again.
     let horizontal = GridAxis::new(strip.x, strip.width, strip.scale);
@@ -119,20 +139,18 @@ pub fn write_bar_path(levels: &[f32], strip: StripGeometry, anchor: BarAnchor, o
         return;
     }
 
-    // A whole pitch, so every bar and every gap match; the remainder goes to the two ends.
-    let Some((pitch, gap)) = bar_pitch(horizontal.pixels(), count, device_gap(strip.scale)) else {
-        return;
-    };
-    let bar_width = pitch - gap;
-    let span = pitch * count - gap;
+    let count = bars_across(strip);
+    let pitch = BarPitch::at_scale(strip.scale);
+    let span = pitch.length() * index_to_f32(count) - pitch.gap;
+    // What the last whole pitch leaves over goes to the two ends.
     let origin = horizontal.first + ((horizontal.pixels() - span) * 0.5).round();
-    let rows = anchor.usable_rows(vertical.pixels(), bar_width);
+    let rows = anchor.usable_rows(vertical.pixels(), pitch.bar);
     // A silent bar rests as a square mark rather than vanishing.
-    let floor = bar_width.min(rows);
+    let floor = pitch.bar.min(rows);
     let middle = vertical.first + rows * 0.5;
 
-    for (i, &level) in levels.iter().enumerate() {
-        let height = (level.clamp(0.0, 1.0) * rows).max(floor);
+    for i in 0..count {
+        let height = (level_at(levels, i, count).clamp(0.0, 1.0) * rows).max(floor);
         let (top, bottom) = match anchor {
             BarAnchor::Baseline => (vertical.last - height, vertical.last),
             // The total in every anchoring, half either side of the axis.
@@ -146,8 +164,8 @@ pub fn write_bar_path(levels: &[f32], strip: StripGeometry, anchor: BarAnchor, o
         let top = top.round();
         // A bar at the floor can round both edges onto one row, which would draw nothing at all.
         let bottom = bottom.round().max(top + 1.0);
-        let left = origin + index_to_f32(i) * pitch;
-        let right = left + bar_width;
+        let left = origin + index_to_f32(i) * pitch.length();
+        let right = left + pitch.bar;
 
         let (left, right) = (horizontal.normalize(left), horizontal.normalize(right));
         let (top, bottom) = (vertical.normalize(top), vertical.normalize(bottom));
@@ -159,28 +177,6 @@ pub fn write_bar_path(levels: &[f32], strip: StripGeometry, anchor: BarAnchor, o
         push_coordinate(out, " H", left);
         out.push('Z');
     }
-}
-
-/// [`BAR_GAP_PX`] in whole device pixels, at least one.
-fn device_gap(scale: f32) -> f32 {
-    (BAR_GAP_PX * scale).round().max(1.0)
-}
-
-/// The widest whole-pixel pitch whose last bar ends inside the strip, `None` with fewer pixels
-/// than bars. The gap is held to half the pitch and dropped below two pixels a bar, or a narrow
-/// strip degrades into hairlines; the pitch is re-checked against the gap it got.
-fn bar_pitch(pixels: f32, count: f32, preferred_gap: f32) -> Option<(f32, f32)> {
-    if pixels < count {
-        return None;
-    }
-    let gap_at = |pitch: f32| {
-        if pitch < 2.0 { 0.0 } else { preferred_gap.min((pitch * 0.5).floor()) }
-    };
-    let mut pitch = ((pixels + preferred_gap) / count).floor();
-    while pitch * count - gap_at(pitch) > pixels {
-        pitch -= 1.0;
-    }
-    Some((pitch, gap_at(pitch)))
 }
 
 /// One `"<cmd><x> <y>"` vertex.

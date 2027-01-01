@@ -91,15 +91,15 @@ const RATES: [f32; 3] = [44_100.0, 48_000.0, 96_000.0];
 #[test]
 fn there_is_one_more_edge_than_there_are_bands() {
     for rate in RATES {
-        let edges = band_edges(NUM_BANDS, FFT_SIZE, rate);
-        assert_eq!(edges.len(), NUM_BANDS + 1, "at {rate} Hz");
+        let edges = band_edges(TUNED_BANDS, FFT_SIZE, rate);
+        assert_eq!(edges.len(), TUNED_BANDS + 1, "at {rate} Hz");
     }
 }
 
 #[test]
 fn edges_ascend_and_never_touch_dc() {
     for rate in RATES {
-        let edges = band_edges(NUM_BANDS, FFT_SIZE, rate);
+        let edges = band_edges(TUNED_BANDS, FFT_SIZE, rate);
         // Bin 0 is DC. A band reaching it would plot any offset in the signal.
         assert!(edges.iter().all(|&e| e >= 1.0), "an edge reached DC at {rate} Hz");
         for pair in edges.windows(2) {
@@ -113,7 +113,7 @@ fn edges_ascend_and_never_touch_dc() {
 #[test]
 fn the_range_runs_from_the_floor_to_the_cap() {
     for rate in RATES {
-        let edges = band_edges(NUM_BANDS, FFT_SIZE, rate);
+        let edges = band_edges(TUNED_BANDS, FFT_SIZE, rate);
         let hz = |bin: f32| bin_to_hz(bin, FFT_SIZE, rate);
         assert!(edges.first().is_some_and(|&e| (hz(e) - MIN_HZ).abs() < 1.0), "at {rate} Hz");
         // Every one of these rates has Nyquist above the cap, so the cap wins.
@@ -127,7 +127,7 @@ fn the_cap_yields_to_nyquist_on_a_low_rate_file() {
     // anyway would clamp the top several bands onto the final bin, so they would
     // all read the same value — or, once clamped, span nothing at all.
     let rate = 22_050.0;
-    let edges = band_edges(NUM_BANDS, FFT_SIZE, rate);
+    let edges = band_edges(TUNED_BANDS, FFT_SIZE, rate);
     let nyquist = rate / 2.0;
     let top = edges.last().map_or(0.0, |&e| bin_to_hz(e, FFT_SIZE, rate));
     assert!((top - nyquist).abs() < 1.0, "top band should reach Nyquist, reached {top} Hz");
@@ -142,32 +142,32 @@ fn the_cap_yields_to_nyquist_on_a_low_rate_file() {
 fn a_nonsense_sample_rate_yields_no_edges() {
     // The last of these is a rate whose Nyquist is below the band floor.
     for rate in [0.0, -44_100.0, f32::NAN, UNBOUNDED, 80.0] {
-        assert!(band_edges(NUM_BANDS, FFT_SIZE, rate).is_empty(), "rate {rate}");
+        assert!(band_edges(TUNED_BANDS, FFT_SIZE, rate).is_empty(), "rate {rate}");
     }
     assert!(band_edges(0, FFT_SIZE, 44_100.0).is_empty());
-    assert!(band_edges(NUM_BANDS, 1, 44_100.0).is_empty());
+    assert!(band_edges(TUNED_BANDS, 1, 44_100.0).is_empty());
 }
 
 #[test]
 fn more_bands_than_bins_stays_in_range() {
     // A 16-point transform has 9 bins, far fewer than the bands want. The edges
     // must still land inside it rather than off the end of the spectrum.
-    let edges = band_edges(NUM_BANDS, 16, 44_100.0);
-    assert_eq!(edges.len(), NUM_BANDS + 1);
+    let edges = band_edges(TUNED_BANDS, 16, 44_100.0);
+    assert_eq!(edges.len(), TUNED_BANDS + 1);
     for &edge in &edges {
         assert!(edge.is_finite(), "edge {edge} is not a number");
         assert!((1.0..=8.0).contains(&edge), "edge {edge} is outside the spectrum");
     }
 }
 
-// --- band_tilt_gains ---------------------------------------------------------
+// --- band_gains --------------------------------------------------------------
 
 #[test]
 fn there_is_one_tilt_gain_per_band() {
     for rate in RATES {
-        let edges = band_edges(NUM_BANDS, FFT_SIZE, rate);
-        let gains = band_tilt_gains(&edges, FFT_SIZE, rate);
-        assert_eq!(gains.len(), NUM_BANDS, "at {rate} Hz");
+        let edges = band_edges(TUNED_BANDS, FFT_SIZE, rate);
+        let gains = band_gains(&edges, FFT_SIZE, rate);
+        assert_eq!(gains.len(), TUNED_BANDS, "at {rate} Hz");
         assert!(
             gains.iter().all(|g| g.is_finite() && *g > 0.0),
             "a gain was not a positive number at {rate} Hz"
@@ -177,16 +177,16 @@ fn there_is_one_tilt_gain_per_band() {
 
 #[test]
 fn no_edges_yield_no_tilt_gains() {
-    assert!(band_tilt_gains(&[], FFT_SIZE, 44_100.0).is_empty());
+    assert!(band_gains(&[], FFT_SIZE, 44_100.0).is_empty());
     // One edge describes no band, so it has no gain either.
-    assert!(band_tilt_gains(&[4.0], FFT_SIZE, 44_100.0).is_empty());
+    assert!(band_gains(&[4.0], FFT_SIZE, 44_100.0).is_empty());
 }
 
 #[test]
 fn the_tilt_cuts_the_bass_lifts_the_treble_and_spares_the_pivot() {
     let rate = 44_100.0;
-    let edges = band_edges(NUM_BANDS, FFT_SIZE, rate);
-    let gains = band_tilt_gains(&edges, FFT_SIZE, rate);
+    let edges = band_edges(TUNED_BANDS, FFT_SIZE, rate);
+    let gains = band_gains(&edges, FFT_SIZE, rate);
 
     for pair in gains.windows(2) {
         if let [prev, next] = pair {
@@ -212,8 +212,7 @@ fn the_tilt_is_the_stated_number_of_db_per_octave() {
     // Edges an octave apart, so consecutive gains differ by exactly one octave.
     let rate = 44_100.0;
     let bin = |hz: f32| hz_to_bin(hz, FFT_SIZE, rate);
-    let gains =
-        band_tilt_gains(&[bin(250.0), bin(500.0), bin(1000.0), bin(2000.0)], FFT_SIZE, rate);
+    let gains = band_gains(&[bin(250.0), bin(500.0), bin(1000.0), bin(2000.0)], FFT_SIZE, rate);
     assert_eq!(gains.len(), 3);
     for pair in gains.windows(2) {
         if let [prev, next] = pair {
@@ -227,10 +226,10 @@ fn the_tilt_is_the_stated_number_of_db_per_octave() {
 #[test]
 fn the_crossover_is_the_first_band_the_main_transform_resolves() {
     for rate in RATES {
-        let edges = band_edges(NUM_BANDS, FFT_SIZE, rate);
+        let edges = band_edges(TUNED_BANDS, FFT_SIZE, rate);
         let split = crossover_band(&edges);
         assert!(split > 0, "the bass transform must own something at {rate} Hz");
-        assert!(split < NUM_BANDS, "the main transform must own something at {rate} Hz");
+        assert!(split < TUNED_BANDS, "the main transform must own something at {rate} Hz");
         // Every band below it is narrower than a bin, every band above it is not.
         for (band, pair) in edges.windows(2).enumerate() {
             if let [lo, hi] = pair {
@@ -255,12 +254,12 @@ fn the_crossover_is_the_first_band_the_main_transform_resolves() {
 fn a_coarser_transform_pushes_the_crossover_up() {
     // The whole point of deriving it: a higher rate widens every bin, so more
     // bands go unresolved and the bass transform has to own more of them.
-    let low = crossover_band(&band_edges(NUM_BANDS, FFT_SIZE, 44_100.0));
-    let high = crossover_band(&band_edges(NUM_BANDS, FFT_SIZE, 96_000.0));
+    let low = crossover_band(&band_edges(TUNED_BANDS, FFT_SIZE, 44_100.0));
+    let high = crossover_band(&band_edges(TUNED_BANDS, FFT_SIZE, 96_000.0));
     assert!(high > low, "96 kHz should need more bass bands than 44.1, got {high} vs {low}");
     // ...and a longer window resolves more of them, which is why the bass one is
     // long: at 44.1 kHz it leaves almost nothing unresolved.
-    let bass = crossover_band(&band_edges(NUM_BANDS, BASS_FFT_SIZE, 44_100.0));
+    let bass = crossover_band(&band_edges(TUNED_BANDS, BASS_FFT_SIZE, 44_100.0));
     assert!(bass < low, "the bass transform should resolve more, got {bass} vs {low}");
 }
 
@@ -484,7 +483,7 @@ fn both_windows_are_filled_from_one_read_of_the_newest_samples() {
     // head instead would hand the treble transform samples a whole bass window
     // old — inaudible in every other assertion here, since both windows would
     // still hold real audio.
-    let mut analyzer = SpectrumAnalyzer::new(FFT_SIZE, NUM_BANDS);
+    let mut analyzer = SpectrumAnalyzer::new(FFT_SIZE);
     let reads = Cell::new(0_usize);
     // A distinct value per position, so a window taken from the wrong end
     // cannot match by coincidence.
@@ -514,15 +513,15 @@ fn both_windows_are_filled_from_one_read_of_the_newest_samples() {
 #[test]
 fn a_sine_lands_in_the_band_containing_its_frequency() {
     let rate = 44_100;
-    let mut analyzer = SpectrumAnalyzer::new(FFT_SIZE, NUM_BANDS);
+    let mut analyzer = SpectrumAnalyzer::new(FFT_SIZE);
     // Well under the ceiling on purpose: a full-scale tone clamps its whole
     // neighbourhood at 1.0, and the tie would leave `loudest` picking the first.
     fill_both(&mut analyzer, 1_000.0, rate_to_f32(rate), db_to_linear(-25.0));
-    let levels = analyzer.analyze(rate);
+    let levels = analyzer.analyze(rate, TUNED_BANDS);
 
     let (peak_band, peak_level) = loudest(levels);
     let tone_bin = hz_to_bin(1_000.0, FFT_SIZE, rate_to_f32(rate));
-    let edges = band_edges(NUM_BANDS, FFT_SIZE, rate_to_f32(rate));
+    let edges = band_edges(TUNED_BANDS, FFT_SIZE, rate_to_f32(rate));
     let holds_tone = edges.windows(2).position(|pair| match pair {
         [lo, hi] => (*lo..*hi).contains(&tone_bin),
         _ => false,
@@ -541,9 +540,9 @@ fn the_low_bars_move_independently() {
     // them lights its neighbours just as brightly and the left of the display
     // moves as a block.
     let rate = 44_100;
-    let mut analyzer = SpectrumAnalyzer::new(FFT_SIZE, NUM_BANDS);
+    let mut analyzer = SpectrumAnalyzer::new(FFT_SIZE);
     fill_both(&mut analyzer, 120.0, rate_to_f32(rate), db_to_linear(-25.0));
-    let levels = analyzer.analyze(rate);
+    let levels = analyzer.analyze(rate, TUNED_BANDS);
     let (peak, level) = loudest(levels);
 
     assert!((6..14).contains(&peak), "a 120 Hz tone belongs near band 10, lit {peak}");
@@ -567,7 +566,7 @@ fn a_band_reads_the_same_either_side_of_the_crossover() {
     // 1/√N, a fixed-width band holds ∝N bins. Broadband noise is the case that
     // would show a step, since a tone lands in one bin either way.
     let rate = 44_100;
-    let mut analyzer = SpectrumAnalyzer::new(FFT_SIZE, NUM_BANDS);
+    let mut analyzer = SpectrumAnalyzer::new(FFT_SIZE);
     {
         let (bass, main) = analyzer.windows_mut();
         // Same deterministic broadband signal in both windows.
@@ -579,8 +578,8 @@ fn a_band_reads_the_same_either_side_of_the_crossover() {
             *s = noise(i) * 0.05;
         }
     }
-    let levels = analyzer.analyze(rate);
-    let split = crossover_band(&band_edges(NUM_BANDS, FFT_SIZE, rate_to_f32(rate)));
+    let levels = analyzer.analyze(rate, TUNED_BANDS);
+    let split = crossover_band(&band_edges(TUNED_BANDS, FFT_SIZE, rate_to_f32(rate)));
 
     // The two bands straddling the join come from different transforms; a
     // missing correction factor would show up as a step between them.
@@ -590,10 +589,10 @@ fn a_band_reads_the_same_either_side_of_the_crossover() {
 
 #[test]
 fn silence_produces_all_zero_bands() {
-    let mut analyzer = SpectrumAnalyzer::new(FFT_SIZE, NUM_BANDS);
+    let mut analyzer = SpectrumAnalyzer::new(FFT_SIZE);
     silence_both(&mut analyzer);
-    let levels = analyzer.analyze(44_100);
-    assert_eq!(levels.len(), NUM_BANDS);
+    let levels = analyzer.analyze(44_100, TUNED_BANDS);
+    assert_eq!(levels.len(), TUNED_BANDS);
     for (i, &level) in levels.iter().enumerate() {
         assert!(level.abs() < 1e-4, "band {i} is {level} on silence");
     }
@@ -601,38 +600,35 @@ fn silence_produces_all_zero_bands() {
 
 #[test]
 fn an_unknown_sample_rate_produces_no_bands() {
-    let mut analyzer = SpectrumAnalyzer::new(FFT_SIZE, NUM_BANDS);
+    let mut analyzer = SpectrumAnalyzer::new(FFT_SIZE);
     fill_both(&mut analyzer, 1_000.0, 44_100.0, 1.0);
     // Nothing has played, so there is no rate to place band edges against.
-    let levels = analyzer.analyze(0);
-    for (i, &level) in levels.iter().enumerate() {
-        assert!(level.abs() < 1e-4, "band {i} is {level} with no sample rate");
-    }
+    assert_eq!(analyzer.analyze(0, TUNED_BANDS), [] as [f32; 0]);
 }
 
 #[test]
 fn the_bars_decay_once_the_signal_stops() {
     let rate = 44_100;
-    let mut analyzer = SpectrumAnalyzer::new(FFT_SIZE, NUM_BANDS);
+    let mut analyzer = SpectrumAnalyzer::new(FFT_SIZE);
     fill_both(&mut analyzer, 1_000.0, rate_to_f32(rate), db_to_linear(-25.0));
-    let loud = loudest(analyzer.analyze(rate));
+    let loud = loudest(analyzer.analyze(rate, TUNED_BANDS));
 
     silence_both(&mut analyzer);
-    let quiet = analyzer.analyze(rate);
+    let quiet = analyzer.analyze(rate, TUNED_BANDS);
     assert!(quiet[loud.0] < loud.1, "the bar should start falling once the tone stops");
     assert!(quiet[loud.0] > 0.0, "it should fall gently, not cut out");
 }
 
 #[test]
 fn changing_the_sample_rate_rebuilds_the_band_edges() {
-    let mut analyzer = SpectrumAnalyzer::new(FFT_SIZE, NUM_BANDS);
+    let mut analyzer = SpectrumAnalyzer::new(FFT_SIZE);
     silence_both(&mut analyzer);
-    analyzer.analyze(44_100);
+    analyzer.analyze(44_100, TUNED_BANDS);
     assert_eq!(analyzer.mapped_rate, 44_100);
     let first: Vec<_> = analyzer.main.edges.to_vec();
 
     silence_both(&mut analyzer);
-    analyzer.analyze(96_000);
+    analyzer.analyze(96_000, TUNED_BANDS);
     assert_eq!(analyzer.mapped_rate, 96_000);
     assert_ne!(analyzer.main.edges.to_vec(), first, "band edges must follow the sample rate");
 }

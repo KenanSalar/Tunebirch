@@ -136,7 +136,7 @@ The first five are product choices. Say so if you want another.
 | `audio/envelope.rs` (new) | `read_envelope(track, stop)`: one mean square per 100 ms |
 | `app/state/seek_bars.rs` (new) | `SeekBarsControl`: the switch and the playing track's envelope |
 | `app/tasks/seek_bars.rs` (new) | The worker: what to read next, the thread, the last 8 |
-| `playback/bars.rs` (new) | `write_bar_path` and its geometry, moved, plus `bars_across(strip, bar_width)` |
+| `playback/bars.rs` (new) | `write_bar_path` and its geometry, moved, plus `bars_across(strip)` |
 | `views/seek_bars.rs` (new) | The `SeekBars` global: seed, subscription, the bar string, the switch |
 | `ui/components/now-playing/seek-bars-strip.slint` (new) | The two cached `Path`s and the clip over the played one |
 | `ui/globals/audio.slint` | The `SeekBars` global, beside `Visualizer` |
@@ -274,6 +274,8 @@ flipped with a track playing, the same state in Settings both ways round and aft
 search for "seek bar", Tab from the accent dots and Space, a short window, German, a light theme.
 
 ## Phase 3: Tests
+
+After Phase 2 of `VISUALIZER_BARS.md`, which changes the bar writer both strips share.
 
 ## Out of scope
 

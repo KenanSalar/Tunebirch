@@ -1,7 +1,7 @@
 //! The visualizer's spectrum: a window off the ring into the per-band bar heights the UI draws.
 //! Pure DSP over slices, unit-tested directly: a Hann window, two real FFTs (no one window serves
-//! both ends), [`NUM_BANDS`] geometric bands, a tilt, a decibel compression, then peak-follow
-//! smoothing. Nothing in the analysis path allocates.
+//! both ends), a geometric band per bar, a tilt, a decibel compression, then peak-follow smoothing.
+//! Only a new sample rate or band count allocates.
 //!
 //! The tuning constants are set against each band's p90 over real tracks, never the mean, which a
 //! track with nothing in a band drags to zero.
@@ -20,8 +20,8 @@ pub const FFT_SIZE: usize = 2048;
 /// apart.
 pub const BASS_FFT_SIZE: usize = 8192;
 
-/// Bars drawn across the display.
-pub const NUM_BANDS: usize = 64;
+/// The band count the decibel constants are tuned at, which [`band_gains`] carries to any other.
+const TUNED_BANDS: usize = 64;
 
 /// Below is rumble and DC; a 20 Hz bar is near-always silent and wider than an octave here.
 const MIN_HZ: f32 = 50.0;
@@ -133,16 +133,21 @@ pub fn level_from_magnitude(magnitude: f32) -> f32 {
     ((linear_to_db(magnitude) - FLOOR_DB) / (CEILING_DB - FLOOR_DB)).clamp(0.0, 1.0)
 }
 
-/// The tilt at each band's geometric centre, its midpoint on the log axis; built with the band map.
+/// The tilt at each band's geometric centre, its midpoint on the log axis, times what narrower bands
+/// lose in energy, or music would draw lower the more of them share it. A lone tone loses nothing,
+/// so it draws taller instead.
 #[must_use]
-pub fn band_tilt_gains(edges: &[f32], fft_size: usize, sample_rate: f32) -> Box<[f32]> {
+pub fn band_gains(edges: &[f32], fft_size: usize, sample_rate: f32) -> Box<[f32]> {
+    let bands = edges.len().saturating_sub(1);
+    let narrowing = (index_to_f32(bands) / index_to_f32(TUNED_BANDS)).sqrt();
     edges
         .iter()
         .zip(edges.iter().skip(1))
         .map(|(&lo, &hi)| {
             let lo_hz = bin_to_hz(lo, fft_size, sample_rate);
             let hi_hz = bin_to_hz(hi, fft_size, sample_rate);
-            db_to_linear(TILT_DB_PER_OCTAVE * ((lo_hz * hi_hz).sqrt() / TILT_PIVOT_HZ).log2())
+            let octaves = ((lo_hz * hi_hz).sqrt() / TILT_PIVOT_HZ).log2();
+            narrowing * db_to_linear(TILT_DB_PER_OCTAVE * octaves)
         })
         .collect()
 }
@@ -207,7 +212,7 @@ pub fn smooth(levels: &mut [f32], next: &[f32], attack: f32, decay: f32) {
 
 /// The first band a whole bin wide; everything below reads the bass transform. Width rather than
 /// "contains a bin", which a narrow band straddling an integer passes, so isn't monotonic.
-/// Derived, so a 96 kHz file's wider bins move it up.
+/// Derived, so a 96 kHz file's wider bins move it up, and so do more bands.
 #[must_use]
 pub fn crossover_band(main_edges: &[f32]) -> usize {
     main_edges
@@ -269,7 +274,7 @@ pub struct SpectrumAnalyzer {
     main: Transform,
     /// First band read from `main`; everything below it comes from `bass`.
     crossover: usize,
-    /// Per-band tilt gains, and the sample rate every map above was built for.
+    /// Per-band gains, and the sample rate every map above was built for.
     gains: Box<[f32]>,
     mapped_rate: u32,
     /// This frame's band levels, and the smoothed ones the caller draws.
@@ -281,7 +286,7 @@ impl SpectrumAnalyzer {
     /// `fft_size` must be even and ≥ 2: `realfft` plans an odd length on another path, and the bin
     /// maths here reads the even layout.
     #[must_use]
-    pub fn new(fft_size: usize, bands: usize) -> Self {
+    pub fn new(fft_size: usize) -> Self {
         let mut planner = RealFftPlanner::<f32>::new();
         Self {
             bass: Transform::new(&mut planner, BASS_FFT_SIZE),
@@ -289,8 +294,8 @@ impl SpectrumAnalyzer {
             crossover: 0,
             gains: Box::default(),
             mapped_rate: 0,
-            raw: vec![0.0; bands].into_boxed_slice(),
-            levels: vec![0.0; bands].into_boxed_slice(),
+            raw: Box::default(),
+            levels: Box::default(),
         }
     }
 
@@ -310,13 +315,13 @@ impl SpectrumAnalyzer {
         }
     }
 
-    /// Analyse the filled windows and return the smoothed 0..1 band levels. `sample_rate` of `0`
-    /// means nothing has played yet, so the bars decay.
-    pub fn analyze(&mut self, sample_rate: u32) -> &[f32] {
+    /// Analyse the filled windows and return the smoothed 0..1 levels of `bands` bands.
+    /// `sample_rate` of `0` means nothing has played yet, so the bars decay, as many as there are.
+    pub fn analyze(&mut self, sample_rate: u32, bands: usize) -> &[f32] {
         if sample_rate == 0 {
             self.raw.fill(0.0);
         } else {
-            self.remap_for_rate(sample_rate);
+            self.remap(sample_rate, bands);
             // Unreachable otherwise: every buffer came from its own plan, so their sizes agree.
             // Decaying beats panicking on the UI thread.
             if self.bass.run() && self.main.run() {
@@ -335,17 +340,21 @@ impl SpectrumAnalyzer {
         &self.levels
     }
 
-    /// A no-op unless the rate changed, once a track at most.
-    fn remap_for_rate(&mut self, sample_rate: u32) {
-        if sample_rate == self.mapped_rate {
+    /// A no-op unless the rate changed, once a track at most, or the strip was resized.
+    fn remap(&mut self, sample_rate: u32, bands: usize) {
+        if sample_rate == self.mapped_rate && bands == self.levels.len() {
             return;
         }
+        if bands != self.levels.len() {
+            // From silence, which doesn't show: `ATTACK` lands each bar on this frame's level.
+            self.raw = vec![0.0; bands].into_boxed_slice();
+            self.levels = vec![0.0; bands].into_boxed_slice();
+        }
         let rate = rate_to_f32(sample_rate);
-        let bands = self.raw.len();
         self.bass.remap(bands, rate);
         self.main.remap(bands, rate);
         self.crossover = crossover_band(&self.main.edges);
-        self.gains = band_tilt_gains(&self.main.edges, self.main.input.len(), rate);
+        self.gains = band_gains(&self.main.edges, self.main.input.len(), rate);
         self.mapped_rate = sample_rate;
     }
 

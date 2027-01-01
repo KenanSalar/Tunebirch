@@ -9,16 +9,21 @@ use tunebirch_playback::player::playback::waveform::{self, WaveformAnalyzer};
 /// Below this level a drawing is visually at rest, so the driving Timer can stop.
 const IDLE_LEVEL: f32 = 0.001;
 
-/// One bars (or mirrored) frame: snapshot → two FFTs → bands. The figure is drawn where the strip
-/// asks for it, against the geometry it has then (`bars-figure`).
-pub(super) fn bars(viz: &VisualizerShared, analyzer: &mut SpectrumAnalyzer, rate: u32) -> bool {
+/// One bars (or mirrored) frame: snapshot → two FFTs → `bands` bands. The figure is drawn where the
+/// strip asks for it, against the geometry it has then (`bars-figure`).
+pub(super) fn bars(
+    viz: &VisualizerShared,
+    analyzer: &mut SpectrumAnalyzer,
+    rate: u32,
+    bands: usize,
+) -> bool {
     if rate > 0 {
         // Straight into the transforms' own input buffers. They overlap, the long one
         // simply reaching further back, so one read of the ring fills both.
         analyzer.fill_windows(|window| viz.snapshot(window));
     }
 
-    analyzer.analyze(rate).iter().all(|&level| level < IDLE_LEVEL)
+    analyzer.analyze(rate, bands).iter().all(|&level| level < IDLE_LEVEL)
 }
 
 /// One waveform frame: snapshot → trigger → min/max columns → path string.

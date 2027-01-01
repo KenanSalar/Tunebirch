@@ -121,26 +121,21 @@ fn the_resting_figure_is_what_a_decayed_trace_settles_to() {
 
 #[test]
 fn resting_bars_stand_at_their_floor_rather_than_collapsing() {
-    // Rest is every band at zero, and the floor is the only thing between that and a strip
-    // that draws nothing at all. It is also the one term needing a measured strip, so what
-    // has to hold is that a measured rest says something a sizeless one doesn't.
+    // Rest is a strip with no levels behind it, and the floor is the only thing between that
+    // and one that draws nothing at all. It is also the one term needing a measured strip, so
+    // what has to hold is that a measured rest says something a sizeless one doesn't.
     const MEASURED: StripGeometry =
         StripGeometry { x: 0.0, y: 0.0, width: 600.0, height: 56.0, scale: 1.0 };
     const UNMEASURED: StripGeometry =
         StripGeometry { x: 0.0, y: 0.0, width: 0.0, height: 0.0, scale: 1.0 };
-    let rest = [0.0_f32; NUM_BANDS];
 
     let mut measured = String::new();
-    write_bar_path(&rest, MEASURED, BarAnchor::Baseline, &mut measured);
+    write_bar_path(&[], MEASURED, BarAnchor::Baseline, &mut measured);
     let mut unmeasured = String::new();
-    write_bar_path(&rest, UNMEASURED, BarAnchor::Baseline, &mut unmeasured);
+    write_bar_path(&[], UNMEASURED, BarAnchor::Baseline, &mut unmeasured);
 
-    // One closed rectangle per band, so a band can't quietly drop out of the figure.
-    assert_eq!(
-        measured.matches('Z').count(),
-        NUM_BANDS,
-        "a band went missing from the resting figure"
-    );
+    // One closed rectangle per bar, so a bar can't quietly drop out of the figure.
+    assert_eq!(measured.matches('Z').count(), 120, "a bar went missing from the resting figure");
     assert_ne!(
         measured, unmeasured,
         "the resting bars no longer floor against the strip, so a silent strip draws nothing"
