@@ -1,5 +1,5 @@
 import { Theme } from "../../theme.slint";
-import { SeekBars } from "../../globals/audio.slint";
+import { SeekBars, SeekPlayhead } from "../../globals/audio.slint";
 
 component BarsFigure inherits Path {
     // The box Rust normalizes into; without one the path's own bounds fill the element.
@@ -18,13 +18,37 @@ component BarsFigure inherits Path {
     cache-rendering-hint: true;
 }
 
-// The whole track as bars, the played part drawn again over them in its own colour. Where that ends
-// is the position, so there is no thumb. A host pins `x` and `y`, which keeps the strip out of its
-// size, and gives it `bleed` more above and below than the bars should fill.
+// The bars as far as this element's right edge. Its left stays on the strip's, or the two textures
+// could round to different pixels.
+component BarsUpTo inherits Rectangle {
+    in property <string> figure;
+    in property <brush> ink;
+    // An opacity rather than an alpha in `ink`, which would redraw the texture at every change.
+    in property <float> strength: 1;
+    in property <length> strip-width;
+    in property <length> bleed;
+
+    clip: true;
+
+    BarsFigure {
+        x: 0;
+        y: root.bleed;
+        width: root.strip-width;
+        height: root.height - 2 * root.bleed;
+        commands: root.figure;
+        fill: root.ink;
+        opacity: root.strength;
+    }
+}
+
+// The whole track as bars, the played ones in their own colour and the bar playing blended toward
+// it as a whole. That bar is the position, so there is no thumb. A host pins `x` and `y`, which
+// keeps the strip out of its size, and gives it `bleed` more above and below than the bars should
+// fill.
 export component SeekBarsStrip inherits Rectangle {
     // How much of the track is played, 0..1.
     in property <float> played;
-    // A translucent one lets `rest-color` through, unseen only where the two share a hue.
+    // Opaque, or the bars played through show the playing bar's layer under their own.
     in property <brush> played-color;
     in property <brush> rest-color;
 
@@ -43,6 +67,8 @@ export component SeekBarsStrip inherits Rectangle {
         root.width / 1px,
         root.bars-h / 1px
     );
+    private property <SeekPlayhead> playhead:
+        SeekBars.playhead(root.played, root.width / 1px, root.bars-h / 1px);
 
     BarsFigure {
         x: 0;
@@ -53,20 +79,27 @@ export component SeekBarsStrip inherits Rectangle {
         fill: root.rest-color;
     }
 
-    Rectangle {
+    // Reaches back over the bars played through as well, which the next layer covers.
+    BarsUpTo {
         x: 0;
         y: 0;
-        width: root.width * root.played;
+        width: root.playhead.playing-end;
         height: root.height;
-        clip: true;
+        figure: root.figure;
+        ink: root.played-color;
+        strength: root.playhead.playing-share;
+        strip-width: root.width;
+        bleed: root.bleed;
+    }
 
-        BarsFigure {
-            x: 0;
-            y: root.bleed;
-            width: root.width;
-            height: root.bars-h;
-            commands: root.figure;
-            fill: root.played-color;
-        }
+    BarsUpTo {
+        x: 0;
+        y: 0;
+        width: root.playhead.played-end;
+        height: root.height;
+        figure: root.figure;
+        ink: root.played-color;
+        strip-width: root.width;
+        bleed: root.bleed;
     }
 }

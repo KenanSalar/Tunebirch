@@ -104,20 +104,78 @@ impl BarPitch {
     }
 }
 
+/// A strip's bars along its length, in device pixels.
+struct BarRow {
+    count: usize,
+    /// The first bar's left edge.
+    first: f32,
+    pitch: BarPitch,
+}
+
+impl BarRow {
+    /// As many bars as `horizontal` seats, centred on it: none before a layout pass has sized it.
+    #[expect(
+        clippy::cast_possible_truncation,
+        clippy::cast_sign_loss,
+        reason = "a drawable strip's pixels over a pitch of at least two: whole, positive and far inside usize"
+    )]
+    fn seated_on(horizontal: &GridAxis, scale: f32) -> Self {
+        let pitch = BarPitch::at_scale(scale);
+        if !horizontal.is_drawable() {
+            return Self { count: 0, first: 0.0, pitch };
+        }
+        // The last bar needs no gap after it.
+        let count = ((horizontal.pixels() + pitch.gap) / pitch.length()).floor() as usize;
+        let span = pitch.length() * index_to_f32(count) - pitch.gap;
+        let first = horizontal.first + ((horizontal.pixels() - span) * 0.5).round();
+        Self { count, first, pitch }
+    }
+
+    /// The left edge of the bar that comes after `passed` others.
+    fn left_edge(&self, passed: f32) -> f32 {
+        self.first + passed * self.pitch.length()
+    }
+}
+
 /// How many bars `strip` seats, 0 before a layout pass has sized it.
-#[expect(
-    clippy::cast_possible_truncation,
-    clippy::cast_sign_loss,
-    reason = "a drawable strip's pixels over a pitch of at least two: whole, positive and far inside usize"
-)]
 pub fn bars_across(strip: StripGeometry) -> usize {
     let horizontal = GridAxis::new(strip.x, strip.width, strip.scale);
-    if !horizontal.is_drawable() {
-        return 0;
+    BarRow::seated_on(&horizontal, strip.scale).count
+}
+
+/// How far playback is along a strip's bars. Each end is in logical pixels from the strip's left
+/// edge and halfway into the gap after a bar, so a clip there cuts none.
+#[derive(Clone, Copy, PartialEq, Debug, Default)]
+pub struct BarPlayhead {
+    /// Past the last bar played through.
+    pub played_end: f32,
+    /// Past the bar playing.
+    pub playing_end: f32,
+    /// How much of the playing bar's stretch of the track is behind, from 0 up to 1.
+    pub playing_share: f32,
+}
+
+/// Where `played`, the share of the track behind, falls among `strip`'s bars. Counted in bars
+/// because each stands for an equal share of the track: measured in pixels, the gaps would take
+/// time of their own with nothing in them to colour.
+pub fn bar_playhead(strip: StripGeometry, played: f32) -> BarPlayhead {
+    let horizontal = GridAxis::new(strip.x, strip.width, strip.scale);
+    let bars = BarRow::seated_on(&horizontal, strip.scale);
+    if bars.count == 0 {
+        return BarPlayhead::default();
     }
-    let pitch = BarPitch::at_scale(strip.scale);
-    // The last bar needs no gap after it.
-    ((horizontal.pixels() + pitch.gap) / pitch.length()).floor() as usize
+
+    let bars_played = played.clamp(0.0, 1.0) * index_to_f32(bars.count);
+    let whole_bars = bars_played.floor();
+    let end_after = |passed: f32| {
+        let mid_gap = bars.left_edge(passed) - bars.pitch.gap * 0.5;
+        (horizontal.normalize(mid_gap) * strip.width).max(0.0)
+    };
+    BarPlayhead {
+        played_end: end_after(whole_bars),
+        playing_end: end_after(whole_bars + 1.0),
+        playing_share: bars_played - whole_bars,
+    }
 }
 
 /// The level of bar `bar` of `count`, by its place along `levels`: a resized strip draws before its
@@ -139,17 +197,15 @@ pub fn write_bar_path(levels: &[f32], strip: StripGeometry, anchor: BarAnchor, o
         return;
     }
 
-    let count = bars_across(strip);
-    let pitch = BarPitch::at_scale(strip.scale);
-    let span = pitch.length() * index_to_f32(count) - pitch.gap;
-    let origin = horizontal.first + ((horizontal.pixels() - span) * 0.5).round();
-    let rows = anchor.usable_rows(vertical.pixels(), pitch.bar);
+    let bars = BarRow::seated_on(&horizontal, strip.scale);
+    let bar_width = bars.pitch.bar;
+    let rows = anchor.usable_rows(vertical.pixels(), bar_width);
     // A silent bar rests as a square mark rather than vanishing.
-    let floor = pitch.bar.min(rows);
+    let floor = bar_width.min(rows);
     let middle = vertical.first + rows * 0.5;
 
-    for i in 0..count {
-        let height = (level_at(levels, i, count).clamp(0.0, 1.0) * rows).max(floor);
+    for i in 0..bars.count {
+        let height = (level_at(levels, i, bars.count).clamp(0.0, 1.0) * rows).max(floor);
         let (top, bottom) = match anchor {
             BarAnchor::Baseline => (vertical.last - height, vertical.last),
             // The total in every anchoring, half either side of the axis.
@@ -163,8 +219,8 @@ pub fn write_bar_path(levels: &[f32], strip: StripGeometry, anchor: BarAnchor, o
         let top = top.round();
         // A bar at the floor can round both edges onto one row, which would draw nothing at all.
         let bottom = bottom.round().max(top + 1.0);
-        let left = origin + index_to_f32(i) * pitch.length();
-        let right = left + pitch.bar;
+        let left = bars.left_edge(index_to_f32(i));
+        let right = left + bar_width;
 
         let (left, right) = (horizontal.normalize(left), horizontal.normalize(right));
         let (top, bottom) = (vertical.normalize(top), vertical.normalize(bottom));

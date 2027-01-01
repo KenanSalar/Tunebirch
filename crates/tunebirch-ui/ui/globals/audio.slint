@@ -163,6 +163,13 @@ export global Visualizer {
     ) -> string;
 }
 
+// How far playback is along the seek bar's bars, as `bars::BarPlayhead` has it.
+export struct SeekPlayhead {
+    played-end: length,
+    playing-end: length,
+    playing-share: float,
+}
+
 // The whole track drawn on the seek bar. `set-enabled` applies at once and persists.
 export global SeekBars {
     in-out property <bool> enabled;
@@ -179,4 +186,9 @@ export global SeekBars {
         float /*strip width, logical px*/,
         float /*strip height, logical px*/,
     ) -> string;
+    pure callback playhead(
+        float /*how much of the track is played, 0..1*/,
+        float /*strip width, logical px*/,
+        float /*strip height, logical px*/,
+    ) -> SeekPlayhead;
 }

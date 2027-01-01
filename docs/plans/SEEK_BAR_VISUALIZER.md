@@ -1,12 +1,13 @@
 # Plan: the whole track drawn on the seek bar (#108)
 
-Status: approved, Phases 1 to 2.5 done. Each phase waits for its own go and is ticked here in its own
+Status: approved, Phases 1 to 2.6 done. Each phase waits for its own go and is ticked here in its own
 change. The files and lines below hold at `1d847f9f`. They were read, and the bar heights were tried on
 48 library tracks.
 
 - [x] Phase 1: Reading how loud a track is along its length
 - [x] Phase 2: The bars and their switch
 - [x] Phase 2.5: The switch on the welcome card
+- [x] Phase 2.6: The bar playing fills evenly
 - [ ] Phase 3: Tests
 
 All of it ships in one PR, which you open once every phase has landed on `feat/waveform-seek-bar`.
@@ -26,7 +27,7 @@ After Phase 2:
   by default.
 - With it on, the seek bar is a strip of still, centred bars, each as tall as the track is loud there.
   The played part is in the accent colour, the rest in the track colour.
-- There is no handle: where the colour changes is where the track is. The plain bar keeps its own.
+- There is no handle: the bar between the two colours is where the track is. The plain bar keeps its own.
 - Both time labels, dragging and the keyboard work as they do now. A click always seeks, where beside the
   plain bar's handle it grabs that instead.
 - At a track change each bar moves from its old height to its new one, up or down. For a track picked by
@@ -34,6 +35,9 @@ After Phase 2:
   The next one in the queue is normally ready at its start.
 
 After Phase 2.5, the welcome card's Appearance step ends with the same switch, so a new user meets it.
+
+After Phase 2.6, no bar is cut in two colours. The bar playing turns from the track colour to the accent as a
+whole, by the same amount every second.
 
 What keeps working: the visualizer on Now Playing, the volume and Settings sliders (they share the seek
 bar's slider), radio's row, playback. Switched off, no file is read, no shape is held and the same
@@ -80,7 +84,7 @@ memory on and off.
 | Envelope | Mean square per 100 ms, averaged down to at most 2048 values | up to 8 KB | the last 8 tracks, in memory |
 | Bar heights | Root of the average over each bar's stretch, divided by the loudest bar | a few hundred values | two lists, the last drawn and the ones it moves from, kept once a strip has been drawn |
 | Bar string | One SVG path | about 35 bytes a bar | while the row is mounted |
-| Textures | The strip drawn twice, played and unplayed | width × 28 px × 4 bytes each, on the GPU | while the row is mounted |
+| Textures | Four of the strip: unplayed, played, and two for the bar playing, whose opacity takes its own | width × 28 px × 4 bytes each, on the GPU | while the row is mounted |
 
 ## Decisions
 
@@ -102,16 +106,20 @@ The first five are product choices. Say so if you want another.
   among the last 8.
 - **The bars are drawn once into a texture (`cache-rendering-hint`).** Slint redraws it only when
   something inside changes (`render_layer`, `i-slint-core/item_rendering.rs`), and the element's position
-  isn't inside, so a position tick or a visualizer frame costs two textured rectangles instead of
+  isn't inside, so a position tick or a visualizer frame costs three textured rectangles instead of
   hundreds of draw calls. Nothing else in this tree uses the hint, so Phase 2 counts the redraws. Counted,
   every position tick did redraw it: the elapsed label was measured by its text, and re-laying the row marks
   the bars' width changed at the same value. Both labels now have a width of their own.
 - **The string depends on width, height and scale only.** The texture lands on whole pixels wherever the
   row stands, so unlike the live strip a sidebar drag rebuilds nothing.
-- **The played bars are drawn over all of them, under one clip.** Both copies start at the same place, so
-  they can't round to different pixels, as a second clip moved along with the position would at 125%, 150%
-  and 175%. A plain clip is free; a gradient with moving stops builds a texture per position
-  (`slint-pitfalls.md`, Rendering cost).
+- **The played bars are drawn over all of them, each layer under a clip from the strip's left edge.** So every
+  copy starts at the same place and they can't round to different pixels, as a clip moved along with the
+  position would at 125%, 150% and 175%. A plain clip is free; a gradient with moving stops builds a texture
+  per position (`slint-pitfalls.md`, Rendering cost).
+- **The position is counted in bars, and the bar playing changes colour as a whole** (Phase 2.6). Measured in
+  pixels, two fifths of the time went by in the gaps with nothing to colour. A bar's height stands for its gap's
+  stretch of the track too, so its colour now covers the same stretch.
+- **It moves on the one-second position tick and isn't eased**, as the plain bar's handle.
 - **One read at a time, on its own low-priority thread.** The playing track goes first. A track left
   behind is told to stop, and the next read starts once it has. `spawn_blocking` can't be cancelled
   and isn't for CPU work (`tokio.md`).
@@ -136,9 +144,9 @@ The first five are product choices. Say so if you want another.
 | `audio/envelope.rs` (new) | `read_envelope(track, stop)`: one mean square per 100 ms |
 | `app/state/seek_bars.rs` (new) | `SeekBarsControl`: the switch and the playing track's envelope |
 | `app/tasks/seek_bars.rs` (new) | The worker: what to read next, the thread, the last 8 |
-| `playback/bars.rs` (new) | `write_bar_path` and its geometry, moved, plus `bars_across(strip)` |
-| `views/seek_bars.rs` (new) | The `SeekBars` global: seed, subscription, the bar string, the switch |
-| `ui/components/now-playing/seek-bars-strip.slint` (new) | The two cached `Path`s and the clip over the played one |
+| `playback/bars.rs` (new) | `write_bar_path` and its geometry, moved, plus `bars_across(strip)` and `bar_playhead(strip, played)` |
+| `views/seek_bars.rs` (new) | The `SeekBars` global: seed, subscription, the bar string, the playhead, the switch |
+| `ui/components/now-playing/seek-bars-strip.slint` (new) | The three cached `Path`s and the clips over the played two |
 | `ui/globals/audio.slint` | The `SeekBars` global, beside `Visualizer` |
 | `ui/components/slider-track.slint` | `plain-look` (default true) and a `@children` slot for a look that replaces it |
 | `ui/components/now-playing/seek-row.slint` | Mounts the strip in that slot |
@@ -272,6 +280,22 @@ and the volume and preamp sliders unchanged.
 Check by hand, the card opened from Settings, About: the row's divider in line with the others, the switch
 flipped with a track playing, the same state in Settings both ways round and after a restart, the Settings
 search for "seek bar", Tab from the accent dots and Space, a short window, German, a light theme.
+
+## Phase 2.6: The bar playing fills evenly
+
+Seen in use: some bars took three ticks to fill and some two, and between two bars nothing moved for seconds.
+On a 289 px strip in a 6:15 song, each bar filled in three steps of a pixel and then stood still for 4 s. The clip
+followed the position in pixels, and a tick moves it by less than one there.
+
+1. `BarRow` in `bars.rs`: the count and the first bar's place, which `bars_across` and `write_bar_path` each
+   worked out.
+2. `bar_playhead(strip, played)`: where the bars played through end, where the bar playing ends, and how much of
+   it is behind. Both ends stand halfway into a gap, so no clip touches a bar.
+3. The `playhead` callback, and a third layer in the strip for the bar playing, its opacity the share behind.
+4. Docs: the `cache-rendering-hint` entry in `slint-pitfalls.md`.
+
+Check by hand: a track's start and end, drag and click, a track change, pause and resume, the miniplayer with and
+without its artwork background, a light theme, 125% and 150%.
 
 ## Phase 3: Tests
 

@@ -1,5 +1,5 @@
-//! The seek bar's strip of bars: the `SeekBars` global's seed, its switch, and the figure both seek
-//! rows draw. Reading the tracks is [`tunebirch_app::tasks::seek_bars`]'s.
+//! The seek bar's strip of bars: the `SeekBars` global's seed, its switch, and the figure and
+//! playhead both seek rows draw. Reading the tracks is [`tunebirch_app::tasks::seek_bars`]'s.
 
 use std::cell::RefCell;
 use std::mem;
@@ -7,16 +7,16 @@ use std::rc::Rc;
 use std::time::Duration;
 
 use async_compat::Compat;
-use slint::{ComponentHandle, EventLoopError, SharedString};
+use slint::{ComponentHandle, EventLoopError, SharedString, Weak};
 use tokio::time::timeout;
 
 use crate::ui::settings_bind::read_or_default;
 use tunebirch_app::library;
 use tunebirch_app::state::{AppState, PlayingEnvelope};
 use tunebirch_playback::player::playback::bars::{
-    BarAnchor, StripGeometry, bars_across, level_at, write_bar_path,
+    BarAnchor, StripGeometry, bar_playhead, bars_across, level_at, write_bar_path,
 };
-use tunebirch_ui::{AppWindow, SeekBars};
+use tunebirch_ui::{AppWindow, SeekBars, SeekPlayhead};
 
 /// How long the last track's bars stand in for one still being read, before they drop to rest. Long
 /// enough for a song's bars to move straight to the next one's, short enough that a track taking
@@ -32,19 +32,17 @@ pub fn install(ui: &AppWindow, state: &AppState) -> Result<(), EventLoopError> {
 
     let shown = Shown::default();
     wire_figure(ui, &shown);
+    wire_playhead(ui);
     wire_set_enabled(ui, state);
     follow_playing_track(ui, state, &shown)
 }
 
-/// Laid out from the strip's own corner rather than the window's: the strip is drawn into a texture
-/// that lands on whole device pixels wherever the row stands.
 fn wire_figure(ui: &AppWindow, shown: &Shown) {
     let shown = Rc::clone(shown);
     let heights = RefCell::new(BarHeights::default());
     let weak = ui.as_weak();
     ui.global::<SeekBars>().on_figure(move |generation, to_go, width, height| {
-        let scale = weak.upgrade().map_or(1.0, |ui| ui.window().scale_factor());
-        let strip = StripGeometry { x: 0.0, y: 0.0, width, height, scale };
+        let strip = strip_geometry(&weak, width, height);
         let count = bars_across(strip);
         let target = match &*shown.borrow() {
             PlayingEnvelope::Read(envelope) => envelope.bar_levels(count),
@@ -56,6 +54,25 @@ fn wire_figure(ui: &AppWindow, shown: &Shown) {
         write_bar_path(levels, strip, BarAnchor::ExactCentre, &mut path);
         SharedString::from(path)
     });
+}
+
+fn wire_playhead(ui: &AppWindow) {
+    let weak = ui.as_weak();
+    ui.global::<SeekBars>().on_playhead(move |played, width, height| {
+        let playhead = bar_playhead(strip_geometry(&weak, width, height), played);
+        SeekPlayhead {
+            played_end: playhead.played_end,
+            playing_end: playhead.playing_end,
+            playing_share: playhead.playing_share,
+        }
+    });
+}
+
+/// The strip from its own corner rather than the window's: it is drawn into a texture that lands on
+/// whole device pixels wherever the row stands.
+fn strip_geometry(ui: &Weak<AppWindow>, width: f32, height: f32) -> StripGeometry {
+    let scale = ui.upgrade().map_or(1.0, |ui| ui.window().scale_factor());
+    StripGeometry { x: 0.0, y: 0.0, width, height, scale }
 }
 
 /// The bars' heights on their way from one generation's to the next's.
