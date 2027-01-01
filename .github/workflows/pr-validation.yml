@@ -22,7 +22,7 @@ env:
   RUST_BACKTRACE: 1
 
 # Each `timeout-minutes` only bounds a hang, which GitHub would let run for six
-# hours, so it sits well past a build that finds no cache.
+# hours, so it sits well past what its job takes with no cache.
 jobs:
   # release.yml's gate moved forward, so a vulnerable dep surfaces while the
   # Cargo.lock change is under review rather than mid-release. Shared composite

@@ -68,7 +68,7 @@ jobs:
         with:
           extra-packages: rpm
 
-      # No shared-key, so no cache: no other tag could read what this one saved.
+      # No shared-key, so no cache: only `main` saves one, and a release runs on its tag.
       - uses: ./.github/actions/setup-rust
         with:
           target: ${{ inputs.target }}

@@ -12,8 +12,8 @@
 # the tree needs its fix.
 #
 # Cargo can also change its build folder in a way `rust-cache` prunes wrongly,
-# and the log still says "full match". After a bump, check that a PR's test job
-# compiles only our own crates, winit and what builds on it.
+# and the log still says "full match". Once `main` has saved a bump's cache, check
+# that the next PR compiles only our own crates, winit and what builds on it.
 [toolchain]
 channel = "1.100.1"
 components = ["clippy", "rustfmt", "llvm-tools-preview"]

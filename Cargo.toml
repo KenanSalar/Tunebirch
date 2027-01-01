@@ -433,6 +433,9 @@ opt-level = "s"
 
 # Line tables keep file:line in a backtrace and drop the variable records only a debugger
 # reads, which are most of what every link rewrites.
+#
+# CI's cache key leaves this file out. Run `gh cache delete --all` right before merging a
+# change to a dev profile, or `main` keeps its old cache and every PR rebuilds what changed.
 [profile.dev]
 debug = "line-tables-only"
 
