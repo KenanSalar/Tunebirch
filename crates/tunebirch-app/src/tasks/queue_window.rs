@@ -38,37 +38,13 @@ pub fn spawn(spawner: &TaskSpawner, state: &AppState) {
             let fill = tokio::select! {
                 biased;
                 () = shutdown.cancelled() => break,
-                changed = awaited_rx.changed() => {
-                    if changed.is_err() {
-                        break;
-                    }
-                    WindowFill::Missing
-                }
-                changed = queue_rx.changed() => {
-                    if changed.is_err() {
-                        break;
-                    }
-                    WindowFill::Missing
-                }
-                changed = library_rx.changed() => {
-                    if changed.is_err() {
-                        break;
-                    }
-                    WindowFill::All
-                }
-                changed = measured_rx.changed() => {
-                    if changed.is_err() {
-                        break;
-                    }
-                    WindowFill::All
-                }
-                changed = kick_rx.changed() => {
-                    if changed.is_err() {
-                        break;
-                    }
-                    WindowFill::Missing
-                }
+                changed = awaited_rx.changed() => changed.map(|()| WindowFill::Missing),
+                changed = queue_rx.changed() => changed.map(|()| WindowFill::Missing),
+                changed = library_rx.changed() => changed.map(|()| WindowFill::All),
+                changed = measured_rx.changed() => changed.map(|()| WindowFill::All),
+                changed = kick_rx.changed() => changed.map(|()| WindowFill::Missing),
             };
+            let Ok(fill) = fill else { break };
             if let Err(e) = fill_window(&db, &player_state, &sinks, fill).await {
                 log::warn!("Queue window fetch failed: {}", describe(&e));
             }
