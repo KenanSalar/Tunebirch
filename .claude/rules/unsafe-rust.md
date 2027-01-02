@@ -176,7 +176,7 @@ bounds-check problem. Read these before proposing anything:
   fallback, to print a sign, the whole pixels and a tenth. The fix was
   `dsp::push_fixed::<N>` — integer scale, integer print — in safe code, with the
   width a const parameter so an unrepresentable scale is a build failure rather than a
-  runtime clamp. The bars write whole pixels, which std's `format_into` prints.
+  runtime clamp. Std's `format_into` prints its integers, and the bars' whole pixels.
 - **The backdrop solve's cost was a transcendental with a 256-value domain.** `linearized`
   takes a `u8`; three calls per pixel became three loads from a `LazyLock<[f64; 256]>`
   in `ui/backdrop.rs`.

@@ -1,7 +1,7 @@
 //! Primitives the DSP paths share: the state cells, the biquad designs and the frame ramp on the
 //! audio thread, and the visualizer's analysis on the UI thread.
 
-use std::fmt::Write as _;
+use std::fmt::NumBuffer;
 use std::sync::atomic::{AtomicU32, AtomicU64, Ordering};
 
 use biquad::{Coefficients, Hertz, Type};
@@ -119,9 +119,12 @@ pub(crate) fn push_fixed<const DECIMALS: u32>(out: &mut String, value: f32) {
     }
     let magnitude = units.unsigned_abs();
     let scale = u32::from(scale);
-    let width = DECIMALS as usize;
-    // Writing into a String cannot fail.
-    let _ = write!(out, "{}.{:0width$}", magnitude / scale, magnitude % scale);
+    let mut digits = NumBuffer::new();
+    out.push_str((magnitude / scale).format_into(&mut digits));
+    out.push('.');
+    // Counted up from `scale`, whose leading 1 keeps the zeros ahead of the fraction.
+    let fraction = (scale + magnitude % scale).format_into(&mut digits);
+    out.push_str(&fraction[1..]);
 }
 
 pub(crate) fn db_to_linear(db: f32) -> f32 {
