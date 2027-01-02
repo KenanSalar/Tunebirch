@@ -1,11 +1,11 @@
 # Plan: twice the bars in the visualizer, drawn with less work each
 
-Status: approved, Phases 1 and 1.5 done. Phase 2 waits for your go. Each phase is ticked here in its own change. The
+Status: approved, Phases 1 to 2 done. Phase 3 waits for your go. Each phase is ticked here in its own change. The
 files and lines below hold at `c2fdd2f8`.
 
 - [x] Phase 1: The bar count follows the strip's width
 - [x] Phase 1.5: Bar heights follow the music
-- [ ] Phase 2: Bars drawn as joined outlines, in whole pixels
+- [x] Phase 2: Bars drawn as joined outlines, in whole pixels
 - [ ] Phase 3: Tests
 
 It lands on `feat/waveform-seek-bar`, since `bars.rs` exists only there. The Tests phase of
@@ -76,11 +76,13 @@ The first two are product choices. Say so if you want another.
 | `views/visualizer/mod.rs` | The count last drawn, handed from the figure to the tick |
 | `views/seek_bars.rs` | Loses its bar width and its own by-place lookup |
 | `ui/globals/audio.slint`, `ui/views/now-playing-view.slint` | Lose `band-count`; the strip's cap is a plain 640 px |
+| `ui/components/now-playing/bars-figure.slint` (new) | The one `Path` setup both strips mount, its viewbox in device pixels |
 
 Goes away: `bar_pitch` with its squeezing for narrow strips, `RESTING_LEVELS`, `set_band_count`, the
 `band-count` property, `NUM_BANDS` as a public constant. Every file stays under 500 lines.
 
-Memory: the analyzer's band buffers and the path string grow by a few KB, and leave with the strip as now.
+Memory: the analyzer's band buffers grow by a few KB, and leave with the strip as now. The path string ends up
+about as long for 128 bars as it was for 64.
 
 ## Prior art
 
@@ -161,39 +163,61 @@ pause and resume, ReplayGain on and off.
 
 ## Phase 2: Bars drawn as joined outlines, in whole pixels
 
-`write_bar_path` closes a rectangle per bar, and FemtoVG looks for holes by comparing every outline of a path
-with every other (`contour_sides` in `path/cache.rs`), so that cost grows with the square of the count. Each
-outline is also a draw call (`concave_fill` in `renderer/opengl.rs`), which Phase 1 found to cost little.
+`write_bar_path` closed a rectangle per bar, and FemtoVG looks for holes by comparing every outline of a path
+with every other (`contour_sides` in `path/cache.rs`), so that cost grew with the square of the count. Writing
+and parsing the path's numbers was the other large part.
 
-**What Phase 1's numbers say of it.** Joined outlines should remove nearly all of the 11 M, a little over a
-third of what the extra bars cost. They don't touch the other large part, the numbers, and there the two
-styles part: a joined bar takes four numbers in Bars and six in Mirrored, where both take five now. So step 1
-alone should land near 243 M in Bars and 253 M in Mirrored, over the limit in step 5. Step 2 is what could
-close the rest.
+1. `BarsFigure` in `bars-figure.slint`: both strips set the same `Path` up the same way, so that is one
+   component. The seek bar adds its texture hint on top.
+2. **The path in whole device pixels.** An edge was a fraction of the strip, `0.4203`. Now each outline opens at
+   a pixel of the window and every move after it is relative, `h-3`: shorter to write and to parse, and whole
+   numbers add up exactly. The viewbox is the strip in device pixels, which `.slint` works out itself with
+   `1phx`, so the callbacks still answer a plain string. This goes ahead of the joining, which only whole
+   numbers let be written this way.
+3. **Bars go out in runs of 16, each run one outline**: level with the first bar's foot to the last bar, then back
+   around each in turn. The stretch between two bars is walked both ways, so it encloses nothing. 128 bars become
+   8 outlines. Not one for all: FemtoVG fills an outline as triangles reaching back to its first corner, so the
+   area the GPU touches grows with the run.
+4. Wound lower edge first and closed on a vertical edge, or Slint takes it for a hole (`slint-pitfalls.md`, Paths
+   and gradients). A lone bar, which the seek bar draws every second, stays a plain rectangle.
+5. Measured as in Phase 1, but with windows of 5 s, the seek bar's bars off, and builds carrying Slint's MCP
+   server to drive them by. The same 64-bar commit reads about 1 M above Phase 1's figure that way. Medians of two
+   launches, in M of the UI thread's instructions per second, the range beside the ones that decide:
 
-1. Bars go out in runs of 16, each run one outline: along the bars' own axis to the last bar, then back around
-   each bar in turn. The stretch between two bars is walked both ways, so it encloses nothing. 128 bars
-   become 8 outlines.
-2. **The path in whole device pixels**, added once Phase 1 was measured. An edge is written as `0.4203` now, a
-   fraction of the strip, and becomes `269`: shorter to write and to parse, with no rounding back onto the
-   grid. The viewbox is then the strip's size in device pixels, which only Rust knows, so `bars-figure` and
-   the seek bar's `figure` and `playhead` hand it over with the string. Both strips set the same `Path` up the
-   same way, so that moves into one component first.
-3. **Not one outline for all**: FemtoVG fills it as triangles reaching back to the first corner, so the area
-   the GPU touches grows with the run's length. 16 is the starting value, tried against 8 and 32.
-4. Wound as now, lower edge first, and closed on a vertical edge or the axis, or FemtoVG takes it for a hole
-   (`slint-pitfalls.md`, Paths and gradients).
-5. Measured as in Phase 1, each step by itself. **Limits: no more instructions per second than the 64 bars'
-   230 M, GPU load and memory inside the spread.** A step that isn't lower than the one before doesn't land.
-   If 128 bars still cost more than 64 did, I bring you the numbers and you choose between wider bars and
-   the cost.
-6. Tests this breaks, fixed here: `path_bars` in `bars_tests.rs`, which reads one rectangle per `Z`, the
-   literal in its test of a lone bar, and the `Z` count in `visualizer_tests.rs`.
-7. Docs: `write_bar_path`'s own comment, and `unsafe-rust.md`'s note that both drawn styles write through
-   `push_fixed`, which only the trace does from step 2 on.
+   | | 64 bars | 128, Phase 1.5 | Step 2 alone | Runs of 8 | Runs of 16 | Runs of 32 |
+   |---|---|---|---|---|---|---|
+   | Bars | 231.3 (230.6 to 232.1) | 259.8 | 245.9 | 226.9 | 226.1 (224.8 to 226.2) | 226.1 |
+   | Mirrored | 232.4 (231.0 to 232.7) | 261.1 | 245.8 | 233.8 | 233.4 (232.6 to 233.5) | 233.5 |
 
-Check by hand: both styles pixel for pixel against Phase 1 (paused screenshots at 100%, 125% and 150%), silence,
-a full-scale track, the seek bar at a track change and while seeking.
+   One launch of the finished code reads 227.7 in Bars and 233.4 in Mirrored. **So 128 bars cost about 4 to 5 M less
+   than 64 did in Bars and 1 M more in Mirrored**, where a bar around a centre line takes up to six numbers and one
+   on the baseline four. You kept it at that. Little of what is left is the writer's, from one profile in each style:
+
+   | | 128 bars, Phase 1 | Now, Bars | Now, Mirrored |
+   |---|---|---|---|
+   | FemtoVG comparing each outline with all the others | 11.2 M | 0.7 M | 0.8 M |
+   | Parsing the path's numbers | 13.2 M | 5.3 M | 6.8 M |
+   | Writing the path's numbers | 13.0 M | 0.6 M | 1.0 M |
+
+   The seek bar reads 9.2 M before and after, in the playlist view. CPU time and GPU load show no difference over
+   their noise, and GPU memory is 63 to 65 MiB in both. Anonymous memory is the same in both. With the graphics
+   driver's shader cache on, as in normal use, this phase's code reads 37 to 38 MiB at its lowest, as in Phase 1,
+   but a fresh build can stand at 57 to 87 MiB for many launches, whatever its code. So the two were compared with
+   that cache off, for the test alone: 75.4 and 75.5 MiB. Release builds without the MCP server, after a
+   reboot and with `scripts/measure-footprint.py`, agree: with the visualizer live, 38.7 MiB before this phase and
+   38.0 and 39.6 MiB after it, with startup, idle and the list view within 0.1 MiB of each other in the two full
+   runs. What they read above the README's November figures is mostly notify 9's folder bookkeeping (`43e4777c`).
+6. The same pixels: 180,000 random figures, all three anchors at scales from 100% to 200%, filled from the old
+   string and the new one. They part only on a strip whose end lies within float noise of a pixel line, where
+   the old one went by the same noise. In the app, paused captures of the whole window match to the pixel at 100%,
+   125% and 150%.
+7. Tests this breaks, fixed here: `path_bars` in `bars_tests.rs`, which read one rectangle per `Z`, the literals
+   beside it, and the `Z` count in `visualizer_tests.rs`.
+8. Docs: the comments on the writer and both strips, `unsafe-rust.md`'s note on who writes through `push_fixed`,
+   and the bar string and the new file in `SEEK_BAR_VISUALIZER.md`.
+
+Check by hand: both styles, a style switch while paused, a resize, a sidebar drag, silence and a full-scale track,
+the seek bar at a track change and while seeking, the miniplayer on the aurora.
 
 ## Phase 3: Tests
 

@@ -1,17 +1,8 @@
 import { Theme } from "../../theme.slint";
 import { SeekBars, SeekPlayhead } from "../../globals/audio.slint";
+import { BarsFigure } from "bars-figure.slint";
 
-component BarsFigure inherits Path {
-    // The box Rust normalizes into; without one the path's own bounds fill the element.
-    viewbox-x: 0;
-    viewbox-y: 0;
-    viewbox-width: 1;
-    viewbox-height: 1;
-    fit: fill;
-
-    // `write_bar_path` puts every edge on a pixel boundary.
-    anti-alias: false;
-
+component CachedBars inherits BarsFigure {
     // A texture, or FemtoVG tessellates every bar again on each frame of the window. It is redrawn
     // once anything but this element's position is re-evaluated, to the same value too, so only the
     // playing bar's figure and fill may follow the playhead, and no width through the row's layout.
@@ -52,7 +43,7 @@ export component SeekBarsStrip inherits Rectangle {
         root.bars-h / 1px
     );
 
-    BarsFigure {
+    CachedBars {
         x: 0;
         y: root.bleed;
         width: root.width;
@@ -63,7 +54,7 @@ export component SeekBarsStrip inherits Rectangle {
 
     // A figure of its own and not all the bars under a clip, which would lie under the played ones
     // as well and show through a translucent colour.
-    BarsFigure {
+    CachedBars {
         x: 0;
         y: root.bleed;
         width: root.width;
@@ -80,7 +71,7 @@ export component SeekBarsStrip inherits Rectangle {
         height: root.height;
         clip: true;
 
-        BarsFigure {
+        CachedBars {
             x: 0;
             y: root.bleed;
             width: root.width;

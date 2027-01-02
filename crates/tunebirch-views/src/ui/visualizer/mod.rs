@@ -336,8 +336,7 @@ fn wire_bars_figure(ui: &AppWindow, drawn_bars: &Rc<Cell<usize>>, session: &Sess
     let session = session.clone();
     let weak = ui.as_weak();
     ui.global::<Visualizer>().on_bars_figure(move |_generation, style_idx, x, y, width, height| {
-        // `.slint` has no way to spell the scale factor, and the bars need it to find the
-        // window's device pixels under the strip.
+        // The bars' width and gap are rounded to the window's device pixels, which takes the scale.
         let scale = weak.upgrade().map_or(1.0, |ui| ui.window().scale_factor());
         let strip = StripGeometry { x, y, width, height, scale };
         // The next tick analyses this many. The count follows the strip's place on the pixel grid,

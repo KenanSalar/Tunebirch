@@ -53,7 +53,7 @@ up, its choice of averages over peaks included. These points need correcting or 
 | "the same centre-anchored bars the visualizer draws" | The writer can be shared: `write_bar_path` with `BarAnchor::Centre` takes any levels (`spectrum.rs:445`). **The height scale can't.** Mirrored is in dB (`spectrum.rs:129`), which over a whole track gives the solid block the issue warns of. Heights here are linear |
 | "one bar every few pixels" | The live strip has a fixed 64 bands and only fattens them (`spectrum.rs:24`). A count from the width is new, and has to be worked out in device pixels: `band_pitch` rounds the pitch down and parks the rest at both ends (`spectrum.rs:499`), which at 125% scaling would leave a 1000 px strip about 20 px short on each side |
 | "the handle [stays] exactly where it is" | On the plain bar only. The bars show the position themselves by where the colour changes, so a handle among them repeats it. Your decision, once Phase 2 was built |
-| "drawn again with every frame of the window" | True of a `Path`: FemtoVG parses the string and issues a draw call per bar on every frame, 30 times a second under the visualizer. **It can be avoided** with `cache-rendering-hint` (Decisions) |
+| "drawn again with every frame of the window" | True of a `Path`: the string is parsed and every bar drawn again on every frame, 30 times a second under the visualizer. **It can be avoided** with `cache-rendering-hint` (Decisions) |
 | "anything else that can't be seeked" | Radio is the only such source (`types.rs:54`) and its row isn't mounted. A track with no known length disables the slider (`seek-row.slint:51`), so that one keeps the plain bar too |
 | (missing) | **When the queue moves, the next track's record may not be loaded yet.** `tasks/queue_window.rs:71-74` is the one place that knows it is |
 | (missing) | **What plays can change without the queue moving**: a start that waited for its record (`tasks/queue_window.rs:78`), and a station or a return from one (`state/station.rs:19`). So what to read is asked of the player on each of its publishes |
@@ -83,7 +83,7 @@ memory on and off.
 |---|---|---|---|
 | Envelope | Mean square per 100 ms, averaged down to at most 2048 values | up to 8 KB | the last 8 tracks, in memory |
 | Bar heights | Root of the average over each bar's stretch, divided by the loudest bar | a few hundred values | two lists, the last drawn and the ones it moves from, kept once a strip has been drawn |
-| Bar string | One SVG path | about 35 bytes a bar | while the row is mounted |
+| Bar string | One SVG path | at most about 20 bytes a bar | while the row is mounted |
 | Textures | Three of the strip: all the bars, the played ones, and the bar playing | width × 28 px × 4 bytes each, on the GPU | while the row is mounted |
 
 ## Decisions
@@ -150,7 +150,8 @@ The first five are product choices. Say so if you want another.
 | `app/tasks/seek_bars.rs` (new) | The worker: what to read next, the thread, the last 8 |
 | `playback/bars.rs` (new) | `write_bar_path` and its geometry, moved, plus `bars_across(strip)`, `bar_playhead(strip, played)` and `write_one_bar` |
 | `views/seek_bars.rs` (new) | The `SeekBars` global: seed, subscription, the bar string, the playhead, the switch |
-| `ui/components/now-playing/seek-bars-strip.slint` (new) | The three cached `Path`s and the clip over the played one |
+| `ui/components/now-playing/seek-bars-strip.slint` (new) | The three cached figures and the clip over the played one |
+| `ui/components/now-playing/bars-figure.slint` (new) | The `Path` setup it shares with the visualizer |
 | `ui/globals/audio.slint` | The `SeekBars` global, beside `Visualizer` |
 | `ui/components/slider-track.slint` | `plain-look` (default true) and a `@children` slot for a look that replaces it |
 | `ui/components/now-playing/seek-row.slint` | Mounts the strip in that slot |

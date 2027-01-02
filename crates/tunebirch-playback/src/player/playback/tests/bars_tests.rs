@@ -2,15 +2,11 @@
 
 use super::*;
 
-/// Far inside the half pixel an edge may drift before it crosses a coverage threshold, yet wider
-/// than the four-decimal quantization costs on the strips these tests draw (under 0.005 px).
-const GRID_TOLERANCE_PX: f32 = 0.01;
-
 fn strip_at(x: f32, y: f32, width: f32, height: f32, scale: f32) -> StripGeometry {
     StripGeometry { x, y, width, height, scale }
 }
 
-/// A strip anchored on the window's origin, so a normalized edge times the extent is a pixel.
+/// A strip anchored on the window's origin, so an edge is also its distance into the strip.
 fn strip(width: f32, height: f32, scale: f32) -> StripGeometry {
     strip_at(0.0, 0.0, width, height, scale)
 }
@@ -21,7 +17,7 @@ fn bar_path(levels: &[f32], strip: StripGeometry, anchor: BarAnchor) -> String {
     out
 }
 
-/// One bar as the path carries it, every edge normalized into the unit viewbox.
+/// One bar as the path carries it, every edge in device pixels.
 struct PathBar {
     left: f32,
     right: f32,
@@ -29,21 +25,47 @@ struct PathBar {
     bottom: f32,
 }
 
-/// Reads `M{left} {bottom} H{right} V{top} H{left}Z` back, one bar per figure. A token that
-/// isn't a number reads as NaN, which fails whatever assertion reads it.
+/// The bars a path draws, left to right.
 fn path_bars(path: &str) -> Vec<PathBar> {
-    path.split_terminator('Z')
-        .map(|figure| {
-            let values: Vec<f32> = figure
-                .split(' ')
-                .map(|token| token.trim_start_matches(['M', 'H', 'V']).parse().unwrap_or(f32::NAN))
-                .collect();
-            match values[..] {
-                [left, bottom, right, top, _] => PathBar { left, right, top, bottom },
-                _ => PathBar { left: f32::NAN, right: f32::NAN, top: f32::NAN, bottom: f32::NAN },
-            }
+    path.split_terminator('Z').flat_map(outline_bars).collect()
+}
+
+/// The bars of one outline, which goes around each up its right side, left along its top and down
+/// its left side.
+fn outline_bars(outline: &str) -> Vec<PathBar> {
+    let mut bars: Vec<PathBar> = corners(outline)
+        .array_windows()
+        .filter(|[before, right_top, left_top, after]| {
+            right_top.1 < before.1 && left_top.0 < right_top.0 && after.1 > left_top.1
         })
-        .collect()
+        .map(|&[_, (right, top), (left, _), (_, bottom)]| PathBar { left, right, top, bottom })
+        .collect();
+    bars.reverse();
+    bars
+}
+
+/// Where `M{x} {y}` and the relative `h` and `v` after it lead, back to the start at the end.
+fn corners(outline: &str) -> Vec<(f32, f32)> {
+    let mut numbers = outline.split(['h', 'v']);
+    let opening = numbers.next().unwrap_or_default().trim_start_matches('M');
+    let (x, y) = opening.split_once(' ').unwrap_or_default();
+    let mut at = (whole_pixels(x), whole_pixels(y));
+
+    let mut corners = vec![at];
+    for (command, distance) in outline.matches(['h', 'v']).zip(numbers) {
+        match command {
+            "h" => at.0 += whole_pixels(distance),
+            _ => at.1 += whole_pixels(distance),
+        }
+        corners.push(at);
+    }
+    corners.extend_from_within(..1);
+    corners
+}
+
+/// NaN for anything but a whole number, which fails whatever assertion reads it.
+fn whole_pixels(digits: &str) -> f32 {
+    digits.parse::<i16>().map_or(f32::NAN, f32::from)
 }
 
 /// The horizontal rhythm of a figure drawn on a strip anchored at the origin, in whole device
@@ -58,10 +80,7 @@ struct Rhythm {
 
 fn rhythm(path: &str, strip: StripGeometry) -> Rhythm {
     let extent = strip.width * strip.scale;
-    let edges: Vec<(f32, f32)> = path_bars(path)
-        .iter()
-        .map(|bar| ((bar.left * extent).round(), (bar.right * extent).round()))
-        .collect();
+    let edges: Vec<(f32, f32)> = path_bars(path).iter().map(|bar| (bar.left, bar.right)).collect();
     Rhythm {
         widths: edges.iter().map(|&(left, right)| right - left).collect(),
         gaps: edges
@@ -77,12 +96,8 @@ fn rhythm(path: &str, strip: StripGeometry) -> Rhythm {
 }
 
 /// Each bar's `(top, bottom)` row on a strip anchored at the origin.
-fn rows(path: &str, strip: StripGeometry) -> Vec<(f32, f32)> {
-    let extent = strip.height * strip.scale;
-    path_bars(path)
-        .iter()
-        .map(|bar| ((bar.top * extent).round(), (bar.bottom * extent).round()))
-        .collect()
+fn rows(path: &str) -> Vec<(f32, f32)> {
+    path_bars(path).iter().map(|bar| (bar.top, bar.bottom)).collect()
 }
 
 /// 127 and 128 px straddle a count: a bar is added only once the strip has room for all of it.
@@ -126,7 +141,7 @@ fn an_undrawable_strip_empties_a_path_it_was_handed() {
     let unmeasurable =
         [strip(0.0, 56.0, 1.0), strip(600.0, 0.0, 1.0), strip(600.0, 56.0, f32::NAN)];
     for geometry in unmeasurable {
-        let mut out = "M0.0000 1.0000 H1.0000 V0.0000 H0.0000Z".to_owned();
+        let mut out = "M0 56h3v-56h-3Z".to_owned();
         write_bar_path(&[0.5], geometry, BarAnchor::Baseline, &mut out);
         assert_eq!(out, "", "{geometry:?}");
     }
@@ -141,49 +156,45 @@ fn every_edge_lands_on_the_device_pixel_grid() {
         strip_at(0.4, 0.4, 60.0, 30.0, 1.5),
     ];
     for geometry in fractional {
-        let on_grid = |origin: f32, extent: f32, edge: f32| {
-            let window_px = origin * geometry.scale + edge * extent;
-            (window_px - window_px.round()).abs() < GRID_TOLERANCE_PX
-        };
-        let (width, height) = (geometry.width * geometry.scale, geometry.height * geometry.scale);
-        for bar in path_bars(&bar_path(&levels, geometry, BarAnchor::Baseline)) {
-            assert!(on_grid(geometry.x, width, bar.left), "left edge off the grid: {geometry:?}");
-            assert!(on_grid(geometry.x, width, bar.right), "right edge off the grid: {geometry:?}");
-            assert!(on_grid(geometry.y, height, bar.top), "top edge off the grid: {geometry:?}");
-            assert!(on_grid(geometry.y, height, bar.bottom), "bottom off the grid: {geometry:?}");
+        let StripGeometry { x, y, width, height, scale } = geometry;
+        // `path_bars` reads an edge off the grid as NaN, which no range contains.
+        let across = x * scale..=(x + width) * scale;
+        let down = y * scale..=(y + height) * scale;
+        let bars = path_bars(&bar_path(&levels, geometry, BarAnchor::Baseline));
+        assert_eq!(bars.len(), bars_across(geometry), "{geometry:?}");
+        for bar in bars {
+            assert!(across.contains(&bar.left), "left edge off the strip's grid: {geometry:?}");
+            assert!(across.contains(&bar.right), "right edge off the strip's grid: {geometry:?}");
+            assert!(down.contains(&bar.top), "top edge off the strip's grid: {geometry:?}");
+            assert!(down.contains(&bar.bottom), "bottom off the strip's grid: {geometry:?}");
         }
     }
 }
 
 #[test]
 fn a_silent_bar_rests_as_a_square_mark() {
-    let geometry = strip(640.0, 56.0, 1.0);
-    let path = bar_path(&[0.0; 128], geometry, BarAnchor::Baseline);
-    assert_eq!(rows(&path, geometry), vec![(53.0, 56.0); 128]);
+    let path = bar_path(&[0.0; 128], strip(640.0, 56.0, 1.0), BarAnchor::Baseline);
+    assert_eq!(rows(&path), vec![(53.0, 56.0); 128]);
 }
 
 #[test]
 fn a_level_outside_zero_to_one_is_clamped() {
     // Four 3 px bars on a 56 px column: below zero and NaN rest at the floor, above one fills it.
-    let geometry = strip(18.0, 56.0, 1.0);
-    let path = bar_path(&[-1.0, f32::NAN, 2.0, f32::INFINITY], geometry, BarAnchor::Baseline);
-    assert_eq!(rows(&path, geometry), vec![(53.0, 56.0), (53.0, 56.0), (0.0, 56.0), (0.0, 56.0)]);
+    let levels = [-1.0, f32::NAN, 2.0, f32::INFINITY];
+    let path = bar_path(&levels, strip(18.0, 56.0, 1.0), BarAnchor::Baseline);
+    assert_eq!(rows(&path), vec![(53.0, 56.0), (53.0, 56.0), (0.0, 56.0), (0.0, 56.0)]);
 }
 
 #[test]
 fn a_centred_bar_splits_its_height_about_the_middle() {
     // A bar's height is its total in every anchoring, half of it either side of row 28. The silent
     // one's three rows can't split evenly, so it leans down by half of one.
-    let geometry = strip(18.0, 56.0, 1.0);
-    let path = bar_path(&[0.5, 0.0, 1.0, 0.25], geometry, BarAnchor::Centre);
-    assert_eq!(rows(&path, geometry), vec![(14.0, 42.0), (27.0, 30.0), (0.0, 56.0), (21.0, 35.0)]);
+    let path = bar_path(&[0.5, 0.0, 1.0, 0.25], strip(18.0, 56.0, 1.0), BarAnchor::Centre);
+    assert_eq!(rows(&path), vec![(14.0, 42.0), (27.0, 30.0), (0.0, 56.0), (21.0, 35.0)]);
 }
 
 #[test]
 fn a_bar_fills_a_strip_of_its_own_width() {
     // Lower edge first, then back along the top: the winding femtovg reads as solid.
-    assert_eq!(
-        bar_path(&[1.0], strip(3.0, 56.0, 1.0), BarAnchor::Baseline),
-        "M0.0000 1.0000 H1.0000 V0.0000 H0.0000Z"
-    );
+    assert_eq!(bar_path(&[1.0], strip(3.0, 56.0, 1.0), BarAnchor::Baseline), "M0 56h3v-56h-3Z");
 }

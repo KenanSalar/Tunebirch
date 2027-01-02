@@ -1,12 +1,15 @@
 import { Visualizer } from "../../globals/audio.slint";
 import { Player } from "../../globals/player.slint";
+import { BarsFigure } from "bars-figure.slint";
 
 // One bar per band, bass left, all in one figure: `bars::write_bar_path` says why. It owns the
-// anchor too, so Mirrored mounts this same `Path`.
+// anchor too, so Mirrored mounts this same figure.
 //
 // No `animate`: Rust has already smoothed the heights, and easing a smoothed value phase-lags.
 export component SpectrumBars inherits Rectangle {
-    Path {
+    BarsFigure {
+        origin-x: root.absolute-position.x;
+        origin-y: root.absolute-position.y;
         // Asked for over the live geometry, so a strip moved at rest still lands on whole pixels.
         commands: Visualizer.bars-figure(
             Visualizer.bars-generation,
@@ -16,18 +19,6 @@ export component SpectrumBars inherits Rectangle {
             root.width / 1px,
             root.height / 1px
         );
-
-        // The box Rust normalizes into; without one the path's own bounds fill the element.
-        viewbox-x: 0;
-        viewbox-y: 0;
-        viewbox-width: 1;
-        viewbox-height: 1;
-        fit: fill;
-
-        // A bar is a few pixels wide, so a half-covered edge is a visible share of it.
-        // `write_bar_path` takes the strip's window position and puts every edge on a pixel
-        // boundary instead, the strip's origin landing wherever its column puts it.
-        anti-alias: false;
 
         // Tone-floored, so a dark album's accent doesn't sink into the scrim. Lighter than the
         // still chrome's tier, motion reading louder.
