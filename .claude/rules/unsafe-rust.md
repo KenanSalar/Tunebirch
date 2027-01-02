@@ -40,7 +40,7 @@ because `dwm_titlebar.rs`'s first `#[allow]` sits on a function holding two of t
 | `crates/tunebirch-platform/…/dwm_titlebar.rs` | `DwmSetWindowAttribute` ×3 |
 | `crates/tunebirch-platform/…/registry.rs` | `RegGetValueW` (the DWM accent a window border takes, the Windows app mode, and the login entry and its `StartupApproved` mark), `RegSetKeyValueW` and `RegDeleteKeyValueW` (the login entry) |
 | `crates/tunebirch-platform/…/session_end.rs` | `SetWindowSubclass`, `DefSubclassProc` and `RemoveWindowSubclass` (the main window's subclass, which sees a session end) |
-| `crates/tunebirch-platform/…/background_priority.rs` | `GetCurrentThread` and `SetThreadPriority` (the loudness pass's threads, lowered to background mode for CPU and I/O together) |
+| `crates/tunebirch-platform/…/background_priority.rs` | `GetCurrentThread` and `SetThreadPriority` (the loudness pass's threads and the seek bar's read, lowered to background mode for CPU and I/O together) |
 | `crates/tunebirch-app/…/settings/data.rs` | `GetUserDefaultLocaleName` |
 | `crates/tunebirch-playback/…/output/mmcss.rs` | `AvSetMmThreadCharacteristicsW` and `AvRevertMmThreadCharacteristics` (the exclusive writer's MMCSS registration, reverted on the same thread) |
 | `crates/tunebirch-playback/…/output/endpoint_com.rs` | `CoCreateInstance`, `IMMDeviceEnumerator::GetDevice` and `IMMDevice::Activate` (reaching the endpoint interfaces `wasapi` doesn't wrap), `IDeviceTopology::GetConnector` and `IConnector::GetConnectorIdConnectedTo` (the hardware behind an endpoint), and the read and `CoTaskMemFree` of the string it hands back |
@@ -170,13 +170,13 @@ bounds-check problem. Read these before proposing anything:
   handful of per-*frame* slice accesses. The bypass arms (a flat EQ at unity gain, the default)
   touch no buffer at all.
 - **The visualizer's dominant per-frame cost was number *formatting*, not arithmetic.**
-  At the column cap the trace writes two vertices per column into an SVG path string,
+  The waveform writes every point of its line into an SVG path string on each tick,
   and asking `core::fmt` for an exactly-rounded decimal at a fixed precision is a far
-  harder question than the coordinates need — Grisu's `format_exact` with a bignum
-  fallback, to print a sign, one digit and a zero-padded remainder. The fix was
+  harder question than the coordinates need: Grisu's `format_exact` with a bignum
+  fallback, to print a sign, the whole pixels and a tenth. The fix was
   `dsp::push_fixed::<N>` — integer scale, integer print — in safe code, with the
   width a const parameter so an unrepresentable scale is a build failure rather than a
-  runtime clamp. Both drawn styles write their figure through it now.
+  runtime clamp. Std's `format_into` prints its integers, and the bars' whole pixels.
 - **The backdrop solve's cost was a transcendental with a 256-value domain.** `linearized`
   takes a `u8`; three calls per pixel became three loads from a `LazyLock<[f64; 256]>`
   in `ui/backdrop.rs`.

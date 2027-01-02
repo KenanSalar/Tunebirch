@@ -1,0 +1,17 @@
+import { Visualizer } from "../../globals/audio.slint";
+import { StripFigure } from "strip-figure.slint";
+
+// What every visualizer style draws, asked for over the live geometry, so a strip moved or resized
+// at rest is laid out again. Each style's mount adds the paint.
+export component VisualizerFigure inherits StripFigure {
+    origin-x: root.absolute-position.x;
+    origin-y: root.absolute-position.y;
+    commands: Visualizer.figure(
+        Visualizer.generation,
+        Visualizer.style-idx,
+        root.absolute-position.x / 1px,
+        root.absolute-position.y / 1px,
+        root.width / 1px,
+        root.height / 1px
+    );
+}

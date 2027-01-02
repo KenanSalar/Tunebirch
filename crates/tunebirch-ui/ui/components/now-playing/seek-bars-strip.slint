@@ -1,0 +1,83 @@
+import { Theme } from "../../theme.slint";
+import { SeekBars, SeekPlayhead } from "../../globals/audio.slint";
+import { StripFigure } from "strip-figure.slint";
+
+component CachedBars inherits StripFigure {
+    // A texture, or FemtoVG tessellates every bar again on each frame of the window. It is redrawn
+    // once anything but this element's position is re-evaluated, to the same value too, so only the
+    // playing bar's figure and fill may follow the playhead, and no width through the row's layout.
+    cache-rendering-hint: true;
+}
+
+// The whole track as bars, the played ones in their own colour and the bar playing blended toward
+// it to mark the position, so there is no thumb. A host pins `x` and `y`, which keeps the strip out
+// of its size, and gives it `bleed` more above and below than the bars should fill.
+export component SeekBarsStrip inherits Rectangle {
+    // How much of the track is played, 0..1.
+    in property <float> played;
+    // A translucent one lets `rest-color` through, unseen only where the two share a hue.
+    in property <brush> played-color;
+    in property <brush> rest-color;
+
+    // The bars' texture lands on a whole pixel and the clip over them doesn't, so one cut to them
+    // would shave a row off the loudest.
+    out property <length> bleed: 1px;
+
+    // Trails the generation, and the bars' heights with it.
+    private property <float> settled: SeekBars.generation;
+    animate settled { duration: Theme.dur-fast; easing: ease-out; }
+    private property <float> to-go: SeekBars.generation - root.settled;
+
+    private property <length> bars-h: root.height - 2 * root.bleed;
+    private property <string> figure: SeekBars.figure(
+        SeekBars.generation,
+        root.to-go,
+        root.width / 1px,
+        root.bars-h / 1px
+    );
+    private property <SeekPlayhead> playhead: SeekBars.playhead(
+        root.played,
+        SeekBars.generation,
+        root.to-go,
+        root.width / 1px,
+        root.bars-h / 1px
+    );
+
+    CachedBars {
+        x: 0;
+        y: root.bleed;
+        width: root.width;
+        height: root.bars-h;
+        commands: root.figure;
+        fill: root.rest-color;
+    }
+
+    // A figure of its own and not all the bars under a clip, which would lie under the played ones
+    // as well and show through a translucent colour.
+    CachedBars {
+        x: 0;
+        y: root.bleed;
+        width: root.width;
+        height: root.bars-h;
+        commands: root.playhead.playing-figure;
+        fill: root.played-color.transparentize(1 - root.playhead.playing-share);
+    }
+
+    // Clipped from the strip's own left edge, or the textures could round to different pixels.
+    Rectangle {
+        x: 0;
+        y: 0;
+        width: root.playhead.played-end;
+        height: root.height;
+        clip: true;
+
+        CachedBars {
+            x: 0;
+            y: root.bleed;
+            width: root.width;
+            height: root.bars-h;
+            commands: root.figure;
+            fill: root.played-color;
+        }
+    }
+}

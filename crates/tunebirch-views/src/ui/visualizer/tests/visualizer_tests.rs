@@ -15,6 +15,9 @@
 //! strip remounting over a paused player comes up on, which never ticks — so nothing
 //! downstream would correct a wrong one.
 
+use std::f32::consts::TAU;
+use std::sync::Arc;
+
 use super::*;
 use tunebirch_app::services::settings::{DEFAULT_VIZ_STYLE, VisualizerFlags};
 
@@ -62,87 +65,54 @@ fn the_view_flyout_renders_the_shared_name_list() {
     );
 }
 
-/// The y coordinate of every vertex a path visits, in order. The commands are `M{x} {y}`
-/// then `L{x} {y}` with a bare `Z` stuck to the last, so the y values are exactly the
-/// tokens that don't open with a command letter.
-fn path_y_values(path: &str) -> Vec<&str> {
-    path.split_whitespace()
-        .filter(|token| !token.starts_with(['M', 'L']))
-        .map(|token| token.trim_end_matches('Z'))
-        .collect()
-}
+const MEASURED: StripGeometry =
+    StripGeometry { x: 0.0, y: 0.0, width: 600.0, height: 56.0, scale: 1.0 };
+const UNMEASURED: StripGeometry =
+    StripGeometry { x: 0.0, y: 0.0, width: 0.0, height: 0.0, scale: 1.0 };
 
 #[test]
 fn the_resting_figure_is_what_a_decayed_trace_settles_to() {
-    // `resting_wave_path` claims to be where a decay lands, and builds itself
-    // through the real writer so it can be. Nothing checked the claim. Drive a
-    // real analyzer from a full-scale trace down to rest and compare.
-    //
-    // Not the strings: the two draw a different number of columns on purpose —
-    // the live trace follows the strip's width, the seed uses the narrowest
-    // input that still describes a span. What has to match is the *figure*, so
-    // the comparison is over the distinct y coordinates the columns land on.
+    // A strip with no session draws no levels, and one that just fell silent draws levels
+    // that decayed. The two have to be one figure, or a paused strip remounts on another line.
     const RATE: u32 = 44_100;
-    const COLUMNS: usize = 128;
+    let style = style_index(STYLE_WAVEFORM);
+    let figure = |levels: &[f32]| {
+        let mut path = String::new();
+        write_figure(style, levels, MEASURED, &mut path);
+        path
+    };
 
-    let mut analyzer = WaveformAnalyzer::new(RING_CAP, MAX_COLUMNS);
-    for (i, sample) in analyzer.window_mut(RATE).iter_mut().enumerate() {
-        *sample = if i % 2 == 0 { 1.0 } else { -1.0 };
-    }
-    let loud = analyzer.analyze(true, RATE, COLUMNS);
-    let mut live = String::new();
-    waveform::write_path_commands(loud, &mut live);
-
-    let resting = resting_wave_path();
-    let mut settled: Vec<&str> = path_y_values(&live);
-    settled.dedup();
+    let mut analyzer = WaveformAnalyzer::new(RING_CAP);
+    let window = analyzer.window_mut(RATE);
+    let (first_half, _) = window.split_at_mut(window.len() / 2);
+    first_half.fill(1.0);
+    let points = count_across(style, MEASURED);
+    let loud = figure(analyzer.analyze(RATE, points));
     assert_ne!(
-        settled,
-        path_y_values(&resting),
+        loud,
+        figure(&[]),
         "a full-scale trace has to start somewhere other than rest, or this proves nothing"
     );
 
-    // Comfortably past the point 0.8-per-frame takes a full-scale column under
-    // the drawn floor.
-    let mut decayed = String::new();
+    // Comfortably past the point the decay takes a full-scale level under a tenth of a pixel.
     for _ in 0..200 {
-        waveform::write_path_commands(analyzer.analyze(false, RATE, COLUMNS), &mut decayed);
+        analyzer.analyze(0, points);
     }
 
-    let mut settled = path_y_values(&decayed);
-    settled.dedup();
-    let mut seeded = path_y_values(&resting);
-    seeded.dedup();
-    assert_eq!(
-        settled, seeded,
-        "the seeded resting trace is no longer the figure a decay settles to"
-    );
+    assert_eq!(figure(analyzer.levels()), figure(&[]), "a decay settles on another figure");
 }
 
 #[test]
 fn resting_bars_stand_at_their_floor_rather_than_collapsing() {
-    use tunebirch_playback::player::playback::spectrum::write_bar_path;
-
-    // Rest is every band at zero, and the floor is the only thing between that and a strip
-    // that draws nothing at all. It is also the one term needing a measured strip, so what
-    // has to hold is that a measured rest says something a sizeless one doesn't.
-    const MEASURED: StripGeometry =
-        StripGeometry { x: 0.0, y: 0.0, width: 600.0, height: 56.0, scale: 1.0 };
-    const UNMEASURED: StripGeometry =
-        StripGeometry { x: 0.0, y: 0.0, width: 0.0, height: 0.0, scale: 1.0 };
-    let rest = [0.0_f32; NUM_BANDS];
-
+    // Rest is a strip with no levels behind it, which still has to draw every bar a measured
+    // strip seats, where a sizeless one draws nothing.
     let mut measured = String::new();
-    write_bar_path(&rest, MEASURED, BarAnchor::Baseline, &mut measured);
+    write_bar_path(&[], MEASURED, BarAnchor::Baseline, &mut measured);
     let mut unmeasured = String::new();
-    write_bar_path(&rest, UNMEASURED, BarAnchor::Baseline, &mut unmeasured);
+    write_bar_path(&[], UNMEASURED, BarAnchor::Baseline, &mut unmeasured);
 
-    // One closed rectangle per band, so a band can't quietly drop out of the figure.
-    assert_eq!(
-        measured.matches('Z').count(),
-        NUM_BANDS,
-        "a band went missing from the resting figure"
-    );
+    // One move along the top of each 3 px bar, so a bar can't quietly drop out of the figure.
+    assert_eq!(measured.matches("h-3").count(), 120, "a bar went missing from the resting figure");
     assert_ne!(
         measured, unmeasured,
         "the resting bars no longer floor against the strip, so a silent strip draws nothing"
@@ -231,6 +201,85 @@ fn a_dormant_strip_polls_rather_than_running_at_frame_rate() {
         STRIP.contains("Visualizer.dormant ? 500ms"),
         "the strip's Timer lost its dormant polling interval"
     );
+}
+
+/// A count of the wrong kind still draws, each bar or point taking a level by its place, so nothing
+/// but the coarser figure would say so.
+#[test]
+fn a_strip_seats_bars_or_points_by_its_style() {
+    // 600 px hold a 3 px bar every 5, or a point every 3 and the one that closes the line.
+    let rows = [
+        (style_index(STYLE_BARS), 120),
+        (style_index(STYLE_MIRRORED), 120),
+        (style_index(STYLE_WAVEFORM), 201),
+        (STYLES.len(), 120),
+    ];
+    for (style, count) in rows {
+        assert_eq!(count_across(style, MEASURED), count, "style {style}");
+    }
+}
+
+/// A session in `style` that has drawn one frame of a tone, and the tap it reads. The first tick
+/// arms the tap, which drops what came before it.
+fn drawing_a_tone(style: usize) -> (Session, Arc<VisualizerShared>) {
+    const RATE: u16 = 44_100;
+    let viz = VisualizerShared::new(false);
+    let run = viz.begin_run(0);
+    run.set_sample_rate(u32::from(RATE));
+    let mut session = Session::new(style);
+    session.advance(&viz, playing(style));
+    for frame in 0..RATE {
+        run.push((TAU * 1_000.0 * f32::from(frame) / f32::from(RATE)).sin());
+    }
+    session.advance(&viz, playing(style));
+    (session, viz)
+}
+
+fn playing(style: usize) -> Tick {
+    Tick { style, playing: true, count: count_across(style, MEASURED) }
+}
+
+fn paused(style: usize) -> Tick {
+    Tick { playing: false, ..playing(style) }
+}
+
+/// Every redraw is a repaint of the whole window, and one a tick would count as a painted frame
+/// and keep a strip playing silence from going dormant. The frame that settles still redraws, or
+/// the figure would stay a step above rest.
+#[test]
+fn a_falling_drawing_redraws_until_it_has_settled_and_then_stops() {
+    for style in [style_index(STYLE_BARS), style_index(STYLE_WAVEFORM)] {
+        let (mut session, viz) = drawing_a_tone(style);
+
+        let frames: Vec<Frame> = (0..64).map(|_| session.advance(&viz, paused(style))).collect();
+
+        let falling = frames.iter().take_while(|frame| !frame.idle).count();
+        let redrawn = frames.iter().filter(|frame| frame.moved).count();
+        assert!((1..63).contains(&falling), "style {style} fell for {falling} of 64 frames");
+        assert_eq!(redrawn, falling + 1, "style {style}");
+    }
+}
+
+/// Bars and Mirrored draw the same levels from another edge. Dropping them on a pick between the
+/// two would blank a paused strip.
+#[test]
+fn only_a_pick_between_the_bars_and_the_trace_starts_over() {
+    let (bars, mirrored, waveform) =
+        (style_index(STYLE_BARS), style_index(STYLE_MIRRORED), style_index(STYLE_WAVEFORM));
+    let rows = [
+        (bars, mirrored, 120),
+        (mirrored, bars, 120),
+        (mirrored, waveform, 0),
+        (waveform, bars, 0),
+    ];
+    for (from, to, levels_kept) in rows {
+        let (mut session, viz) = drawing_a_tone(from);
+
+        session.advance(&viz, paused(to));
+
+        let kept = (session.analyzer.draws(to), session.analyzer.levels().len());
+        assert_eq!(kept, (true, levels_kept), "{from} to {to}");
+    }
 }
 
 /// A watch that has never seen a frame, so a test controls the whole count.

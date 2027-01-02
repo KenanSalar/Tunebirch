@@ -19,7 +19,7 @@ exclude = ["winit"]
 # `build-{rpm,appimage,tarball}.sh`) anchor on this table by name and take the
 # first `version = ` inside it, so that entry stays first.
 [workspace.package]
-version = "0.30.0"
+version = "0.31.0"
 edition = "2024"
 license = "AGPL-3.0-or-later"
 # Lockstep with `rust-toolchain.toml` and `clippy.toml`'s `msrv`.
@@ -262,7 +262,7 @@ interprocess = "2.4.11"
 
 # Utilities
 rand = "0.10.5"
-lru = "0.19.2"
+lru = "0.19.4"
 # Atomic file writes (settings/queue/search-history persistence)
 tempfile = "3.27.0"
 # Several playlists export as one archive of `.m3u8` files. Deflate is the one method an

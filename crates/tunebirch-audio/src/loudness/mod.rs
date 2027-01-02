@@ -14,16 +14,13 @@ use tunebirch_core::error::{AppError, describe};
 use tunebirch_core::utils::reach;
 
 use self::meter::{AlbumMeters, Layout, MemberMeters};
+use crate::blocks::{Blocks, Stopped};
 use crate::player::source::decode::Ended;
 use crate::player::source::file_decode::FileDecoder;
 
 /// Frames fed to the meters between two stop checks, bounding how long a stop waits and the
 /// buffer a measurement holds.
 const BLOCK_FRAMES: usize = 4096;
-
-/// A measurement stopped before its end, leaving nothing partial.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub struct Stopped;
 
 /// Measures `members` as one album, fed in the order given, which the caller makes disc and track
 /// order. `stop` is asked between blocks.
@@ -84,7 +81,7 @@ fn read(
     stop: &impl Fn() -> bool,
 ) -> Result<Read, Stopped> {
     let path = Path::new(&track.path);
-    let mut decoder = match FileDecoder::open_track(track) {
+    let decoder = match FileDecoder::open_track(track) {
         Ok(decoder) => decoder,
         Err(e) => return Ok(open_refused(path, &e)),
     };
@@ -93,21 +90,14 @@ fn read(
         Err(e) => return Ok(meter_refused(path, e)),
     };
 
-    let mut block = Vec::new();
-    loop {
-        if stop() {
-            return Err(Stopped);
-        }
-        decoder.fill_block(&mut block, BLOCK_FRAMES);
-        if block.is_empty() {
-            break;
-        }
-        if let Err(e) = meters.add(&block) {
+    let mut blocks = Blocks::of_frames(decoder, BLOCK_FRAMES);
+    while let Some(block) = blocks.next_block(stop)? {
+        if let Err(e) = meters.add(block) {
             return Ok(meter_refused(path, e));
         }
     }
 
-    let ended = decoder.ended();
+    let ended = blocks.ended();
     let short = match ended {
         Some(Ended::Finished) => {
             let track = meters.into_track();

@@ -328,6 +328,18 @@ fn a_settings_file_from_before_the_mini_backdrop_keeps_it_off() -> Result<(), Ap
     Ok(())
 }
 
+/// A shipped file predates the key, and an update mustn't start reading every track through for a
+/// drawing nobody asked for.
+#[test]
+fn a_settings_file_from_before_the_seek_bars_keeps_them_off() -> Result<(), AppError> {
+    let visualizer: VisualizerFlags =
+        serde_json::from_str(r#"{"viz_enabled": false, "viz_style": "mirrored"}"#)
+            .map_err(json_err)?;
+
+    assert!(!visualizer.seek_bars_enabled);
+    Ok(())
+}
+
 /// A shipped file predates the key, and has to read as the switch's default.
 #[test]
 fn a_settings_file_from_before_the_silence_switch_skips_silence() -> Result<(), AppError> {

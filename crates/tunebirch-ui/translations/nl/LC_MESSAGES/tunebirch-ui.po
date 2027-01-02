@@ -2923,6 +2923,14 @@ msgstr "Vorige (ingedrukt houden om terug te spoelen)"
 msgid "Next (hold to fast-forward)"
 msgstr "Volgende (ingedrukt houden om vooruit te spoelen)"
 
+#: ui/globals/seek-bars-text.slint
+msgid "Seek Bar Visualizer"
+msgstr "Visualisatie in de voortgangsbalk"
+
+#: ui/globals/seek-bars-text.slint
+msgid "Show how loud the track is along its length"
+msgstr "Toon hoe luid het nummer over de hele lengte is"
+
 #. Translators: the Ctrl key, as a keyboard labels it
 #: ui/globals/shortcut-text.slint
 msgid "Ctrl"

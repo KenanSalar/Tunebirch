@@ -82,7 +82,7 @@ pub use view::{
     set_overflow_button, set_radio_tab, set_recently_played_tab, set_settings_category,
     set_view_sort, snap_to_preset, update_view_columns, update_view_marks,
 };
-pub use visualizer::{set_visualizer_enabled, set_visualizer_style};
+pub use visualizer::{set_seek_bars_enabled, set_visualizer_enabled, set_visualizer_style};
 
 use crate::services::{self, settings::SettingsData, view_state::ViewStateData};
 use tunebirch_core::config::Paths;

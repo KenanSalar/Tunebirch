@@ -2889,6 +2889,14 @@ msgstr "Bài trước (giữ để tua lại)"
 msgid "Next (hold to fast-forward)"
 msgstr "Bài tiếp theo (giữ để tua nhanh)"
 
+#: ui/globals/seek-bars-text.slint
+msgid "Seek Bar Visualizer"
+msgstr "Sóng nhạc trên thanh tiến trình"
+
+#: ui/globals/seek-bars-text.slint
+msgid "Show how loud the track is along its length"
+msgstr "Hiện độ lớn âm thanh của bản nhạc theo suốt độ dài"
+
 #. Translators: the Ctrl key, as a keyboard labels it
 #: ui/globals/shortcut-text.slint
 msgid "Ctrl"

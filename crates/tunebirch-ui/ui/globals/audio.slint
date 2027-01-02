@@ -136,11 +136,8 @@ export global Visualizer {
     in-out property <bool> enabled: true;
     in-out property <string> style: "bars";
     in-out property <int> style-idx;
-    // The token that re-runs `bars-figure` when the bands change what the bars draw.
-    in property <int> bars-generation;
-    in property <string> wave-path;
-    // Only the strip's width ceiling reads it, the figure carrying its own band count.
-    in property <int> band-count;
+    // The token that re-runs `figure` when a tick changes what it draws.
+    in property <int> generation;
     in property <bool> idle: true;
     in property <bool> window-shown: true;
     in property <bool> dormant;
@@ -152,10 +149,9 @@ export global Visualizer {
     // Fired by whoever lowers `window-shown`; `ui::visualizer::wire_window_hidden` says why the
     // tick can't cover it.
     callback window-hidden();
-    // The width rides along for the trace, whose column count follows it.
-    callback tick(bool /*is-playing*/, float /*strip width, logical px*/);
-    // The style rides along for its anchor, so a Bars↔Mirrored pick redraws a strip at rest.
-    pure callback bars-figure(
+    callback tick(bool /*is-playing*/);
+    // The style rides along, so a Bars↔Mirrored pick redraws a strip at rest.
+    pure callback figure(
         int /*generation*/,
         int /*style-idx*/,
         float /*strip x, logical px from the window's left*/,
@@ -163,4 +159,36 @@ export global Visualizer {
         float /*strip width, logical px*/,
         float /*strip height, logical px*/,
     ) -> string;
+}
+
+// How far playback is along the seek bar's bars: `bars::BarPlayhead`, its bar drawn by itself.
+export struct SeekPlayhead {
+    played-end: length,
+    playing-figure: string,
+    playing-share: float,
+}
+
+// The whole track drawn on the seek bar. `set-enabled` applies at once and persists.
+export global SeekBars {
+    in-out property <bool> enabled;
+    // Whether the playing track has bars, stand-ins while it is read included. The strip mounts on
+    // this rather than on a figure, which depends on the strip's width and would loop the layout.
+    in property <bool> has-bars;
+    // Moves with the heights the bars are to have.
+    in property <int> generation;
+
+    callback set-enabled(bool);
+    pure callback figure(
+        int /*generation*/,
+        float /*how far the heights still are from this generation's, 0 once there*/,
+        float /*strip width, logical px*/,
+        float /*strip height, logical px*/,
+    ) -> string;
+    pure callback playhead(
+        float /*how much of the track is played, 0..1*/,
+        int /*generation*/,
+        float /*how far the heights still are, as `figure` takes it*/,
+        float /*strip width, logical px*/,
+        float /*strip height, logical px*/,
+    ) -> SeekPlayhead;
 }

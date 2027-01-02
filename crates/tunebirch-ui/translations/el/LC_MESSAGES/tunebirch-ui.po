@@ -2925,6 +2925,14 @@ msgstr "Προηγούμενο (κράτα πατημένο για γρήγορ�
 msgid "Next (hold to fast-forward)"
 msgstr "Επόμενο (κράτα πατημένο για γρήγορη προώθηση)"
 
+#: ui/globals/seek-bars-text.slint
+msgid "Seek Bar Visualizer"
+msgstr "Οπτικοποίηση στη γραμμή προόδου"
+
+#: ui/globals/seek-bars-text.slint
+msgid "Show how loud the track is along its length"
+msgstr "Εμφάνιση της έντασης του κομματιού σε όλη τη διάρκειά του"
+
 #. Translators: the Ctrl key, as a keyboard labels it
 #: ui/globals/shortcut-text.slint
 msgid "Ctrl"

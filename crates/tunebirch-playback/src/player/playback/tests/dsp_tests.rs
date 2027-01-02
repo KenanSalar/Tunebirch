@@ -2,11 +2,12 @@
 
 use std::time::Duration;
 
-use super::{Generation, db_to_linear, index_to_f32, linear_to_db};
+use super::{Generation, db_to_linear, follow_loudest, index_to_f32, linear_to_db, push_fixed};
 use crate::player::playback::tests::helpers::{
     approx_eq as approx, nz_u16 as channels, nz_u32 as rate,
 };
 use tunebirch_audio::player::source::audio::{frames_in, frames_to_duration, interleaved};
+use tunebirch_testkit::UNBOUNDED;
 
 #[test]
 fn zero_decibels_is_unity_gain() {
@@ -50,6 +51,76 @@ fn a_count_widens_exactly() {
     ] {
         assert!(approx(index_to_f32(count), expected));
     }
+}
+
+/// A fall is 1.5 dB a second at the strip's 30 frames, so 0.05 dB a frame.
+#[test]
+fn the_ceiling_rises_to_the_loudest_at_once_and_falls_slowly_inside_its_limits() {
+    let rows = [
+        ("louder than the ceiling", -30.0, db_to_linear(-20.0), -20.0),
+        ("as loud as it", -20.0, db_to_linear(-20.0), -20.0),
+        ("quieter by less than a frame's fall", -20.0, db_to_linear(-20.02), -20.02),
+        ("quieter by more", -20.0, db_to_linear(-30.0), -20.05),
+        ("silence", -20.0, 0.0, -20.05),
+        ("silence at the lowest ceiling", -40.0, 0.0, -40.0),
+        ("a near-silent passage", -40.0, db_to_linear(-60.0), -40.0),
+        ("a sample past full scale", -20.0, db_to_linear(20.0), 0.0),
+        ("an infinite one", -20.0, UNBOUNDED, 0.0),
+        ("one that isn't a number", -20.0, f32::NAN, -20.05),
+    ];
+    for (what, ceiling_db, loudest, expected) in rows {
+        let ceiling = follow_loudest(ceiling_db, loudest);
+
+        assert!(approx(ceiling, expected), "{what}: {ceiling} dB, expected {expected}");
+    }
+}
+
+/// `rendered` parses back to within half a unit in the last place of `value`.
+/// The slack absorbs the parse's own rounding, orders of magnitude smaller.
+fn assert_rounded(rendered: &str, value: f32, scale: f32) {
+    let back: f32 = rendered.parse().unwrap_or(f32::NAN);
+    assert!(
+        (back - value).abs() <= 0.5 / scale + 1e-6,
+        "`{rendered}` is not `{value}` rounded to 1/{scale}",
+    );
+}
+
+#[test]
+fn push_fixed_rounds_to_the_requested_place() {
+    // Swept rather than spot-checked: this writes every row of the waveform's line.
+    // 1009 is prime, so the step lands on no round decimal and the sweep covers
+    // both signs densely.
+    for k in -1009i16..=1009 {
+        let value = f32::from(k) / 1009.0;
+
+        let mut out = String::new();
+        push_fixed::<1>(&mut out, value);
+        assert_rounded(&out, value, 10.0);
+
+        out.clear();
+        push_fixed::<4>(&mut out, value);
+        assert_rounded(&out, value, 10_000.0);
+    }
+}
+
+#[test]
+fn push_fixed_diverges_from_core_fmt_only_on_zero_sign_and_ties() {
+    // Both differences are documented on `push_fixed`, and neither shows on screen.
+    let mut out = String::new();
+
+    // Negative zero loses its sign. Same point, and the SVG grammar reads the two
+    // spellings identically.
+    push_fixed::<3>(&mut out, -0.0);
+    assert_eq!(out, "0.000");
+    assert_eq!(format!("{:.3}", -0.0_f32), "-0.000");
+
+    // An exact tie rounds away from zero where `core::fmt` rounds to even. 0.0625
+    // is a dyadic rational, so the scale-up to 62.5 is exact and the tie is real
+    // rather than an artifact of float error.
+    out.clear();
+    push_fixed::<3>(&mut out, 0.0625);
+    assert_eq!(out, "0.063");
+    assert_eq!(format!("{:.3}", 0.0625_f32), "0.062");
 }
 
 #[test]

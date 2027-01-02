@@ -2935,6 +2935,14 @@ msgstr "Önceki (geri sarmak için basılı tut)"
 msgid "Next (hold to fast-forward)"
 msgstr "Sonraki (ileri sarmak için basılı tut)"
 
+#: ui/globals/seek-bars-text.slint
+msgid "Seek Bar Visualizer"
+msgstr "İlerleme Çubuğu Görselleştiricisi"
+
+#: ui/globals/seek-bars-text.slint
+msgid "Show how loud the track is along its length"
+msgstr "Parçanın ses düzeyini süresi boyunca göster"
+
 #. Translators: the Ctrl key, as a keyboard labels it
 #: ui/globals/shortcut-text.slint
 msgid "Ctrl"

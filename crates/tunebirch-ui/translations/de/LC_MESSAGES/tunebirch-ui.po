@@ -2924,6 +2924,14 @@ msgstr "Vorheriger (halten zum Zurückspulen)"
 msgid "Next (hold to fast-forward)"
 msgstr "Nächster (halten zum Vorspulen)"
 
+#: ui/globals/seek-bars-text.slint
+msgid "Seek Bar Visualizer"
+msgstr "Visualisierung in der Fortschrittsleiste"
+
+#: ui/globals/seek-bars-text.slint
+msgid "Show how loud the track is along its length"
+msgstr "Anzeigen, wie laut der Titel an jeder Stelle ist"
+
 #. Translators: the Ctrl key, as a keyboard labels it
 #: ui/globals/shortcut-text.slint
 msgid "Ctrl"

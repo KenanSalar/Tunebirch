@@ -40,7 +40,9 @@ Paths are under `crates/tunebirch-ui/ui/components/` unless stated.
   `HoldTouchArea` for a press whose hold differs from its click, `ProgressTrace` for how far a hold
   or a countdown has got, traced round a circle or a pill, `SliderPointer` under every slider for
   its drag and `SpokenSlider` round it for a screen reader (`RatingSlider` round a `StarRating` that
-  is always mounted), `EdgeResizeHandle` for a resizable edge.
+  is always mounted), `EdgeResizeHandle` for a resizable edge. A slider with a look of its own
+  draws it in `SliderTrack`'s `@children` with `plain-look` off, as `SeekRow` does with
+  `SeekBarsStrip`.
 - **Grids.** `EntityCard` inside `grid/card-cell.slint`'s `CardCell`, in a chunked `ListView` sized
   by `GridGeometry` and `GridColumnsSync`. `HorizontalCardStrip`, panel included, for a short
   set of cards, `EntityCardGrid` for a long one, and `SongColumns` for a short set of songs, a

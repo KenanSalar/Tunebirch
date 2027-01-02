@@ -54,6 +54,7 @@ pub mod replaygain;
 pub mod row_match;
 pub mod search;
 pub mod section_state;
+pub mod seek_bars;
 pub mod settings;
 pub mod settings_bind;
 pub mod shell;

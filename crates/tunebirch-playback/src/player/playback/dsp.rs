@@ -1,7 +1,7 @@
 //! Primitives the DSP paths share: the state cells, the biquad designs and the frame ramp on the
 //! audio thread, and the visualizer's analysis on the UI thread.
 
-use std::fmt::Write as _;
+use std::fmt::NumBuffer;
 use std::sync::atomic::{AtomicU32, AtomicU64, Ordering};
 
 use biquad::{Coefficients, Hertz, Type};
@@ -73,6 +73,27 @@ const _: () = assert!(
     "the visualizer decay must shrink a level without flipping its sign"
 );
 
+/// How far the ceiling comes down a frame once the music is quieter than it. Faster and a quiet
+/// passage swells while it plays; slower and a quiet track after a loud one starts small.
+const CEILING_FALL_DB: f32 = 0.05;
+
+/// As low as the ceiling goes, or the noise of a near-silent passage would fill the strip.
+pub(crate) const LOWEST_CEILING_DB: f32 = -40.0;
+
+/// As high as it goes, or one corrupt sample in a float file would flatten the drawing until the
+/// ceiling had fallen back.
+const HIGHEST_CEILING_DB: f32 = 0.0;
+
+/// The level that fills the visualizer's strip, after a frame whose loudest value is `loudest`: up
+/// to it at once, down by [`CEILING_FALL_DB`], from [`LOWEST_CEILING_DB`] to
+/// [`HIGHEST_CEILING_DB`]. Under a fixed one a drawing shrinks with a quiet recording, or with what
+/// `ReplayGain` and a preamp take off ahead of the tap.
+pub(crate) fn follow_loudest(ceiling_db: f32, loudest: f32) -> f32 {
+    let fallen = ceiling_db - CEILING_FALL_DB;
+    let ceiling = if loudest > 0.0 { fallen.max(linear_to_db(loudest)) } else { fallen };
+    ceiling.clamp(LOWEST_CEILING_DB, HIGHEST_CEILING_DB)
+}
+
 #[expect(
     clippy::cast_precision_loss,
     reason = "callers pass window, bin and column indices, which are counts in the low thousands"
@@ -82,14 +103,14 @@ pub(crate) fn index_to_f32(i: usize) -> f32 {
 }
 
 /// `value` with exactly `DECIMALS` places through integer maths, not `core::fmt`'s exactly-rounded
-/// decimal twice per vertex per frame. A `DECIMALS` too wide for a `u16` fails at codegen, which
+/// decimal once per point per frame. A `DECIMALS` too wide for a `u16` fails at codegen, which
 /// clippy passes. Unlike `core::fmt`, negative zero prints `0` and a tie rounds away from zero.
 pub(crate) fn push_fixed<const DECIMALS: u32>(out: &mut String, value: f32) {
     let scale = const { 10u16.pow(DECIMALS) };
 
     #[expect(
         clippy::cast_possible_truncation,
-        reason = "coordinates are normalized to a unit range, so the scaled value is at most ±10_000; a float→int `as` saturates besides, so even a forged input clamps rather than wrapping"
+        reason = "a row of a window or the distance between two, so the scaled value is far inside i32; a float→int `as` saturates besides, so even a forged input clamps rather than wrapping"
     )]
     let units = (value * f32::from(scale)).round() as i32;
 
@@ -98,16 +119,19 @@ pub(crate) fn push_fixed<const DECIMALS: u32>(out: &mut String, value: f32) {
     }
     let magnitude = units.unsigned_abs();
     let scale = u32::from(scale);
-    let width = DECIMALS as usize;
-    // Writing into a String cannot fail.
-    let _ = write!(out, "{}.{:0width$}", magnitude / scale, magnitude % scale);
+    let mut digits = NumBuffer::new();
+    out.push_str((magnitude / scale).format_into(&mut digits));
+    out.push('.');
+    // Counted up from `scale`, whose leading 1 keeps the zeros ahead of the fraction.
+    let fraction = (scale + magnitude % scale).format_into(&mut digits);
+    out.push_str(&fraction[1..]);
 }
 
 pub(crate) fn db_to_linear(db: f32) -> f32 {
     10.0_f32.powf(db / 20.0)
 }
 
-/// Silence has no decibel value, so both callers guard the domain first.
+/// Silence has no decibel value, so every caller guards the domain first.
 pub(crate) fn linear_to_db(lin: f32) -> f32 {
     20.0 * lin.log10()
 }

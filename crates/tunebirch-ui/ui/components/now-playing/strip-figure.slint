@@ -1,0 +1,19 @@
+// The `Path` a strip is drawn with, set up for what `bars::write_bar_path` and
+// `waveform::write_trace_path` write.
+export component StripFigure inherits Path {
+    // The strip's corner as Rust was given it, in what the strip is drawn into.
+    in property <length> origin-x;
+    in property <length> origin-y;
+
+    // The strip in the device pixels Rust lays the figure out in; without a viewbox the path's own
+    // bounds fill the element.
+    viewbox-x: root.origin-x / 1phx;
+    viewbox-y: root.origin-y / 1phx;
+    viewbox-width: root.width / 1phx;
+    viewbox-height: root.height / 1phx;
+    fit: fill;
+
+    // A bar is a few pixels wide, so a half-covered edge is a visible share of it. Rust puts every
+    // edge on a pixel boundary instead.
+    anti-alias: false;
+}

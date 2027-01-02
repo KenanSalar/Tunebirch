@@ -28,6 +28,7 @@ pub mod retroactive_hash;
 pub mod rss_sampler;
 pub mod scrobble;
 pub mod search_text_backfill;
+pub mod seek_bars;
 pub mod spawner;
 pub mod tag_backfill;
 pub mod updater_daily;

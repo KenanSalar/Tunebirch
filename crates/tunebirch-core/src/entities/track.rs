@@ -74,7 +74,7 @@ impl TrackSummary {
 
 /// The audio a deck plays for a track: a file, or the stretch of one a cue sheet names. One value
 /// so nothing on the way from the queue to the decoder can drop the span and play the whole disc.
-#[derive(Clone, Debug, PartialEq, Eq)]
+#[derive(Clone, Debug, PartialEq, Eq, Hash)]
 pub struct TrackAudio {
     pub path: String,
     pub span: Option<CueSpan>,

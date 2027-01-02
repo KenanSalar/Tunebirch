@@ -17,7 +17,7 @@ tunebirch-core = { path = "../tunebirch-core" }
 tunebirch-artwork = { path = "../tunebirch-artwork" }
 tunebirch-net = { path = "../tunebirch-net" }
 tunebirch-platform = { path = "../tunebirch-platform" }
-# The loudness pass measures through it.
+# The loudness pass and the seek bar's reads measure through it.
 tunebirch-audio = { path = "../tunebirch-audio" }
 tunebirch-stream = { path = "../tunebirch-stream" }
 tunebirch-playback = { path = "../tunebirch-playback" }
@@ -33,6 +33,7 @@ tokio-util.workspace = true
 parking_lot.workspace = true
 lofty.workspace = true
 rand.workspace = true
+lru.workspace = true
 rayon.workspace = true
 blake3.workspace = true
 natord.workspace = true

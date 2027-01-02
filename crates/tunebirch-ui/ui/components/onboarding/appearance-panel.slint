@@ -1,12 +1,16 @@
+import { Theme } from "../../theme.slint";
 import { Settings } from "../../settings.slint";
+import { SeekBars } from "../../globals/audio.slint";
+import { SeekBarsText } from "../../globals/seek-bars-text.slint";
 import { ChipGroup } from "../settings/chip-group.slint";
 import { ColorDotGrid } from "../settings/color-dot-grid.slint";
+import { ToggleSwitch } from "../settings/toggle-switch.slint";
 import { OnboardingCard } from "onboarding-card.slint";
+import { OnboardingFeatureRow } from "onboarding-feature-row.slint";
 import { OnboardingField } from "onboarding-field.slint";
 
-// Step 2. Every control here is the Settings page's own and fires the same `Settings.*-changed`
-// callback, so the card recolours itself under the pointer as they're used — which is the whole
-// demonstration and costs nothing to build.
+// Step 2. Every control here is the Settings page's own and fires the callback its Settings row
+// fires, so a theme or accent pick recolours the card under the pointer.
 //
 // Fields rather than `SettingRowStacked`, which pads `pad-lg` and so would indent the controls
 // past the card's header strip.
@@ -63,6 +67,20 @@ export component OnboardingAppearancePanel inherits OnboardingCard {
             labels: Settings.accent-names;
             selected-index <=> Settings.accent-idx;
             selected(i) => { Settings.accent-changed(i); }
+        }
+    }
+
+    OnboardingFeatureRow {
+        // In line with the fields' rules, not the row's own text.
+        rule-x: Theme.pad-md;
+        icon: "graphic_eq";
+        label: SeekBarsText.label;
+        description: SeekBarsText.desc;
+        ToggleSwitch {
+            accessible-label: parent.label;
+            accessible-description: parent.description;
+            checked <=> SeekBars.enabled;
+            toggled(v) => { SeekBars.set-enabled(v); }
         }
     }
 }

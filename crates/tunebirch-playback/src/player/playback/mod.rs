@@ -8,6 +8,7 @@
 //! Each module argues its own place in that order and its own numbers. A stage that shapes the
 //! sound has a case in `crates/tunebirch/tests/effect_fingerprints.rs`.
 
+pub mod bars;
 pub mod crossfade;
 pub mod crossfeed;
 pub mod decks;
@@ -20,6 +21,7 @@ pub mod output;
 pub mod replaygain;
 pub mod spectrum;
 pub mod stream_health;
+pub mod strip;
 pub mod visualizer;
 pub mod waveform;
 

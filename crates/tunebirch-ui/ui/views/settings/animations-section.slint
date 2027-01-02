@@ -1,6 +1,7 @@
 import { Settings } from "../../settings.slint";
 import { SettingsPage } from "../../globals/settings-page.slint";
-import { Visualizer } from "../../globals/audio.slint";
+import { SeekBars, Visualizer } from "../../globals/audio.slint";
+import { SeekBarsText } from "../../globals/seek-bars-text.slint";
 import { SectionCard } from "../../components/settings/section-card.slint";
 import { SectionDivider } from "../../components/settings/section-divider.slint";
 import { SettingRowStacked } from "../../components/settings/setting-row-stacked.slint";
@@ -8,8 +9,7 @@ import { SettingToggleRow } from "../../components/settings/setting-toggle-row.s
 import { ChipGroup } from "../../components/settings/chip-group.slint";
 import { VizStylePresets } from "../../components/now-playing/flyout-presets.slint";
 
-// What moves with the music: the play button's animation, and the visualizer, whose style picker
-// mounts only while it is on. Search visibility follows `language-section.slint`.
+// What is drawn from the music. Search visibility follows `language-section.slint`.
 export component AnimationsSection inherits Rectangle {
     horizontal-stretch: 1;
     vertical-stretch: 0;
@@ -38,8 +38,9 @@ export component AnimationsSection inherits Rectangle {
 
     // An `if` rather than `visible`, which would still claim the layout slot.
     property <bool> show-viz-style: root.show-visualizer && Visualizer.enabled;
+    property <bool> show-seek-bars: row-visible(SeekBarsText.label, SeekBarsText.desc);
 
-    out property <bool> has-matches: show-anim || show-visualizer;
+    out property <bool> has-matches: show-anim || show-visualizer || show-seek-bars;
 
     if has-matches: SectionCard {
         title: root.card-title;
@@ -86,6 +87,15 @@ export component AnimationsSection inherits Rectangle {
                 selected-index <=> Visualizer.style-idx;
                 selected(i) => { Visualizer.set-style(i); }
             }
+        }
+        if (root.show-anim || root.show-visualizer) && root.show-seek-bars: SectionDivider {}
+
+        if root.show-seek-bars: SettingToggleRow {
+            icon: "graphic_eq";
+            label: SeekBarsText.label;
+            description: SeekBarsText.desc;
+            checked <=> SeekBars.enabled;
+            toggled(v) => { SeekBars.set-enabled(v); }
         }
     }
 }

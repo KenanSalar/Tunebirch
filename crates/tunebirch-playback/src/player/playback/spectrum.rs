@@ -1,7 +1,7 @@
 //! The visualizer's spectrum: a window off the ring into the per-band bar heights the UI draws.
 //! Pure DSP over slices, unit-tested directly: a Hann window, two real FFTs (no one window serves
-//! both ends), [`NUM_BANDS`] geometric bands, a tilt, a decibel compression, then peak-follow
-//! smoothing. Nothing in the analysis path allocates.
+//! both ends), a geometric band per bar, a tilt, decibels under the loudest band of late, then
+//! peak-follow smoothing. Only a new sample rate or band count allocates.
 //!
 //! The tuning constants are set against each band's p90 over real tracks, never the mean, which a
 //! track with nothing in a band drags to zero.
@@ -11,7 +11,10 @@ use std::sync::Arc;
 use realfft::num_complex::Complex;
 use realfft::{RealFftPlanner, RealToComplex};
 
-use super::dsp::{VISUALIZER_DECAY, db_to_linear, index_to_f32, linear_to_db, push_fixed};
+use super::dsp::{
+    LOWEST_CEILING_DB, VISUALIZER_DECAY, db_to_linear, follow_loudest, index_to_f32, linear_to_db,
+};
+use super::strip::level_at;
 
 /// ~46 ms at 44.1 kHz: long enough for bass, short enough to stay in step with what you hear.
 pub const FFT_SIZE: usize = 2048;
@@ -20,8 +23,8 @@ pub const FFT_SIZE: usize = 2048;
 /// apart.
 pub const BASS_FFT_SIZE: usize = 8192;
 
-/// Bars drawn across the display.
-pub const NUM_BANDS: usize = 64;
+/// The band count the decibel constants are tuned at, which [`band_gains`] carries to any other.
+const TUNED_BANDS: usize = 64;
 
 /// Below is rumble and DC; a 20 Hz bar is near-always silent and wider than an octave here.
 const MIN_HZ: f32 = 50.0;
@@ -32,11 +35,8 @@ const MIN_HZ: f32 = 50.0;
 /// [`BAND_FREQS`]: tunebirch_core::entities::equalizer::BAND_FREQS
 const MAX_HZ: f32 = 16_000.0;
 
-/// Empty-bar level. With [`CEILING_DB`] it sets how much quiet detail shows.
-const FLOOR_DB: f32 = -75.0;
-
-/// Below full scale, which only a lone bass tone nears, or the top of every bar's travel is waste.
-const CEILING_DB: f32 = -15.0;
+/// How far under the ceiling a bar is empty, which sets how much quiet detail shows.
+const RANGE_DB: f32 = 50.0;
 
 /// Music is roughly pink, so an untilted display leans bass. Small because [`band_magnitude`]'s
 /// RSS already tilts ~3 dB/octave, and the sum is what has to land near 5 dB/octave.
@@ -123,26 +123,34 @@ pub fn band_edges(bands: usize, fft_size: usize, sample_rate: f32) -> Box<[f32]>
         .collect()
 }
 
-/// [`FLOOR_DB`] to [`CEILING_DB`] across the bar. Silence short-circuits before the logarithm,
+/// The [`RANGE_DB`] under `ceiling_db` across the bar. Silence short-circuits before the logarithm,
 /// the only way `-inf` could reach the bars.
 #[must_use]
-pub fn level_from_magnitude(magnitude: f32) -> f32 {
+pub fn level_from_magnitude(magnitude: f32, ceiling_db: f32) -> f32 {
     if magnitude <= 0.0 {
         return 0.0;
     }
-    ((linear_to_db(magnitude) - FLOOR_DB) / (CEILING_DB - FLOOR_DB)).clamp(0.0, 1.0)
+    (1.0 + (linear_to_db(magnitude) - ceiling_db) / RANGE_DB).clamp(0.0, 1.0)
 }
 
-/// The tilt at each band's geometric centre, its midpoint on the log axis; built with the band map.
+/// The tilt at each band's geometric centre, its midpoint on the log axis, times the energy the band
+/// loses to being narrower than at [`TUNED_BANDS`]. The lowest bands are under a bin wide and lose
+/// less or none, so without it they stand too tall beside the rest on a wide strip.
 #[must_use]
-pub fn band_tilt_gains(edges: &[f32], fft_size: usize, sample_rate: f32) -> Box<[f32]> {
+pub fn band_gains(edges: &[f32], fft_size: usize, sample_rate: f32) -> Box<[f32]> {
+    let bands = edges.len().saturating_sub(1);
+    let density = index_to_f32(bands) / index_to_f32(TUNED_BANDS);
     edges
         .iter()
         .zip(edges.iter().skip(1))
         .map(|(&lo, &hi)| {
             let lo_hz = bin_to_hz(lo, fft_size, sample_rate);
             let hi_hz = bin_to_hz(hi, fft_size, sample_rate);
-            db_to_linear(TILT_DB_PER_OCTAVE * ((lo_hz * hi_hz).sqrt() / TILT_PIVOT_HZ).log2())
+            let octaves = ((lo_hz * hi_hz).sqrt() / TILT_PIVOT_HZ).log2();
+            // Under a bin wide a band reads one bin's worth, so narrowing it further loses nothing.
+            let width = hi - lo;
+            let narrowing = ((width * density).max(1.0) / width.max(1.0)).sqrt();
+            narrowing * db_to_linear(TILT_DB_PER_OCTAVE * octaves)
         })
         .collect()
 }
@@ -172,8 +180,8 @@ fn band_magnitude(spectrum: &[Complex<f32>], lo: f32, hi: f32) -> f32 {
     toward_next.mul_add(far - near, near)
 }
 
-/// Fold `spectrum` into one 0..1 level per band of `edges`, written to `out`. `edges` holds one
-/// entry more than there are bands; `gains` one per band.
+/// Fold `spectrum` into one weighted magnitude per band of `edges`, written to `out`. `edges` holds
+/// one entry more than there are bands; `gains` one per band.
 pub fn bands_from_spectrum(
     spectrum: &[Complex<f32>],
     edges: &[f32],
@@ -184,7 +192,7 @@ pub fn bands_from_spectrum(
     let pairs = edges.iter().zip(edges.iter().skip(1));
     let mut bands = 0;
     for ((slot, (&lo, &hi)), &gain) in out.iter_mut().zip(pairs).zip(gains) {
-        *slot = level_from_magnitude(band_magnitude(spectrum, lo, hi) * scale * gain);
+        *slot = band_magnitude(spectrum, lo, hi) * scale * gain;
         bands += 1;
     }
     // Bands no edge pair or gain reached read as silence.
@@ -207,7 +215,7 @@ pub fn smooth(levels: &mut [f32], next: &[f32], attack: f32, decay: f32) {
 
 /// The first band a whole bin wide; everything below reads the bass transform. Width rather than
 /// "contains a bin", which a narrow band straddling an integer passes, so isn't monotonic.
-/// Derived, so a 96 kHz file's wider bins move it up.
+/// Derived, so a 96 kHz file's wider bins move it up, and so do more bands.
 #[must_use]
 pub fn crossover_band(main_edges: &[f32]) -> usize {
     main_edges
@@ -269,9 +277,11 @@ pub struct SpectrumAnalyzer {
     main: Transform,
     /// First band read from `main`; everything below it comes from `bass`.
     crossover: usize,
-    /// Per-band tilt gains, and the sample rate every map above was built for.
+    /// Per-band gains, and the sample rate every map above was built for.
     gains: Box<[f32]>,
     mapped_rate: u32,
+    /// The level of a full bar, by [`follow_loudest`].
+    ceiling_db: f32,
     /// This frame's band levels, and the smoothed ones the caller draws.
     raw: Box<[f32]>,
     levels: Box<[f32]>,
@@ -281,7 +291,7 @@ impl SpectrumAnalyzer {
     /// `fft_size` must be even and ≥ 2: `realfft` plans an odd length on another path, and the bin
     /// maths here reads the even layout.
     #[must_use]
-    pub fn new(fft_size: usize, bands: usize) -> Self {
+    pub fn new(fft_size: usize) -> Self {
         let mut planner = RealFftPlanner::<f32>::new();
         Self {
             bass: Transform::new(&mut planner, BASS_FFT_SIZE),
@@ -289,8 +299,9 @@ impl SpectrumAnalyzer {
             crossover: 0,
             gains: Box::default(),
             mapped_rate: 0,
-            raw: vec![0.0; bands].into_boxed_slice(),
-            levels: vec![0.0; bands].into_boxed_slice(),
+            ceiling_db: LOWEST_CEILING_DB,
+            raw: Box::default(),
+            levels: Box::default(),
         }
     }
 
@@ -310,13 +321,13 @@ impl SpectrumAnalyzer {
         }
     }
 
-    /// Analyse the filled windows and return the smoothed 0..1 band levels. `sample_rate` of `0`
-    /// means nothing has played yet, so the bars decay.
-    pub fn analyze(&mut self, sample_rate: u32) -> &[f32] {
+    /// Analyse the filled windows and return the smoothed 0..1 levels of `bands` bands.
+    /// `sample_rate` of `0` means nothing has played yet, so the bars decay, as many as there are.
+    pub fn analyze(&mut self, sample_rate: u32, bands: usize) -> &[f32] {
         if sample_rate == 0 {
             self.raw.fill(0.0);
         } else {
-            self.remap_for_rate(sample_rate);
+            self.remap(sample_rate, bands);
             // Unreachable otherwise: every buffer came from its own plan, so their sizes agree.
             // Decaying beats panicking on the UI thread.
             if self.bass.run() && self.main.run() {
@@ -335,21 +346,27 @@ impl SpectrumAnalyzer {
         &self.levels
     }
 
-    /// A no-op unless the rate changed, once a track at most.
-    fn remap_for_rate(&mut self, sample_rate: u32) {
-        if sample_rate == self.mapped_rate {
+    /// A no-op unless the rate or the band count changed.
+    fn remap(&mut self, sample_rate: u32, bands: usize) {
+        if sample_rate == self.mapped_rate && bands == self.levels.len() {
             return;
         }
+        if bands != self.levels.len() {
+            // By place, so a bar on its way down keeps falling while the strip is resized.
+            self.levels = (0..bands).map(|band| level_at(&self.levels, band, bands)).collect();
+            self.raw = vec![0.0; bands].into_boxed_slice();
+        }
         let rate = rate_to_f32(sample_rate);
-        let bands = self.raw.len();
         self.bass.remap(bands, rate);
         self.main.remap(bands, rate);
         self.crossover = crossover_band(&self.main.edges);
-        self.gains = band_tilt_gains(&self.main.edges, self.main.input.len(), rate);
+        // Off the finer bins, where a band is under one only if neither transform resolves it.
+        self.gains = band_gains(&self.bass.edges, self.bass.input.len(), rate);
         self.mapped_rate = sample_rate;
     }
 
-    /// Read each half of the display off the transform that resolves it.
+    /// Read each half of the display off the transform that resolves it, then both against the one
+    /// ceiling.
     fn fold_bands(&mut self) {
         let split = self.crossover.min(self.raw.len());
         let (low, high) = self.raw.split_at_mut(split);
@@ -368,159 +385,13 @@ impl SpectrumAnalyzer {
             self.main.scale,
             high,
         );
+
+        let loudest = self.raw.iter().copied().fold(0.0, f32::max);
+        self.ceiling_db = follow_loudest(self.ceiling_db, loudest);
+        for band in &mut self.raw {
+            *band = level_from_magnitude(*band, self.ceiling_db);
+        }
     }
-}
-
-/// Where a bar grows from.
-#[derive(Clone, Copy, PartialEq, Eq, Debug)]
-pub enum BarAnchor {
-    /// Up from the strip's bottom edge.
-    Baseline,
-    /// Both ways from its centre line, which is the "Mirrored" style.
-    Centre,
-}
-
-/// The strip in logical pixels, against which the bar gap, the silent floor and the pixel grid are
-/// measured.
-#[derive(Clone, Copy, Debug)]
-pub struct StripGeometry {
-    /// From the window's left edge.
-    pub x: f32,
-    /// From the window's top edge.
-    pub y: f32,
-    pub width: f32,
-    pub height: f32,
-    /// Device pixels per logical one, [`write_bar_path`] laying edges on whole device pixels.
-    pub scale: f32,
-}
-
-/// Tight, or at [`NUM_BANDS`] a wider gap eats the bars on a narrow window.
-const BAR_GAP_PX: f32 = 2.0;
-
-/// Enough that a normalized edge round-trips nearer its pixel than the half-pixel either side, or
-/// a bar changes width; the most [`push_fixed`]'s `u16` scale carries.
-const COORD_DECIMALS: u32 = 4;
-
-/// One axis on the window's device-pixel grid. The renderer rounds neither origin nor scale, and
-/// with anti-aliasing off an edge on a pixel centre lets float noise pick its side; laid out
-/// between grid lines, every edge is half a pixel clear.
-struct GridAxis {
-    /// How far past a grid line the strip starts, in device pixels.
-    phase: f32,
-    /// The first grid line inside the strip.
-    first: f32,
-    /// The last grid line inside the strip.
-    last: f32,
-    /// The strip's device-pixel length, which the viewbox normalizes against.
-    extent: f32,
-}
-
-impl GridAxis {
-    fn new(origin: f32, length: f32, scale: f32) -> Self {
-        let phase = (origin * scale).rem_euclid(1.0);
-        let extent = length * scale;
-        Self { phase, first: phase.ceil(), last: (phase + extent).floor(), extent }
-    }
-
-    /// Whole device pixels between the first grid line and the last.
-    fn pixels(&self) -> f32 {
-        self.last - self.first
-    }
-
-    /// Whether there is a whole pixel to draw into. False for a strip no layout pass has sized
-    /// yet, and for any geometry that isn't a number.
-    fn is_drawable(&self) -> bool {
-        self.pixels().is_finite() && self.pixels() >= 1.0
-    }
-
-    /// A grid line as a fraction of the strip, which `fit: fill` maps back onto that line.
-    fn normalize(&self, line: f32) -> f32 {
-        (line - self.phase) / self.extent
-    }
-}
-
-/// `levels` as one SVG figure of closed rectangles, normalized to a constant viewbox so the band
-/// count never crosses into Slint, and empty while the strip has fewer device pixels than bands.
-/// One figure because `FemtoVG` tessellates a path per element per frame, caching none.
-pub fn write_bar_path(levels: &[f32], strip: StripGeometry, anchor: BarAnchor, out: &mut String) {
-    out.clear();
-    if levels.is_empty() {
-        return;
-    }
-    let count = index_to_f32(levels.len());
-
-    // A strip not yet laid out draws nothing; the pass that sizes it asks again.
-    let horizontal = GridAxis::new(strip.x, strip.width, strip.scale);
-    let vertical = GridAxis::new(strip.y, strip.height, strip.scale);
-    if !horizontal.is_drawable() || !vertical.is_drawable() {
-        return;
-    }
-
-    // A whole pitch, so every bar and every gap match; the remainder goes to the two ends.
-    let Some((pitch, gap)) = band_pitch(horizontal.pixels(), count, BAR_GAP_PX * strip.scale)
-    else {
-        return;
-    };
-    let bar_width = pitch - gap;
-    let span = pitch * count - gap;
-    let origin = horizontal.first + ((horizontal.pixels() - span) * 0.5).round();
-    // A silent band rests as a square mark rather than vanishing.
-    let floor = bar_width.min(vertical.pixels());
-    let middle = f32::midpoint(vertical.first, vertical.last);
-
-    for (i, &level) in levels.iter().enumerate() {
-        let height = (level.clamp(0.0, 1.0) * vertical.pixels()).max(floor);
-        let (top, bottom) = match anchor {
-            BarAnchor::Baseline => (vertical.last - height, vertical.last),
-            // The total in both anchorings, half either side of the axis.
-            BarAnchor::Centre => (middle - height * 0.5, middle + height * 0.5),
-        };
-        let top = top.round();
-        // A band at the floor can round both edges onto one row, which would draw nothing at all.
-        let bottom = bottom.round().max(top + 1.0);
-        let left = origin + index_to_f32(i) * pitch;
-        let right = left + bar_width;
-
-        let (left, right) = (horizontal.normalize(left), horizontal.normalize(right));
-        let (top, bottom) = (vertical.normalize(top), vertical.normalize(bottom));
-        // Lower edge first, `waveform`'s winding, femtovg taking a negative area for a hole. `H`
-        // and `V` keep a string formatted every tick and parsed every frame short.
-        push_vertex(out, "M", left, bottom);
-        push_coordinate(out, " H", right);
-        push_coordinate(out, " V", top);
-        push_coordinate(out, " H", left);
-        out.push('Z');
-    }
-}
-
-/// The widest whole-pixel pitch whose last band ends inside the strip, `None` with fewer pixels
-/// than bands. The gap is held to half the pitch and dropped below two pixels a band, or a narrow
-/// strip degrades into hairlines; the pitch is re-checked against the gap it got.
-fn band_pitch(pixels: f32, count: f32, preferred_gap: f32) -> Option<(f32, f32)> {
-    if pixels < count {
-        return None;
-    }
-    let gap_at = |pitch: f32| {
-        if pitch < 2.0 { 0.0 } else { preferred_gap.round().clamp(1.0, (pitch * 0.5).floor()) }
-    };
-    let mut pitch = ((pixels + preferred_gap.round().max(1.0)) / count).floor();
-    while pitch * count - gap_at(pitch) > pixels {
-        pitch -= 1.0;
-    }
-    Some((pitch, gap_at(pitch)))
-}
-
-/// One `"<cmd><x> <y>"` vertex.
-fn push_vertex(out: &mut String, command: &str, x: f32, y: f32) {
-    push_coordinate(out, command, x);
-    out.push(' ');
-    push_fixed::<COORD_DECIMALS>(out, y);
-}
-
-/// One `"<cmd><value>"` command taking a single coordinate.
-fn push_coordinate(out: &mut String, command: &str, value: f32) {
-    out.push_str(command);
-    push_fixed::<COORD_DECIMALS>(out, value);
 }
 
 #[cfg(test)]
