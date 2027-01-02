@@ -12,7 +12,9 @@ use realfft::num_complex::Complex;
 use realfft::{RealFftPlanner, RealToComplex};
 
 use super::bars::level_at;
-use super::dsp::{VISUALIZER_DECAY, db_to_linear, index_to_f32, linear_to_db};
+use super::dsp::{
+    LOWEST_CEILING_DB, VISUALIZER_DECAY, db_to_linear, follow_loudest, index_to_f32, linear_to_db,
+};
 
 /// ~46 ms at 44.1 kHz: long enough for bass, short enough to stay in step with what you hear.
 pub const FFT_SIZE: usize = 2048;
@@ -35,17 +37,6 @@ const MAX_HZ: f32 = 16_000.0;
 
 /// How far under the ceiling a bar is empty, which sets how much quiet detail shows.
 const RANGE_DB: f32 = 50.0;
-
-/// How far the ceiling comes down a frame once the music is quieter than it. Faster and the bars of
-/// a quiet passage swell while it plays; slower and a quiet track after a loud one starts small.
-const CEILING_FALL_DB: f32 = 0.05;
-
-/// As low as the ceiling goes, or the noise of a near-silent passage would fill the strip.
-const LOWEST_CEILING_DB: f32 = -40.0;
-
-/// As high as it goes, or one corrupt sample in a float file would empty every bar until the
-/// ceiling had fallen back.
-const HIGHEST_CEILING_DB: f32 = 0.0;
 
 /// Music is roughly pink, so an untilted display leans bass. Small because [`band_magnitude`]'s
 /// RSS already tilts ~3 dB/octave, and the sum is what has to land near 5 dB/octave.
@@ -140,18 +131,6 @@ pub fn level_from_magnitude(magnitude: f32, ceiling_db: f32) -> f32 {
         return 0.0;
     }
     (1.0 + (linear_to_db(magnitude) - ceiling_db) / RANGE_DB).clamp(0.0, 1.0)
-}
-
-/// The ceiling after a frame of `magnitudes`: up to the loudest at once, down by
-/// [`CEILING_FALL_DB`], from [`LOWEST_CEILING_DB`] to [`HIGHEST_CEILING_DB`]. Under a fixed one the
-/// bars shrink with a quiet recording, or with what `ReplayGain` and a preamp take off ahead of the
-/// tap.
-#[must_use]
-pub fn follow_loudest(ceiling_db: f32, magnitudes: &[f32]) -> f32 {
-    let loudest = magnitudes.iter().copied().fold(0.0, f32::max);
-    let fallen = ceiling_db - CEILING_FALL_DB;
-    let ceiling = if loudest > 0.0 { fallen.max(linear_to_db(loudest)) } else { fallen };
-    ceiling.clamp(LOWEST_CEILING_DB, HIGHEST_CEILING_DB)
 }
 
 /// The tilt at each band's geometric centre, its midpoint on the log axis, times the energy the band
@@ -407,7 +386,8 @@ impl SpectrumAnalyzer {
             high,
         );
 
-        self.ceiling_db = follow_loudest(self.ceiling_db, &self.raw);
+        let loudest = self.raw.iter().copied().fold(0.0, f32::max);
+        self.ceiling_db = follow_loudest(self.ceiling_db, loudest);
         for band in &mut self.raw {
             *band = level_from_magnitude(*band, self.ceiling_db);
         }

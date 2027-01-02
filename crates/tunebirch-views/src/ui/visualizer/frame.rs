@@ -26,7 +26,7 @@ pub(super) fn bars(
     analyzer.analyze(rate, bands).iter().all(|&level| level < IDLE_LEVEL)
 }
 
-/// One waveform frame: snapshot → trigger → min/max columns → path string.
+/// One waveform frame: snapshot → match → min/max columns → path string.
 pub(super) fn waveform(
     viz: &VisualizerShared,
     analyzer: &mut WaveformAnalyzer,

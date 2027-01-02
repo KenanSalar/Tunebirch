@@ -73,6 +73,27 @@ const _: () = assert!(
     "the visualizer decay must shrink a level without flipping its sign"
 );
 
+/// How far the ceiling comes down a frame once the music is quieter than it. Faster and a quiet
+/// passage swells while it plays; slower and a quiet track after a loud one starts small.
+const CEILING_FALL_DB: f32 = 0.05;
+
+/// As low as the ceiling goes, or the noise of a near-silent passage would fill the strip.
+pub(crate) const LOWEST_CEILING_DB: f32 = -40.0;
+
+/// As high as it goes, or one corrupt sample in a float file would flatten the drawing until the
+/// ceiling had fallen back.
+const HIGHEST_CEILING_DB: f32 = 0.0;
+
+/// The level that fills the visualizer's strip, after a frame whose loudest value is `loudest`: up
+/// to it at once, down by [`CEILING_FALL_DB`], from [`LOWEST_CEILING_DB`] to
+/// [`HIGHEST_CEILING_DB`]. Under a fixed one a drawing shrinks with a quiet recording, or with what
+/// `ReplayGain` and a preamp take off ahead of the tap.
+pub(crate) fn follow_loudest(ceiling_db: f32, loudest: f32) -> f32 {
+    let fallen = ceiling_db - CEILING_FALL_DB;
+    let ceiling = if loudest > 0.0 { fallen.max(linear_to_db(loudest)) } else { fallen };
+    ceiling.clamp(LOWEST_CEILING_DB, HIGHEST_CEILING_DB)
+}
+
 #[expect(
     clippy::cast_precision_loss,
     reason = "callers pass window, bin and column indices, which are counts in the low thousands"

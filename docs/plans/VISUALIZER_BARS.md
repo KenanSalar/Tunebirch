@@ -9,7 +9,8 @@ files and lines below hold at `c2fdd2f8`.
 - [ ] Phase 3: Tests
 
 It lands on `feat/waveform-seek-bar`, since `bars.rs` exists only there. The Tests phase of
-`SEEK_BAR_VISUALIZER.md` comes after Phase 2, which changes the functions it would test.
+`SEEK_BAR_VISUALIZER.md` comes after Phase 2, which changes the functions it would test. Phase 3 here comes after
+Phase 2 of `VISUALIZER_WAVEFORM.md` for the same reason.
 
 ## Context: what changes for the user
 

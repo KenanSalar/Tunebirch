@@ -23,75 +23,6 @@ fn peak(columns: &[Column]) -> f32 {
     columns.iter().fold(0.0_f32, |m, c| m.max(c.max.abs()).max(c.min.abs()))
 }
 
-// --- find_trigger ------------------------------------------------------------
-
-#[test]
-fn the_trigger_lands_on_a_rising_crossing_of_a_sine() {
-    let mut buf = vec![0.0; 1024];
-    fill_sine(&mut buf, 8.0);
-
-    let trigger = find_trigger(&buf, buf.len());
-
-    // The sample at the trigger is at or just above zero, and the one before it
-    // is below — that is what "rising crossing" means.
-    assert!(buf[trigger] >= 0.0, "trigger sample {} is below zero", buf[trigger]);
-    assert!(trigger > 0, "a sine starting at zero should not trigger on sample 0");
-    assert!(buf[trigger - 1] < 0.0, "sample before the trigger should be negative");
-}
-
-#[test]
-fn the_trigger_picks_the_most_recent_crossing() {
-    let mut buf = vec![0.0; 1024];
-    fill_sine(&mut buf, 8.0);
-
-    // Eight periods means eight rising crossings; the chosen one must sit in the
-    // last of them rather than the first.
-    let trigger = find_trigger(&buf, buf.len());
-    assert!(trigger > buf.len() * 3 / 4, "expected a late crossing, got {trigger}");
-}
-
-#[test]
-fn the_trigger_search_stops_at_search_len() {
-    let mut buf = vec![0.0; 1024];
-    fill_sine(&mut buf, 8.0);
-
-    let short = find_trigger(&buf, 256);
-    assert!(short < 256, "trigger {short} escaped the search window");
-}
-
-#[test]
-fn silence_has_no_trigger() {
-    let buf = vec![0.0; 512];
-    assert_eq!(find_trigger(&buf, buf.len()), 0);
-}
-
-#[test]
-fn a_positive_dc_offset_has_no_trigger() {
-    // Never dips below the hysteresis, so nothing ever arms.
-    let buf = vec![0.5; 512];
-    assert_eq!(find_trigger(&buf, buf.len()), 0);
-}
-
-#[test]
-fn a_negative_dc_offset_has_no_trigger() {
-    // Arms immediately but never crosses back up.
-    let buf = vec![-0.5; 512];
-    assert_eq!(find_trigger(&buf, buf.len()), 0);
-}
-
-#[test]
-fn noise_inside_the_hysteresis_band_does_not_trigger() {
-    // Alternating either side of zero, but never far enough below it to arm —
-    // exactly the signal an unhysteretic trigger would chase every frame.
-    let buf: Vec<f32> = (0..512).map(|i| if i % 2 == 0 { 0.01 } else { -0.01 }).collect();
-    assert_eq!(find_trigger(&buf, buf.len()), 0);
-}
-
-#[test]
-fn an_empty_window_has_no_trigger() {
-    assert_eq!(find_trigger(&[], 16), 0);
-}
-
 // --- min_max_columns ---------------------------------------------------------
 
 #[test]
@@ -405,7 +336,7 @@ fn the_window_spans_the_same_time_at_any_rate() {
     // A fixed sample count would show a 96 kHz file half as much music as a
     // 44.1 kHz one. Time, not samples.
     let analyzer = WaveformAnalyzer::new(WINDOW_CAP, MAX_COLUMNS);
-    let ms = u64::from(WAVE_SPAN_MS + TRIGGER_SLACK_MS);
+    let ms = u64::from(WAVE_SPAN_MS + MATCH_SLACK_MS);
 
     for rate in [44_100_u32, 48_000, 96_000] {
         let want = usize::try_from(u64::from(rate) * ms / 1000).unwrap_or(usize::MAX);
@@ -468,19 +399,18 @@ fn the_analyzer_draws_as_many_columns_as_asked_for() {
 
 #[test]
 fn the_analyzer_traces_the_same_shape_from_a_shifted_window() {
-    // The whole point of triggering: two snapshots of the same tone taken at
-    // different phases must draw the same trace.
-    let mut a = WaveformAnalyzer::new(WINDOW_CAP, MAX_COLUMNS);
-    let mut b = WaveformAnalyzer::new(WINDOW_CAP, MAX_COLUMNS);
+    // The whole point of matching: two frames of the same tone taken at different
+    // phases must draw the same trace.
+    let mut analyzer = WaveformAnalyzer::new(WINDOW_CAP, MAX_COLUMNS);
 
-    let window = a.window_len(RATE);
+    let window = analyzer.window_len(RATE);
     let mut source = vec![0.0; window + window / 16];
     fill_sine(&mut source, 40.0);
-    a.window_mut(RATE).copy_from_slice(&source[..window]);
-    b.window_mut(RATE).copy_from_slice(&source[window / 48..][..window]);
 
-    let first: Vec<Column> = a.analyze(true, RATE, 192).to_vec();
-    let second = b.analyze(true, RATE, 192);
+    analyzer.window_mut(RATE).copy_from_slice(&source[..window]);
+    let first: Vec<Column> = analyzer.analyze(true, RATE, 192).to_vec();
+    analyzer.window_mut(RATE).copy_from_slice(&source[window / 48..][..window]);
+    let second = analyzer.analyze(true, RATE, 192);
 
     for (i, (x, y)) in first.iter().zip(second).enumerate() {
         assert!((x.max - y.max).abs() < 0.25, "column {i} upper edge drifted: {x:?} vs {y:?}");

@@ -2,18 +2,27 @@
 //!
 //! A column is a range rather than a point. Several samples share one, and the loudest scribbles,
 //! the nearest aliases and the mean lowpasses, so a [`Column`] carries the whole `min`..`max` and
-//! the strip fills between the edges, aliasing nothing. Free functions over slices;
-//! [`WaveformAnalyzer`] only holds the buffers.
+//! the strip fills between the edges, aliasing nothing. Each trace starts where it is most like the
+//! last ([`best_match`]), or the wave would jump on every frame. Free functions over slices;
+//! [`WaveformAnalyzer`] holds the buffers and what carries from one frame to the next.
 
-use super::dsp::{VISUALIZER_DECAY, index_to_f32, push_fixed};
+use std::ops::Range;
+
+use super::bars::level_at;
+use super::dsp::{
+    LOWEST_CEILING_DB, VISUALIZER_DECAY, db_to_linear, follow_loudest, index_to_f32, push_fixed,
+};
 
 /// Time rather than samples, so a track draws the same at any rate; short enough that a bass note
 /// still reads as a wave at the strip's height.
 pub const WAVE_SPAN_MS: u32 = 40;
 
-/// Extra milliseconds snapshotted *ahead* of the drawn span, giving [`find_trigger`] somewhere
-/// to look. Also the trace's worst-case latency.
-pub const TRIGGER_SLACK_MS: u32 = 20;
+/// Extra milliseconds snapshotted *ahead* of the drawn span, giving [`best_match`] somewhere to
+/// look. Also the trace's worst-case latency, and shorter than the strip's tick, or a trace could
+/// match the last one by drawing the same audio again.
+const MATCH_SLACK_MS: u32 = 20;
+
+const WINDOW_MS: u32 = WAVE_SPAN_MS + MATCH_SLACK_MS;
 
 /// Indistinguishable from one under the stroke, and halves the path string, its re-parse and its
 /// tessellation.
@@ -23,10 +32,6 @@ const LOGICAL_PX_PER_COLUMN: f32 = 2.0;
 /// the view can ask for, and what the buffer is sized to.
 const MIN_COLUMNS: usize = 64;
 pub const MAX_COLUMNS: usize = 1024;
-
-/// How far below zero the signal must dip before a crossing back up counts. Without it the
-/// trigger latches onto noise around the axis and jitters.
-const TRIGGER_HYSTERESIS: f32 = 0.02;
 
 /// In viewbox units. A column whose edges meet encloses nothing, handing the renderer an outline
 /// lying on itself; this keeps the strokes overlapping into one line without ever coinciding.
@@ -60,25 +65,53 @@ pub fn columns_for_width(width: f32) -> usize {
         as usize
 }
 
-/// The most recent rising zero crossing in `samples[..search_len]`, keeping the span as live as
-/// the slack allows. `0` draws untriggered, right for silence and a window on one side of the axis.
-#[must_use]
-pub fn find_trigger(samples: &[f32], search_len: usize) -> usize {
-    let mut armed = false;
-    let mut trigger = 0;
-    for (i, &sample) in samples.iter().take(search_len).enumerate() {
-        if sample < -TRIGGER_HYSTERESIS {
-            armed = true;
-        } else if armed && sample >= 0.0 {
-            trigger = i;
-            armed = false;
+/// Where in `averages` the trace starts: the stretch most like `last`, the newest of them where
+/// several are or none is. A zero crossing can't hold music still: the slack holds many, and no
+/// frame has a reason to land on the last one's.
+fn best_match(averages: &[f32], last: &[f32]) -> usize {
+    let mut best = averages.len().saturating_sub(last.len());
+    let mut best_likeness = 0.0;
+    for (start, stretch) in averages.windows(last.len().max(1)).enumerate().rev() {
+        let likeness = likeness(stretch, last);
+        if likeness > best_likeness {
+            best = start;
+            best_likeness = likeness;
         }
     }
-    trigger
+    best
 }
 
-/// Reduce `src` to one [`Column`] per slot of `out`, oldest first. More slots than samples holds
-/// the nearest sample, giving a flat column rather than a gap.
+/// How alike two stretches are, over the candidate's own loudness, or a loud one would pass for a
+/// like one. 0 for silence. The sums are algebraic so they vectorize, a frame taking them for every
+/// place its trace could start.
+fn likeness(candidate: &[f32], last: &[f32]) -> f32 {
+    let mut product = 0.0_f32;
+    let mut energy = 0.0_f32;
+    for (&new, &old) in candidate.iter().zip(last) {
+        product = product.algebraic_add(new.algebraic_mul(old));
+        energy = energy.algebraic_add(new.algebraic_mul(new));
+    }
+    if energy > 0.0 { product / energy.sqrt() } else { 0.0 }
+}
+
+/// The share of `samples` that slot `i` of `slots` covers, at least one of them, so more slots than
+/// samples hold the nearest rather than read an empty range.
+fn slot_range(i: usize, slots: usize, samples: usize) -> Range<usize> {
+    let lo = i * samples / slots;
+    let hi = ((i + 1) * samples / slots).max(lo + 1).min(samples);
+    lo..hi
+}
+
+/// Reduce `src` to the mean of each slot of `out`, oldest first.
+fn average_into(src: &[f32], out: &mut [f32]) {
+    let slots = out.len();
+    for (i, average) in out.iter_mut().enumerate() {
+        let samples = &src[slot_range(i, slots, src.len())];
+        *average = samples.iter().sum::<f32>() / index_to_f32(samples.len());
+    }
+}
+
+/// Reduce `src` to one [`Column`] per slot of `out`, oldest first.
 pub fn min_max_columns(src: &[f32], out: &mut [Column]) {
     if src.is_empty() {
         out.fill(Column::default());
@@ -86,12 +119,8 @@ pub fn min_max_columns(src: &[f32], out: &mut [Column]) {
     }
     let buckets = out.len();
     for (i, column) in out.iter_mut().enumerate() {
-        let lo = i * src.len() / buckets;
-        // At least one sample per bucket, so upsampling holds rather than reading an empty
-        // range — which is also what guarantees the fold below sees a value.
-        let hi = ((i + 1) * src.len() / buckets).max(lo + 1).min(src.len());
         let mut range = Column { min: f32::MAX, max: f32::MIN };
-        for &sample in &src[lo..hi] {
+        for &sample in &src[slot_range(i, buckets, src.len())] {
             if sample < range.min {
                 range.min = sample;
             }
@@ -207,11 +236,17 @@ fn edges(column: Column) -> (f32, f32) {
     (flipped - half, flipped + half)
 }
 
-/// Buffers allocated once at their widest and used a prefix at a time. Fill
-/// [`window_mut`](Self::window_mut), then [`trace`](Self::trace); both derive the length from the
-/// rate, so no state sits between them.
+/// Fill [`window_mut`](Self::window_mut), then [`trace`](Self::trace); both derive the length from
+/// the rate. The window and the columns are allocated once at their widest and used a prefix at a
+/// time.
 pub struct WaveformAnalyzer {
     window: Vec<f32>,
+    /// The whole window averaged down to the columns' spacing, for [`best_match`] to search.
+    averages: Vec<f32>,
+    /// The averages the last trace was drawn over, one a column.
+    last: Vec<f32>,
+    /// The level that fills the strip, by [`follow_loudest`].
+    ceiling_db: f32,
     columns: Vec<Column>,
     prefixes: XPrefixes,
 }
@@ -223,6 +258,9 @@ impl WaveformAnalyzer {
     pub fn new(window_cap: usize, column_cap: usize) -> Self {
         Self {
             window: vec![0.0; window_cap.max(2)],
+            averages: Vec::new(),
+            last: Vec::new(),
+            ceiling_db: LOWEST_CEILING_DB,
             columns: vec![Column::default(); column_cap.max(1)],
             prefixes: XPrefixes::with_capacity(column_cap.max(1)),
         }
@@ -230,7 +268,7 @@ impl WaveformAnalyzer {
 
     /// Capped at the ring, so at extreme rates the trace narrows in time.
     fn window_len(&self, sample_rate: u32) -> usize {
-        samples_for_ms(sample_rate, WAVE_SPAN_MS + TRIGGER_SLACK_MS).clamp(2, self.window.len())
+        samples_for_ms(sample_rate, WINDOW_MS).clamp(2, self.window.len())
     }
 
     /// Filled with the most recent samples, oldest first.
@@ -266,10 +304,9 @@ impl WaveformAnalyzer {
         let width = columns.clamp(1, self.columns.len());
         if active {
             let window = self.window_len(sample_rate);
-            let span = samples_for_ms(sample_rate, WAVE_SPAN_MS).clamp(1, window);
-            let trigger = find_trigger(&self.window[..window], window - span);
-            let drawn = &self.window[trigger..trigger + span];
-            min_max_columns(drawn, &mut self.columns[..width]);
+            let drawn = self.drawn_samples(window, width);
+            min_max_columns(&self.window[drawn], &mut self.columns[..width]);
+            self.fit_to_strip(width);
         } else {
             // The whole buffer, not just the drawn prefix: the strip can be resized while
             // paused, and a column that widened back into view undecayed would pop.
@@ -279,6 +316,36 @@ impl WaveformAnalyzer {
             }
         }
         width
+    }
+
+    /// The samples of a `window` long one that `width` columns draw, keeping the averages they were
+    /// matched by for the next frame.
+    fn drawn_samples(&mut self, window: usize, width: usize) -> Range<usize> {
+        let points = width * WINDOW_MS as usize / WAVE_SPAN_MS as usize;
+        self.averages.resize(points, 0.0);
+        average_into(&self.window[..window], &mut self.averages);
+
+        if self.last.len() != width {
+            // By place, so the wave holds still through a resize too.
+            self.last = (0..width).map(|point| level_at(&self.last, point, width)).collect();
+        }
+        let start = best_match(&self.averages, &self.last);
+        self.last.copy_from_slice(&self.averages[start..start + width]);
+
+        start * window / points..(start + width) * window / points
+    }
+
+    /// Scales the drawn columns so the loudest of late reaches the strip's edge, and holds them
+    /// inside it.
+    fn fit_to_strip(&mut self, width: usize) {
+        let drawn = &mut self.columns[..width];
+        let loudest = drawn.iter().fold(0.0_f32, |peak, c| peak.max(c.max).max(-c.min));
+        self.ceiling_db = follow_loudest(self.ceiling_db, loudest);
+        let gain = db_to_linear(-self.ceiling_db);
+        for column in drawn {
+            column.min = (column.min * gain).clamp(-1.0, 1.0);
+            column.max = (column.max * gain).clamp(-1.0, 1.0);
+        }
     }
 }
 
