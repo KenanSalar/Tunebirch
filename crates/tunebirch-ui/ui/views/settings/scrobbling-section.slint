@@ -32,7 +32,10 @@ export component ScrobblingSection inherits Rectangle {
     property <string> lastfm-scrobble-label: @tr("Scrobble to Last.fm");
     property <string> lastfm-scrobble-desc: @tr("Report each play to your Last.fm account");
     property <string> lastfm-loves-label: @tr("Sync loved tracks to Last.fm");
-    property <string> lastfm-loves-desc: @tr("Mark tracks you love as loved on Last.fm — turning this on syncs your existing favorites");
+    property <string> lastfm-loves-desc: Settings.scrobble-lastfm-loves-accepted
+        ? @tr("Mark tracks you love as loved on Last.fm — turning this on syncs your existing favorites")
+        // Translators: "loves" are tracks marked as loved on Last.fm
+        : @tr("Last.fm now accepts loves only from apps whose developer pays for Last.fm Pro");
     property <string> lb-label: @tr("ListenBrainz");
     property <string> lb-scrobble-label: @tr("Scrobble to ListenBrainz");
     property <string> lb-scrobble-desc: @tr("Report each play to your ListenBrainz account");
@@ -110,6 +113,7 @@ export component ScrobblingSection inherits Rectangle {
             icon: "favorite";
             label: root.lastfm-loves-label;
             description: root.lastfm-loves-desc;
+            disabled: !Settings.scrobble-lastfm-loves-accepted;
             checked <=> Settings.scrobble-lastfm-love;
             toggled(v) => { Settings.scrobble-lastfm-love-changed(v); }
         }

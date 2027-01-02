@@ -754,6 +754,11 @@ msgstr "Натисніть «Відкрити Last.fm», щоб надати д�
 msgid "After approving Tunebirch in your browser, click Finish."
 msgstr "Надавши доступ Tunebirch в браузері, натисніть «Готово»."
 
+#. Translators: Melodia is a name and stays as it is
+#: ui/components/dialog/scrobble-lastfm-body.slint
+msgid "Last.fm still lists Tunebirch under its old name, Melodia."
+msgstr "Last.fm досі показує Tunebirch під старою назвою Melodia."
+
 #: ui/components/dialog/scrobble-lastfm-body.slint
 #: ui/components/dialog/scrobble-listenbrainz-body.slint
 #: ui/globals/player.slint
@@ -4920,6 +4925,11 @@ msgstr "Синхронізувати улюблені треки з Last.fm"
 #: ui/views/settings/scrobbling-section.slint
 msgid "Mark tracks you love as loved on Last.fm — turning this on syncs your existing favorites"
 msgstr "Позначати вподобані вами треки як улюблені на Last.fm — після ввімкнення синхронізується вже наявне обране"
+
+#. Translators: "loves" are tracks marked as loved on Last.fm
+#: ui/views/settings/scrobbling-section.slint
+msgid "Last.fm now accepts loves only from apps whose developer pays for Last.fm Pro"
+msgstr "Last.fm тепер приймає улюблені треки лише від застосунків, розробник яких платить за Last.fm Pro"
 
 #: ui/views/settings/scrobbling-section.slint
 msgid "ListenBrainz"

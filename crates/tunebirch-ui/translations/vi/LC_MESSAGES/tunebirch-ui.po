@@ -726,6 +726,11 @@ msgstr "Nhấn Mở Last.fm để cấp quyền cho Tunebirch trong trình duy�
 msgid "After approving Tunebirch in your browser, click Finish."
 msgstr "Sau khi cấp quyền cho Tunebirch trong trình duyệt, hãy nhấn Hoàn tất."
 
+#. Translators: Melodia is a name and stays as it is
+#: ui/components/dialog/scrobble-lastfm-body.slint
+msgid "Last.fm still lists Tunebirch under its old name, Melodia."
+msgstr "Last.fm vẫn hiển thị Tunebirch dưới tên cũ là Melodia."
+
 #: ui/components/dialog/scrobble-lastfm-body.slint
 #: ui/components/dialog/scrobble-listenbrainz-body.slint
 #: ui/globals/player.slint
@@ -4798,6 +4803,11 @@ msgstr "Đồng bộ bản nhạc đã thích lên Last.fm"
 #: ui/views/settings/scrobbling-section.slint
 msgid "Mark tracks you love as loved on Last.fm — turning this on syncs your existing favorites"
 msgstr "Đánh dấu bản nhạc bạn yêu thích là \"đã thích\" trên Last.fm; bật tùy chọn này sẽ đồng bộ các mục yêu thích hiện có"
+
+#. Translators: "loves" are tracks marked as loved on Last.fm
+#: ui/views/settings/scrobbling-section.slint
+msgid "Last.fm now accepts loves only from apps whose developer pays for Last.fm Pro"
+msgstr "Last.fm giờ chỉ nhận bản nhạc đã thích từ các ứng dụng có nhà phát triển trả phí cho Last.fm Pro"
 
 #: ui/views/settings/scrobbling-section.slint
 msgid "ListenBrainz"

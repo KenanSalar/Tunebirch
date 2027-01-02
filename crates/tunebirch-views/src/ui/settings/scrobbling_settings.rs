@@ -20,7 +20,8 @@ use tunebirch_core::entities::integrations::ScrobbleFlags;
 use tunebirch_core::error::{AppError, describe};
 use tunebirch_core::utils::toast::{self, ToastKind};
 use tunebirch_integrations::services::integrations::scrobble::{
-    LastfmApproval, LoginError, LoveTarget, ScrobbleService, ScrobbleStatus, lastfm_configured,
+    LASTFM_LOVES_ACCEPTED, LastfmApproval, LoginError, LoveTarget, ScrobbleService, ScrobbleStatus,
+    lastfm_configured,
 };
 use tunebirch_ui::{AppWindow, Dialog, ScrobbleUi, Settings};
 
@@ -33,7 +34,7 @@ fn paint_status(ui: &AppWindow, status: &ScrobbleStatus) {
     g.set_scrobble_listenbrainz_connected(status.listenbrainz.connected);
     g.set_scrobble_listenbrainz_username(opt_shared(status.listenbrainz.username.as_deref()));
     g.set_scrobble_listenbrainz_enabled(status.listenbrainz.enabled);
-    g.set_scrobble_lastfm_love(status.lastfm.love_enabled);
+    g.set_scrobble_lastfm_love(LASTFM_LOVES_ACCEPTED && status.lastfm.love_enabled);
     g.set_scrobble_listenbrainz_love(status.listenbrainz.love_enabled);
 }
 
@@ -134,7 +135,9 @@ fn finish_connected(weak: &slint::Weak<AppWindow>, state: &AppState, target: Lov
 }
 
 pub fn install_scrobbling(ui: &AppWindow, state: &AppState) {
-    ui.global::<Settings>().set_scrobble_lastfm_configured(lastfm_configured());
+    let settings = ui.global::<Settings>();
+    settings.set_scrobble_lastfm_configured(lastfm_configured());
+    settings.set_scrobble_lastfm_loves_accepted(LASTFM_LOVES_ACCEPTED);
 
     // Subscribed ahead of the seed, so a change between the two still wakes `changed()`.
     let mut rx = state.scrobble.subscribe_status();

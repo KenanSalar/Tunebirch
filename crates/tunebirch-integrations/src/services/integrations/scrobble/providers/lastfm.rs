@@ -27,7 +27,7 @@ const fn non_empty_env(value: Option<&str>) -> Option<&str> {
 
 /// A constant, unlike [`listenbrainz::LB_API_BASE`]: a POST needs the compile-time keys, so a
 /// drain test against it would run on a keyed build and skip on keyless CI. The retry policy is
-/// what's testable either way, and `submit::lastfm_reaction` holds it with no socket.
+/// what's testable either way, and `submit`'s Last.fm reactions hold it with no socket.
 ///
 /// [`listenbrainz::LB_API_BASE`]: super::listenbrainz::LB_API_BASE
 const LASTFM_ENDPOINT: &str = "https://ws.audioscrobbler.com/2.0/";
@@ -35,6 +35,10 @@ const LASTFM_ENDPOINT: &str = "https://ws.audioscrobbler.com/2.0/";
 /// Ceiling on a response body. A scrobble answer is a few hundred bytes; the slack is for the
 /// error shape, which carries a message written for a human.
 const RESPONSE_MAX_BYTES: u64 = 256 * 1024;
+
+/// Whether Last.fm takes loves from this app's key. It wants Pro on the account that owns the
+/// key, so a user's own subscription changes nothing.
+pub const LOVES_ACCEPTED: bool = false;
 
 /// Whether this build shipped both app keys.
 pub fn is_configured() -> bool {
@@ -52,6 +56,9 @@ pub enum LastfmError {
     /// Error 9: the session key is no longer valid.
     #[error("Last.fm session key rejected (error 9)")]
     InvalidSession,
+    /// Error 33: the method is closed to this app's key ([`LOVES_ACCEPTED`]).
+    #[error("Last.fm wants a Pro subscription behind this app's key (error 33)")]
+    ProRequired,
     /// Errors 11 and 16 (service offline or unavailable) and 29 (rate limit).
     #[error("Last.fm temporarily unavailable (error {code}): {message}")]
     Transient { code: u32, message: String },
@@ -155,6 +162,7 @@ pub async fn love(
 fn classify(code: u32, message: String) -> LastfmError {
     match code {
         9 => LastfmError::InvalidSession,
+        33 => LastfmError::ProRequired,
         11 | 16 | 29 => LastfmError::Transient { code, message },
         _ => LastfmError::Api { code, message },
     }

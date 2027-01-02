@@ -214,7 +214,7 @@ Sixteen locales (English, German, French, Spanish, Turkish, Greek, Italian, Braz
 <details>
 <summary><b>System integration</b>: scrobbling, Discord, media controls, the tray, and updates</summary>
 
-- Scrobbling to **Last.fm** and **ListenBrainz**, each independently, with loved-track sync that catches your existing favorites up on connect, and a durable offline queue. A ListenBrainz love needs the track's MusicBrainz recording ID in its tags
+- Scrobbling to **Last.fm** and **ListenBrainz**, each independently, with a durable offline queue. ListenBrainz also gets loved-track sync, which catches your existing favorites up on connect. A love needs the track's MusicBrainz recording ID in its tags
 - **Discord Rich Presence** (off by default): title, artist, album, and optionally a cover looked up on Deezer, or on iTunes when Deezer has none, sent to your running Discord client. Nothing leaves the machine while it is off
 - OS media controls (MPRIS2 on Linux, SMTC on Windows) and media keys
 - Screen reader support for Orca on Linux and Narrator on Windows: controls, lists, menus and dialogs are read by name and can be pressed from the screen reader, and the next track, notices and the end of a scan you started are announced. A screen reader is offered only the rows of a list that are on screen, though the arrow keys move on past them, and a dialog doesn't keep the screen reader inside it
@@ -445,11 +445,12 @@ pointer is, which is how a dropped file finds the queue or the open playlist. It
 `Cargo.toml`'s `[patch.crates-io]`, so a fresh clone builds with no setup.
 
 Last.fm scrobbling needs an [API application](https://www.last.fm/api/account/create)'s key and
-shared secret, which identify the app rather than any account. They are read at compile time from
-`LASTFM_API_KEY` / `LASTFM_SHARED_SECRET`, so nothing secret lives in the repo; for local builds,
-copy `.env.example` to `.env` and `build.rs` bakes them in. A build without them is fully
-functional, ListenBrainz included, and the Last.fm Connect button reports "not configured in this
-build". A fork wanting its own Discord presence sets `TUNEBIRCH_DISCORD_APP_ID`.
+shared secret, which identify the app rather than any account. Creating one takes a Last.fm Pro
+subscription. The key and secret are read at compile time from `LASTFM_API_KEY` /
+`LASTFM_SHARED_SECRET`, so nothing secret lives in the repo; for local builds, copy `.env.example`
+to `.env` and `build.rs` bakes them in. A build without them is fully functional, ListenBrainz
+included, and the Last.fm Connect button reports "not configured in this build". A fork wanting its
+own Discord presence sets `TUNEBIRCH_DISCORD_APP_ID`.
 
 [winit#1881]: https://github.com/rust-windowing/winit/issues/1881
 
