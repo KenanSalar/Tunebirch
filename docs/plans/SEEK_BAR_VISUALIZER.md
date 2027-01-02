@@ -305,7 +305,8 @@ its artwork background and with it, on the aurora and on the blurred cover, a li
 
 ## Phase 3: Tests
 
-After Phase 2 of `VISUALIZER_BARS.md`, which changes the bar writer both strips share.
+After Phase 2 of `VISUALIZER_BARS.md`, which changes the bar writer both strips share, and Phase 2 of
+`VISUALIZER_WAVEFORM.md`, which moves `StripGeometry` and `level_at` out of `bars.rs`.
 
 ## Out of scope
 

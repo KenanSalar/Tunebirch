@@ -7,8 +7,8 @@ lines below hold at `5abacd66`. The trace's maths was replayed on library tracks
 - [ ] Phase 2: One line, drawn the way the bars are
 - [ ] Phase 3: Tests
 
-It lands on `feat/waveform-seek-bar`. The Tests phase of `VISUALIZER_BARS.md` comes after Phase 2, which moves the
-functions it would test.
+It lands on `feat/waveform-seek-bar`. The Tests phases of `VISUALIZER_BARS.md` and `SEEK_BAR_VISUALIZER.md` come after
+Phase 2, which moves functions they would test.
 
 ## Context: what changes for the user
 
@@ -19,7 +19,7 @@ Today, in the Waveform style:
 - **It is an outlined ribbon**, two lines with a tint between them, the longest path of the three styles.
 
 After Phase 1, the wave stands in place and changes shape with the music. It fills the strip for quiet and loud
-files alike, and never leaves it.
+files alike, and passes its edge by no more than the line's own thickness.
 
 After Phase 2, it is one clean line, which should also be less to draw.
 
@@ -131,7 +131,7 @@ Ideas only: rox is AGPLv3, fooyin and Strawberry GPLv3.
    | Two pictures in a row alike | 0.05 (0.02 to 0.08) | 0.56 (0.49 to 0.65) |
    | Height, as recorded | 61% (46 to 82) | 72% (63 to 84) |
    | Height, 9 dB quieter | 21% (16 to 29) | 64% (59 to 77) |
-   | Ticks that leave the strip | 16% | none |
+   | Ticks with a sample past the strip's edge | 16% | none |
    | Analysis and path string, instructions a second | 13.0 M | 16.6 M |
 
    So Phase 1 adds 3.6 M, about 1.6% of the 230 M the UI thread took for Bars and Mirrored (`VISUALIZER_BARS.md`).
@@ -149,7 +149,7 @@ synth note (the creep), a track change, a crossfade, pause and resume, a seek, a
 1. `strip.rs` comes out of `bars.rs`, before its second user exists.
 2. `waveform.rs`: the levels are the averages themselves. `points_across(strip)` gives the count, and `write_trace_path`
    writes one open line: a start, then `l` with whole device pixels across and tenths down (`push_fixed::<1>`). No
-   levels draw the flat line.
+   levels draw the flat line. Slint already leaves room for half the stroke, so the loudest peak's line stays inside.
 3. `views/mod.rs`: `Figure` becomes the analyzer alone, the path and `settled` moving to `Session`. `wire_bars_figure`
    becomes `wire_figure` for all styles, `bars-generation` becomes `generation`, and `tick` takes only whether it plays.
    Resting needs no seed any more: with no session, the callback answers the flat line.

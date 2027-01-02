@@ -3,8 +3,7 @@
 //! A column is a range rather than a point. Several samples share one, and the loudest scribbles,
 //! the nearest aliases and the mean lowpasses, so a [`Column`] carries the whole `min`..`max` and
 //! the strip fills between the edges, aliasing nothing. Each trace starts where it is most like the
-//! last ([`best_match`]), or the wave would jump on every frame. Free functions over slices;
-//! [`WaveformAnalyzer`] holds the buffers and what carries from one frame to the next.
+//! last ([`best_match`]), or the wave would jump on every frame.
 
 use std::ops::Range;
 
@@ -102,7 +101,6 @@ fn slot_range(i: usize, slots: usize, samples: usize) -> Range<usize> {
     lo..hi
 }
 
-/// Reduce `src` to the mean of each slot of `out`, oldest first.
 fn average_into(src: &[f32], out: &mut [f32]) {
     let slots = out.len();
     for (i, average) in out.iter_mut().enumerate() {
@@ -111,7 +109,7 @@ fn average_into(src: &[f32], out: &mut [f32]) {
     }
 }
 
-/// Reduce `src` to one [`Column`] per slot of `out`, oldest first.
+/// Reduces `src` to one [`Column`] per slot of `out`, oldest first.
 pub fn min_max_columns(src: &[f32], out: &mut [Column]) {
     if src.is_empty() {
         out.fill(Column::default());
@@ -318,7 +316,7 @@ impl WaveformAnalyzer {
         width
     }
 
-    /// The samples of a `window` long one that `width` columns draw, keeping the averages they were
+    /// Which of the first `window` samples `width` columns draw, keeping the averages they were
     /// matched by for the next frame.
     fn drawn_samples(&mut self, window: usize, width: usize) -> Range<usize> {
         let points = width * WINDOW_MS as usize / WAVE_SPAN_MS as usize;

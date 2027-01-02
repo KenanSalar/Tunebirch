@@ -399,8 +399,6 @@ fn the_analyzer_draws_as_many_columns_as_asked_for() {
 
 #[test]
 fn the_analyzer_traces_the_same_shape_from_a_shifted_window() {
-    // The whole point of matching: two frames of the same tone taken at different
-    // phases must draw the same trace.
     let mut analyzer = WaveformAnalyzer::new(WINDOW_CAP, MAX_COLUMNS);
 
     let window = analyzer.window_len(RATE);
