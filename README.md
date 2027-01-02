@@ -214,7 +214,7 @@ Sixteen locales (English, German, French, Spanish, Turkish, Greek, Italian, Braz
 <details>
 <summary><b>System integration</b>: scrobbling, Discord, media controls, the tray, and updates</summary>
 
-- Scrobbling to **Last.fm** and **ListenBrainz**, each independently, with loved-track sync that catches your existing favorites up on connect, and a durable offline queue. A ListenBrainz love needs the track's MusicBrainz recording ID in its tags
+- Scrobbling to **Last.fm** and **ListenBrainz**, each independently, with a durable offline queue. ListenBrainz also gets loved-track sync, which catches your existing favorites up on connect. A love needs the track's MusicBrainz recording ID in its tags
 - **Discord Rich Presence** (off by default): title, artist, album, and optionally a cover looked up on Deezer, or on iTunes when Deezer has none, sent to your running Discord client. Nothing leaves the machine while it is off
 - OS media controls (MPRIS2 on Linux, SMTC on Windows) and media keys
 - Screen reader support for Orca on Linux and Narrator on Windows: controls, lists, menus and dialogs are read by name and can be pressed from the screen reader, and the next track, notices and the end of a scan you started are announced. A screen reader is offered only the rows of a list that are on screen, though the arrow keys move on past them, and a dialog doesn't keep the screen reader inside it

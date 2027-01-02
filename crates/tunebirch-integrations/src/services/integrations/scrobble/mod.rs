@@ -17,7 +17,9 @@ mod submit;
 pub use credentials::{LastfmCredentials, ListenBrainzCredentials, ScrobbleCredentials};
 pub use login::{LastfmApproval, LoginError};
 pub use model::{ScrobbleTrack, scrobble_threshold_ms};
-pub use providers::lastfm::is_configured as lastfm_configured;
+pub use providers::lastfm::{
+    LOVES_ACCEPTED as LASTFM_LOVES_ACCEPTED, is_configured as lastfm_configured,
+};
 pub use queue::{LoveItem, QueuedItem, ScrobbleQueue};
 pub use status::{LoveTarget, ProviderStatus, ScrobbleStatus};
 
@@ -65,7 +67,7 @@ impl ScrobbleRuntime {
     }
 
     fn lastfm_love_armed(&self) -> bool {
-        self.lastfm_reachable() && self.flags.lastfm_love_enabled
+        lastfm::LOVES_ACCEPTED && self.lastfm_reachable() && self.flags.lastfm_love_enabled
     }
 
     /// Callers queueing a love also skip a track with no `recording_mbid`, which feedback keys on.

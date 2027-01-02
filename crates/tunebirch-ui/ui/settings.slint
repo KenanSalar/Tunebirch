@@ -177,6 +177,8 @@ export global Settings {
     in-out property <bool> scrobble-lastfm-enabled;
     callback scrobble-lastfm-enabled-changed(bool);
     callback scrobble-lastfm-disconnect();
+    // Whether Last.fm takes loves at all; the switch below shows off while it doesn't.
+    in property <bool> scrobble-lastfm-loves-accepted;
     // Favorites mirrored to Loved Tracks, independent of scrobbling.
     in-out property <bool> scrobble-lastfm-love;
     callback scrobble-lastfm-love-changed(bool);

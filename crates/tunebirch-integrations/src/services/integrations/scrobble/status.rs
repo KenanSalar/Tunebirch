@@ -8,7 +8,7 @@ pub struct ProviderStatus {
     pub connected: bool,
     pub username: Option<String>,
     pub enabled: bool,
-    /// Whether favorites are mirrored to this provider's loved tracks.
+    /// The saved switch for mirroring favorites, whether or not the provider takes them.
     pub love_enabled: bool,
 }
 

@@ -742,6 +742,11 @@ msgstr "Kattints a Last.fm megnyitása gombra, és hagyd jóvá a Tunebirch alka
 msgid "After approving Tunebirch in your browser, click Finish."
 msgstr "Miután a böngészőben jóváhagytad a Tunebirch alkalmazást, kattints a Befejezés gombra."
 
+#. Translators: Melodia is a name and stays as it is
+#: ui/components/dialog/scrobble-lastfm-body.slint
+msgid "Last.fm still lists Tunebirch under its old name, Melodia."
+msgstr "A Last.fm még a régi nevén, Melodia néven tartja nyilván a Tunebirch alkalmazást."
+
 #: ui/components/dialog/scrobble-lastfm-body.slint
 #: ui/components/dialog/scrobble-listenbrainz-body.slint
 #: ui/globals/player.slint
@@ -4861,6 +4866,11 @@ msgstr "Kedvelt számok szinkronizálása a Last.fm-mel"
 #: ui/views/settings/scrobbling-section.slint
 msgid "Mark tracks you love as loved on Last.fm — turning this on syncs your existing favorites"
 msgstr "A kedvenc számaid kedveltként jelölése a Last.fm-en; bekapcsoláskor a meglévő kedvenceid is szinkronizálódnak"
+
+#. Translators: "loves" are tracks marked as loved on Last.fm
+#: ui/views/settings/scrobbling-section.slint
+msgid "Last.fm now accepts loves only from apps whose developer pays for Last.fm Pro"
+msgstr "A Last.fm mostantól csak olyan alkalmazásoktól fogad kedvelt számokat, amelyek fejlesztője fizet a Last.fm Pro előfizetésért"
 
 #: ui/views/settings/scrobbling-section.slint
 msgid "ListenBrainz"

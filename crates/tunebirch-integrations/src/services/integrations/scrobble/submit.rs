@@ -1,5 +1,5 @@
 //! The submitter's drain: batched listens and per-item loves, gated per provider, disconnecting
-//! on rejected auth and backing off on everything else.
+//! on rejected auth, dropping refused loves and backing off on everything else.
 
 use std::collections::VecDeque;
 use std::time::Duration;
@@ -79,7 +79,8 @@ impl ScrobbleService {
         };
 
         let client = self.client();
-        let mut lastfm = Drain::new(&snapshot, |it: &QueuedItem| it.lastfm_remaining);
+        let mut lastfm =
+            Drain::new("Last.fm scrobble", &snapshot, |it: &QueuedItem| it.lastfm_remaining);
         if !lastfm_ready {
             lastfm.drop_pending();
         } else if let Some(creds) = lastfm_creds.as_ref()
@@ -97,7 +98,9 @@ impl ScrobbleService {
             lastfm.drop_pending();
         }
 
-        let mut lb = Drain::new(&snapshot, |it: &QueuedItem| it.listenbrainz_remaining);
+        let mut lb = Drain::new("ListenBrainz submit", &snapshot, |it: &QueuedItem| {
+            it.listenbrainz_remaining
+        });
         if !lb_ready {
             lb.drop_pending();
         } else if let Some(creds) = lb_creds.as_ref() {
@@ -137,7 +140,7 @@ impl ScrobbleService {
         {
             None => {}
             Some(Ok(())) => drain.done.extend(idx),
-            Some(Err(e)) => self.on_lastfm_error(&e, "Last.fm scrobble", drain).await,
+            Some(Err(e)) => self.on_lastfm_error(lastfm_reaction(&e), &e, drain).await,
         }
     }
 
@@ -163,32 +166,34 @@ impl ScrobbleService {
         {
             None => {}
             Some(Ok(())) => drain.done.extend(idx),
-            Some(Err(e)) => self.on_listenbrainz_error(&e, "ListenBrainz submit", drain).await,
+            Some(Err(e)) => self.on_listenbrainz_error(&e, drain).await,
         }
     }
 
-    async fn on_lastfm_error<T>(&self, error: &LastfmError, what: &str, drain: &mut Drain<'_, T>) {
-        match lastfm_reaction(error) {
+    async fn on_lastfm_error<T>(
+        &self,
+        reaction: Reaction,
+        error: &LastfmError,
+        drain: &mut Drain<'_, T>,
+    ) {
+        match reaction {
             Reaction::Disconnect => {
                 self.disconnect_lastfm().await;
                 drain.drop_pending();
             }
-            Reaction::Retry(delay) => drain.defer(what, error, delay),
+            Reaction::Drop => drain.drop_refused(error),
+            Reaction::Retry(delay) => drain.defer(error, delay),
         }
     }
 
-    async fn on_listenbrainz_error<T>(
-        &self,
-        error: &ListenBrainzError,
-        what: &str,
-        drain: &mut Drain<'_, T>,
-    ) {
+    async fn on_listenbrainz_error<T>(&self, error: &ListenBrainzError, drain: &mut Drain<'_, T>) {
         match listenbrainz_reaction(error) {
             Reaction::Disconnect => {
                 self.disconnect_listenbrainz().await;
                 drain.drop_pending();
             }
-            Reaction::Retry(delay) => drain.defer(what, error, delay),
+            Reaction::Drop => drain.drop_refused(error),
+            Reaction::Retry(delay) => drain.defer(error, delay),
         }
     }
 
@@ -256,7 +261,7 @@ impl ScrobbleService {
         };
 
         let client = self.client();
-        let mut lastfm = Drain::new(&snapshot, |it: &LoveItem| it.lastfm_remaining);
+        let mut lastfm = Drain::new("Last.fm love", &snapshot, |it: &LoveItem| it.lastfm_remaining);
         if !lastfm_ready {
             lastfm.drop_pending();
         } else if let Some(creds) = lastfm_creds.as_ref()
@@ -273,7 +278,9 @@ impl ScrobbleService {
             lastfm.drop_pending();
         }
 
-        let mut lb = Drain::new(&snapshot, |it: &LoveItem| it.listenbrainz_remaining);
+        let mut lb = Drain::new("ListenBrainz feedback", &snapshot, |it: &LoveItem| {
+            it.listenbrainz_remaining
+        });
         if !lb_ready {
             lb.drop_pending();
         } else if let Some(creds) = lb_creds.as_ref() {
@@ -323,7 +330,7 @@ impl ScrobbleService {
                 None => break,
                 Some(Ok(())) => drain.done.push(i),
                 Some(Err(e)) => {
-                    self.on_lastfm_error(&e, "Last.fm love", drain).await;
+                    self.on_lastfm_error(lastfm_love_reaction(&e), &e, drain).await;
                     break;
                 }
             }
@@ -362,7 +369,7 @@ impl ScrobbleService {
                 None => break,
                 Some(Ok(())) => drain.done.push(i),
                 Some(Err(e)) => {
-                    self.on_listenbrainz_error(&e, "ListenBrainz feedback", drain).await;
+                    self.on_listenbrainz_error(&e, drain).await;
                     break;
                 }
             }
@@ -381,6 +388,7 @@ struct LastfmSession<'a> {
 /// One provider's pass over a drain round's snapshot: the indices it is done with, and the
 /// longest wait it was asked for.
 struct Drain<'a, T> {
+    what: &'static str,
     snapshot: &'a [T],
     pending: fn(&T) -> bool,
     done: Vec<usize>,
@@ -388,8 +396,8 @@ struct Drain<'a, T> {
 }
 
 impl<'a, T> Drain<'a, T> {
-    fn new(snapshot: &'a [T], pending: fn(&T) -> bool) -> Self {
-        Self { snapshot, pending, done: Vec::new(), retry_after: None }
+    fn new(what: &'static str, snapshot: &'a [T], pending: fn(&T) -> bool) -> Self {
+        Self { what, snapshot, pending, done: Vec::new(), retry_after: None }
     }
 
     /// Marks every entry still pending for this provider done, there being nowhere to send it.
@@ -397,8 +405,13 @@ impl<'a, T> Drain<'a, T> {
         drop_flags(self.snapshot, self.pending, &mut self.done);
     }
 
-    fn defer(&mut self, what: &str, cause: &dyn std::error::Error, delay: Duration) {
-        log_deferral(what, cause, delay);
+    fn drop_refused(&mut self, cause: &dyn std::error::Error) {
+        log::info!("{} refused, dropping what is queued: {}", self.what, describe(cause));
+        self.drop_pending();
+    }
+
+    fn defer(&mut self, cause: &dyn std::error::Error, delay: Duration) {
+        log_deferral(self.what, cause, delay);
         self.retry_after = Some(merge_retry(self.retry_after, delay));
     }
 }
@@ -409,6 +422,8 @@ enum Reaction {
     /// Auth was rejected: clear the credential and drop this provider's pending flags, which
     /// would otherwise retry against a credential just deleted.
     Disconnect,
+    /// The provider won't take this kind of entry: drop its pending flags and stay connected.
+    Drop,
     /// Keep the entry queued. `Duration::ZERO` means the provider named no wait and the
     /// submitter's own backoff picks one.
     Retry(Duration),
@@ -421,6 +436,15 @@ fn lastfm_reaction(error: &LastfmError) -> Reaction {
     match error {
         LastfmError::InvalidSession => Reaction::Disconnect,
         _ => Reaction::Retry(Duration::ZERO),
+    }
+}
+
+/// Drops on error 33, where [`lastfm_reaction`] retries: Last.fm takes listens without Pro, so a
+/// refused one is worth sending again.
+fn lastfm_love_reaction(error: &LastfmError) -> Reaction {
+    match error {
+        LastfmError::ProRequired => Reaction::Drop,
+        _ => lastfm_reaction(error),
     }
 }
 

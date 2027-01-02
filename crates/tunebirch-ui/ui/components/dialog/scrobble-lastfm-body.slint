@@ -16,6 +16,15 @@ export component ScrobbleLastfmBody inherits VerticalLayout {
         wrap: word-wrap;
     }
 
+    // The approval page shows the name the API key was registered under, which can't be changed.
+    Text {
+        // Translators: Melodia is a name and stays as it is
+        text: @tr("Last.fm still lists Tunebirch under its old name, Melodia.");
+        color: Theme.subtext0;
+        font-size: Theme.font-size-sm;
+        wrap: word-wrap;
+    }
+
     if ScrobbleUi.busy: Text {
         text: @tr("Connecting…");
         color: Theme.subtext0;

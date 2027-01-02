@@ -172,7 +172,7 @@ fn a_listenbrainz_rate_limit_is_honored_defaulted_and_clamped() {
         reset_in_secs,
     }) {
         Reaction::Retry(delay) => Some(delay.as_secs()),
-        Reaction::Disconnect => None,
+        Reaction::Disconnect | Reaction::Drop => None,
     };
 
     assert_eq!(honored(Some(90)), Some(90));
