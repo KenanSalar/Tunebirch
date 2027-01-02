@@ -151,7 +151,7 @@ The first five are product choices. Say so if you want another.
 | `playback/bars.rs` (new) | `write_bar_path` and its geometry, moved, plus `bars_across(strip)`, `bar_playhead(strip, played)` and `write_one_bar` |
 | `views/seek_bars.rs` (new) | The `SeekBars` global: seed, subscription, the bar string, the playhead, the switch |
 | `ui/components/now-playing/seek-bars-strip.slint` (new) | The three cached figures and the clip over the played one |
-| `ui/components/now-playing/bars-figure.slint` (new) | The `Path` setup it shares with the visualizer |
+| `ui/components/now-playing/strip-figure.slint` (new) | The `Path` setup it shares with the visualizer |
 | `ui/globals/audio.slint` | The `SeekBars` global, beside `Visualizer` |
 | `ui/components/slider-track.slint` | `plain-look` (default true) and a `@children` slot for a look that replaces it |
 | `ui/components/now-playing/seek-row.slint` | Mounts the strip in that slot |
@@ -231,8 +231,8 @@ new next, and set back to false nothing is read.
    clip reaches a pixel past the bars, or the texture's rounded position would shave a row off the loudest.
    The mount pins `x` and `y`, which keeps the strip out of the slider's own size. It mounts on
    `SeekBars.has-bars` and not on the string, which depends on the width and could loop the layout.
-5. `views/seek_bars.rs`: the string comes from a `pure callback` with a generation, like `bars-figure`
-   (`audio.slint:158`). It needs no geometry timer and no `changed` handler, which `SeekRow` can't have.
+5. `views/seek_bars.rs`: the string comes from a `pure callback` with a generation, like the
+   visualizer's `figure` (`audio.slint`). It needs no geometry timer and no `changed` handler, which `SeekRow` can't have.
    The scale factor is a tracked property, so a move to another monitor redraws.
 6. The switch: the row, its search term and divider in `animations-section.slint`, the setter beside
    `set_visualizer_enabled`, live first and then persisted. Two new strings in all 15 catalogs.

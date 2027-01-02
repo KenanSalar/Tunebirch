@@ -2,7 +2,7 @@
 
 use std::time::Duration;
 
-use super::{Generation, db_to_linear, index_to_f32, linear_to_db};
+use super::{Generation, db_to_linear, index_to_f32, linear_to_db, push_fixed};
 use crate::player::playback::tests::helpers::{
     approx_eq as approx, nz_u16 as channels, nz_u32 as rate,
 };
@@ -50,6 +50,56 @@ fn a_count_widens_exactly() {
     ] {
         assert!(approx(index_to_f32(count), expected));
     }
+}
+
+/// `rendered` parses back to within half a unit in the last place of `value`.
+/// The slack absorbs the parse's own rounding, orders of magnitude smaller.
+fn assert_rounded(rendered: &str, value: f32, scale: f32) {
+    let back: f32 = rendered.parse().unwrap_or(f32::NAN);
+    assert!(
+        (back - value).abs() <= 0.5 / scale + 1e-6,
+        "`{rendered}` is not `{value}` rounded to 1/{scale}",
+    );
+}
+
+#[test]
+fn push_fixed_rounds_to_the_requested_place() {
+    // Swept rather than spot-checked: this writes every row of the waveform's line.
+    // 1009 is prime, so the step lands on no round decimal and the sweep covers
+    // both signs densely.
+    for k in -1009i16..=1009 {
+        let value = f32::from(k) / 1009.0;
+
+        let mut out = String::new();
+        push_fixed::<1>(&mut out, value);
+        assert_rounded(&out, value, 10.0);
+
+        out.clear();
+        push_fixed::<4>(&mut out, value);
+        assert_rounded(&out, value, 10_000.0);
+    }
+}
+
+#[test]
+fn push_fixed_diverges_from_core_fmt_only_on_zero_sign_and_ties() {
+    // Both differences are documented on `push_fixed` and neither reaches the
+    // rendered figure; pinning them is what stops a future edit "fixing" one and
+    // silently changing every row the line writes.
+    let mut out = String::new();
+
+    // Negative zero loses its sign. Same point, and the SVG grammar reads the two
+    // spellings identically.
+    push_fixed::<3>(&mut out, -0.0);
+    assert_eq!(out, "0.000");
+    assert_eq!(format!("{:.3}", -0.0_f32), "-0.000");
+
+    // An exact tie rounds away from zero where `core::fmt` rounds to even. 0.0625
+    // is a dyadic rational, so the scale-up to 62.5 is exact and the tie is real
+    // rather than an artifact of float error.
+    out.clear();
+    push_fixed::<3>(&mut out, 0.0625);
+    assert_eq!(out, "0.063");
+    assert_eq!(format!("{:.3}", 0.0625_f32), "0.062");
 }
 
 #[test]

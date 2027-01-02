@@ -19,11 +19,6 @@ export component VisualizerStrip inherits Rectangle {
     if Visualizer.style == "waveform": WaveformTrace { }
     if Visualizer.style != "waveform": SpectrumBars { }
 
-    // Read in a handler, so the width binds nothing to layout.
-    function tick() {
-        Visualizer.tick(Player.vm.is_playing, root.width / 1px);
-    }
-
     // 30 Hz for every style, each figure rebuilt from scratch per tick; `dormant` only notices
     // frames coming back. Not just `is_playing`: a pause leaves the last window in the ring, so
     // the tick runs on, feeding the analyzers silence, until Rust reports everything settled.
@@ -31,7 +26,7 @@ export component VisualizerStrip inherits Rectangle {
         interval: Visualizer.dormant ? 500ms : 33ms;
         running: (Player.vm.is_playing && Visualizer.window-shown) || !Visualizer.idle;
         triggered() => {
-            root.tick();
+            Visualizer.tick(Player.vm.is_playing);
         }
     }
 }

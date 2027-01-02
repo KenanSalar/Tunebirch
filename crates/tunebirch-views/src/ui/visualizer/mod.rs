@@ -26,12 +26,13 @@ use crate::ui::settings_bind::read_or_default;
 use crate::ui::shell::tray_bridge;
 use tunebirch_app::library;
 use tunebirch_app::state::AppState;
-use tunebirch_playback::player::playback::bars::{
-    BarAnchor, StripGeometry, bars_across, write_bar_path,
-};
+use tunebirch_playback::player::playback::bars::{BarAnchor, bars_across, write_bar_path};
 use tunebirch_playback::player::playback::spectrum::{FFT_SIZE, SpectrumAnalyzer};
+use tunebirch_playback::player::playback::strip::StripGeometry;
 use tunebirch_playback::player::playback::visualizer::{RING_CAP, VisualizerShared};
-use tunebirch_playback::player::playback::waveform::{self, MAX_COLUMNS, WaveformAnalyzer};
+use tunebirch_playback::player::playback::waveform::{
+    WaveformAnalyzer, points_across, write_trace_path,
+};
 use tunebirch_ui::{AppWindow, Visualizer};
 
 const STYLE_BARS: &str = "bars";
@@ -53,30 +54,37 @@ const RESTING_DORMANT: bool = false;
 struct Tick {
     style: usize,
     playing: bool,
-    /// The trace's column count follows it.
-    strip_width: f32,
-    /// How many bars the strip last drew, each a band.
-    bars: usize,
+    /// How many bars or points the strip last drew, each a level.
+    count: usize,
 }
 
-/// One drawing session: the figure the shown style draws, plus the shadow tracking what the window
+/// One drawing session: what the shown style draws from, plus the shadow tracking what the window
 /// last painted. Built on the first tick after the strip mounts and dropped when it leaves, so a
 /// user who never opens Now Playing never pays for the FFT plans.
 struct Session {
-    figure: Figure,
+    analyzer: Analyzer,
+    /// Whether the last tick's drawing had settled.
+    settled: bool,
+    /// What the figure is written into, grown to fit the longest yet and kept there.
+    path: String,
     frames: FrameWatch,
 }
 
 impl Session {
     fn new(style: usize) -> Self {
-        Self { figure: Figure::for_style(style), frames: FrameWatch::new() }
+        Self {
+            analyzer: Analyzer::for_style(style),
+            settled: false,
+            path: String::new(),
+            frames: FrameWatch::new(),
+        }
     }
 
-    /// One frame. In a steady state nothing here allocates except the one `SharedString` the trace
-    /// has to be handed to Slint as.
+    /// One frame. In a steady state nothing here allocates.
     fn advance(&mut self, viz: &VisualizerShared, tick: Tick) -> Frame {
-        if !self.figure.draws(tick.style) {
-            self.figure = Figure::for_style(tick.style);
+        if !self.analyzer.draws(tick.style) {
+            self.analyzer = Analyzer::for_style(tick.style);
+            self.settled = false;
         }
 
         // Computed rather than returned early on: the decay path below still has to run, so
@@ -93,24 +101,18 @@ impl Session {
         // is applied. Zero is the "draw nothing new" signal both styles decay on.
         let rate = if analyzing { viz.analysis_rate() } else { 0 };
 
-        let (idle, wave_path, bars_moved) = match &mut self.figure {
-            Figure::Trace { analyzer, path } => {
-                let idle = frame::waveform(viz, analyzer, path, rate, tick.strip_width);
-                (idle, Some(SharedString::from(path.as_str())), false)
-            }
-            Figure::Bars { analyzer, settled, .. } => {
-                let idle = frame::bars(viz, analyzer, rate, tick.bars);
-                // Settled bands draw every bar on its floor, the same figure frame after frame,
-                // so a run of them redraws once. A redraw every tick is a repaint `pulse`
-                // would count, and a strip playing silence would never go dormant.
-                let moved = !(idle && *settled);
-                *settled = idle;
-                (idle, None, moved)
-            }
+        let idle = match &mut self.analyzer {
+            Analyzer::Bars(analyzer) => frame::bars(viz, analyzer, rate, tick.count),
+            Analyzer::Trace(analyzer) => frame::waveform(viz, analyzer, rate, tick.count),
         };
+        // Settled levels draw the figure at rest, the same one frame after frame, so a run of them
+        // redraws once. A redraw every tick is a repaint `pulse` would count, and a strip playing
+        // silence would never go dormant.
+        let moved = !(idle && self.settled);
+        self.settled = idle;
         // Settled with nothing arriving to unsettle it: the tick is only still here to watch
         // for frames, which it can do far more slowly.
-        Frame { idle, dormant: idle && !painting, wave_path, bars_moved }
+        Frame { idle, dormant: idle && !painting, moved }
     }
 }
 
@@ -118,62 +120,45 @@ impl Session {
 struct Frame {
     idle: bool,
     dormant: bool,
-    /// The trace's figure, when the trace is the mounted style.
-    wave_path: Option<SharedString>,
-    bars_moved: bool,
+    moved: bool,
 }
 
-/// Only the mounted style's half, the other's consumer not being in the tree. `Property::set`
-/// compares, so the two flags cost a comparison per tick rather than a repaint.
-fn publish_frame(global: &Visualizer, frame: Frame) {
-    if let Some(path) = frame.wave_path {
-        global.set_wave_path(path);
-    }
-    if frame.bars_moved {
-        global.set_bars_generation(global.get_bars_generation().wrapping_add(1));
+/// `Property::set` compares, so the two flags cost a comparison per tick rather than a repaint.
+fn publish_frame(global: &Visualizer, frame: &Frame) {
+    if frame.moved {
+        global.set_generation(global.get_generation().wrapping_add(1));
     }
     global.set_idle(frame.idle);
     global.set_dormant(frame.dormant);
 }
 
-/// The analyzer one style draws with and the path string it writes into. Only the shown kind is
-/// held, so a pick crossing between the bars and the trace rebuilds it from silence, as an arm does.
-enum Figure {
-    Bars {
-        analyzer: Box<SpectrumAnalyzer>,
-        path: String,
-        /// Whether the last tick's bands had settled.
-        settled: bool,
-    },
-    Trace {
-        analyzer: WaveformAnalyzer,
-        path: String,
-    },
+/// What one style's levels come from. Only the shown kind is held, so a pick crossing between the
+/// bars and the trace rebuilds it from silence, as an arm does.
+enum Analyzer {
+    Bars(Box<SpectrumAnalyzer>),
+    Trace(WaveformAnalyzer),
 }
 
-impl Figure {
+impl Analyzer {
     fn for_style(style: usize) -> Self {
         if is_waveform(style) {
-            Self::Trace {
-                // A wider window would only be padded with silence.
-                analyzer: WaveformAnalyzer::new(RING_CAP, MAX_COLUMNS),
-                // Sized for the widest trace, so the per-frame rebuild only writes into capacity
-                // it already has.
-                path: String::with_capacity(MAX_COLUMNS * 2 * 20),
-            }
+            // A wider window would only be padded with silence.
+            Self::Trace(WaveformAnalyzer::new(RING_CAP))
         } else {
-            // A fraction of the trace's size, grown to fit the widest figure yet and kept there.
-            Self::Bars {
-                analyzer: Box::new(SpectrumAnalyzer::new(FFT_SIZE)),
-                path: String::new(),
-                settled: false,
-            }
+            Self::Bars(Box::new(SpectrumAnalyzer::new(FFT_SIZE)))
         }
     }
 
-    /// Whether this figure is the kind `style` draws. Bars and Mirrored are one kind.
+    /// Whether this is the kind `style` draws from. Bars and Mirrored are one kind.
     fn draws(&self, style: usize) -> bool {
-        matches!(self, Self::Trace { .. }) == is_waveform(style)
+        matches!(self, Self::Trace(_)) == is_waveform(style)
+    }
+
+    fn levels(&self) -> &[f32] {
+        match self {
+            Self::Bars(analyzer) => analyzer.levels(),
+            Self::Trace(analyzer) => analyzer.levels(),
+        }
     }
 }
 
@@ -243,37 +228,39 @@ fn bar_anchor(index: usize) -> BarAnchor {
     }
 }
 
+/// How many bars or points `style` draws across `strip`.
+fn count_across(style: usize, strip: StripGeometry) -> usize {
+    if is_waveform(style) { points_across(strip) } else { bars_across(strip) }
+}
+
+/// `style`'s figure of `levels`, at rest with none.
+fn write_figure(style: usize, levels: &[f32], strip: StripGeometry, out: &mut String) {
+    if is_waveform(style) {
+        write_trace_path(levels, strip, out);
+    } else {
+        write_bar_path(levels, strip, bar_anchor(style), out);
+    }
+}
+
 /// Both halves: the key the strip mounts on, and the index the pickers bind to.
 fn publish_style(global: &Visualizer, index: usize) {
     global.set_style(SharedString::from(STYLES[index]));
     global.set_style_idx(i32::try_from(index).unwrap_or_default());
 }
 
-/// The drawing a strip nobody watches mounts on, built by the live path's code so it can't drift
-/// from what a decay lands on. Only the trace: the bars, asked for with no session behind them,
-/// already answer their rest.
-///
-/// Load-bearing at session end: the strip's Timer runs on `(playing && window-shown) || !idle`, so
-/// a strip remounting over a paused player never ticks and would keep the last session's frame.
+/// The state a strip mounts on with no session behind it, where its figure answers at rest. Left at
+/// the last tick's, the flags could run the Timer of a strip remounting over a paused player, and
+/// build it a session with nothing to draw.
 fn publish_resting(global: &Visualizer) {
-    global.set_wave_path(SharedString::from(resting_wave_path().as_str()));
     global.set_idle(RESTING_IDLE);
     global.set_dormant(RESTING_DORMANT);
-}
-
-/// The trace's resting figure, through its real writer rather than as a literal so it is exactly
-/// what a decay settles to. Two columns is the narrowest input describing a span.
-fn resting_wave_path() -> String {
-    let mut path = String::new();
-    waveform::write_path_commands(&[waveform::Column::default(); 2], &mut path);
-    path
 }
 
 /// What the strip's callbacks hand one another.
 #[derive(Default)]
 struct StripState {
-    /// How many bars the strip last drew, for the next tick to analyse.
-    drawn_bars: Cell<usize>,
+    /// How many bars or points the strip last drew, for the next tick to analyse.
+    drawn_count: Cell<usize>,
     session: RefCell<Option<Session>>,
 }
 
@@ -288,13 +275,10 @@ pub fn install_visualizer(ui: &AppWindow, state: &AppState) {
     let viz_global = ui.global::<Visualizer>();
     viz_global.set_enabled(flags.viz_enabled);
     publish_style(&viz_global, selected);
-
-    // Neither figure's Timer runs until something plays, so a view opened on a fresh app would
-    // show an empty trace. The bars need no seed, asking for their figure as they mount.
     publish_resting(&viz_global);
 
     wire_tick(ui, state, &strip_state);
-    wire_bars_figure(ui, &strip_state);
+    wire_figure(ui, &strip_state);
     wire_set_active(ui, state, &strip_state);
     wire_window_hidden(ui, state);
     wire_set_enabled(ui, state);
@@ -305,7 +289,7 @@ fn wire_tick(ui: &AppWindow, state: &AppState, strip_state: &Rc<StripState>) {
     let viz = state.visualizer();
     let strip_state = strip_state.clone();
     let weak = ui.as_weak();
-    ui.global::<Visualizer>().on_tick(move |playing, strip_width| {
+    ui.global::<Visualizer>().on_tick(move |playing| {
         let Some(ui) = weak.upgrade() else {
             return;
         };
@@ -313,8 +297,7 @@ fn wire_tick(ui: &AppWindow, state: &AppState, strip_state: &Rc<StripState>) {
         let tick = Tick {
             style: style_index_from_i32(viz_global.get_style_idx()),
             playing,
-            strip_width,
-            bars: strip_state.drawn_bars.get(),
+            count: strip_state.drawn_count.get(),
         };
         let frame = {
             let mut slot = strip_state.session.borrow_mut();
@@ -323,34 +306,35 @@ fn wire_tick(ui: &AppWindow, state: &AppState, strip_state: &Rc<StripState>) {
             let session = slot.get_or_insert_with(|| Session::new(tick.style));
             session.advance(&viz, tick)
         };
-        // Past the borrow: `bars-figure` borrows the same cell whenever Slint asks for the bars.
-        publish_frame(&viz_global, frame);
+        // Past the borrow: `figure` borrows the same cell whenever Slint asks for the drawing.
+        publish_frame(&viz_global, &frame);
     });
 }
 
-/// The bars for the levels the last tick left, laid out on the strip as Slint has it now, so a
-/// relayout at rest re-snaps them with no tick to ask. The generation is only the token that
-/// re-runs the binding.
-fn wire_bars_figure(ui: &AppWindow, strip_state: &Rc<StripState>) {
+/// The figure for the levels the last tick left, laid out on the strip as Slint has it now, so a
+/// relayout at rest re-snaps it with no tick to ask. The generation is only the token that re-runs
+/// the binding.
+fn wire_figure(ui: &AppWindow, strip_state: &Rc<StripState>) {
     let strip_state = strip_state.clone();
     let weak = ui.as_weak();
-    ui.global::<Visualizer>().on_bars_figure(move |_generation, style_idx, x, y, width, height| {
-        // The bars' width and gap are rounded to the window's device pixels, which takes the scale.
+    ui.global::<Visualizer>().on_figure(move |_generation, style_idx, x, y, width, height| {
+        // A figure's spacing is rounded to the window's device pixels, which takes the scale.
         let scale = weak.upgrade().map_or(1.0, |ui| ui.window().scale_factor());
         let strip = StripGeometry { x, y, width, height, scale };
+        let style = style_index_from_i32(style_idx);
         // The count follows the strip's place on the pixel grid, which only this callback is told.
-        strip_state.drawn_bars.set(bars_across(strip));
-        let anchor = bar_anchor(style_index_from_i32(style_idx));
+        strip_state.drawn_count.set(count_across(style, strip));
+
         let mut slot = strip_state.session.borrow_mut();
-        if let Some(Session { figure: Figure::Bars { analyzer, path, .. }, .. }) = slot.as_mut() {
-            write_bar_path(analyzer.levels(), strip, anchor, path);
-            return SharedString::from(path.as_str());
+        if let Some(session) = slot.as_mut().filter(|session| session.analyzer.draws(style)) {
+            write_figure(style, session.analyzer.levels(), strip, &mut session.path);
+            return SharedString::from(session.path.as_str());
         }
-        // No session before the first tick, and a trace one until a tick replaces it: the bars
-        // at rest either way.
+        // No session before the first tick, and one of the other kind until a tick replaces it: at
+        // rest either way.
         let mut path = String::new();
-        write_bar_path(&[], strip, anchor, &mut path);
-        SharedString::from(path.as_str())
+        write_figure(style, &[], strip, &mut path);
+        SharedString::from(path)
     });
 }
 

@@ -11,10 +11,10 @@ use std::sync::Arc;
 use realfft::num_complex::Complex;
 use realfft::{RealFftPlanner, RealToComplex};
 
-use super::bars::level_at;
 use super::dsp::{
     LOWEST_CEILING_DB, VISUALIZER_DECAY, db_to_linear, follow_loudest, index_to_f32, linear_to_db,
 };
+use super::strip::level_at;
 
 /// ~46 ms at 44.1 kHz: long enough for bass, short enough to stay in step with what you hear.
 pub const FFT_SIZE: usize = 2048;

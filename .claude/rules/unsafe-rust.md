@@ -170,10 +170,10 @@ bounds-check problem. Read these before proposing anything:
   handful of per-*frame* slice accesses. The bypass arms (a flat EQ at unity gain, the default)
   touch no buffer at all.
 - **The visualizer's dominant per-frame cost was number *formatting*, not arithmetic.**
-  At the column cap the trace writes two vertices per column into an SVG path string,
+  The waveform writes every point of its line into an SVG path string on each tick,
   and asking `core::fmt` for an exactly-rounded decimal at a fixed precision is a far
-  harder question than the coordinates need — Grisu's `format_exact` with a bignum
-  fallback, to print a sign, one digit and a zero-padded remainder. The fix was
+  harder question than the coordinates need: Grisu's `format_exact` with a bignum
+  fallback, to print a sign, the whole pixels and a tenth. The fix was
   `dsp::push_fixed::<N>` — integer scale, integer print — in safe code, with the
   width a const parameter so an unrepresentable scale is a build failure rather than a
   runtime clamp. The bars write whole pixels, which std's `format_into` prints.

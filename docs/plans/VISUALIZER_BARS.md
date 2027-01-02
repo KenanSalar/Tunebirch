@@ -77,7 +77,7 @@ The first two are product choices. Say so if you want another.
 | `views/visualizer/mod.rs` | The count last drawn, handed from the figure to the tick |
 | `views/seek_bars.rs` | Loses its bar width and its own by-place lookup |
 | `ui/globals/audio.slint`, `ui/views/now-playing-view.slint` | Lose `band-count`; the strip's cap is a plain 640 px |
-| `ui/components/now-playing/bars-figure.slint` (new) | The one `Path` setup both strips mount, its viewbox in device pixels |
+| `ui/components/now-playing/strip-figure.slint` (new) | The one `Path` setup both strips mount, its viewbox in device pixels |
 
 Goes away: `bar_pitch` with its squeezing for narrow strips, `RESTING_LEVELS`, `set_band_count`, the
 `band-count` property, `NUM_BANDS` as a public constant. Every file stays under 500 lines.

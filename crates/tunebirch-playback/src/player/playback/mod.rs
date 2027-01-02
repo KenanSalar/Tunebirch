@@ -21,6 +21,7 @@ pub mod output;
 pub mod replaygain;
 pub mod spectrum;
 pub mod stream_health;
+pub mod strip;
 pub mod visualizer;
 pub mod waveform;
 

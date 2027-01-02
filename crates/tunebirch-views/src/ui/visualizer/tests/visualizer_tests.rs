@@ -62,71 +62,48 @@ fn the_view_flyout_renders_the_shared_name_list() {
     );
 }
 
-/// The y coordinate of every vertex a path visits, in order. The commands are `M{x} {y}`
-/// then `L{x} {y}` with a bare `Z` stuck to the last, so the y values are exactly the
-/// tokens that don't open with a command letter.
-fn path_y_values(path: &str) -> Vec<&str> {
-    path.split_whitespace()
-        .filter(|token| !token.starts_with(['M', 'L']))
-        .map(|token| token.trim_end_matches('Z'))
-        .collect()
-}
+const MEASURED: StripGeometry =
+    StripGeometry { x: 0.0, y: 0.0, width: 600.0, height: 56.0, scale: 1.0 };
+const UNMEASURED: StripGeometry =
+    StripGeometry { x: 0.0, y: 0.0, width: 0.0, height: 0.0, scale: 1.0 };
 
 #[test]
 fn the_resting_figure_is_what_a_decayed_trace_settles_to() {
-    // `resting_wave_path` claims to be where a decay lands, and builds itself
-    // through the real writer so it can be. Nothing checked the claim. Drive a
-    // real analyzer from a full-scale trace down to rest and compare.
-    //
-    // Not the strings: the two draw a different number of columns on purpose —
-    // the live trace follows the strip's width, the seed uses the narrowest
-    // input that still describes a span. What has to match is the *figure*, so
-    // the comparison is over the distinct y coordinates the columns land on.
+    // A strip with no session draws no levels, and one that just fell silent draws levels
+    // that decayed. The two have to be one figure, or the line jumps as the session ends.
     const RATE: u32 = 44_100;
-    const COLUMNS: usize = 128;
+    let style = style_index(STYLE_WAVEFORM);
+    let figure = |levels: &[f32]| {
+        let mut path = String::new();
+        write_figure(style, levels, MEASURED, &mut path);
+        path
+    };
 
-    let mut analyzer = WaveformAnalyzer::new(RING_CAP, MAX_COLUMNS);
-    for (i, sample) in analyzer.window_mut(RATE).iter_mut().enumerate() {
-        *sample = if i % 2 == 0 { 1.0 } else { -1.0 };
-    }
-    let loud = analyzer.analyze(true, RATE, COLUMNS);
-    let mut live = String::new();
-    waveform::write_path_commands(loud, &mut live);
-
-    let resting = resting_wave_path();
-    let mut settled: Vec<&str> = path_y_values(&live);
-    settled.dedup();
+    let mut analyzer = WaveformAnalyzer::new(RING_CAP);
+    let window = analyzer.window_mut(RATE);
+    let (first_half, _) = window.split_at_mut(window.len() / 2);
+    first_half.fill(1.0);
+    let points = count_across(style, MEASURED);
+    let loud = figure(analyzer.analyze(RATE, points));
     assert_ne!(
-        settled,
-        path_y_values(&resting),
+        loud,
+        figure(&[]),
         "a full-scale trace has to start somewhere other than rest, or this proves nothing"
     );
 
-    // Comfortably past the point 0.8-per-frame takes a full-scale column under
-    // the drawn floor.
-    let mut decayed = String::new();
+    // Comfortably past the point 0.8-per-frame takes a full-scale level under a tenth of a
+    // pixel.
     for _ in 0..200 {
-        waveform::write_path_commands(analyzer.analyze(false, RATE, COLUMNS), &mut decayed);
+        analyzer.analyze(0, points);
     }
 
-    let mut settled = path_y_values(&decayed);
-    settled.dedup();
-    let mut seeded = path_y_values(&resting);
-    seeded.dedup();
-    assert_eq!(
-        settled, seeded,
-        "the seeded resting trace is no longer the figure a decay settles to"
-    );
+    assert_eq!(figure(analyzer.levels()), figure(&[]), "a decay settles on another figure");
 }
 
 #[test]
 fn resting_bars_stand_at_their_floor_rather_than_collapsing() {
     // Rest is a strip with no levels behind it, which still has to draw every bar a measured
     // strip seats, where a sizeless one draws nothing.
-    const MEASURED: StripGeometry =
-        StripGeometry { x: 0.0, y: 0.0, width: 600.0, height: 56.0, scale: 1.0 };
-    const UNMEASURED: StripGeometry =
-        StripGeometry { x: 0.0, y: 0.0, width: 0.0, height: 0.0, scale: 1.0 };
 
     let mut measured = String::new();
     write_bar_path(&[], MEASURED, BarAnchor::Baseline, &mut measured);

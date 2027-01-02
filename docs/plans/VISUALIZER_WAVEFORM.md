@@ -1,10 +1,10 @@
 # Plan: a waveform that holds still, drawn as one line
 
-Status: approved, Phase 1 done. Phase 2 waits for your go. Each phase is ticked here in its own change. The files and
-lines below hold at `5abacd66`. The trace's maths was replayed on library tracks.
+Status: approved, Phases 1 to 2 done. Phase 3 waits for your go. Each phase is ticked here in its own change. The files
+and lines below hold at `5abacd66`. The trace's maths was replayed on library tracks.
 
 - [x] Phase 1: The trace holds still and follows the loudness
-- [ ] Phase 2: One line, drawn the way the bars are
+- [x] Phase 2: One line, drawn the way the bars are
 - [ ] Phase 3: Tests
 
 It lands on `feat/waveform-seek-bar`. The Tests phases of `VISUALIZER_BARS.md` and `SEEK_BAR_VISUALIZER.md` come after
@@ -90,6 +90,7 @@ The first three are product choices. Say so if you want another.
 | `views/mod.rs` | One session shape and one figure callback for all three styles (Phase 2) |
 | `views/frame.rs` | One tick per style, neither writing a path (Phase 2) |
 | `now-playing/strip-figure.slint` (renamed from `bars-figure.slint`) | The `Path` setup all strips mount; the trace turns anti-aliasing on (Phase 2) |
+| `now-playing/visualizer-figure.slint` (new) | The one request for a figure, whatever the style (Phase 2) |
 
 Goes away in Phase 1: `find_trigger` and its hysteresis. In Phase 2: `Column`, `min_max_columns`, `XPrefixes`,
 `write_path_commands`, `columns_for_width` and its limits, `MIN_HALF_THICKNESS`, the `wave-path` property,
@@ -134,8 +135,8 @@ Ideas only: rox is AGPLv3, fooyin and Strawberry GPLv3.
    | Ticks with a sample past the strip's edge | 16% | none |
    | Analysis and path string, instructions a second | 13.0 M | 16.6 M |
 
-   So Phase 1 adds 3.6 M, about 1.6% of the 230 M the UI thread took for Bars and Mirrored (`VISUALIZER_BARS.md`).
-   Waveform's own total in the app is measured once, after Phase 2.
+   The analysis adds 3.6 M. The whole of Phase 1 added about 43 M in the app (Phase 2, step 5), over the limit: the
+   taller ribbon is what costs, and it is gone again with Phase 2.
 7. Tests this breaks, fixed here: in `waveform_tests.rs` the crossing ones go with their function, and the
    shifted-window one draws both frames with one analyzer.
 8. Docs: the header and doc comments of `waveform.rs`, and the line on the order of the Tests phases in
@@ -147,17 +148,44 @@ synth note (the creep), a track change, a crossfade, pause and resume, a seek, a
 ## Phase 2: One line, drawn the way the bars are
 
 1. `strip.rs` comes out of `bars.rs`, before its second user exists.
-2. `waveform.rs`: the levels are the averages themselves. `points_across(strip)` gives the count, and `write_trace_path`
+2. `waveform.rs`: the levels are the averages themselves, and what the next trace is matched with, so the copy Phase 1
+   kept for that goes. `points_across(strip)` gives the count, and `write_trace_path`
    writes one open line: a start, then `l` with whole device pixels across and tenths down (`push_fixed::<1>`). No
    levels draw the flat line. Slint already leaves room for half the stroke, so the loudest peak's line stays inside.
 3. `views/mod.rs`: `Figure` becomes the analyzer alone, the path and `settled` moving to `Session`. `wire_bars_figure`
    becomes `wire_figure` for all styles, `bars-generation` becomes `generation`, and `tick` takes only whether it plays.
    Resting needs no seed any more: with no session, the callback answers the flat line.
-4. `strip-figure.slint`, mounted by both bar strips and by `waveform-trace.slint`, which keeps its stroke width and loses
-   its fill.
-5. Measured in the app, as in `VISUALIZER_BARS.md`: instructions, CPU, GPU and anonymous memory, against `5abacd66` and
-   Phase 1. Bars and Mirrored have to cost the same as now. If 3 px looks coarse, 2 px is measured beside it, and taken
-   if it stays within the limit.
+4. `strip-figure.slint` for every strip. `visualizer-figure.slint` asks Rust for the figure on top of it, for the
+   visualizer's two kinds of drawing, and `spectrum-bars.slint` and `waveform-trace.slint` only add the paint. The trace
+   keeps its stroke width and loses its fill.
+5. Measured in the app, release builds of `5abacd66`, of Phase 1 and of this phase, all three carrying Slint's MCP
+   server to drive them by. One passage of a 48 kHz song, a 1600 x 1000 window at 100%, the strip at 640 px, the seek
+   bar's bars off. Medians of windows of 5 s, two launches a case in alternating order and one for Bars, in M of the UI
+   thread's instructions per second, with the range:
+
+   | | `5abacd66` | Phase 1 | This phase |
+   |---|---|---|---|
+   | Waveform | 134.6 (130.2 to 147.0) | 177.8 (165.2 to 182.0) | 135.9 (135.1 to 136.7) |
+   | Mirrored | 148.4 (148.0 to 149.5) | | 148.0 (147.5 to 148.3) |
+   | Bars | 141.2 (141.2 to 142.2) | | 141.3 (141.1 to 142.3) |
+   | Pictures a second, Waveform | 21 | | 31 |
+
+   **So the waveform costs 1% more than it did, and paints all its pictures where it dropped a third of them.** Bars and
+   Mirrored always painted theirs. A picture takes 4.4 M instructions against 6.4 M. Why the old one dropped them wasn't
+   looked into. The page these were taken on has no cover and an empty Up Next, hence less than in `VISUALIZER_BARS.md`.
+
+   The repaints are what shows elsewhere. In the same passage the UI thread takes 2.6 to 2.7% of a core against 2.4%.
+   On a fuller page, with a cover and a full Up Next, `scripts/measure-footprint.py` and its own waits give, two
+   launches each, Playing, visualizer live:
+
+   | | `5abacd66` | This phase |
+   |---|---|---|
+   | Anonymous memory | 39.4 and 39.4 MiB | 32.2 and 32.2 MiB |
+   | GPU memory | 59 and 59 MiB | 67 and 67 MiB |
+   | CPU, the whole app, of one core | 3.5 and 3.5% | 4.3 and 4.3% |
+
+   The trace's own buffers explain 0.1 MiB of the 7. What else moved wasn't traced. In the runs above, Mirrored sat at
+   the same GPU memory as the new line in both builds.
 6. Tests this breaks, fixed here: the column, prefix and path ones in `waveform_tests.rs`, `push_fixed`'s move to
    `dsp_tests.rs`, `bars_tests.rs`' imports, the resting trace in `visualizer_tests.rs`.
 7. Docs: `unsafe-rust.md` on the trace's two vertices per column, `frame.rs` and `audio.slint` comments, the

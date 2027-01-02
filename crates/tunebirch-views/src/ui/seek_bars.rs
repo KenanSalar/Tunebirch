@@ -14,8 +14,9 @@ use crate::ui::settings_bind::read_or_default;
 use tunebirch_app::library;
 use tunebirch_app::state::{AppState, PlayingEnvelope};
 use tunebirch_playback::player::playback::bars::{
-    BarAnchor, StripGeometry, bar_playhead, bars_across, level_at, write_bar_path, write_one_bar,
+    BarAnchor, bar_playhead, bars_across, write_bar_path, write_one_bar,
 };
+use tunebirch_playback::player::playback::strip::{StripGeometry, level_at};
 use tunebirch_ui::{AppWindow, SeekBars, SeekPlayhead};
 
 /// How long the last track's bars stand in for one still being read, before they drop to rest. Long

@@ -1,10 +1,10 @@
 //! A row of bars as one SVG figure, every edge on a whole device pixel: the live spectrum's and the
 //! seek bar's.
 
-use std::fmt::NumBuffer;
 use std::ops::Range;
 
 use super::dsp::index_to_f32;
+use super::strip::{StripGeometry, level_at, push_pixels};
 
 /// Where a bar grows from.
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
@@ -51,20 +51,6 @@ impl BarAnchor {
     }
 }
 
-/// The strip in logical pixels, against which the bar gap, the silent floor and the pixel grid are
-/// measured.
-#[derive(Clone, Copy, Debug)]
-pub struct StripGeometry {
-    /// From the left edge of what the strip is drawn into.
-    pub x: f32,
-    /// From the top edge of what the strip is drawn into.
-    pub y: f32,
-    pub width: f32,
-    pub height: f32,
-    /// Device pixels per logical one, [`write_bar_path`] laying edges on whole device pixels.
-    pub scale: f32,
-}
-
 // In logical pixels. Together they set how many bars a strip seats.
 const BAR_WIDTH_PX: f32 = 3.0;
 const BAR_GAP_PX: f32 = 2.0;
@@ -73,34 +59,6 @@ const BAR_GAP_PX: f32 = 2.0;
 /// every other, and fills one as triangles from its first corner, so a longer run is cheaper to set
 /// up and has the GPU cover more.
 const BARS_PER_OUTLINE: usize = 16;
-
-/// One axis on the grid of device pixels the strip is drawn into. The renderer rounds neither
-/// origin nor scale, and with anti-aliasing off an edge on a pixel centre lets float noise pick its
-/// side; laid out between grid lines, every edge is half a pixel clear.
-struct GridAxis {
-    /// The first grid line inside the strip.
-    first: f32,
-    /// The last grid line inside the strip.
-    last: f32,
-}
-
-impl GridAxis {
-    fn new(origin: f32, length: f32, scale: f32) -> Self {
-        let start = origin * scale;
-        Self { first: start.ceil(), last: (start + length * scale).floor() }
-    }
-
-    /// Whole device pixels between the first grid line and the last.
-    fn pixels(&self) -> f32 {
-        self.last - self.first
-    }
-
-    /// Whether there is a whole pixel to draw into. False for a strip no layout pass has sized
-    /// yet, and for any geometry that isn't a number.
-    fn is_drawable(&self) -> bool {
-        self.pixels().is_finite() && self.pixels() >= 1.0
-    }
-}
 
 /// A bar and the gap after it in whole device pixels, so every bar and every gap match.
 struct BarPitch {
@@ -139,7 +97,7 @@ impl BarRow {
     )]
     fn seated_on(strip: StripGeometry) -> Self {
         let pitch = BarPitch::at_scale(strip.scale);
-        let horizontal = GridAxis::new(strip.x, strip.width, strip.scale);
+        let horizontal = strip.horizontal();
         if !horizontal.is_drawable() {
             return Self { count: 0, first: 0.0, pitch };
         }
@@ -197,14 +155,8 @@ pub fn bar_playhead(strip: StripGeometry, played: f32) -> BarPlayhead {
     }
 }
 
-/// The level of bar `bar` of `count`, by its place along `levels`: a resized strip draws before its
-/// levels are read again for the new count. 0 with no levels at all.
-pub fn level_at(levels: &[f32], bar: usize, count: usize) -> f32 {
-    levels.get(bar * levels.len() / count).copied().unwrap_or(0.0)
-}
-
 /// As many bars as `strip` seats, each at its [`level_at`], as one SVG figure in the device pixels of
-/// what the strip is drawn into, which `bars-figure.slint` sets its viewbox to. No levels draw every
+/// what the strip is drawn into, which `strip-figure.slint` sets its viewbox to. No levels draw every
 /// bar at rest. One figure because `FemtoVG` tessellates a path per element per frame, caching none.
 pub fn write_bar_path(levels: &[f32], strip: StripGeometry, anchor: BarAnchor, out: &mut String) {
     write_bars(0..bars_across(strip), levels, strip, anchor, out);
@@ -233,7 +185,7 @@ fn write_bars(
     out.clear();
 
     // A strip not yet laid out draws nothing; the pass that sizes it asks again.
-    let vertical = GridAxis::new(strip.y, strip.height, strip.scale);
+    let vertical = strip.vertical();
     if !vertical.is_drawable() {
         return;
     }
@@ -287,16 +239,6 @@ fn push_outline(
     push_pixels(out, 'v', top - foot);
     push_pixels(out, 'h', -bar_width);
     out.push('Z');
-}
-
-/// `pixels`, a whole number of them, after the command or separator it belongs to.
-#[expect(
-    clippy::cast_possible_truncation,
-    reason = "a grid line of a window or the distance between two: whole and far inside i32"
-)]
-fn push_pixels(out: &mut String, prefix: char, pixels: f32) {
-    out.push(prefix);
-    out.push_str((pixels as i32).format_into(&mut NumBuffer::new()));
 }
 
 #[cfg(test)]

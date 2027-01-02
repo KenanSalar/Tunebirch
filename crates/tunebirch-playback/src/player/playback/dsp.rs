@@ -103,14 +103,14 @@ pub(crate) fn index_to_f32(i: usize) -> f32 {
 }
 
 /// `value` with exactly `DECIMALS` places through integer maths, not `core::fmt`'s exactly-rounded
-/// decimal twice per vertex per frame. A `DECIMALS` too wide for a `u16` fails at codegen, which
+/// decimal once per point per frame. A `DECIMALS` too wide for a `u16` fails at codegen, which
 /// clippy passes. Unlike `core::fmt`, negative zero prints `0` and a tie rounds away from zero.
 pub(crate) fn push_fixed<const DECIMALS: u32>(out: &mut String, value: f32) {
     let scale = const { 10u16.pow(DECIMALS) };
 
     #[expect(
         clippy::cast_possible_truncation,
-        reason = "coordinates are normalized to a unit range, so the scaled value is at most ±10_000; a float→int `as` saturates besides, so even a forged input clamps rather than wrapping"
+        reason = "a row of a window or the distance between two, so the scaled value is far inside i32; a float→int `as` saturates besides, so even a forged input clamps rather than wrapping"
     )]
     let units = (value * f32::from(scale)).round() as i32;
 

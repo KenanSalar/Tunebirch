@@ -1,10 +1,11 @@
-// The `Path` a strip of bars is drawn with, set up for what `bars::write_bar_path` writes.
-export component BarsFigure inherits Path {
+// The `Path` a strip is drawn with, set up for what `bars::write_bar_path` and
+// `waveform::write_trace_path` write.
+export component StripFigure inherits Path {
     // The strip's corner as Rust was given it, in what the strip is drawn into.
     in property <length> origin-x;
     in property <length> origin-y;
 
-    // The strip in the device pixels Rust lays the bars out in; without a viewbox the path's own
+    // The strip in the device pixels Rust lays the figure out in; without a viewbox the path's own
     // bounds fill the element.
     viewbox-x: root.origin-x / 1phx;
     viewbox-y: root.origin-y / 1phx;
