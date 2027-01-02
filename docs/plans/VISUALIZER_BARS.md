@@ -101,7 +101,7 @@ Ideas only: rox is AGPLv3, strawberry and fooyin GPLv3.
    strip, and `bar_pitch` goes, every count now fitting.
 3. `spectrum.rs`: `analyze(sample_rate, bands)`, the band map rebuilt when either changes. `NUM_BANDS` becomes
    the private `TUNED_BANDS`, the count the dB constants were set at, read by the new gain.
-4. `visualizer/mod.rs`: an `Rc<Cell<usize>>` written by `wire_bars_figure` and read by `wire_tick`, passed
+4. `visualizer/mod.rs`: `StripState::drawn_bars`, written by `wire_bars_figure` and read by `wire_tick`, passed
    through `Session::advance` and `frame::bars`.
 5. `audio.slint` and `now-playing-view.slint`: `band-count` out, `strip-w-max: 640px` with its new reason.
 6. Measured in release builds of `c2fdd2f8` and of this phase, on the 51,012-track dev library: the same

@@ -131,14 +131,15 @@ struct BarRow {
 }
 
 impl BarRow {
-    /// As many bars as `horizontal` seats, centred on it: none before a layout pass has sized it.
+    /// As many bars as `strip` seats, centred on it: none before a layout pass has sized it.
     #[expect(
         clippy::cast_possible_truncation,
         clippy::cast_sign_loss,
         reason = "a drawable strip's pixels over a pitch of at least two: whole, positive and far inside usize"
     )]
-    fn seated_on(horizontal: &GridAxis, scale: f32) -> Self {
-        let pitch = BarPitch::at_scale(scale);
+    fn seated_on(strip: StripGeometry) -> Self {
+        let pitch = BarPitch::at_scale(strip.scale);
+        let horizontal = GridAxis::new(strip.x, strip.width, strip.scale);
         if !horizontal.is_drawable() {
             return Self { count: 0, first: 0.0, pitch };
         }
@@ -157,8 +158,7 @@ impl BarRow {
 
 /// How many bars `strip` seats, 0 before a layout pass has sized it.
 pub fn bars_across(strip: StripGeometry) -> usize {
-    let horizontal = GridAxis::new(strip.x, strip.width, strip.scale);
-    BarRow::seated_on(&horizontal, strip.scale).count
+    BarRow::seated_on(strip).count
 }
 
 /// How far playback is along a strip's bars.
@@ -177,8 +177,7 @@ pub struct BarPlayhead {
 /// because each stands for an equal share of the track: measured in pixels, the gaps would take
 /// time of their own with nothing in them to colour.
 pub fn bar_playhead(strip: StripGeometry, played: f32) -> BarPlayhead {
-    let horizontal = GridAxis::new(strip.x, strip.width, strip.scale);
-    let bars = BarRow::seated_on(&horizontal, strip.scale);
+    let bars = BarRow::seated_on(strip);
     if bars.count == 0 {
         return BarPlayhead::default();
     }
@@ -234,13 +233,12 @@ fn write_bars(
     out.clear();
 
     // A strip not yet laid out draws nothing; the pass that sizes it asks again.
-    let horizontal = GridAxis::new(strip.x, strip.width, strip.scale);
     let vertical = GridAxis::new(strip.y, strip.height, strip.scale);
-    if !horizontal.is_drawable() || !vertical.is_drawable() {
+    if !vertical.is_drawable() {
         return;
     }
 
-    let bars = BarRow::seated_on(&horizontal, strip.scale);
+    let bars = BarRow::seated_on(strip);
     let edges = |bar| {
         let (top, bottom) =
             anchor.edges(level_at(levels, bar, bars.count), vertical.pixels(), bars.pitch.bar);

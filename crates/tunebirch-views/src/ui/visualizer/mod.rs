@@ -269,8 +269,16 @@ fn resting_wave_path() -> String {
     path
 }
 
-/// Built by the tick, dropped by `set-active`; the tick's borrow never outlives one frame.
-type SessionSlot = Rc<RefCell<Option<Session>>>;
+/// What the strip's callbacks hand one another.
+struct StripState {
+    /// The picked style. A shadow rather than a read off the global, which would clone a
+    /// `SharedString` out of a Slint property every tick.
+    style: Cell<usize>,
+    /// How many bars the strip last drew, for the next tick to analyse.
+    drawn_bars: Cell<usize>,
+    /// Built by the tick, dropped by `set-active`; the tick's borrow never outlives one frame.
+    session: RefCell<Option<Session>>,
+}
 
 pub fn install_visualizer(ui: &AppWindow, state: &AppState) {
     // `enabled` only decides whether the strip mounts — the tap stays disarmed until `set-active`
@@ -278,11 +286,11 @@ pub fn install_visualizer(ui: &AppWindow, state: &AppState) {
     let flags = read_or_default(state, "visualizer").visualizer;
     let selected = style_index(&flags.viz_style);
 
-    // A shadow rather than a read off the global, which would clone a `SharedString` out of a
-    // Slint property every tick.
-    let style: Rc<Cell<usize>> = Rc::new(Cell::new(selected));
-    let drawn_bars: Rc<Cell<usize>> = Rc::default();
-    let session: SessionSlot = Rc::new(RefCell::new(None));
+    let strip_state = Rc::new(StripState {
+        style: Cell::new(selected),
+        drawn_bars: Cell::default(),
+        session: RefCell::default(),
+    });
 
     let viz_global = ui.global::<Visualizer>();
     viz_global.set_enabled(flags.viz_enabled);
@@ -292,30 +300,27 @@ pub fn install_visualizer(ui: &AppWindow, state: &AppState) {
     // show an empty trace. The bars need no seed, asking for their figure as they mount.
     publish_resting(&viz_global);
 
-    wire_tick(ui, state, &style, &drawn_bars, &session);
-    wire_bars_figure(ui, &drawn_bars, &session);
-    wire_set_active(ui, state, &session);
+    wire_tick(ui, state, &strip_state);
+    wire_bars_figure(ui, &strip_state);
+    wire_set_active(ui, state, &strip_state);
     wire_window_hidden(ui, state);
     wire_set_enabled(ui, state);
-    wire_set_style(ui, state, &style);
+    wire_set_style(ui, state, &strip_state);
 }
 
-fn wire_tick(
-    ui: &AppWindow,
-    state: &AppState,
-    style: &Rc<Cell<usize>>,
-    drawn_bars: &Rc<Cell<usize>>,
-    session: &SessionSlot,
-) {
+fn wire_tick(ui: &AppWindow, state: &AppState, strip_state: &Rc<StripState>) {
     let viz = state.visualizer();
-    let style = style.clone();
-    let drawn_bars = drawn_bars.clone();
-    let session = session.clone();
+    let strip_state = strip_state.clone();
     let weak = ui.as_weak();
     ui.global::<Visualizer>().on_tick(move |playing, strip_width| {
-        let tick = Tick { style: style.get(), playing, strip_width, bars: drawn_bars.get() };
+        let tick = Tick {
+            style: strip_state.style.get(),
+            playing,
+            strip_width,
+            bars: strip_state.drawn_bars.get(),
+        };
         let frame = {
-            let mut slot = session.borrow_mut();
+            let mut slot = strip_state.session.borrow_mut();
             // The one construction site, so no mount ordering can leave the tick without buffers
             // however `set-active` and the strip interleave.
             let session = slot.get_or_insert_with(|| Session::new(tick.style));
@@ -331,19 +336,17 @@ fn wire_tick(
 /// The bars for the levels the last tick left, laid out on the strip as Slint has it now, so a
 /// relayout at rest re-snaps them with no tick to ask. The generation is only the token that
 /// re-runs the binding.
-fn wire_bars_figure(ui: &AppWindow, drawn_bars: &Rc<Cell<usize>>, session: &SessionSlot) {
-    let drawn_bars = drawn_bars.clone();
-    let session = session.clone();
+fn wire_bars_figure(ui: &AppWindow, strip_state: &Rc<StripState>) {
+    let strip_state = strip_state.clone();
     let weak = ui.as_weak();
     ui.global::<Visualizer>().on_bars_figure(move |_generation, style_idx, x, y, width, height| {
         // The bars' width and gap are rounded to the window's device pixels, which takes the scale.
         let scale = weak.upgrade().map_or(1.0, |ui| ui.window().scale_factor());
         let strip = StripGeometry { x, y, width, height, scale };
-        // The next tick analyses this many. The count follows the strip's place on the pixel grid,
-        // which only this callback is told.
-        drawn_bars.set(bars_across(strip));
+        // The count follows the strip's place on the pixel grid, which only this callback is told.
+        strip_state.drawn_bars.set(bars_across(strip));
         let anchor = bar_anchor(style_index_from_i32(style_idx));
-        let mut slot = session.borrow_mut();
+        let mut slot = strip_state.session.borrow_mut();
         if let Some(Session { figure: Figure::Bars { analyzer, path, .. }, .. }) = slot.as_mut() {
             write_bar_path(analyzer.levels(), strip, anchor, path);
             return SharedString::from(path.as_str());
@@ -359,9 +362,9 @@ fn wire_bars_figure(ui: &AppWindow, drawn_bars: &Rc<Cell<usize>>, session: &Sess
 /// The mount boundary. Unmounting the strip stops `tick`, so something outside it has to disarm
 /// the tap on the way out; on the way in it arms optimistically and the next tick refines it. The
 /// session's buffers leave with it, being the feature's resident footprint.
-fn wire_set_active(ui: &AppWindow, state: &AppState, session: &SessionSlot) {
+fn wire_set_active(ui: &AppWindow, state: &AppState, strip_state: &Rc<StripState>) {
     let viz = state.visualizer();
-    let session = session.clone();
+    let strip_state = strip_state.clone();
     let weak = ui.as_weak();
     ui.global::<Visualizer>().on_set_active(move |active| {
         viz.set_enabled(active && tray_bridge::is_window_visible());
@@ -373,7 +376,7 @@ fn wire_set_active(ui: &AppWindow, state: &AppState, session: &SessionSlot) {
             }
             return;
         }
-        *session.borrow_mut() = None;
+        *strip_state.session.borrow_mut() = None;
         if let Some(ui) = weak.upgrade() {
             publish_resting(&ui.global::<Visualizer>());
         }
@@ -402,13 +405,13 @@ fn wire_set_enabled(ui: &AppWindow, state: &AppState) {
 
 /// The chips two-way bind `style-idx`, so that half has landed; the key is what the strip mounts
 /// on, and the shadow what the tick reads.
-fn wire_set_style(ui: &AppWindow, state: &AppState, style: &Rc<Cell<usize>>) {
+fn wire_set_style(ui: &AppWindow, state: &AppState, strip_state: &Rc<StripState>) {
     let state = state.clone();
-    let style = style.clone();
+    let strip_state = strip_state.clone();
     let weak = ui.as_weak();
     ui.global::<Visualizer>().on_set_style(move |index| {
         let picked = style_index_from_i32(index);
-        style.set(picked);
+        strip_state.style.set(picked);
         if let Some(ui) = weak.upgrade() {
             publish_style(&ui.global::<Visualizer>(), picked);
         }
