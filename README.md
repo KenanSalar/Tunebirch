@@ -445,11 +445,12 @@ pointer is, which is how a dropped file finds the queue or the open playlist. It
 `Cargo.toml`'s `[patch.crates-io]`, so a fresh clone builds with no setup.
 
 Last.fm scrobbling needs an [API application](https://www.last.fm/api/account/create)'s key and
-shared secret, which identify the app rather than any account. They are read at compile time from
-`LASTFM_API_KEY` / `LASTFM_SHARED_SECRET`, so nothing secret lives in the repo; for local builds,
-copy `.env.example` to `.env` and `build.rs` bakes them in. A build without them is fully
-functional, ListenBrainz included, and the Last.fm Connect button reports "not configured in this
-build". A fork wanting its own Discord presence sets `TUNEBIRCH_DISCORD_APP_ID`.
+shared secret, which identify the app rather than any account. Creating one takes a Last.fm Pro
+subscription. The key and secret are read at compile time from `LASTFM_API_KEY` /
+`LASTFM_SHARED_SECRET`, so nothing secret lives in the repo; for local builds, copy `.env.example`
+to `.env` and `build.rs` bakes them in. A build without them is fully functional, ListenBrainz
+included, and the Last.fm Connect button reports "not configured in this build". A fork wanting its
+own Discord presence sets `TUNEBIRCH_DISCORD_APP_ID`.
 
 [winit#1881]: https://github.com/rust-windowing/winit/issues/1881
 

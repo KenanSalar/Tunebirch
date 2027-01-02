@@ -27,7 +27,7 @@ const fn non_empty_env(value: Option<&str>) -> Option<&str> {
 
 /// A constant, unlike [`listenbrainz::LB_API_BASE`]: a POST needs the compile-time keys, so a
 /// drain test against it would run on a keyed build and skip on keyless CI. The retry policy is
-/// what's testable either way, and `submit::lastfm_reaction` holds it with no socket.
+/// what's testable either way, and `submit`'s Last.fm reactions hold it with no socket.
 ///
 /// [`listenbrainz::LB_API_BASE`]: super::listenbrainz::LB_API_BASE
 const LASTFM_ENDPOINT: &str = "https://ws.audioscrobbler.com/2.0/";
