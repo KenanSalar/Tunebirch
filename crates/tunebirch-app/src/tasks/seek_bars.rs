@@ -175,3 +175,7 @@ fn read(audio: &TrackAudio, stop: &CancellationToken) -> Outcome {
     }
     outcome
 }
+
+#[cfg(test)]
+#[path = "tests/seek_bars_tests.rs"]
+mod tests;

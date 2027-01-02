@@ -15,6 +15,9 @@
 //! strip remounting over a paused player comes up on, which never ticks — so nothing
 //! downstream would correct a wrong one.
 
+use std::f32::consts::TAU;
+use std::sync::Arc;
+
 use super::*;
 use tunebirch_app::services::settings::{DEFAULT_VIZ_STYLE, VisualizerFlags};
 
@@ -198,6 +201,85 @@ fn a_dormant_strip_polls_rather_than_running_at_frame_rate() {
         STRIP.contains("Visualizer.dormant ? 500ms"),
         "the strip's Timer lost its dormant polling interval"
     );
+}
+
+/// A count of the wrong kind still draws, each bar or point taking a level by its place, so nothing
+/// but the coarser figure would say so.
+#[test]
+fn a_strip_seats_bars_or_points_by_its_style() {
+    // 600 px hold a 3 px bar every 5, or a point every 3 and the one that closes the line.
+    let rows = [
+        (style_index(STYLE_BARS), 120),
+        (style_index(STYLE_MIRRORED), 120),
+        (style_index(STYLE_WAVEFORM), 201),
+        (STYLES.len(), 120),
+    ];
+    for (style, count) in rows {
+        assert_eq!(count_across(style, MEASURED), count, "style {style}");
+    }
+}
+
+/// A session in `style` that has drawn one frame of a tone, and the tap it reads. The first tick
+/// arms the tap, which drops what came before it.
+fn drawing_a_tone(style: usize) -> (Session, Arc<VisualizerShared>) {
+    const RATE: u16 = 44_100;
+    let viz = VisualizerShared::new(false);
+    let run = viz.begin_run(0);
+    run.set_sample_rate(u32::from(RATE));
+    let mut session = Session::new(style);
+    session.advance(&viz, playing(style));
+    for frame in 0..RATE {
+        run.push((TAU * 1_000.0 * f32::from(frame) / f32::from(RATE)).sin());
+    }
+    session.advance(&viz, playing(style));
+    (session, viz)
+}
+
+fn playing(style: usize) -> Tick {
+    Tick { style, playing: true, count: count_across(style, MEASURED) }
+}
+
+fn paused(style: usize) -> Tick {
+    Tick { playing: false, ..playing(style) }
+}
+
+/// Every redraw is a repaint of the whole window, and one a tick would count as a painted frame
+/// and keep a strip playing silence from going dormant. The frame that settles still redraws, or
+/// the figure would stay a step above rest.
+#[test]
+fn a_falling_drawing_redraws_until_it_has_settled_and_then_stops() {
+    for style in [style_index(STYLE_BARS), style_index(STYLE_WAVEFORM)] {
+        let (mut session, viz) = drawing_a_tone(style);
+
+        let frames: Vec<Frame> = (0..64).map(|_| session.advance(&viz, paused(style))).collect();
+
+        let falling = frames.iter().take_while(|frame| !frame.idle).count();
+        let redrawn = frames.iter().filter(|frame| frame.moved).count();
+        assert!((1..63).contains(&falling), "style {style} fell for {falling} of 64 frames");
+        assert_eq!(redrawn, falling + 1, "style {style}");
+    }
+}
+
+/// Bars and Mirrored draw the same levels from another edge. Dropping them on a pick between the
+/// two would blank a paused strip.
+#[test]
+fn only_a_pick_between_the_bars_and_the_trace_starts_over() {
+    let (bars, mirrored, waveform) =
+        (style_index(STYLE_BARS), style_index(STYLE_MIRRORED), style_index(STYLE_WAVEFORM));
+    let rows = [
+        (bars, mirrored, 120),
+        (mirrored, bars, 120),
+        (mirrored, waveform, 0),
+        (waveform, bars, 0),
+    ];
+    for (from, to, levels_kept) in rows {
+        let (mut session, viz) = drawing_a_tone(from);
+
+        session.advance(&viz, paused(to));
+
+        let kept = (session.analyzer.draws(to), session.analyzer.levels().len());
+        assert_eq!(kept, (true, levels_kept), "{from} to {to}");
+    }
 }
 
 /// A watch that has never seen a frame, so a test controls the whole count.

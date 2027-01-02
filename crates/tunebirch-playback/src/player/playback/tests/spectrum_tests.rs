@@ -19,6 +19,17 @@ fn fill_both(analyzer: &mut SpectrumAnalyzer, freq_hz: f32, sample_rate: f32, am
     fill_sine(main, freq_hz, sample_rate, amplitude);
 }
 
+/// Fill both of an analyzer's windows with the same broadband signal, the same on every call.
+fn fill_noise(analyzer: &mut SpectrumAnalyzer, amplitude: f32) {
+    let noise = |i: usize| ((index_to_f32(i) * 12.9898).sin() * 43_758.547).fract() - 0.5;
+    let (bass, main) = analyzer.windows_mut();
+    for window in [bass, main] {
+        for (i, sample) in window.iter_mut().enumerate() {
+            *sample = noise(i) * amplitude;
+        }
+    }
+}
+
 /// Silence both of an analyzer's windows.
 fn silence_both(analyzer: &mut SpectrumAnalyzer) {
     let (bass, main) = analyzer.windows_mut();
@@ -223,6 +234,44 @@ fn the_tilt_is_the_stated_number_of_db_per_octave() {
         if let [prev, next] = pair {
             approx(linear_to_db(*next) - linear_to_db(*prev), TILT_DB_PER_OCTAVE);
         }
+    }
+}
+
+/// The gain of a band `width` bins wide among `bands`, in dB over the same band's among
+/// [`TUNED_BANDS`], which takes its tilt out.
+fn narrowing_db(width: f32, bands: usize) -> f32 {
+    const LOW_EDGE: f32 = 100.0;
+    let first_gain = |bands: usize| {
+        // The bands past the first only make up the count.
+        let rest = (0..bands).map(|band| LOW_EDGE + width + index_to_f32(band));
+        let edges: Vec<f32> = std::iter::once(LOW_EDGE).chain(rest).collect();
+        band_gains(&edges, BASS_FFT_SIZE, 44_100.0)[0]
+    };
+    linear_to_db(first_gain(bands) / first_gain(TUNED_BANDS))
+}
+
+/// A band half as wide holds half the energy, 3 dB less, but never less than one bin's worth. Given
+/// 3 dB whatever its width, the bass would stand too tall on a wide strip.
+#[test]
+fn a_band_is_given_back_only_the_energy_its_narrowness_cost() {
+    let rows = [
+        ("twice the bands, a quarter bin", 128, 0.25, 0.0),
+        ("twice, half a bin, so a whole one before", 128, 0.5, 0.0),
+        ("twice, three quarters of a bin", 128, 0.75, 1.7609),
+        ("twice, a whole bin", 128, 1.0, 3.0103),
+        ("twice, many bins", 128, 8.0, 3.0103),
+        ("half the bands, a whole bin", 32, 1.0, 0.0),
+        ("half, a bin and a half", 32, 1.5, -1.7609),
+        ("half, two bins", 32, 2.0, -3.0103),
+        ("half, many bins", 32, 8.0, -3.0103),
+    ];
+    for (what, bands, width, expected) in rows {
+        let given_back = narrowing_db(width, bands);
+
+        assert!(
+            (given_back - expected).abs() < 1e-3,
+            "{what}: {given_back} dB, expected {expected}"
+        );
     }
 }
 
@@ -562,17 +611,7 @@ fn a_band_reads_the_same_either_side_of_the_crossover() {
     // would show a step, since a tone lands in one bin either way.
     let rate = 44_100;
     let mut analyzer = SpectrumAnalyzer::new(FFT_SIZE);
-    {
-        let (bass, main) = analyzer.windows_mut();
-        // Same deterministic broadband signal in both windows.
-        let noise = |i: usize| ((index_to_f32(i) * 12.9898).sin() * 43_758.547).fract() - 0.5;
-        for (i, s) in bass.iter_mut().enumerate() {
-            *s = noise(i) * 0.05;
-        }
-        for (i, s) in main.iter_mut().enumerate() {
-            *s = noise(i) * 0.05;
-        }
-    }
+    fill_noise(&mut analyzer, 0.05);
     let levels = analyzer.analyze(rate, TUNED_BANDS);
     let split = crossover_band(&band_edges(TUNED_BANDS, FFT_SIZE, rate_to_f32(rate)));
 
@@ -580,6 +619,24 @@ fn a_band_reads_the_same_either_side_of_the_crossover() {
     // missing correction factor would show up as a step between them.
     let (below, above) = (levels[split - 1], levels[split]);
     assert!((below - above).abs() < 0.15, "a step across the crossover: {below} -> {above}");
+}
+
+/// `ReplayGain` and a preamp turn the music down ahead of the tap, which under a fixed scale would
+/// shrink the whole strip with it.
+#[test]
+fn bars_stand_as_tall_with_the_music_turned_down() {
+    // Both clear of the ceiling's limits, past which a bar does follow the volume.
+    let levels_at = |gain_db| {
+        let mut analyzer = SpectrumAnalyzer::new(FFT_SIZE);
+        fill_noise(&mut analyzer, db_to_linear(gain_db));
+        analyzer.analyze(44_100, 128).to_vec()
+    };
+
+    let (as_recorded, turned_down) = (levels_at(-12.0), levels_at(-21.0));
+
+    for (&before, &after) in as_recorded.iter().zip(&turned_down) {
+        approx(after, before);
+    }
 }
 
 #[test]
@@ -612,6 +669,58 @@ fn the_bars_decay_once_the_signal_stops() {
     let quiet = analyzer.analyze(rate, TUNED_BANDS);
     assert!(quiet[loud.0] < loud.1, "the bar should start falling once the tone stops");
     assert!(quiet[loud.0] > 0.0, "it should fall gently, not cut out");
+}
+
+/// A drag resizes the strip on every frame, so bars dropped to the current level at each new count
+/// would stand flat until it ended.
+#[test]
+fn a_falling_bar_keeps_falling_while_the_strip_is_resized() {
+    let rate = 44_100;
+    let mut analyzer = SpectrumAnalyzer::new(FFT_SIZE);
+    fill_both(&mut analyzer, 1_000.0, rate_to_f32(rate), db_to_linear(-25.0));
+    let (peak, level) = loudest(analyzer.analyze(rate, 64));
+
+    silence_both(&mut analyzer);
+    let resized = analyzer.analyze(rate, 128);
+
+    // Two bars stand where the one did, each a frame's fall lower.
+    approx(resized[2 * peak], level * VISUALIZER_DECAY);
+    approx(resized[2 * peak + 1], level * VISUALIZER_DECAY);
+}
+
+/// The strip asks for another count whenever it is resized, at a rate that hasn't changed. Read
+/// off the last count's map, every tone would stand somewhere else along the strip.
+#[test]
+fn a_tone_keeps_its_place_along_the_strip_at_another_band_count() {
+    let rate = 44_100;
+    let mut analyzer = SpectrumAnalyzer::new(FFT_SIZE);
+    // 1 kHz lies 0.519 of the way from 50 Hz to 16 kHz on the log axis.
+    for (bands, holds_tone) in [(64, 33), (128, 66), (40, 20)] {
+        fill_both(&mut analyzer, 1_000.0, rate_to_f32(rate), db_to_linear(-25.0));
+
+        let (peak, _) = loudest(analyzer.analyze(rate, bands));
+
+        assert_eq!(peak, holds_tone, "{bands} bands");
+    }
+}
+
+/// A float file can hold a NaN and nothing ahead of the tap takes it out. It spoils every bin of
+/// the transform, and a bar that took it in could never come down.
+#[test]
+fn a_sample_that_isnt_a_number_lets_the_bars_fall() {
+    let rate = 44_100;
+    let mut analyzer = SpectrumAnalyzer::new(FFT_SIZE);
+    fill_both(&mut analyzer, 1_000.0, rate_to_f32(rate), db_to_linear(-25.0));
+    let (peak, level) = loudest(analyzer.analyze(rate, TUNED_BANDS));
+
+    fill_both(&mut analyzer, 1_000.0, rate_to_f32(rate), db_to_linear(-25.0));
+    let (bass, main) = analyzer.windows_mut();
+    bass[BASS_FFT_SIZE / 2] = f32::NAN;
+    main[FFT_SIZE / 2] = f32::NAN;
+    let levels = analyzer.analyze(rate, TUNED_BANDS);
+
+    approx(levels[peak], level * VISUALIZER_DECAY);
+    assert!(levels.iter().all(|level| level.is_finite()), "a bar took it in: {levels:?}");
 }
 
 #[test]

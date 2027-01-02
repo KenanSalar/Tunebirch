@@ -178,3 +178,7 @@ fn show(ui: &AppWindow, shown: &Shown, next: PlayingEnvelope) {
     seek_bars.set_generation(seek_bars.get_generation().wrapping_add(1));
     seek_bars.set_has_bars(has_bars);
 }
+
+#[cfg(test)]
+#[path = "tests/seek_bars_tests.rs"]
+mod tests;

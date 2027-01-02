@@ -1,6 +1,4 @@
-//! Where the music starts and ends, over stereo fixtures built of stretches at set levels. Each
-//! stretch is a square wave of ±A, whose mean square is A², so its level reads straight against a
-//! floor.
+//! Where the music starts and ends, over stereo fixtures built of stretches at set levels.
 
 use std::time::Duration;
 
@@ -8,13 +6,11 @@ use tempfile::TempDir;
 
 use super::{Floor, music_end, music_start};
 use crate::blocks::Stopped;
-use crate::player::source::tests::helpers::pcm_wav;
-use tunebirch_core::entities::cue::{CueFrames, CueSpan};
+use crate::player::source::tests::helpers::{
+    Channels, Stretch, cue_span, gone, stretches_wav, unreadable,
+};
 use tunebirch_core::entities::track::TrackAudio;
 use tunebirch_core::error::AppError;
-
-/// Low enough that a 40 s fixture writes and decodes at once, and a whole number of frames a block.
-const RATE: u32 = 8_000;
 
 /// Far above every floor under test.
 const MUSIC_DB: f64 = -20.0;
@@ -25,65 +21,12 @@ const HISS_DB: f64 = -70.0;
 /// Over the absolute floor by less than the 3 dB averaging one channel with a silent one takes off.
 const NEAR_FLOOR_DB: f64 = -53.0;
 
-#[derive(Clone, Copy)]
-enum Channels {
-    Both,
-    Opposed,
-    LeftAlone,
-}
-
-#[derive(Clone, Copy)]
-struct Stretch {
-    level_db: f64,
-    ms: u64,
-    channels: Channels,
-}
-
 fn music(ms: u64) -> Stretch {
-    Stretch { level_db: MUSIC_DB, ms, channels: Channels::Both }
+    Stretch::at(MUSIC_DB, ms)
 }
 
 fn hiss(ms: u64) -> Stretch {
-    at(HISS_DB, ms)
-}
-
-fn at(level_db: f64, ms: u64) -> Stretch {
-    Stretch { level_db, ms, channels: Channels::Both }
-}
-
-fn fixture(dir: &TempDir, name: &str, stretches: &[Stretch]) -> Result<TrackAudio, AppError> {
-    let mut samples = Vec::new();
-    for stretch in stretches {
-        let amplitude = sixteen_bit(10_f64.powf(stretch.level_db / 20.0));
-        for frame in 0..stretch.ms * u64::from(RATE) / 1_000 {
-            let sample = if frame % 2 == 0 { amplitude } else { -amplitude };
-            let pair = match stretch.channels {
-                Channels::Both => [sample, sample],
-                Channels::Opposed => [sample, -sample],
-                Channels::LeftAlone => [sample, 0],
-            };
-            samples.extend(pair);
-        }
-    }
-    let path = dir.path().join(name);
-    pcm_wav(&path, 2, RATE, &samples)?;
-    Ok(TrackAudio { path: path.to_string_lossy().into_owned(), span: None })
-}
-
-#[expect(
-    clippy::cast_possible_truncation,
-    reason = "every level under test sits inside full scale"
-)]
-fn sixteen_bit(amplitude: f64) -> i16 {
-    (amplitude * f64::from(i16::MAX)).round() as i16
-}
-
-/// The cue span from `start` to `end`, in seconds.
-fn span(start: u32, end: Option<u32>) -> Result<CueSpan, AppError> {
-    let frames = |seconds: u32| CueFrames::try_from(75 * i64::from(seconds));
-    frames(start)
-        .and_then(|start| CueSpan::new(start, end.map(frames).transpose()?))
-        .map_err(|e| AppError::player("the test's cue span", e))
+    Stretch::at(HISS_DB, ms)
 }
 
 fn untagged() -> Floor {
@@ -105,7 +48,7 @@ fn a_tail_counts_as_silence_from_half_a_second() -> Result<(), AppError> {
         ("music a millisecond into the next block", 3_001, 999, Some(ms(3_100))),
     ];
     for (what, music_ms, tail_ms, expected) in rows {
-        let track = fixture(&dir, what, &[music(music_ms), hiss(tail_ms)])?;
+        let track = stretches_wav(&dir, what, &[music(music_ms), hiss(tail_ms)])?;
 
         assert_eq!(music_end(&track, untagged(), || false), Ok(expected), "{what}");
     }
@@ -122,7 +65,7 @@ fn a_lead_counts_as_silence_from_half_a_second() -> Result<(), AppError> {
         ("a step past it, music starting a millisecond into the block", 501, Some(ms(500))),
     ];
     for (what, lead_ms, expected) in rows {
-        let track = fixture(&dir, what, &[hiss(lead_ms), music(2_000)])?;
+        let track = stretches_wav(&dir, what, &[hiss(lead_ms), music(2_000)])?;
 
         assert_eq!(music_start(&track, untagged(), || false), Ok(expected), "{what}");
     }
@@ -141,7 +84,7 @@ fn a_tail_is_silence_only_under_the_lower_of_the_two_floors() -> Result<(), AppE
         ("a loud track, between its own -50 and the absolute floor", Some(-10.0), -52.0, None),
     ];
     for (what, track_gain_db, tail_db, expected) in rows {
-        let track = fixture(&dir, what, &[music(3_000), at(tail_db, 1_000)])?;
+        let track = stretches_wav(&dir, what, &[music(3_000), Stretch::at(tail_db, 1_000)])?;
 
         let end = music_end(&track, Floor::for_track(track_gain_db), || false);
 
@@ -157,7 +100,7 @@ fn a_tail_is_found_only_inside_the_scanned_span() -> Result<(), AppError> {
     let rows =
         [("a block short of the span", 29_900, Some(ms(10_000))), ("filling it", 30_000, None)];
     for (what, tail_ms, expected) in rows {
-        let track = fixture(&dir, what, &[music(10_000), hiss(tail_ms)])?;
+        let track = stretches_wav(&dir, what, &[music(10_000), hiss(tail_ms)])?;
 
         assert_eq!(music_end(&track, untagged(), || false), Ok(expected), "{what}");
     }
@@ -170,7 +113,7 @@ fn a_lead_is_found_only_inside_the_scanned_span() -> Result<(), AppError> {
     let rows =
         [("a block short of the span", 29_900, Some(ms(29_900))), ("filling it", 30_000, None)];
     for (what, lead_ms, expected) in rows {
-        let track = fixture(&dir, what, &[hiss(lead_ms), music(1_000)])?;
+        let track = stretches_wav(&dir, what, &[hiss(lead_ms), music(1_000)])?;
 
         assert_eq!(music_start(&track, untagged(), || false), Ok(expected), "{what}");
     }
@@ -184,7 +127,7 @@ fn music_on_any_channel_is_music() -> Result<(), AppError> {
         [("in opposite phase", Channels::Opposed), ("on the left alone", Channels::LeftAlone)];
     for (what, channels) in rows {
         let stretch = Stretch { level_db: NEAR_FLOOR_DB, ms: 1_000, channels };
-        let track = fixture(&dir, what, &[music(3_000), stretch, hiss(1_000)])?;
+        let track = stretches_wav(&dir, what, &[music(3_000), stretch, hiss(1_000)])?;
 
         assert_eq!(music_end(&track, untagged(), || false), Ok(Some(ms(4_000))), "{what}");
     }
@@ -194,12 +137,8 @@ fn music_on_any_channel_is_music() -> Result<(), AppError> {
 #[test]
 fn a_file_that_wont_open_has_no_edge_to_find() -> Result<(), AppError> {
     let dir = TempDir::new()?;
-    let unreadable = dir.path().join("unreadable.wav");
-    std::fs::write(&unreadable, b"not audio")?;
-    let rows = [("there but unreadable", unreadable), ("gone", dir.path().join("gone.wav"))];
-    for (what, path) in rows {
-        let track = TrackAudio { path: path.to_string_lossy().into_owned(), span: None };
-
+    let rows = [("there but unreadable", unreadable(&dir)?), ("gone", gone(&dir))];
+    for (what, track) in rows {
         let edges =
             (music_start(&track, untagged(), || false), music_end(&track, untagged(), || false));
 
@@ -211,7 +150,7 @@ fn a_file_that_wont_open_has_no_edge_to_find() -> Result<(), AppError> {
 #[test]
 fn a_stopped_scan_answers_stopped() -> Result<(), AppError> {
     let dir = TempDir::new()?;
-    let track = fixture(&dir, "framed.wav", &[hiss(1_000), music(2_000), hiss(1_000)])?;
+    let track = stretches_wav(&dir, "framed.wav", &[hiss(1_000), music(2_000), hiss(1_000)])?;
 
     let edges = (music_start(&track, untagged(), || true), music_end(&track, untagged(), || true));
 
@@ -222,13 +161,13 @@ fn a_stopped_scan_answers_stopped() -> Result<(), AppError> {
 #[test]
 fn a_cue_track_is_scanned_over_its_span_on_its_own_clock() -> Result<(), AppError> {
     let dir = TempDir::new()?;
-    let image = fixture(
+    let image = stretches_wav(
         &dir,
         "image.wav",
         &[music(3_000), hiss(1_000), hiss(2_000), music(1_000), hiss(1_000)],
     )?;
-    let first = TrackAudio { span: Some(span(0, Some(4))?), ..image.clone() };
-    let second = TrackAudio { span: Some(span(4, None)?), ..image };
+    let first = TrackAudio { span: Some(cue_span(0, Some(4))?), ..image.clone() };
+    let second = TrackAudio { span: Some(cue_span(4, None)?), ..image };
 
     let edges = [
         music_end(&first, untagged(), || false),

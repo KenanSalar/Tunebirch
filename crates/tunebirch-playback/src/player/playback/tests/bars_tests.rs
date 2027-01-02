@@ -1,4 +1,4 @@
-//! Tests for the bar figure: the pixel grid, the levels and the anchors.
+//! Tests for the bar figure: the pixel grid, the levels, the anchors and the playhead.
 
 use super::*;
 
@@ -17,7 +17,14 @@ fn bar_path(levels: &[f32], strip: StripGeometry, anchor: BarAnchor) -> String {
     out
 }
 
+fn one_bar_path(bar: usize, levels: &[f32], strip: StripGeometry, anchor: BarAnchor) -> String {
+    let mut out = "stale".to_owned();
+    write_one_bar(bar, levels, strip, anchor, &mut out);
+    out
+}
+
 /// One bar as the path carries it, every edge in device pixels.
+#[derive(Debug, PartialEq)]
 struct PathBar {
     left: f32,
     right: f32,
@@ -61,6 +68,17 @@ fn corners(outline: &str) -> Vec<(f32, f32)> {
     }
     corners.extend_from_within(..1);
     corners
+}
+
+/// What the outlines of a path enclose together in square device pixels, positive where they are
+/// wound the way Slint fills.
+fn enclosed_area(path: &str) -> f32 {
+    path.split_terminator('Z')
+        .flat_map(|outline| {
+            corners(outline).array_windows().map(|[a, b]| b.0 * a.1 - a.0 * b.1).collect::<Vec<_>>()
+        })
+        .sum::<f32>()
+        * 0.5
 }
 
 /// NaN for anything but a whole number, which fails whatever assertion reads it.
@@ -193,8 +211,100 @@ fn a_centred_bar_splits_its_height_about_the_middle() {
     assert_eq!(rows(&path), vec![(14.0, 42.0), (27.0, 30.0), (0.0, 56.0), (21.0, 35.0)]);
 }
 
+/// The seek bar's bars stand still, where one half a pixel off its neighbours shows. So every bar
+/// shares one middle, a row given up where the strip and a bar's width can't.
+#[test]
+fn exactly_centred_bars_share_one_middle_to_the_pixel() {
+    let levels = [0.0, 0.5, 1.0, 0.875];
+    let rows_of = |height, scale| {
+        rows(&bar_path(&levels, strip(18.0, height, scale), BarAnchor::ExactCentre))
+    };
+
+    // 28 rows and a 3 px bar: the middle is 13.5, and the last row stays empty.
+    assert_eq!(rows_of(28.0, 1.0), vec![(12.0, 15.0), (7.0, 20.0), (0.0, 27.0), (2.0, 25.0)]);
+    // 29 rows and a 3 px bar share 14.5 as they are.
+    assert_eq!(rows_of(29.0, 1.0), vec![(13.0, 16.0), (7.0, 22.0), (0.0, 29.0), (2.0, 27.0)]);
+    // 56 rows and a 6 px bar share 28. The last bar's 49 rows leave three and a half at each end,
+    // which rounded end by end would part its middle from the others'.
+    assert_eq!(rows_of(28.0, 2.0), vec![(25.0, 31.0), (14.0, 42.0), (0.0, 56.0), (4.0, 52.0)]);
+}
+
+/// Bars share an outline, so the stretch between two of them has to enclose nothing and the whole
+/// has to wind one way, or Slint takes it for a hole.
+#[test]
+fn joined_bars_enclose_their_own_area_and_nothing_between() {
+    // Two full 3 px bars and two resting ones of 3 rows. An exact centre gives up one row of 56.
+    let rows =
+        [(BarAnchor::Baseline, 354.0), (BarAnchor::Centre, 354.0), (BarAnchor::ExactCentre, 348.0)];
+    for (anchor, expected) in rows {
+        let path = bar_path(&[1.0, 0.0, 1.0, 0.0], strip(18.0, 56.0, 1.0), anchor);
+
+        assert_eq!(enclosed_area(&path), expected, "{anchor:?}: {path}");
+    }
+}
+
 #[test]
 fn a_bar_fills_a_strip_of_its_own_width() {
     // Lower edge first, then back along the top: the winding femtovg reads as solid.
     assert_eq!(bar_path(&[1.0], strip(3.0, 56.0, 1.0), BarAnchor::Baseline), "M0 56h3v-56h-3Z");
+}
+
+/// The bar playing is drawn over its place in the whole figure, so a pixel apart would show as a
+/// second edge. Enough bars for three outlines, the lone one being an outline of its own.
+#[test]
+fn a_bar_by_itself_stands_where_the_whole_figure_has_it() {
+    let geometry = strip(200.0, 28.0, 1.25);
+    let levels: Vec<f32> = (0..42).map(|bar| index_to_f32(bar * 5 % 42) / 41.0).collect();
+    for anchor in [BarAnchor::Baseline, BarAnchor::Centre, BarAnchor::ExactCentre] {
+        let whole = path_bars(&bar_path(&levels, geometry, anchor));
+
+        let alone: Vec<PathBar> = (0..42)
+            .flat_map(|bar| path_bars(&one_bar_path(bar, &levels, geometry, anchor)))
+            .collect();
+
+        assert_eq!(whole.len(), 42, "{anchor:?}");
+        assert_eq!(alone, whole, "{anchor:?}");
+    }
+}
+
+/// At the track's end the bar playing is one past the last.
+#[test]
+fn no_bar_is_drawn_past_the_last() {
+    let rows = [
+        ("one past the last of four", 4, strip(18.0, 28.0, 1.0)),
+        ("further past it", 9, strip(18.0, 28.0, 1.0)),
+        ("the first of a strip not laid out", 0, strip(0.0, 28.0, 1.0)),
+    ];
+    for (what, bar, geometry) in rows {
+        assert_eq!(one_bar_path(bar, &[1.0], geometry, BarAnchor::ExactCentre), "", "{what}");
+    }
+}
+
+// --- bar_playhead ------------------------------------------------------------
+
+/// Counted in bars, each an equal share of the track with its gap, and the end of the played ones
+/// halfway into a gap so that a clip there cuts none.
+#[test]
+fn the_playhead_moves_through_the_bars_by_equal_shares_of_the_track() {
+    // Four 3 px bars from the left edge, 2 px apart.
+    let four = strip(18.0, 28.0, 1.0);
+    // 133 bars of 3 device pixels from the third on, 3 apart.
+    let fractional = strip(640.0, 28.0, 1.25);
+    let rows = [
+        ("the start", four, 0.0, 0.0, 0, 0.0),
+        ("halfway through the first bar", four, 0.125, 0.0, 0, 0.5),
+        ("the start of the second", four, 0.25, 4.0, 1, 0.0),
+        ("halfway through the third", four, 0.625, 9.0, 2, 0.5),
+        ("the end", four, 1.0, 19.0, 4, 0.0),
+        ("before the start", four, -0.5, 0.0, 0, 0.0),
+        ("past the end", four, 1.5, 19.0, 4, 0.0),
+        ("the middle at a fractional scale", fractional, 0.5, 318.0, 66, 0.5),
+    ];
+    for (what, geometry, played, played_end, playing_bar, playing_share) in rows {
+        assert_eq!(
+            bar_playhead(geometry, played),
+            BarPlayhead { played_end, playing_bar, playing_share },
+            "{what}"
+        );
+    }
 }

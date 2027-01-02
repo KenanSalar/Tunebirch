@@ -2461,6 +2461,34 @@ fn a_library_tick_asks_for_the_playing_track_a_cleared_queue_no_longer_names() {
     assert_eq!(window_wanted(&handle, WindowFill::All), vec![1]);
 }
 
+/// The seek bar reads both ahead. A station or an empty deck plays no track whatever the queue
+/// underneath holds, and a next whose record hasn't landed is asked for again once it has.
+#[test]
+fn what_plays_and_follows_is_the_decks_track_and_the_queues_next() {
+    let repeating_one = {
+        let mut state = playing_first_of(2);
+        state.queue.repeat_mode = RepeatMode::One;
+        state
+    };
+    let (station, _generation) = tuned_in();
+    let rows = [
+        ("mid-queue", playing_first_of(2), Some(1), Some(2)),
+        ("the next not in the window", holding(playing_first_of(2), &[1]), Some(1), None),
+        ("the queue's end", playing_first_of(1), Some(1), None),
+        ("repeating one", repeating_one, Some(1), Some(1)),
+        ("a station over a queue", station, None, None),
+        ("an empty deck over a queue", queued(2), None, None),
+    ];
+    for (what, state, playing, next) in rows {
+        let audio = |id: Option<i64>| id.map(|id| whole_file(&format!("/music/{id}.mp3")));
+
+        let found = playing_and_next(&PlayerStateHandle::new(state));
+
+        let expected = PlayingAndNext { playing: audio(playing), next: audio(next) };
+        assert_eq!(found, expected, "{what}");
+    }
+}
+
 /// A handle playing track 1 off a one-track queue, its sinks, and a receiver on its view model.
 fn emitting_track_one() -> (
     PlayerStateHandle,

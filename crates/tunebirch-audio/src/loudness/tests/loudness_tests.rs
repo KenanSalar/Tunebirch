@@ -3,13 +3,13 @@
 //! 3341, case 1), so one peaking 24 dB below full scale is levelled by +6 dB.
 
 use std::f64::consts::TAU;
-use std::path::Path;
 
 use tempfile::TempDir;
 
 use super::{Stopped, measure_album, measure_track};
-use crate::player::source::tests::helpers::pcm_wav;
-use tunebirch_core::entities::cue::{CueFrames, CueSpan};
+use crate::player::source::tests::helpers::{
+    cue_span, gone, pcm_wav, sixteen_bit, unreadable, whole,
+};
 use tunebirch_core::entities::loudness::{AlbumOutcome, Gain, TrackOutcome};
 use tunebirch_core::entities::track::TrackAudio;
 use tunebirch_core::error::AppError;
@@ -47,33 +47,6 @@ fn tones(dir: &TempDir, name: &str, channels: u16, levels: &[f64]) -> Result<Tra
     let path = dir.path().join(name);
     pcm_wav(&path, channels, RATE, &samples)?;
     Ok(whole(&path))
-}
-
-#[expect(clippy::cast_possible_truncation, reason = "a tone's sample sits inside full scale")]
-fn sixteen_bit(sample: f64) -> i16 {
-    (sample * f64::from(i16::MAX)).round() as i16
-}
-
-fn whole(path: &Path) -> TrackAudio {
-    TrackAudio { path: path.to_string_lossy().into_owned(), span: None }
-}
-
-fn unreadable(dir: &TempDir) -> Result<TrackAudio, AppError> {
-    let path = dir.path().join("unreadable.wav");
-    std::fs::write(&path, b"not audio")?;
-    Ok(whole(&path))
-}
-
-fn gone(dir: &TempDir) -> TrackAudio {
-    whole(&dir.path().join("gone.wav"))
-}
-
-/// The cue span from `start` to `end`, in seconds.
-fn span(start: u32, end: Option<u32>) -> Result<CueSpan, AppError> {
-    let frames = |seconds: u32| CueFrames::try_from(75 * i64::from(seconds));
-    frames(start)
-        .and_then(|start| CueSpan::new(start, end.map(frames).transpose()?))
-        .map_err(|e| AppError::player("the test's cue span", e))
 }
 
 fn track_outcome(track: &TrackAudio) -> Result<TrackOutcome, AppError> {
@@ -232,7 +205,8 @@ fn a_stopped_measurement_answers_nothing_partial() -> Result<(), AppError> {
 fn a_cue_track_is_measured_over_its_span_alone() -> Result<(), AppError> {
     let dir = TempDir::new()?;
     let image = tones(&dir, "image.wav", STEREO, &[-24.0, -14.0])?;
-    let cases = [("first", span(0, Some(SECONDS))?, 6.0), ("last", span(SECONDS, None)?, -4.0)];
+    let cases =
+        [("first", cue_span(0, Some(SECONDS))?, 6.0), ("last", cue_span(SECONDS, None)?, -4.0)];
 
     for (track, span, expected_db) in cases {
         let audio = TrackAudio { span: Some(span), ..image.clone() };

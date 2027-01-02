@@ -37,6 +37,39 @@ fn trace_path(levels: &[f32], strip: StripGeometry) -> String {
     out
 }
 
+/// The points `M{x} {y}` and the relative `l` after it lead through, NaN where one doesn't parse,
+/// which fails whatever assertion reads it.
+fn path_points(path: &str) -> Vec<(f32, f32)> {
+    let number = |digits: &str| digits.parse::<f32>().unwrap_or(f32::NAN);
+    let steps = path.trim_start_matches('M').split('l').map(|step| {
+        step.split_once(' ').map_or((f32::NAN, f32::NAN), |(x, y)| (number(x), number(y)))
+    });
+    steps
+        .scan((0.0, 0.0), |at, (across, down)| {
+            *at = (at.0 + across, at.1 + down);
+            Some(*at)
+        })
+        .collect()
+}
+
+// --- best_match --------------------------------------------------------------
+
+/// What holds the wave still from frame to frame.
+#[test]
+fn a_trace_starts_where_it_is_most_like_the_last() {
+    let rows: [(&str, &[f32], &[f32], usize); 6] = [
+        ("the last one moved along", &[0.0, 0.0, 1.0, -1.0, 0.5, 0.0, 0.0], &[1.0, -1.0, 0.5], 2),
+        ("several as like it, the newest", &[1.0, -1.0, 1.0, -1.0, 1.0, -1.0], &[1.0, -1.0], 4),
+        ("a louder stretch that is less like it", &[8.0, 8.0, 0.0, 1.0, -0.5], &[1.0, -0.5], 3),
+        ("nothing like it, the newest", &[-1.0, -1.0, -1.0, -1.0], &[1.0, 1.0], 2),
+        ("no last one, the newest", &[1.0, -1.0, 1.0, -1.0], &[0.0, 0.0], 2),
+        ("silence, the newest", &[0.0, 0.0, 0.0, 0.0], &[1.0, -1.0], 2),
+    ];
+    for (what, averages, last, start) in rows {
+        assert_eq!(best_match(averages, last), start, "{what}");
+    }
+}
+
 // --- average_into ------------------------------------------------------------
 
 #[test]
@@ -115,9 +148,46 @@ fn no_levels_draw_a_flat_line() {
 fn an_unmeasured_strip_empties_a_path_it_was_handed() {
     // A visualizer session writes its figures into one buffer, so one left
     // uncleared keeps drawing.
-    let mut out = String::from("stale");
-    write_trace_path(&[0.5], strip(0.0, 56.0), &mut out);
-    assert_eq!(out, "");
+    for unmeasured in [strip(0.0, 56.0), strip(600.0, 0.0)] {
+        let mut out = String::from("stale");
+        write_trace_path(&[0.5], unmeasured, &mut out);
+        assert_eq!(out, "", "{unmeasured:?}");
+    }
+}
+
+/// On whole device pixels at any scale, with what doesn't divide by the spacing left at both ends.
+#[test]
+fn the_line_stands_in_the_middle_of_the_strip_and_inside_it() {
+    // (strip x, width, scale, then point count, first and last point in device pixels).
+    let rows = [
+        (0.0, 601.0, 1.0, 201, 1.0, 601.0),
+        (0.0, 602.0, 1.0, 201, 1.0, 601.0),
+        (0.5, 80.0, 1.0, 27, 2.0, 80.0),
+        (0.0, 600.0, 1.25, 188, 1.0, 749.0),
+        (10.0, 600.0, 1.5, 181, 15.0, 915.0),
+        (0.0, 200.0, 2.0, 67, 2.0, 398.0),
+    ];
+    for (x, width, scale, count, first, last) in rows {
+        let geometry = StripGeometry { x, width, scale, ..strip(0.0, 56.0) };
+
+        let points = path_points(&trace_path(&[], geometry));
+
+        let ends = (points.len(), points.first().map(|p| p.0), points.last().map(|p| p.0));
+        assert_eq!(ends, (count, Some(first), Some(last)), "{geometry:?}");
+    }
+}
+
+/// Every step is written in tenths of a pixel. Each rounded by itself, a slope finer than that
+/// would come out level and the line would end rows away from its last point.
+#[test]
+fn a_slope_finer_than_a_tenth_of_a_pixel_still_reaches_its_end() {
+    // 201 points, each 0.028 of a pixel above the one before, from the centre at 28.
+    let levels: Vec<f32> = (0..201).map(|point| index_to_f32(point) * 0.001).collect();
+
+    let points = path_points(&trace_path(&levels, strip(600.0, 56.0)));
+
+    let end = points.last().map_or(f32::NAN, |point| point.1);
+    assert!((end - 22.4).abs() < 0.05, "the line ends at {end}, expected 22.4");
 }
 
 // --- WaveformAnalyzer --------------------------------------------------------
@@ -193,6 +263,101 @@ fn the_analyzer_traces_the_same_shape_from_a_shifted_window() {
 
     for (i, (before, after)) in first.iter().zip(second).enumerate() {
         assert!((before - after).abs() < 0.25, "point {i} drifted: {before} vs {after}");
+    }
+}
+
+/// A resize gives the trace another point count, and matched with nothing it would jump on every
+/// frame of a drag.
+#[test]
+fn the_wave_holds_still_through_a_resize() {
+    let mut analyzer = WaveformAnalyzer::new(WINDOW_CAP);
+    let window = analyzer.window_mut(RATE).len();
+    let period = window / 10;
+    let mut source = vec![0.0; window + period / 2];
+    let periods = index_to_f32(source.len()) / index_to_f32(period);
+    fill_sine(&mut source, periods);
+
+    analyzer.window_mut(RATE).copy_from_slice(&source[..window]);
+    let before = analyzer.analyze(RATE, 192).to_vec();
+    // Half a period on, where the newest stretch is the last one upside down.
+    analyzer.window_mut(RATE).copy_from_slice(&source[period / 2..]);
+    let after = analyzer.analyze(RATE, 96);
+
+    for (i, (level, was)) in after.iter().zip(before.iter().step_by(2)).enumerate() {
+        assert!((level - was).abs() < 0.4, "point {i} jumped: {was} to {level}");
+    }
+}
+
+/// `ReplayGain` and a preamp turn the music down ahead of the tap, which would flatten the wave.
+#[test]
+fn the_wave_stands_as_tall_with_the_music_turned_down() {
+    let levels_at = |gain_db| {
+        let mut analyzer = WaveformAnalyzer::new(WINDOW_CAP);
+        let window = analyzer.window_mut(RATE);
+        fill_sine(window, 16.0);
+        for sample in window {
+            *sample *= db_to_linear(gain_db);
+        }
+        analyzer.analyze(RATE, 256).to_vec()
+    };
+
+    let (as_recorded, turned_down) = (levels_at(0.0), levels_at(-9.0));
+
+    for (&before, &after) in as_recorded.iter().zip(&turned_down) {
+        approx(after, before);
+    }
+}
+
+/// A float file can hold samples past full scale, which the ceiling stops short of.
+#[test]
+fn a_wave_past_full_scale_is_held_at_the_strips_edge() {
+    let mut analyzer = WaveformAnalyzer::new(WINDOW_CAP);
+    let window = analyzer.window_mut(RATE);
+    fill_sine(window, 16.0);
+    for sample in window {
+        *sample *= 4.0;
+    }
+
+    approx(peak(analyzer.analyze(RATE, 256)), 1.0);
+}
+
+/// A float file can hold a NaN, and nothing ahead of the tap takes it out.
+#[test]
+fn a_sample_that_isnt_a_number_lies_on_the_centre_line() {
+    let mut analyzer = WaveformAnalyzer::new(WINDOW_CAP);
+    let window = analyzer.window_mut(RATE);
+    window.fill(1.0);
+    // In the middle, which the trace covers wherever it starts.
+    let middle = window.len() / 2;
+    window[middle] = f32::NAN;
+
+    let levels = analyzer.analyze(RATE, 256);
+
+    let (on_the_centre, elsewhere): (Vec<f32>, Vec<f32>) =
+        levels.iter().partition(|level| level.abs() < 1e-4);
+    assert_eq!(on_the_centre.len(), 1, "one point covers it: {levels:?}");
+    assert!(elsewhere.iter().all(|level| (level - 1.0).abs() < 1e-4), "it spread: {elsewhere:?}");
+}
+
+/// The strip's Timer stops once every level is under a floor, which a NaN never is: paused on one,
+/// the window would redraw on every tick until playback resumes.
+#[test]
+fn a_trace_paused_on_a_sample_that_isnt_finite_settles() {
+    for sample in [f32::NAN, UNBOUNDED, -UNBOUNDED] {
+        let mut analyzer = WaveformAnalyzer::new(WINDOW_CAP);
+        let window = analyzer.window_mut(RATE);
+        fill_sine(window, 16.0);
+        for slot in window.iter_mut().step_by(100) {
+            *slot = sample;
+        }
+        analyzer.analyze(RATE, 256);
+
+        for _ in 0..64 {
+            analyzer.analyze(PAUSED, 256);
+        }
+
+        let settled = analyzer.levels().iter().all(|level| level.abs() < 0.001);
+        assert!(settled, "{sample}: {:?}", analyzer.levels());
     }
 }
 

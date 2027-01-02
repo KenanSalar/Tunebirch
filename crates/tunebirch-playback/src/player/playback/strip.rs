@@ -69,3 +69,7 @@ pub(super) fn push_pixels(out: &mut String, prefix: char, pixels: f32) {
     out.push(prefix);
     out.push_str((pixels as i32).format_into(&mut NumBuffer::new()));
 }
+
+#[cfg(test)]
+#[path = "tests/strip_tests.rs"]
+mod tests;

@@ -54,3 +54,7 @@ fn mean_square(block: &[Sample]) -> f32 {
     let energy: f64 = block.iter().map(|&sample| f64::from(sample) * f64::from(sample)).sum();
     (energy / block.len() as f64) as f32
 }
+
+#[cfg(test)]
+#[path = "tests/envelope_tests.rs"]
+mod tests;

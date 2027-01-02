@@ -60,3 +60,7 @@ fn averaged(values: &[f32], count: usize) -> Vec<f32> {
         (sum / values.len() as f64) as f32
     })
 }
+
+#[cfg(test)]
+#[path = "tests/envelope_tests.rs"]
+mod tests;
