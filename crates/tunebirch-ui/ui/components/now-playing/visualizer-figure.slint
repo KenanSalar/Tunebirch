@@ -3,8 +3,6 @@ import { StripFigure } from "strip-figure.slint";
 
 // What every visualizer style draws, asked for over the live geometry, so a strip moved or resized
 // at rest is laid out again. Each style's mount adds the paint.
-//
-// No `animate`: Rust has already smoothed the levels, and easing a smoothed value phase-lags.
 export component VisualizerFigure inherits StripFigure {
     origin-x: root.absolute-position.x;
     origin-y: root.absolute-position.y;

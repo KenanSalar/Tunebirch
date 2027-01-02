@@ -136,8 +136,8 @@ fn a_strip_narrower_than_a_bar_draws_nothing() {
 
 #[test]
 fn an_undrawable_strip_empties_a_path_it_was_handed() {
-    // The tick hands the same buffer back every frame, so a figure it isn't cleared of stays on
-    // screen after the strip stops being measurable.
+    // A visualizer session writes its figures into one buffer, so one left uncleared keeps
+    // drawing after the strip stops being measurable.
     let unmeasurable =
         [strip(0.0, 56.0, 1.0), strip(600.0, 0.0, 1.0), strip(600.0, 56.0, f32::NAN)];
     for geometry in unmeasurable {

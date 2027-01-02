@@ -72,7 +72,9 @@ The first two are product choices. Say so if you want another.
 
 | File | Owns |
 |---|---|
-| `playback/bars.rs` | The bar width, the count for a strip, a level by its place, the outline |
+| `playback/bars.rs` | The bar width, the count for a strip, the outline |
+| `playback/strip.rs` | A level by its place |
+| `playback/dsp.rs` | How the ceiling follows the loudest band |
 | `playback/spectrum.rs` | Bands for the count it is asked for, the gain that keeps the bass level with the rest, and the ceiling they are read under |
 | `views/visualizer/mod.rs` | The count last drawn, handed from the figure to the tick |
 | `views/seek_bars.rs` | Loses its bar width and its own by-place lookup |
@@ -97,12 +99,13 @@ Ideas only: rox is AGPLv3, strawberry and fooyin GPLv3.
 ## Phase 1: The bar count follows the strip's width
 
 1. `bars.rs`: the bar's width moves in from `seek_bars.rs:20`, so `bars_across` takes the strip alone.
-   `level_at(levels, bar, count)` is the lookup from `seek_bars.rs`'s `approach`, 0 where there are no levels.
+   `level_at(levels, place, count)` in `strip.rs` is the lookup from `seek_bars.rs`'s `approach`, 0 where there
+   are no levels.
 2. `write_bar_path` draws `bars_across(strip)` bars through `level_at`. An empty slice is then the resting
    strip, and `bar_pitch` goes, every count now fitting.
 3. `spectrum.rs`: `analyze(sample_rate, bands)`, the band map rebuilt when either changes. `NUM_BANDS` becomes
    the private `TUNED_BANDS`, the count the dB constants were set at, read by the new gain.
-4. `visualizer/mod.rs`: `StripState::drawn_bars`, written by `wire_bars_figure` and read by `wire_tick`, passed
+4. `visualizer/mod.rs`: `StripState::drawn_count`, written by `wire_figure` and read by `wire_tick`, passed
    through `Session::advance` and `frame::bars`.
 5. `audio.slint` and `now-playing-view.slint`: `band-count` out, `strip-w-max: 640px` with its new reason.
 6. Measured in release builds of `c2fdd2f8` and of this phase, on the 51,012-track dev library: the same
@@ -138,9 +141,9 @@ change, the seek bar's bars unchanged.
 
 ## Phase 1.5: Bar heights follow the music
 
-1. `spectrum.rs`: `bands_from_spectrum` gives magnitudes, `follow_loudest` moves the ceiling to the loudest of
-   them at once and lets it fall 1.5 dB a second, and `level_from_magnitude` reads each band over the 50 dB
-   under it. No new-track signal from the audio thread: the fall covers a change of track. The ceiling stays
+1. `spectrum.rs`: `bands_from_spectrum` gives magnitudes, `follow_loudest` in `dsp.rs` moves the ceiling to the
+   loudest of them at once and lets it fall 1.5 dB a second, and `level_from_magnitude` reads each band over the
+   50 dB under it. No new-track signal from the audio thread: the fall covers a change of track. The ceiling stays
    between -40 dB, for near-silence, and 0 dB, for a corrupt sample in a float file, which nothing clamps
    ahead of the tap while no effect runs.
 2. Measured on 48 library tracks, 25 s of each at 83 bars, through the app's own analyzer and a copy of its
@@ -168,7 +171,7 @@ pause and resume, ReplayGain on and off.
 with every other (`contour_sides` in `path/cache.rs`), so that cost grew with the square of the count. Writing
 and parsing the path's numbers was the other large part.
 
-1. `BarsFigure` in `bars-figure.slint`: both strips set the same `Path` up the same way, so that is one
+1. `StripFigure` in `strip-figure.slint`: both strips set the same `Path` up the same way, so that is one
    component. The seek bar adds its texture hint on top.
 2. **The path in whole device pixels.** An edge was a fraction of the strip, `0.4203`. Now each outline opens at
    a pixel of the window and every move after it is relative, `h-3`: shorter to write and to parse, and whole

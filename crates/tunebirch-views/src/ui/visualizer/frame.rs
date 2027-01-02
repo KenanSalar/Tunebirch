@@ -11,7 +11,6 @@ use tunebirch_playback::player::playback::waveform::WaveformAnalyzer;
 /// Below this level a drawing is visually at rest, so the driving Timer can stop.
 const IDLE_LEVEL: f32 = 0.001;
 
-/// One bars (or mirrored) frame: snapshot → two FFTs → the levels of `bands` bands.
 pub(super) fn bars(
     viz: &VisualizerShared,
     analyzer: &mut SpectrumAnalyzer,
@@ -27,7 +26,6 @@ pub(super) fn bars(
     analyzer.analyze(rate, bands).iter().all(|&level| level < IDLE_LEVEL)
 }
 
-/// One waveform frame: snapshot → averages → best match → the levels of `points` points.
 pub(super) fn waveform(
     viz: &VisualizerShared,
     analyzer: &mut WaveformAnalyzer,

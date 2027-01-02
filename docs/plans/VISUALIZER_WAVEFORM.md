@@ -187,7 +187,7 @@ synth note (the creep), a track change, a crossfade, pause and resume, a seek, a
    The trace's own buffers explain 0.1 MiB of the 7. What else moved wasn't traced. In the runs above, Mirrored sat at
    the same GPU memory as the new line in both builds.
 6. Tests this breaks, fixed here: the column, prefix and path ones in `waveform_tests.rs`, `push_fixed`'s move to
-   `dsp_tests.rs`, `bars_tests.rs`' imports, the resting trace in `visualizer_tests.rs`.
+   `dsp_tests.rs`, the resting trace in `visualizer_tests.rs`.
 7. Docs: `unsafe-rust.md` on the trace's two vertices per column, `frame.rs` and `audio.slint` comments, the
    `bars-figure.slint` rows in the other two plan docs.
 

@@ -11,7 +11,7 @@ use super::strip::{StripGeometry, level_at, push_pixels};
 
 /// Time rather than samples, so a track draws the same at any rate; short enough that a bass note
 /// still reads as a wave at the strip's height.
-pub const WAVE_SPAN_MS: u32 = 40;
+const WAVE_SPAN_MS: u32 = 40;
 
 /// Extra milliseconds snapshotted *ahead* of the drawn span, giving [`best_match`] somewhere to
 /// look. Also the trace's worst-case latency, and shorter than the strip's tick, or a trace could
@@ -141,7 +141,7 @@ pub fn write_trace_path(levels: &[f32], strip: StripGeometry, out: &mut String) 
 /// or point count allocates.
 pub struct WaveformAnalyzer {
     window_cap: usize,
-    /// Holds at least one sample, an average of none being no number.
+    /// Never empty, every average taking at least one sample.
     window: Vec<f32>,
     /// The whole window averaged down to the points' spacing, for [`best_match`] to search.
     averages: Vec<f32>,
@@ -209,7 +209,9 @@ impl WaveformAnalyzer {
         self.ceiling_db = follow_loudest(self.ceiling_db, loudest);
         let gain = db_to_linear(-self.ceiling_db);
         for (level, &average) in self.levels.iter_mut().zip(drawn) {
-            *level = (average * gain).clamp(-1.0, 1.0);
+            let scaled = (average * gain).clamp(-1.0, 1.0);
+            // A float file can hold NaN, which passes the clamp and no decay brings to rest.
+            *level = if scaled.is_nan() { 0.0 } else { scaled };
         }
     }
 }

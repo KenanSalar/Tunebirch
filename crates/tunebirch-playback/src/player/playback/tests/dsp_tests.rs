@@ -82,9 +82,7 @@ fn push_fixed_rounds_to_the_requested_place() {
 
 #[test]
 fn push_fixed_diverges_from_core_fmt_only_on_zero_sign_and_ties() {
-    // Both differences are documented on `push_fixed` and neither reaches the
-    // rendered figure; pinning them is what stops a future edit "fixing" one and
-    // silently changing every row the line writes.
+    // Both differences are documented on `push_fixed`, and neither shows on screen.
     let mut out = String::new();
 
     // Negative zero loses its sign. Same point, and the SVG grammar reads the two

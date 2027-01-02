@@ -41,8 +41,7 @@ fn trace_path(levels: &[f32], strip: StripGeometry) -> String {
 
 #[test]
 fn every_sample_reaches_some_point() {
-    // No sample may be skipped: that is the property that makes aliasing
-    // impossible, and the one a decimating reducer cannot offer.
+    // A reducer that skips samples drops a lone spike.
     let mut src = vec![0.0; 1000];
     src[377] = -1.0;
     src[911] = 1.0;
@@ -114,8 +113,8 @@ fn no_levels_draw_a_flat_line() {
 
 #[test]
 fn an_unmeasured_strip_empties_a_path_it_was_handed() {
-    // The tick hands the same buffer back every frame, so a figure it isn't
-    // cleared of stays on screen.
+    // A visualizer session writes its figures into one buffer, so one left
+    // uncleared keeps drawing.
     let mut out = String::from("stale");
     write_trace_path(&[0.5], strip(0.0, 56.0), &mut out);
     assert_eq!(out, "");

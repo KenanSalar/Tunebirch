@@ -70,7 +70,7 @@ const UNMEASURED: StripGeometry =
 #[test]
 fn the_resting_figure_is_what_a_decayed_trace_settles_to() {
     // A strip with no session draws no levels, and one that just fell silent draws levels
-    // that decayed. The two have to be one figure, or the line jumps as the session ends.
+    // that decayed. The two have to be one figure, or a paused strip remounts on another line.
     const RATE: u32 = 44_100;
     let style = style_index(STYLE_WAVEFORM);
     let figure = |levels: &[f32]| {
@@ -91,8 +91,7 @@ fn the_resting_figure_is_what_a_decayed_trace_settles_to() {
         "a full-scale trace has to start somewhere other than rest, or this proves nothing"
     );
 
-    // Comfortably past the point 0.8-per-frame takes a full-scale level under a tenth of a
-    // pixel.
+    // Comfortably past the point the decay takes a full-scale level under a tenth of a pixel.
     for _ in 0..200 {
         analyzer.analyze(0, points);
     }
@@ -104,7 +103,6 @@ fn the_resting_figure_is_what_a_decayed_trace_settles_to() {
 fn resting_bars_stand_at_their_floor_rather_than_collapsing() {
     // Rest is a strip with no levels behind it, which still has to draw every bar a measured
     // strip seats, where a sizeless one draws nothing.
-
     let mut measured = String::new();
     write_bar_path(&[], MEASURED, BarAnchor::Baseline, &mut measured);
     let mut unmeasured = String::new();

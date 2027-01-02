@@ -148,7 +148,8 @@ The first five are product choices. Say so if you want another.
 | `audio/envelope.rs` (new) | `read_envelope(track, stop)`: one mean square per 100 ms |
 | `app/state/seek_bars.rs` (new) | `SeekBarsControl`: the switch and the playing track's envelope |
 | `app/tasks/seek_bars.rs` (new) | The worker: what to read next, the thread, the last 8 |
-| `playback/bars.rs` (new) | `write_bar_path` and its geometry, moved, plus `bars_across(strip)`, `bar_playhead(strip, played)` and `write_one_bar` |
+| `playback/bars.rs` (new) | `write_bar_path`, moved, plus `bars_across(strip)`, `bar_playhead(strip, played)` and `write_one_bar` |
+| `playback/strip.rs` (new) | The strip's geometry and its pixel grid, shared with the visualizer |
 | `views/seek_bars.rs` (new) | The `SeekBars` global: seed, subscription, the bar string, the playhead, the switch |
 | `ui/components/now-playing/seek-bars-strip.slint` (new) | The three cached figures and the clip over the played one |
 | `ui/components/now-playing/strip-figure.slint` (new) | The `Path` setup it shares with the visualizer |
