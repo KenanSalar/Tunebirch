@@ -270,13 +270,10 @@ fn resting_wave_path() -> String {
 }
 
 /// What the strip's callbacks hand one another.
+#[derive(Default)]
 struct StripState {
-    /// The picked style. A shadow rather than a read off the global, which would clone a
-    /// `SharedString` out of a Slint property every tick.
-    style: Cell<usize>,
     /// How many bars the strip last drew, for the next tick to analyse.
     drawn_bars: Cell<usize>,
-    /// Built by the tick, dropped by `set-active`; the tick's borrow never outlives one frame.
     session: RefCell<Option<Session>>,
 }
 
@@ -286,11 +283,7 @@ pub fn install_visualizer(ui: &AppWindow, state: &AppState) {
     let flags = read_or_default(state, "visualizer").visualizer;
     let selected = style_index(&flags.viz_style);
 
-    let strip_state = Rc::new(StripState {
-        style: Cell::new(selected),
-        drawn_bars: Cell::default(),
-        session: RefCell::default(),
-    });
+    let strip_state = Rc::new(StripState::default());
 
     let viz_global = ui.global::<Visualizer>();
     viz_global.set_enabled(flags.viz_enabled);
@@ -305,7 +298,7 @@ pub fn install_visualizer(ui: &AppWindow, state: &AppState) {
     wire_set_active(ui, state, &strip_state);
     wire_window_hidden(ui, state);
     wire_set_enabled(ui, state);
-    wire_set_style(ui, state, &strip_state);
+    wire_set_style(ui, state);
 }
 
 fn wire_tick(ui: &AppWindow, state: &AppState, strip_state: &Rc<StripState>) {
@@ -313,8 +306,12 @@ fn wire_tick(ui: &AppWindow, state: &AppState, strip_state: &Rc<StripState>) {
     let strip_state = strip_state.clone();
     let weak = ui.as_weak();
     ui.global::<Visualizer>().on_tick(move |playing, strip_width| {
+        let Some(ui) = weak.upgrade() else {
+            return;
+        };
+        let viz_global = ui.global::<Visualizer>();
         let tick = Tick {
-            style: strip_state.style.get(),
+            style: style_index_from_i32(viz_global.get_style_idx()),
             playing,
             strip_width,
             bars: strip_state.drawn_bars.get(),
@@ -327,9 +324,7 @@ fn wire_tick(ui: &AppWindow, state: &AppState, strip_state: &Rc<StripState>) {
             session.advance(&viz, tick)
         };
         // Past the borrow: `bars-figure` borrows the same cell whenever Slint asks for the bars.
-        if let Some(ui) = weak.upgrade() {
-            publish_frame(&ui.global::<Visualizer>(), frame);
-        }
+        publish_frame(&viz_global, frame);
     });
 }
 
@@ -403,15 +398,12 @@ fn wire_set_enabled(ui: &AppWindow, state: &AppState) {
     });
 }
 
-/// The chips two-way bind `style-idx`, so that half has landed; the key is what the strip mounts
-/// on, and the shadow what the tick reads.
-fn wire_set_style(ui: &AppWindow, state: &AppState, strip_state: &Rc<StripState>) {
+/// Publishes both halves: the flyout, unlike the Settings chips, doesn't write `style-idx` itself.
+fn wire_set_style(ui: &AppWindow, state: &AppState) {
     let state = state.clone();
-    let strip_state = strip_state.clone();
     let weak = ui.as_weak();
     ui.global::<Visualizer>().on_set_style(move |index| {
         let picked = style_index_from_i32(index);
-        strip_state.style.set(picked);
         if let Some(ui) = weak.upgrade() {
             publish_style(&ui.global::<Visualizer>(), picked);
         }
